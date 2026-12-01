@@ -1064,7 +1064,7 @@ body > nav.fixed > a[href="Add_Habit.html"] .material-symbols-outlined {
 }
 
 /* ─── Unified Rounded Neo-Brutalist Cards Across Pages ────────────────────── */
-body main :is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.p-card-padding, .p-5, .p-4, .p-3.5),
+body main :is(.rounded-xl, .rounded-2xl, .rounded-lg):is(.p-card-padding, .p-5, .p-4),
 body main .ha-insights-calendar,
 body main .ha-insights-achievements,
 body main .ha-insights-note,
