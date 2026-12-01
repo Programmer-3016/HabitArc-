@@ -304,35 +304,166 @@
             }
             return notesModulePromise;
         }
-        const STREAK_FLAME_SVG = '<span class="ha-streak-emblem" data-soul-flame="1" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path class="ha-streak-flame-outer" d="M12 2L16.8 9.2L20 7.6L18.6 15.2C18.2 19 15.4 21.8 12 21.8C8.6 21.8 5.8 19 5.4 15.2L4 7.6L7.2 9.2L12 2Z" fill="var(--ha-soul-outer, #D4D4D8)" stroke="#121215" stroke-width="2" stroke-linejoin="round"/><path class="ha-streak-flame-core" d="M12 8.2L14.8 13.2C15.1 15.8 13.8 18.2 12 18.2C10.2 18.2 8.9 15.8 9.2 13.2L12 8.2Z" fill="var(--ha-soul-inner, #F4F4F5)" stroke="#121215" stroke-width="1.3" stroke-linejoin="round"/><circle class="ha-streak-spark" cx="12" cy="15.2" r="1.7" fill="var(--ha-soul-core, transparent)"/></svg></span>';
+        const STREAK_FLAME_MARKUP = '<span class="ha-streak-emblem" data-soul-flame="3" aria-hidden="true"><canvas class="ha-soul-crown-canvas" width="48" height="48"></canvas><svg class="ha-soul-crown-fallback" viewBox="0 0 24 24" width="16" height="16" fill="none"><path class="ha-streak-flame-outer" d="M12 2L16.8 9.2L20 7.6L18.6 15.2C18.2 19 15.4 21.8 12 21.8C8.6 21.8 5.8 19 5.4 15.2L4 7.6L7.2 9.2L12 2Z" fill="var(--ha-soul-outer, #A1A1AA)" stroke="#121215" stroke-width="2" stroke-linejoin="round"/><path class="ha-streak-flame-core" d="M12 8.2L14.8 13.2C15.1 15.8 13.8 18.2 12 18.2C10.2 18.2 8.9 15.8 9.2 13.2L12 8.2Z" fill="var(--ha-soul-inner, #E4E4E7)" stroke="#121215" stroke-width="1.3" stroke-linejoin="round"/><circle class="ha-streak-spark" cx="12" cy="15.2" r="1.7" fill="var(--ha-soul-core, transparent)"/></svg></span>';
+        const LEADERBOARD_TROPHY_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" fill="rgba(250,204,21,0.32)"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>';
+
+        let soulRafId = 0;
+        let soulBoostUntil = 0;
+        let lastSyncedStreak = null;
+
+        function drawSoulCrownFrame(ctx, size, stage, t, boost) {
+            ctx.clearRect(0, 0, size, size);
+            ctx.save();
+            ctx.scale(size / 48, size / 48);
+
+            const pulse = stage === 0 ? 1 : (1 + Math.sin(t * 5.6) * 0.055 + boost * 0.18);
+            const sway = stage === 0 ? 0 : Math.sin(t * 4.3) * (1.3 + stage * 0.5);
+            const outer = stage === 0 ? '#A1A1AA' : stage === 1 ? '#FF6B1A' : stage === 2 ? '#8B5CF6' : '#F43F5E';
+            const inner = stage === 0 ? '#E4E4E7' : stage === 1 ? '#FFD60A' : stage === 2 ? '#38BDF8' : '#FACC15';
+            const orb = stage === 0 ? 'transparent' : stage === 1 ? '#FFFBEB' : stage === 2 ? '#FEF08A' : '#FFFFFF';
+
+            if (stage >= 2) {
+                ctx.save();
+                ctx.translate(24, 24);
+                ctx.rotate(-t * 1.5);
+                const g = ctx.createRadialGradient(0, 0, 2, 0, 0, stage >= 3 ? 22 : 18);
+                g.addColorStop(0, stage >= 3 ? 'rgba(244,63,94,0.52)' : 'rgba(139,92,246,0.5)');
+                g.addColorStop(1, 'rgba(139,92,246,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                ctx.fill();
+                if (stage >= 3) {
+                    for (let k = 0; k < 3; k++) {
+                        const a = (k * Math.PI * 2) / 3;
+                        ctx.fillStyle = '#FDE047';
+                        ctx.beginPath();
+                        ctx.arc(Math.cos(a) * 19, Math.sin(a) * 19, 2.3 + boost, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+
+            ctx.save();
+            ctx.translate(24, 38);
+            ctx.scale(pulse, pulse);
+            ctx.translate(-24, -38);
+
+            ctx.beginPath();
+            ctx.moveTo(24 + sway, 5.5);
+            ctx.lineTo(32.8, 19.5);
+            ctx.lineTo(39.5, 15.8 + sway * 0.4);
+            ctx.lineTo(36.8, 30.8);
+            ctx.bezierCurveTo(36, 37.8, 30.6, 42.5, 24, 42.5);
+            ctx.bezierCurveTo(17.4, 42.5, 12, 37.8, 11.2, 30.8);
+            ctx.lineTo(8.5, 15.8 - sway * 0.4);
+            ctx.lineTo(15.2, 19.5);
+            ctx.closePath();
+            ctx.fillStyle = outer;
+            ctx.fill();
+            ctx.strokeStyle = '#121215';
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(24 - sway * 0.5, 16.8);
+            ctx.lineTo(29.8, 27);
+            ctx.bezierCurveTo(30.2, 32, 27.6, 36.8, 24, 36.8);
+            ctx.bezierCurveTo(20.4, 36.8, 17.8, 32, 18.2, 27);
+            ctx.closePath();
+            ctx.fillStyle = inner;
+            ctx.fill();
+
+            if (stage >= 1) {
+                ctx.fillStyle = orb;
+                ctx.beginPath();
+                ctx.arc(24, 30.5 + Math.sin(t * 6.2) * 1.4, stage >= 3 ? 3.3 : 2.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+            ctx.restore();
+        }
+
+        function renderSoulCrownTick(now) {
+            soulRafId = 0;
+            const ts = typeof now === 'number' ? now : (typeof performance !== 'undefined' ? performance.now() : 0);
+            const t = ts / 1000;
+            const boost = Math.max(0, (soulBoostUntil - ts) / 750);
+            const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+            let needsLoop = false;
+
+            document.querySelectorAll?.('body > header .ha-streak-emblem[data-soul-flame="3"]')?.forEach(emblem => {
+                const canvas = emblem.querySelector('.ha-soul-crown-canvas');
+                const ctx = canvas?.getContext?.('2d');
+                if (!ctx) return;
+                emblem.setAttribute('data-soul-live', '1');
+                const pill = emblem.closest('.ha-streak-sign');
+                const tier = pill?.getAttribute('data-streak-tier') || 'zero';
+                const stage = tier === 'mythic' ? 3 : tier === 'soul' ? 2 : tier === 'ember' ? 1 : 0;
+                drawSoulCrownFrame(ctx, canvas.width || 48, stage, reduced ? 0 : t, reduced ? 0 : boost);
+                if (!reduced && !document.hidden && (stage > 0 || boost > 0)) {
+                    needsLoop = true;
+                }
+            });
+
+            if (needsLoop && typeof requestAnimationFrame === 'function') {
+                soulRafId = requestAnimationFrame(renderSoulCrownTick);
+            }
+        }
+
+        function ensureSoulCrownLoop(triggerBoost = false) {
+            if (triggerBoost && typeof performance !== 'undefined') {
+                soulBoostUntil = performance.now() + 750;
+            }
+            if (!soulRafId) {
+                renderSoulCrownTick(typeof performance !== 'undefined' ? performance.now() : 0);
+            }
+        }
 
         function syncHeaderStreakBadges() {
             const liveStreak = window.HabitArc?.getOverallCurrentStreak?.();
+            let resolvedStreak = null;
             for (const id of ['header-streak-count', 'header-streak-count-web']) {
                 const countEl = document.getElementById(id);
                 const pill = countEl?.parentElement;
                 if (!countEl || !pill) continue;
                 pill.classList.add('ha-streak-sign');
                 if (!pill.getAttribute('title')) pill.setAttribute('title', 'Current daily streak');
-                const legacyIcon = pill.querySelector('.material-symbols-outlined');
+                Array.from(pill.children || []).forEach(child => {
+                    if (child !== countEl && !child.classList?.contains('ha-streak-emblem')) {
+                        child.remove();
+                    }
+                });
                 const existingEmblem = pill.querySelector('.ha-streak-emblem');
-                if (legacyIcon) {
-                    legacyIcon.outerHTML = STREAK_FLAME_SVG;
-                } else if (!existingEmblem) {
-                    pill.insertAdjacentHTML('afterbegin', STREAK_FLAME_SVG);
-                } else if (!existingEmblem.getAttribute('data-soul-flame')) {
-                    existingEmblem.outerHTML = STREAK_FLAME_SVG;
+                if (!existingEmblem) {
+                    pill.insertAdjacentHTML('afterbegin', STREAK_FLAME_MARKUP);
+                } else if (existingEmblem.getAttribute('data-soul-flame') !== '3') {
+                    existingEmblem.outerHTML = STREAK_FLAME_MARKUP;
+                }
+                if (!pill.dataset.soulTapBound) {
+                    pill.dataset.soulTapBound = '1';
+                    pill.addEventListener('click', () => ensureSoulCrownLoop(true));
                 }
                 const parsed = Number.isFinite(liveStreak)
                     ? liveStreak
                     : (Number.parseInt(String(countEl.textContent || '0'), 10) || 0);
+                resolvedStreak = parsed;
                 const tier = parsed >= 30 ? 'mythic' : parsed >= 7 ? 'soul' : parsed >= 1 ? 'ember' : 'zero';
                 countEl.textContent = String(parsed);
                 pill.setAttribute('data-streak-active', String(parsed > 0));
                 pill.setAttribute('data-streak-hot', String(parsed >= 7));
                 pill.setAttribute('data-streak-tier', tier);
             }
+            const shouldIgnite = lastSyncedStreak !== null && resolvedStreak !== null && resolvedStreak > lastSyncedStreak;
+            if (resolvedStreak !== null) lastSyncedStreak = resolvedStreak;
+            ensureSoulCrownLoop(shouldIgnite);
         }
+        window.__haSyncStreakBadges = syncHeaderStreakBadges;
+        document.addEventListener?.('visibilitychange', () => {
+            if (!document.hidden) ensureSoulCrownLoop(false);
+        });
 
         function syncPageChrome() {
             const page = location.pathname.split('/').pop() || 'Dashboard.html';
@@ -347,15 +478,20 @@
                     nav.insertBefore(tab, nav.querySelector('a[href="Arc_AI.html"]'));
                 });
                 const profile = document.querySelector('body > header.md\\:hidden a[href="Profile.html"]');
-                if (profile && !profile.parentNode.querySelector('a[href="Leaderboard.html"]')) {
+                let leagueShortcut = profile?.parentNode.querySelector('a[href="Leaderboard.html"]');
+                if (profile && !leagueShortcut) {
                     const trophy = document.createElement('a');
                     trophy.href = 'Leaderboard.html';
-                    trophy.className = 'ha-hdr-profile';
+                    trophy.className = 'ha-hdr-profile flex items-center justify-center';
                     trophy.setAttribute('aria-label', 'Leaderboard');
-                    trophy.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm10 2h4v2a4 4 0 0 1-4 4M7 5H3v2a4 4 0 0 0 4 4m5 3v5m-4 2h8"/></svg>';
+                    trophy.innerHTML = LEADERBOARD_TROPHY_SVG;
                     profile.before(trophy);
+                    leagueShortcut = trophy;
+                } else if (leagueShortcut) {
+                    leagueShortcut.classList.add('ha-hdr-profile');
+                    leagueShortcut.classList.remove('ha-mobile-top-action');
+                    if (!leagueShortcut.querySelector('svg')) leagueShortcut.innerHTML = LEADERBOARD_TROPHY_SVG;
                 }
-                const leagueShortcut = profile?.parentNode.querySelector('a[href="Leaderboard.html"]');
                 if (leagueShortcut && page === 'Leaderboard.html') leagueShortcut.setAttribute('aria-current', 'page');
                 else leagueShortcut?.removeAttribute('aria-current');
             }

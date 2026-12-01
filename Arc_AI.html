@@ -49,10 +49,19 @@
         <span class="ha-brand-wordmark">HabitArc</span>
     </a>
     <div class="flex items-center gap-2">
-        <div class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/15 text-amber-600 flex items-center gap-1 font-semibold text-[11px] geist">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-amber-500 shrink-0" aria-hidden="true"><path d="M13.5 2.2c.3 3.2-1.8 5-3.4 6.5-1.5 1.4-2.6 2.7-2.6 4.7a4.5 4.5 0 0 0 9 0c0-1.9-.9-3.6-2-4.9-.2 1.2-.8 2.1-1.7 2.6.5-1.8.8-5.1.7-8.9z"/></svg>
+        <div class="ha-streak-sign flex items-center gap-1" data-streak-active="false" data-streak-tier="zero" title="Current daily streak">
+            <span class="ha-streak-emblem" data-soul-flame="1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                    <path class="ha-streak-flame-outer" d="M12 2L16.8 9.2L20 7.6L18.6 15.2C18.2 19 15.4 21.8 12 21.8C8.6 21.8 5.8 19 5.4 15.2L4 7.6L7.2 9.2L12 2Z" fill="var(--ha-soul-outer, #D4D4D8)" stroke="#121215" stroke-width="2" stroke-linejoin="round"/>
+                    <path class="ha-streak-flame-core" d="M12 8.2L14.8 13.2C15.1 15.8 13.8 18.2 12 18.2C10.2 18.2 8.9 15.8 9.2 13.2L12 8.2Z" fill="var(--ha-soul-inner, #F4F4F5)" stroke="#121215" stroke-width="1.3" stroke-linejoin="round"/>
+                    <circle class="ha-streak-spark" cx="12" cy="15.2" r="1.7" fill="var(--ha-soul-core, transparent)"/>
+                </svg>
+            </span>
             <span id="header-streak-count">0</span>
         </div>
+        <a class="ha-hdr-profile flex items-center justify-center" href="Leaderboard.html" aria-label="Leaderboard">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" fill="rgba(250,204,21,0.32)"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>
+        </a>
         <a class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.4 4.4-5 8-5s6.4 1.6 8 5"/></svg>
         </a>
@@ -82,9 +91,15 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 New
             </a>
-            <div class="px-3 py-1.5 rounded-full bg-amber-500/8 border border-amber-500/15 text-amber-600 flex items-center gap-1.5 font-semibold text-xs geist">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-amber-500 shrink-0" aria-hidden="true"><path d="M13.5 2.2c.3 3.2-1.8 5-3.4 6.5-1.5 1.4-2.6 2.7-2.6 4.7a4.5 4.5 0 0 0 9 0c0-1.9-.9-3.6-2-4.9-.2 1.2-.8 2.1-1.7 2.6.5-1.8.8-5.1.7-8.9z"/></svg>
-                <span id="header-streak-count-web">0 Day Streak</span>
+            <div class="ha-streak-sign flex items-center gap-1.5" data-streak-active="false" data-streak-tier="zero" title="Current daily streak">
+                <span class="ha-streak-emblem" data-soul-flame="1" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                        <path class="ha-streak-flame-outer" d="M12 2L16.8 9.2L20 7.6L18.6 15.2C18.2 19 15.4 21.8 12 21.8C8.6 21.8 5.8 19 5.4 15.2L4 7.6L7.2 9.2L12 2Z" fill="var(--ha-soul-outer, #D4D4D8)" stroke="#121215" stroke-width="2" stroke-linejoin="round"/>
+                        <path class="ha-streak-flame-core" d="M12 8.2L14.8 13.2C15.1 15.8 13.8 18.2 12 18.2C10.2 18.2 8.9 15.8 9.2 13.2L12 8.2Z" fill="var(--ha-soul-inner, #F4F4F5)" stroke="#121215" stroke-width="1.3" stroke-linejoin="round"/>
+                        <circle class="ha-streak-spark" cx="12" cy="15.2" r="1.7" fill="var(--ha-soul-core, transparent)"/>
+                    </svg>
+                </span>
+                <span id="header-streak-count-web">0</span>
             </div>
             <a class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.4 4.4-5 8-5s6.4 1.6 8 5"/></svg>

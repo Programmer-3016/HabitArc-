@@ -133,3 +133,21 @@ test('Retains four-tab mobile navigation and refreshes installed app styles',()=
   assert.match(read('tests/ui-layout.mjs'),/Android 320\/360\/390px/);
   assert.match(read('tests/ui-layout.mjs'),/\[320,360,390\]/);
 });
+
+test('Unified Top Bar keeps HabitArc brand logo, live Icon 3 Soul-Crown, Leaderboard, and Profile identical across all tabs',()=>{
+  const dashCss=read('dashboard-pixel.css');
+  const appUiJs=read('app-ui.js');
+  const appJs=read('app.js');
+  assert.doesNotMatch(dashCss,/\.ha-brand-badge\s*\{\s*display:\s*none/,'Dashboard mobile header must never hide HabitArc logo');
+  assert.doesNotMatch(dashCss,/ha-mobile-top-action/,'Dashboard must share unified .ha-hdr-profile Leaderboard control');
+  assert.match(appUiJs,/data-soul-flame="3"[\s\S]*?ha-soul-crown-canvas/);
+  assert.match(appJs,/const appendPersonSvg = target =>[\s\S]*?if \(photoUrl\)/,'appendPersonSvg must be defined before photoUrl branch');
+
+  for(const page of ['Dashboard.html','Habits.html','Notes.html','Insights.html','Leaderboard.html','Profile.html','Settings.html','Arc_AI.html','Add_Habit.html']){
+    const html=read(page);
+    const mobileHeader=html.match(/<header\b[^>]*md:hidden[\s\S]*?<\/header>/)?.[0]||'';
+    assert.ok(mobileHeader.includes('class="ha-brand-badge"'),`${page} missing HabitArc brand badge`);
+    assert.ok(mobileHeader.includes('href="Leaderboard.html"'),`${page} missing mobile Leaderboard shortcut`);
+    assert.ok(mobileHeader.includes('href="Profile.html"'),`${page} missing mobile Profile shortcut`);
+  }
+});

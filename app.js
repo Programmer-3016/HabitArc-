@@ -3350,37 +3350,47 @@ function _syncHeaderChrome() {
     document.querySelectorAll('body > header a.ha-hdr-profile[href="Profile.html"]').forEach(link => {
         link.setAttribute('aria-label', displayName ? `${displayName}'s profile` : 'Profile');
         link.innerHTML = '';
+        const appendPersonSvg = target => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '17');
+            svg.setAttribute('height', '17');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2.15');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.innerHTML = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.6-3.3 4.3-4.8 7.5-4.8s5.9 1.5 7.5 4.8"/>';
+            target.appendChild(svg);
+        };
         if (photoUrl) {
+            link.setAttribute('data-avatar-mode', 'photo');
             const img = document.createElement('img');
             img.className = 'ha-hdr-profile-img';
             img.src = photoUrl;
             img.alt = '';
             img.referrerPolicy = 'no-referrer';
-            const appendPersonSvg = target => {
-                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('width', '18');
-                svg.setAttribute('height', '18');
-                svg.setAttribute('viewBox', '0 0 24 24');
-                svg.setAttribute('fill', 'none');
-                svg.setAttribute('stroke', 'currentColor');
-                svg.setAttribute('stroke-width', '2');
-                svg.setAttribute('stroke-linecap', 'round');
-                svg.setAttribute('stroke-linejoin', 'round');
-                svg.setAttribute('aria-hidden', 'true');
-                svg.innerHTML = '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.4 4.4-5 8-5s6.4 1.6 8 5"/>';
-                target.appendChild(svg);
-            };
             img.addEventListener('error', () => {
-                link.textContent = initial || '';
-                if (!initial) appendPersonSvg(link);
+                link.innerHTML = '';
+                if (initial) {
+                    link.setAttribute('data-avatar-mode', 'initial');
+                    link.textContent = initial;
+                } else {
+                    link.setAttribute('data-avatar-mode', 'icon');
+                    appendPersonSvg(link);
+                }
             }, { once: true });
             link.appendChild(img);
         } else if (initial) {
+            link.setAttribute('data-avatar-mode', 'initial');
             link.textContent = initial;
         } else {
+            link.setAttribute('data-avatar-mode', 'icon');
             appendPersonSvg(link);
         }
     });
+    window.__haSyncStreakBadges?.();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

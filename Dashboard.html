@@ -77,12 +77,12 @@
             </span>
             <span id="header-streak-count">0</span>
         </div>
-        <a class="ha-mobile-top-action" href="Leaderboard.html" aria-label="Open leaderboard">
-            <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+        <a class="ha-hdr-profile flex items-center justify-center" href="Leaderboard.html" aria-label="Leaderboard">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" fill="rgba(250,204,21,0.32)"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>
         </a>
         <a class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
-            <span id="dashboard-profile-initial" class="ha-mobile-profile-initial" aria-hidden="true">S</span>
+            <span id="dashboard-profile-initial" class="ha-mobile-profile-initial hidden" aria-hidden="true">S</span>
         </a>
     </div>
     <!-- Passive copy of the accessible hero; it never adds a second focus or live region. -->
@@ -376,6 +376,7 @@
             webStreakEl.parentElement?.setAttribute?.('data-streak-tier', streakTier);
         }
         updateProfileShortcut();
+        if (typeof window.__haSyncStreakBadges === 'function') window.__haSyncStreakBadges();
 
         const prog = HabitArc.getAiProgression?.() || {
             aiName: HabitArc.normaliseAiName?.(HabitArc.getSettings?.()?.aiName) || HabitArc.getSettings?.()?.aiName || 'ARC',
