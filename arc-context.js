@@ -31,7 +31,7 @@ async function localNotes(owner) {
    const req=db.transaction('notes','readonly').objectStore('notes').getAll();
    req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
   });
-  return notes.filter(n=>n.owner===owner && typeof n.id==='string').sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,80);
+  return notes.filter(n=>n.owner===owner && typeof n.id==='string' && !String(n.title||'').startsWith('🔒HARC1:') && !String(n.body||'').startsWith('HARC_ENC_V1:')).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,80);
  }finally{db.close();}
 }
 

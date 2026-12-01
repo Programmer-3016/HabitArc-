@@ -16,7 +16,7 @@ async function getNotes(uid){
     const req=db.transaction('notes','readonly').objectStore('notes').getAll();
     req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
   });
-  return rows.filter(n=>n.owner===uid).map(n=>({
+  return rows.filter(n=>n.owner===uid && !String(n.title||'').startsWith('🔒HARC1:') && !String(n.body||'').startsWith('HARC_ENC_V1:')).map(n=>({
     title:n.title||'Untitled note',subtitle:String(n.body||'').slice(0,150),
     type:'Note',icon:'description',href:'Notes.html?note='+encodeURIComponent(n.id)
   }));
@@ -129,9 +129,7 @@ function initialize(){
   }
   dialog.close();
  });
- document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dialog.open?dialog.close():open();}
- });
+ // Global search shortcut disabled per product design; Notes & Folder workspaces provide scoped search.
  window.HabitArcCommandHub={open,mount:mountCommandHub};
 }
 export function mountCommandHub(){

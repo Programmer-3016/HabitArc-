@@ -1054,3 +1054,498 @@
     max-width: 49%;
   }
 }
+
+
+/* ─── Phone-Grade Folder Workspace, Encrypted Vault PIN Pad & Checklists ─── */
+.notes-vault-pill {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: #141418;
+  color: #fde047;
+  border: 2px solid #121215;
+  box-shadow: 2.5px 2.5px 0 var(--rpg-shadow-ink, #121215);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.notes-vault-pill:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 var(--rpg-shadow-ink, #121215);
+}
+
+.notes-folder-ws {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  animation: noteCardSpringIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.notes-fw-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.notes-fw-back {
+  height: 38px;
+  padding: 0 13px 0 9px;
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 2.5px 2.5px 0 var(--rpg-shadow-ink, #121215);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--head);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.notes-fw-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.notes-sq-btn.is-locked-active {
+  background: #141418;
+  color: #fde047;
+}
+
+.notes-fw-hero {
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #121215);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.notes-fw-hero-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.notes-fw-icon-tile {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  border: 2px solid #121215;
+  box-shadow: 2.5px 2.5px 0 #121215;
+  display: grid;
+  place-items: center;
+  color: #121215;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.notes-fw-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+.notes-fw-status-pill {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--paper-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.notes-fw-status-pill.is-encrypted {
+  background: #141418;
+  color: #fde047;
+  border-color: #121215;
+}
+.notes-fw-count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.notes-fw-hero h2 {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(20px, 4.5vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+.notes-fw-hero-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notes-fw-btn {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 2px solid #121215;
+  box-shadow: 2.5px 2.5px 0 #121215;
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.notes-fw-btn.is-checklist {
+  background: var(--lavender);
+  color: #121215;
+}
+.notes-fw-btn.is-primary {
+  background: #47e393;
+  color: #121215;
+}
+.notes-fw-search {
+  max-width: none;
+  width: 100%;
+}
+
+/* Interactive Checklists on Cards & inside Dialog */
+.note-card-checklist {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+}
+.note-chk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  width: 100%;
+}
+.note-chk-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.7px solid #121215;
+  background: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #121215;
+}
+.note-chk-row.is-done .note-chk-box {
+  background: #47e393;
+}
+.note-chk-row.is-done .note-chk-txt {
+  text-decoration: line-through;
+  opacity: 0.62;
+}
+.note-card-foot-bar {
+  margin-top: auto;
+  padding-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px dashed rgb(var(--ha-on-surface, 18 18 21) / 0.15);
+}
+.note-card-mini-btn {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.65);
+  color: #121215;
+  border: 1.4px solid #121215;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.notes-checklist-box {
+  margin: 10px 0 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--paper-soft);
+  border: 1.6px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notes-checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.notes-checklist-head small {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+}
+.notes-checklist-live {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.notes-checklist-live:empty {
+  display: none;
+}
+.notes-chk-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1.4px solid rgb(var(--ha-on-surface, 18 18 21) / 0.2);
+}
+.notes-chk-edit-del {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 0 4px;
+}
+.notes-checklist-adder {
+  display: flex;
+  gap: 7px;
+}
+.notes-checklist-adder input,
+.notes-checklist-adder input:focus,
+.notes-checklist-adder input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+.notes-checklist-adder button {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #ffdc38;
+  color: #121215;
+  border: 1.6px solid #121215;
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Folder Icons & Lock Switch in Collection Dialog */
+.notes-col-icons {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.col-icon-btn {
+  height: 38px;
+  border-radius: 10px;
+  border: 1.8px solid rgb(var(--ha-on-surface, 18 18 21) / 0.25);
+  background: var(--paper-soft);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.col-icon-btn.selected {
+  border-color: #121215;
+  background: var(--lavender);
+  box-shadow: 2px 2px 0 #121215;
+}
+.notes-lock-toggle-row {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--paper-soft);
+  border: 1.6px dashed var(--line);
+}
+.notes-vault-tools {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tactile 4-6 Digit PIN Pad + Biometric + Recovery Sheet */
+.notes-vault-dialog {
+  max-width: 400px;
+}
+.notes-vault-sub {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.notes-pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 34px;
+  margin: 6px 0 6px;
+}
+.notes-pin-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.notes-pin-dot.is-filled {
+  background: #47e393;
+  border-color: #121215;
+  transform: scale(1.14);
+}
+.notes-vault-err {
+  min-height: 18px;
+  margin: 2px 0 8px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #dc2626;
+}
+.notes-bio-btn {
+  width: 100%;
+  height: 42px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--lavender);
+  color: #121215;
+  border: 2px solid #121215;
+  box-shadow: 2.5px 2.5px 0 #121215;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 800;
+}
+.notes-pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.pin-key {
+  height: 50px;
+  border-radius: 13px;
+  background: var(--paper-soft);
+  color: var(--ink);
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 2.5px 2.5px 0 var(--rpg-shadow-ink, #121215);
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 800;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.pin-key.is-fn {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--paper);
+}
+.pin-key:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 var(--rpg-shadow-ink, #121215);
+}
+.notes-vault-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.notes-vault-link {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 4px 0;
+}
+
+.notes-rec-ticket {
+  padding: 14px;
+  border-radius: 15px;
+  background: #fef9c3;
+  color: #121215;
+  border: 2px solid #121215;
+  box-shadow: 3.5px 3.5px 0 #121215;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.notes-rec-code {
+  display: block;
+  padding: 10px;
+  border-radius: 10px;
+  background: #121215;
+  color: #47e393;
+  font-family: var(--mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+}
+.notes-rec-ticket p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #27272a;
+}
+.notes-rec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.notes-rec-form .notes-field input,
+.notes-rec-form .notes-field input:focus,
+.notes-rec-form .notes-field input:focus-visible {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+@media (max-width: 480px) {
+  .notes-col-icons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .notes-fw-hero {
+    padding: 13px;
+  }
+  .notes-fw-hero-btns {
+    width: 100%;
+  }
+  .notes-fw-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

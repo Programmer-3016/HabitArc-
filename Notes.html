@@ -92,61 +92,122 @@
 </header>
 
 <main class="notes-shell notes-v1">
-  <div class="notes-heading notes-v1-head">
-    <div>
-      <p class="notes-v1-kicker">SECOND BRAIN</p>
-      <h1>Save now.<br/>Find anytime.</h1>
+  <div id="notes-home-view">
+    <div class="notes-heading notes-v1-head">
+      <div>
+        <p class="notes-v1-kicker">SECOND BRAIN</p>
+        <h1>Save now.<br/>Find anytime.</h1>
+      </div>
+      <p class="sr-only"><span id="notes-count">0</span> saved · <span id="notes-storage-label">Private to this device</span></p>
+      <div class="notes-head-actions">
+        <button id="vault-lock-now-btn" class="notes-vault-pill" type="button" hidden title="Lock all protected folders now">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Lock Vault</span>
+        </button>
+        <button id="new-folder-btn" class="notes-sq-btn" type="button" aria-label="Create collection folder" title="New collection folder">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>
+        </button>
+        <button id="toggle-search-btn" class="notes-sq-btn" type="button" aria-label="Search and filter notes" aria-expanded="false" title="Search notes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button id="new-note" class="notes-primary notes-v1-new" type="button">+ New Note</button>
+      </div>
     </div>
-    <p class="sr-only"><span id="notes-count">0</span> saved · <span id="notes-storage-label">Private to this device</span></p>
-    <div class="notes-head-actions">
-      <button id="new-folder-btn" class="notes-sq-btn" type="button" aria-label="Create collection folder" title="New collection folder">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>
+
+    <!-- Tuckii Neo-Brutalist Quick-Capture Bar -->
+    <form id="notes-quick-form" class="notes-quick-capture" autocomplete="off">
+      <div class="notes-qc-input-wrap">
+        <span class="notes-qc-hash" aria-hidden="true">#</span>
+        <input id="notes-quick-input" type="text" maxlength="100" placeholder="Quick note or paste link…" aria-label="Quick note or link"/>
+      </div>
+      <button id="notes-quick-add-btn" type="submit" class="notes-qc-plus" aria-label="Save quick note">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button id="toggle-search-btn" class="notes-sq-btn" type="button" aria-label="Search and filter notes" aria-expanded="false" title="Search notes">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <button id="new-note" class="notes-primary notes-v1-new" type="button">+ New Note</button>
+    </form>
+
+    <div id="notes-toolbar" class="notes-toolbar is-collapsed-mobile">
+      <label class="notes-search"><input id="notes-search" type="search" placeholder="Search unlocked notes, memos, photos…" autocomplete="off" aria-label="Search notes"></label>
+      <div class="notes-filters" role="group" aria-label="Filter notes">
+        <button type="button" data-filter="all" class="selected">All</button>
+        <button type="button" data-filter="text">Text</button>
+        <button type="button" data-filter="image">Images</button>
+        <button type="button" data-filter="audio">Audio</button>
+      </div>
     </div>
+
+    <!-- 240Hz matrix3d 3D Spring Folders (My Collections) -->
+    <section class="notes-collections-sec" aria-labelledby="notes-collections-title">
+      <div class="notes-subhead">
+        <h2 id="notes-collections-title">My Collections</h2>
+        <span id="notes-collections-hint" class="notes-subhint">1ST TAP PEEK · 2ND TAP OPEN</span>
+      </div>
+      <div id="notes-folders-grid" class="notes-folders-grid"></div>
+    </section>
+
+    <div class="notes-subhead notes-recent-head">
+      <div class="notes-recent-title-wrap">
+        <h2 id="notes-list-heading">Pinned &amp; Recent</h2>
+        <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
+      </div>
+      <span id="notes-saved-badge" class="notes-subhint">0 SAVED</span>
+    </div>
+    <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
   </div>
 
-  <!-- Tuckii Neo-Brutalist Quick-Capture Bar -->
-  <form id="notes-quick-form" class="notes-quick-capture" autocomplete="off">
-    <div class="notes-qc-input-wrap">
-      <span class="notes-qc-hash" aria-hidden="true">#</span>
-      <input id="notes-quick-input" type="text" maxlength="100" placeholder="Quick note or paste link…" aria-label="Quick note or link"/>
-    </div>
-    <button id="notes-quick-add-btn" type="submit" class="notes-qc-plus" aria-label="Save quick note">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-  </form>
+  <!-- Full Phone-Style Folder Workspace View -->
+  <section id="notes-folder-workspace" class="notes-folder-ws" hidden aria-label="Folder workspace">
+    <header class="notes-fw-topbar">
+      <button id="fw-back-btn" type="button" class="notes-fw-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Folders</span>
+      </button>
+      <div class="notes-fw-actions">
+        <button id="fw-lock-session-btn" type="button" class="notes-vault-pill" hidden title="Seal vault immediately">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Seal Now</span>
+        </button>
+        <button id="fw-toggle-lock-btn" type="button" class="notes-sq-btn" aria-label="Toggle folder lock" title="Lock or unlock this folder">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button id="fw-edit-folder-btn" type="button" class="notes-sq-btn" aria-label="Customize folder" title="Customize folder &amp; vault">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
 
-  <div id="notes-toolbar" class="notes-toolbar is-collapsed-mobile">
-    <label class="notes-search"><input id="notes-search" type="search" placeholder="Search notes, voice memos, photos…" autocomplete="off" aria-label="Search notes"></label>
-    <div class="notes-filters" role="group" aria-label="Filter notes">
-      <button type="button" data-filter="all" class="selected">All</button>
-      <button type="button" data-filter="text">Text</button>
-      <button type="button" data-filter="image">Images</button>
-      <button type="button" data-filter="audio">Audio</button>
+    <div id="fw-hero-banner" class="notes-fw-hero">
+      <div class="notes-fw-hero-id">
+        <span id="fw-hero-icon" class="notes-fw-icon-tile" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <div class="notes-fw-meta-row">
+            <span id="fw-hero-badge" class="notes-fw-status-pill">COLLECTION</span>
+            <span id="fw-hero-count" class="notes-fw-count">0 notes</span>
+          </div>
+          <h2 id="fw-hero-title">Folder</h2>
+        </div>
+      </div>
+      <div class="notes-fw-hero-btns">
+        <button id="fw-new-checklist-btn" type="button" class="notes-fw-btn is-checklist">+ Checklist</button>
+        <button id="fw-new-note-btn" type="button" class="notes-fw-btn is-primary">+ Note</button>
+      </div>
     </div>
-  </div>
 
-  <!-- 240Hz matrix3d 3D Spring Folders (My Collections) -->
-  <section class="notes-collections-sec" aria-labelledby="notes-collections-title">
-    <div class="notes-subhead">
-      <h2 id="notes-collections-title">My Collections</h2>
-      <span id="notes-collections-hint" class="notes-subhint">TAP TO FAN · DRAG TO MOVE</span>
-    </div>
-    <div id="notes-folders-grid" class="notes-folders-grid"></div>
+    <form id="fw-quick-form" class="notes-quick-capture" autocomplete="off">
+      <div class="notes-qc-input-wrap">
+        <span class="notes-qc-hash" aria-hidden="true">#</span>
+        <input id="fw-quick-input" type="text" maxlength="100" placeholder="Quick note inside this folder…" aria-label="Quick note inside folder"/>
+      </div>
+      <button type="submit" class="notes-qc-plus" aria-label="Add note to folder">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+
+    <label class="notes-search notes-fw-search">
+      <input id="fw-search-input" type="search" placeholder="Search inside this folder…" autocomplete="off" aria-label="Search inside folder"/>
+    </label>
+
+    <div id="fw-notes-grid" class="notes-grid notes-fw-grid" aria-live="polite"></div>
   </section>
-
-  <div class="notes-subhead notes-recent-head">
-    <div class="notes-recent-title-wrap">
-      <h2 id="notes-list-heading">Pinned &amp; Recent</h2>
-      <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
-    </div>
-    <span id="notes-saved-badge" class="notes-subhint">0 SAVED</span>
-  </div>
-  <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
 
   <dialog id="note-dialog" class="notes-dialog">
     <form id="note-form" method="dialog">
@@ -159,7 +220,18 @@
         <label class="notes-field">Collection<select id="note-collection"></select></label>
         <label class="notes-field">Note date<input id="note-date" type="date"></label>
       </div>
-      <label class="notes-field">Your thoughts<textarea id="note-body" rows="6" maxlength="10000" placeholder="What's on your mind?"></textarea></label>
+      <div class="notes-checklist-box">
+        <div class="notes-checklist-head">
+          <span>Checklist items</span>
+          <small id="note-checklist-summary">Tap + to add interactive to-dos</small>
+        </div>
+        <div id="note-checklist-live" class="notes-checklist-live"></div>
+        <div class="notes-checklist-adder">
+          <input id="note-checklist-input" type="text" maxlength="120" placeholder="Add a checklist item…"/>
+          <button id="note-checklist-add-btn" type="button">+ Item</button>
+        </div>
+      </div>
+      <label class="notes-field">Your thoughts<textarea id="note-body" rows="5" maxlength="6800" placeholder="Write notes, links, or - [ ] checklist lines…"></textarea></label>
       <label class="notes-pin-check"><input id="note-pinned" type="checkbox"> <span>Pin note to top</span></label>
       <div class="notes-attachments">
         <label class="notes-attach"><span class="material-symbols-outlined">add_photo_alternate</span> Add photo<input id="note-image" type="file" accept="image/*" hidden></label>
@@ -176,10 +248,22 @@
   <dialog id="collection-dialog" class="notes-dialog notes-collection-dialog">
     <form id="collection-form" method="dialog">
       <div class="notes-dialog-head">
-        <h2>New Collection</h2>
+        <h2 id="collection-dialog-title">New Collection</h2>
         <button type="button" id="close-collection" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
       </div>
-      <label class="notes-field">Collection name<input id="collection-name-input" maxlength="28" placeholder="e.g. Weekend Recipes" required></label>
+      <label class="notes-field">Folder name<input id="collection-name-input" maxlength="28" placeholder="e.g. Private Journal" required></label>
+      <div class="notes-field">Folder icon
+        <div id="collection-icons" class="notes-col-icons">
+          <button type="button" class="col-icon-btn selected" data-icon="folder" aria-label="Folder">📁</button>
+          <button type="button" class="col-icon-btn" data-icon="lock" aria-label="Vault">🛡️</button>
+          <button type="button" class="col-icon-btn" data-icon="idea" aria-label="Idea">💡</button>
+          <button type="button" class="col-icon-btn" data-icon="book" aria-label="Book">📖</button>
+          <button type="button" class="col-icon-btn" data-icon="bolt" aria-label="Bolt">⚡</button>
+          <button type="button" class="col-icon-btn" data-icon="heart" aria-label="Heart">💜</button>
+          <button type="button" class="col-icon-btn" data-icon="target" aria-label="Goal">🎯</button>
+          <button type="button" class="col-icon-btn" data-icon="work" aria-label="Work">💼</button>
+        </div>
+      </div>
       <div class="notes-field">Folder tab color
         <div id="collection-swatches" class="notes-col-swatches">
           <button type="button" class="col-swatch selected" data-tone="mint" data-hex="#47e393" style="background:#47e393;" aria-label="Mint"></button>
@@ -190,11 +274,97 @@
           <button type="button" class="col-swatch" data-tone="lavender" data-hex="#38bdf8" style="background:#38bdf8;" aria-label="Sky"></button>
         </div>
       </div>
+      <label class="notes-pin-check notes-lock-toggle-row">
+        <input id="collection-lock-check" type="checkbox">
+        <span><strong>Lock with Master PIN</strong> · AES-256 encrypted notes</span>
+      </label>
+      <div id="collection-vault-tools" class="notes-vault-tools" hidden>
+        <button type="button" id="col-change-pin-btn" class="notes-attach">Change Master PIN</button>
+        <button type="button" id="col-enroll-bio-btn" class="notes-attach" hidden>Enable Fingerprint / Face</button>
+      </div>
       <div class="notes-dialog-actions">
-        <span></span>
-        <button type="submit" class="notes-primary">Create Folder</button>
+        <button type="button" id="delete-collection-btn" class="notes-danger" hidden>Delete Folder</button>
+        <button type="submit" id="save-collection-btn" class="notes-primary">Create Folder</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Tactile 4-6 Digit Master PIN + Biometric + Recovery Key Vault Sheet -->
+  <dialog id="vault-pin-dialog" class="notes-dialog notes-vault-dialog">
+    <div class="notes-vault-sheet">
+      <div class="notes-dialog-head">
+        <div>
+          <p id="vault-eyebrow" class="notes-v1-kicker">ENCRYPTED FOLDER VAULT</p>
+          <h2 id="vault-title">Unlock Folder</h2>
+        </div>
+        <button type="button" id="close-vault-dialog" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p id="vault-subtitle" class="notes-vault-sub">Enter your 4–6 digit Master PIN to decrypt this folder.</p>
+
+      <!-- Keypad View (Unlock / Setup / Change PIN) -->
+      <div id="vault-pad-section">
+        <div id="vault-pin-dots" class="notes-pin-dots" aria-live="polite"></div>
+        <p id="vault-error-msg" class="notes-vault-err" role="alert"></p>
+
+        <button type="button" id="vault-bio-unlock-btn" class="notes-bio-btn" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <span>Unlock with Fingerprint / Face</span>
+        </button>
+
+        <div class="notes-pin-keypad" role="group" aria-label="PIN keypad">
+          <button type="button" class="pin-key" data-digit="1">1</button>
+          <button type="button" class="pin-key" data-digit="2">2</button>
+          <button type="button" class="pin-key" data-digit="3">3</button>
+          <button type="button" class="pin-key" data-digit="4">4</button>
+          <button type="button" class="pin-key" data-digit="5">5</button>
+          <button type="button" class="pin-key" data-digit="6">6</button>
+          <button type="button" class="pin-key" data-digit="7">7</button>
+          <button type="button" class="pin-key" data-digit="8">8</button>
+          <button type="button" class="pin-key" data-digit="9">9</button>
+          <button type="button" class="pin-key is-fn" id="pin-clear-btn">CLR</button>
+          <button type="button" class="pin-key" data-digit="0">0</button>
+          <button type="button" class="pin-key is-fn" id="pin-back-btn" aria-label="Backspace">⌫</button>
+        </div>
+
+        <div class="notes-vault-foot">
+          <button type="button" id="vault-forgot-btn" class="notes-vault-link">Forgot PIN? Use Recovery Key</button>
+          <button type="button" id="vault-submit-pin-btn" class="notes-primary">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Recovery Key Reveal Section (Shown once after Master PIN creation) -->
+      <div id="vault-recovery-reveal" class="notes-rec-reveal" hidden>
+        <div class="notes-rec-ticket">
+          <span class="notes-v1-kicker">SAVE THIS ONE-TIME RECOVERY KEY</span>
+          <code id="vault-recovery-code" class="notes-rec-code">HARC-XXXX-XXXX-XXXX</code>
+          <p>Because your folders use real AES-256 encryption, only this Recovery Key can reset your Master PIN if you forget it.</p>
+          <div class="notes-rec-actions">
+            <button type="button" id="vault-copy-rec-btn" class="notes-attach">Copy Key</button>
+            <button type="button" id="vault-dl-rec-btn" class="notes-attach">Save .txt</button>
+            <button type="button" id="vault-setup-bio-btn" class="notes-attach" hidden>Enable Fingerprint / Face</button>
+          </div>
+        </div>
+        <div class="notes-dialog-actions">
+          <span id="vault-rec-copied" class="notes-subhint"></span>
+          <button type="button" id="vault-finish-setup-btn" class="notes-primary">I Saved My Key · Lock Folder</button>
+        </div>
+      </div>
+
+      <!-- Recovery Key Reset Section -->
+      <form id="vault-recover-form" class="notes-rec-form" hidden autocomplete="off">
+        <label class="notes-field">Recovery Key
+          <input id="vault-rec-input" type="text" placeholder="HARC-XXXX-XXXX-XXXX" required/>
+        </label>
+        <label class="notes-field">New 4–6 Digit Master PIN
+          <input id="vault-rec-newpin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Enter 4 to 6 digits" required/>
+        </label>
+        <p id="vault-rec-err" class="notes-vault-err" role="alert"></p>
+        <div class="notes-dialog-actions">
+          <button type="button" id="vault-rec-cancel-btn" class="notes-attach">← Back to PIN</button>
+          <button type="submit" class="notes-primary">Reset PIN &amp; Unlock</button>
+        </div>
+      </form>
+    </div>
   </dialog>
 </main>
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
@@ -216,6 +386,7 @@
   </a>
 </nav>
 
+<script type="module" src="notes-vault.js"></script>
 <script src="app.js"></script>
 <script src="notes-studio.js"></script>
 </body></html>

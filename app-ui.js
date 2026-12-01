@@ -297,7 +297,10 @@
 
         function ensureNotesModule() {
             if (!notesModulePromise) {
-                notesModulePromise = import('./notes-studio.js').catch(error => {
+                notesModulePromise = Promise.all([
+                    import('./notes-vault.js'),
+                    import('./notes-studio.js')
+                ]).catch(error => {
                     notesModulePromise = null;
                     throw error;
                 });

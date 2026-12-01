@@ -4,6 +4,10 @@
   const TAU = Math.PI * 2;
   const STEP = 1 / 240;
   const MAX_FOLDER_ITEMS = 6;
+  const AUTO_LOCK_IDLE_MS = 2 * 60 * 1000; // 2 minutes inactivity auto-seal
+  const ENC_TITLE_PREFIX = '🔒HARC1:';
+  const ENC_BODY_PREFIX = 'HARC_ENC_V1:';
+
   const FLAP_REST = [
     { x: -0.18, rise: 0.04, r: -3.2 },
     { x: 0.02, rise: 0.08, r: 0.8 },
@@ -12,9 +16,21 @@
     { x: 0.11, rise: 0.09, r: 2.2 },
     { x: 0.0, rise: 0.11, r: -0.5 }
   ];
-  const SPREAD_TURN = [-5.5, -1.8, 2.2, 5.8, -3.5, 4.2];
-  const SPREAD_DROP = [0.04, -0.02, -0.01, 0.045, 0.02, 0.03];
   const FLAP_ANGLES = { open: -64, receive: -32, peek: -16, rest: 0 };
+
+  const ICON_SVGS = {
+    folder: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    bolt: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    book: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
+    heart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    lock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    idea: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.75c.64.54 1 1.33 1 2.17V18h6v-1.08c0-.84.36-1.63 1-2.17A7 7 0 0 0 12 2z"/></svg>',
+    target: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    work: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+  };
+
+  const PADLOCK_CLOSED_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  const PADLOCK_OPEN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
 
   const BASE_COLLECTIONS = [
     {
@@ -23,8 +39,8 @@
       short: 'Unsorted',
       tone: 'white',
       hex: '#94a3b8',
-      iconSvg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
-      starter: { title: 'Quick Inbox Idea', body: 'Drop links, book quotes, or fleeting thoughts here.' }
+      icon: 'folder',
+      isBase: true
     },
     {
       id: 'watch',
@@ -32,8 +48,8 @@
       short: 'Watch',
       tone: 'mint',
       hex: '#47e393',
-      iconSvg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-      starter: { title: 'Morning Sunlight Protocol', body: '10 mins outdoor light within 30m of waking.' }
+      icon: 'bolt',
+      isBase: true
     },
     {
       id: 'learning',
@@ -41,8 +57,8 @@
       short: 'Learning',
       tone: 'peach',
       hex: '#fcd34d',
-      iconSvg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
-      starter: { title: 'Deep Work Rituals', body: 'Phone in another room + 45m single-task sprint.' }
+      icon: 'book',
+      isBase: true
     },
     {
       id: 'sparks',
@@ -50,14 +66,67 @@
       short: 'Sparks',
       tone: 'lavender',
       hex: '#a78bfa',
-      isNew: true,
-      iconSvg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
-      starter: { title: '2-Minute Rescue Rule', body: 'Never miss twice: 1 page counts on hectic days.' }
+      icon: 'heart',
+      isBase: true
     }
   ];
 
   const TONE_TO_COL = { white: 'unsorted', mint: 'watch', peach: 'learning', lavender: 'sparks' };
+  const CHECKLIST_RE = /^(\s*[-*]\s*\[)([ xX])(\]\s*)(.*)$/;
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  function isEncRaw(note) {
+    if (!note || typeof note !== 'object') return false;
+    return String(note.title || '').startsWith(ENC_TITLE_PREFIX) ||
+      String(note.body || '').startsWith(ENC_BODY_PREFIX);
+  }
+
+  function lockedColFromTitle(note) {
+    const t = String(note?.title || '');
+    return t.startsWith(ENC_TITLE_PREFIX) ? (t.slice(ENC_TITLE_PREFIX.length) || '') : '';
+  }
+
+  function parseChecklists(body) {
+    const lines = String(body || '').split('\n');
+    const items = [];
+    const plainLines = [];
+    lines.forEach((line, lineIndex) => {
+      const m = line.match(CHECKLIST_RE);
+      if (m) {
+        items.push({ lineIndex, checked: m[2].toLowerCase() === 'x', text: m[4] || '' });
+      } else if (line.trim()) {
+        plainLines.push(line);
+      }
+    });
+    return {
+      total: items.length,
+      done: items.filter((i) => i.checked).length,
+      items,
+      plainPreview: plainLines.join(' ').trim()
+    };
+  }
+
+  function toggleChecklistAt(body, lineIndex) {
+    const lines = String(body || '').split('\n');
+    if (lineIndex < 0 || lineIndex >= lines.length) return String(body || '');
+    const m = lines[lineIndex].match(CHECKLIST_RE);
+    if (!m) return String(body || '');
+    lines[lineIndex] = `${m[1]}${m[2].toLowerCase() === 'x' ? ' ' : 'x'}${m[3]}${m[4]}`;
+    return lines.join('\n');
+  }
+
+  function removeChecklistAt(body, lineIndex) {
+    const lines = String(body || '').split('\n');
+    if (lineIndex < 0 || lineIndex >= lines.length) return String(body || '');
+    lines.splice(lineIndex, 1);
+    return lines.join('\n');
+  }
+
+  function appendChecklistLine(body, text) {
+    const cur = String(body || '').replace(/\s+$/, '');
+    const row = `- [ ] ${String(text || '').trim()}`;
+    return cur ? `${cur}\n${row}` : row;
+  }
 
   function hexToRgb(hex) {
     const clean = String(hex || '#47e393').replace('#', '');
@@ -146,12 +215,16 @@
     }
     return Math.abs(target - item.value) > 0.01 || Math.abs(item.velocity) > 0.01;
   }
-  function snap(item, val) {
-    item.value = val;
-    item.velocity = 0;
-  }
 
   let active = null;
+  let vaultModPromise = null;
+  function getVaultModule() {
+    if (window.HabitArcNotesVault) return Promise.resolve(window.HabitArcNotesVault);
+    if (!vaultModPromise) {
+      vaultModPromise = import('./notes-vault.js').then((m) => m.default || m);
+    }
+    return vaultModPromise;
+  }
 
   function mount() {
     const $ = (s) => document.querySelector(s);
@@ -169,64 +242,199 @@
     let dbPromise;
     let filter = 'all';
     let folderFilter = null;
+    let activeWorkspaceColId = null;
     let editing = null;
+    let editingColId = null;
     let photo = null;
     let audioBlob = null;
     let recorder = null;
     let stream = null;
     let urls = [];
     let sync = null;
-    let cachedNotes = [];
-    let quickTargetIdx = 2; // defaults to Learning & Research
+    let rawNotes = [];
+    let viewNotes = [];
+    let quickTargetIdx = 2;
     let pendingDropCollectionId = null;
+
+    // Pure in-memory session Vault state (wiped on auto-lock / tab hide / unmount)
+    let sessionDek = null;
+    let transientSetupPin = '';
+    let vaultIdleTimer = 0;
+    const decryptedCache = new Map();
 
     const owner = () => window.HabitArc?.getAuthUser?.()?.uid || localStorage.getItem('habitarc_active_uid') || 'local';
     const escape = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function customCollectionsKey() { return 'habitarc_note_collections:' + owner(); }
-    function noteFolderMapKey() { return 'habitarc_note_colmap:' + owner(); }
+    /* ─── Cloud + Local Folder & Vault Metadata Store ─────────────────────── */
+    const lsGet = (k, fb) => {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : fb;
+      } catch { return fb; }
+    };
+    const lsSet = (k, v) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    };
 
-    function readCustomCollections() {
+    function customCollectionsKey() { return 'habitarc_note_collections:' + owner(); }
+    function baseOverridesKey() { return 'habitarc_note_base_overrides:' + owner(); }
+    function noteFolderMapKey() { return 'habitarc_note_colmap:' + owner(); }
+    function vaultMetaKey() { return 'habitarc_note_vault:' + owner(); }
+
+    function pushCloudFolderSettings(patch) {
       try {
-        const parsed = JSON.parse(localStorage.getItem(customCollectionsKey()) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
-    }
-    function writeCustomCollections(list) {
-      try { localStorage.setItem(customCollectionsKey(), JSON.stringify(list)); } catch {}
-    }
-    function readNoteFolderMap() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(noteFolderMapKey()) || '{}');
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch { return {}; }
-    }
-    function setNoteFolderMapping(noteId, colId) {
-      try {
-        const map = readNoteFolderMap();
-        if (colId) map[noteId] = colId;
-        else delete map[noteId];
-        localStorage.setItem(noteFolderMapKey(), JSON.stringify(map));
+        window.HabitArc?.updateSettings?.(patch);
       } catch {}
     }
 
+    function readCustomCollections() {
+      const localList = lsGet(customCollectionsKey(), []);
+      const cloudList = window.HabitArc?.getSettings?.()?.noteCollections;
+      if (!Array.isArray(cloudList)) return Array.isArray(localList) ? localList : [];
+      if (!Array.isArray(localList) || !localList.length) return cloudList;
+      const merged = new Map();
+      [...localList, ...cloudList].forEach((c) => {
+        if (!c?.id) return;
+        const prev = merged.get(c.id);
+        if (!prev || String(c.updatedAt || '') >= String(prev.updatedAt || '')) {
+          merged.set(c.id, c);
+        }
+      });
+      return [...merged.values()].filter((c) => !c.deleted);
+    }
+
+    function writeCustomCollections(list) {
+      lsSet(customCollectionsKey(), list);
+      pushCloudFolderSettings({ noteCollections: list });
+    }
+
+    function readBaseOverrides() {
+      const localObj = lsGet(baseOverridesKey(), {});
+      const cloudObj = window.HabitArc?.getSettings?.()?.noteFolderOverrides;
+      return {
+        ...(localObj && typeof localObj === 'object' ? localObj : {}),
+        ...(cloudObj && typeof cloudObj === 'object' ? cloudObj : {})
+      };
+    }
+
+    function writeBaseOverrides(obj) {
+      lsSet(baseOverridesKey(), obj);
+      pushCloudFolderSettings({ noteFolderOverrides: obj });
+    }
+
+    function readNoteFolderMap() {
+      const localObj = lsGet(noteFolderMapKey(), {});
+      const cloudObj = window.HabitArc?.getSettings?.()?.noteFolderMap;
+      return {
+        ...(localObj && typeof localObj === 'object' ? localObj : {}),
+        ...(cloudObj && typeof cloudObj === 'object' ? cloudObj : {})
+      };
+    }
+
+    function setNoteFolderMapping(noteId, colId) {
+      const map = readNoteFolderMap();
+      if (colId) map[noteId] = colId;
+      else delete map[noteId];
+      lsSet(noteFolderMapKey(), map);
+      pushCloudFolderSettings({ noteFolderMap: map });
+    }
+
+    function readVaultMeta() {
+      const localMeta = lsGet(vaultMetaKey(), null);
+      const cloudMeta = window.HabitArc?.getSettings?.()?.noteVault || null;
+      if (localMeta && cloudMeta) {
+        return String(cloudMeta.updatedAt || '') >= String(localMeta.updatedAt || '') ? cloudMeta : localMeta;
+      }
+      return cloudMeta || localMeta || null;
+    }
+
+    function writeVaultMeta(meta) {
+      lsSet(vaultMetaKey(), meta);
+      pushCloudFolderSettings({ noteVault: meta });
+    }
+
     function getAllCollections() {
-      const customs = readCustomCollections().map((c) => ({
-        id: c.id,
-        title: c.title,
-        short: String(c.title || 'Folder').split(/\s+/)[0].slice(0, 12),
-        tone: ['lavender', 'mint', 'peach', 'white'].includes(c.tone) ? c.tone : 'mint',
-        hex: c.hex || '#47e393',
-        iconSvg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
-        starter: { title: `${c.title} Note`, body: 'Tap to capture your first note inside this collection.' }
-      }));
-      return [...BASE_COLLECTIONS, ...customs];
+      const overrides = readBaseOverrides();
+      const bases = BASE_COLLECTIONS.map((b) => {
+        const ov = overrides[b.id] || {};
+        const title = ov.title || b.title;
+        const iconName = ICON_SVGS[ov.icon] ? ov.icon : b.icon;
+        return {
+          ...b,
+          title,
+          short: String(title).split(/\s+/)[0].slice(0, 12),
+          tone: ['lavender', 'mint', 'peach', 'white'].includes(ov.tone) ? ov.tone : b.tone,
+          hex: ov.hex || b.hex,
+          icon: iconName,
+          iconSvg: ICON_SVGS[iconName] || ICON_SVGS.folder,
+          locked: Boolean(ov.locked)
+        };
+      });
+      const customs = readCustomCollections().map((c) => {
+        const iconName = ICON_SVGS[c.icon] ? c.icon : (c.locked ? 'lock' : 'folder');
+        return {
+          id: c.id,
+          title: c.title || 'Folder',
+          short: String(c.title || 'Folder').split(/\s+/)[0].slice(0, 12),
+          tone: ['lavender', 'mint', 'peach', 'white'].includes(c.tone) ? c.tone : 'mint',
+          hex: c.hex || '#47e393',
+          icon: iconName,
+          iconSvg: ICON_SVGS[iconName] || ICON_SVGS.folder,
+          locked: Boolean(c.locked),
+          isBase: false
+        };
+      });
+      return [...bases, ...customs];
     }
 
     function resolveCollectionForNote(note, cols, colMap) {
+      const fromLockedTitle = lockedColFromTitle(note);
+      if (fromLockedTitle && cols.some((c) => c.id === fromLockedTitle)) return fromLockedTitle;
       const mapped = colMap[note.id] || note.collectionId;
       if (mapped && cols.some((c) => c.id === mapped)) return mapped;
       return TONE_TO_COL[note.color] || 'unsorted';
+    }
+
+    function resetVaultIdleTimer() {
+      clearTimeout(vaultIdleTimer);
+      if (!sessionDek) return;
+      vaultIdleTimer = setTimeout(() => {
+        sealVaultSession('Vault auto-locked after inactivity');
+      }, AUTO_LOCK_IDLE_MS);
+    }
+
+    function syncVaultButtons() {
+      const anyLocked = getAllCollections().some((c) => c.locked);
+      const openPill = $('#vault-lock-now-btn');
+      const fwSealPill = $('#fw-lock-session-btn');
+      const showSeal = Boolean(sessionDek && anyLocked);
+      if (openPill) openPill.hidden = !showSeal;
+      if (fwSealPill) fwSealPill.hidden = !showSeal;
+    }
+
+    function sealVaultSession(reasonText = '') {
+      const wasUnlocked = Boolean(sessionDek);
+      sessionDek = null;
+      transientSetupPin = '';
+      clearTimeout(vaultIdleTimer);
+      decryptedCache.clear();
+      const cols = getAllCollections();
+      if (activeWorkspaceColId) {
+        const activeCol = cols.find((c) => c.id === activeWorkspaceColId);
+        if (activeCol?.locked) {
+          closeFolderWorkspace(false);
+        }
+      }
+      if (folderFilter) {
+        const fCol = cols.find((c) => c.id === folderFilter);
+        if (fCol?.locked) folderFilter = null;
+      }
+      syncVaultButtons();
+      if (wasUnlocked) {
+        const hint = $('#notes-collections-hint');
+        if (hint && reasonText) hint.textContent = reasonText.toUpperCase();
+        void render();
+      }
     }
 
     function recordMutation(noteId, type) {
@@ -266,11 +474,535 @@
       });
     }
 
+    async function savePlainOrEncryptedNote(plainNote, targetCol) {
+      const cleanPlain = {
+        id: plainNote.id,
+        owner: plainNote.owner || owner(),
+        title: String(plainNote.title || 'Untitled').slice(0, 100),
+        body: String(plainNote.body || ''),
+        date: plainNote.date || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+        photo: plainNote.photo || null,
+        audio: plainNote.audio || null,
+        cloudHasPhoto: Boolean(plainNote.cloudHasPhoto),
+        cloudHasAudio: Boolean(plainNote.cloudHasAudio),
+        pinned: Boolean(plainNote.pinned),
+        color: targetCol.tone || 'mint',
+        createdAt: plainNote.createdAt || new Date().toISOString(),
+        updatedAt: plainNote.updatedAt || new Date().toISOString()
+      };
+      setNoteFolderMapping(cleanPlain.id, targetCol.id);
+
+      if (targetCol.locked) {
+        const vault = await getVaultModule();
+        if (!sessionDek) throw new Error('Unlock folder first.');
+        const encrypted = await vault.encryptNoteRecord(cleanPlain, targetCol.id, sessionDek);
+        decryptedCache.set(`${encrypted.id}:${encrypted.updatedAt}`, { ...cleanPlain, collectionId: targetCol.id, _wasEncrypted: true });
+        await query('save', encrypted);
+        recordMutation(encrypted.id, 'upsert');
+        return encrypted;
+      }
+
+      decryptedCache.delete(`${cleanPlain.id}:${cleanPlain.updatedAt}`);
+      await query('save', cleanPlain);
+      recordMutation(cleanPlain.id, 'upsert');
+      return cleanPlain;
+    }
+
     function stopMedia() {
       if (recorder?.state === 'recording') recorder.stop();
       stream?.getTracks().forEach((t) => t.stop());
       stream = null;
     }
+
+    /* ══════════ TACTILE 4–6 DIGIT MASTER PIN + BIOMETRIC VAULT DIALOG ══════════ */
+    const vaultDialog = $('#vault-pin-dialog');
+    let vaultState = {
+      mode: 'unlock', // 'unlock' | 'setup-step1' | 'setup-step2' | 'verify' | 'change-cur' | 'change-new'
+      digits: '',
+      firstPin: '',
+      currentVerifiedPin: '',
+      onSuccess: null
+    };
+
+    function renderVaultDots() {
+      const dotsHost = $('#vault-pin-dots');
+      if (!dotsHost) return;
+      const meta = readVaultMeta();
+      const targetLen = (vaultState.mode === 'unlock' || vaultState.mode === 'verify' || vaultState.mode === 'change-cur')
+        ? (meta?.pinLen || 4)
+        : Math.max(4, vaultState.digits.length);
+      const total = clamp(targetLen, 4, 6);
+      let html = '';
+      for (let i = 0; i < total; i++) {
+        html += `<span class="notes-pin-dot${i < vaultState.digits.length ? ' is-filled' : ''}"></span>`;
+      }
+      dotsHost.innerHTML = html;
+    }
+
+    async function refreshBiometricUnlockButton() {
+      const bioBtn = $('#vault-bio-unlock-btn');
+      if (!bioBtn) return;
+      if (vaultState.mode !== 'unlock' && vaultState.mode !== 'verify') {
+        bioBtn.hidden = true;
+        return;
+      }
+      try {
+        const vault = await getVaultModule();
+        const enrolled = await vault.hasBiometricEnrolled(owner());
+        bioBtn.hidden = !enrolled;
+      } catch {
+        bioBtn.hidden = true;
+      }
+    }
+
+    function openVaultPrompt({ mode = 'unlock', title = 'Unlock Folder', subtitle = '', onSuccess = null } = {}) {
+      if (!vaultDialog) return;
+      vaultState = { mode, digits: '', firstPin: '', currentVerifiedPin: '', onSuccess };
+      $('#vault-pad-section').hidden = false;
+      $('#vault-recovery-reveal').hidden = true;
+      $('#vault-recover-form').hidden = true;
+      $('#vault-error-msg').textContent = '';
+      $('#vault-title').textContent = title;
+      $('#vault-subtitle').textContent = subtitle || (
+        mode === 'setup-step1'
+          ? 'Create a 4–6 digit Master PIN to encrypt your locked folders.'
+          : 'Enter your Master PIN to decrypt and open.'
+      );
+      const forgotBtn = $('#vault-forgot-btn');
+      if (forgotBtn) forgotBtn.hidden = !(mode === 'unlock' || mode === 'verify');
+      const submitBtn = $('#vault-submit-pin-btn');
+      if (submitBtn) {
+        submitBtn.textContent = mode === 'setup-step1' ? 'Next →' : 'Unlock →';
+      }
+      renderVaultDots();
+      void refreshBiometricUnlockButton();
+      if (!vaultDialog.open) vaultDialog.showModal();
+    }
+
+    async function handleVaultPinSubmit() {
+      const errEl = $('#vault-error-msg');
+      const pin = vaultState.digits;
+      if (!/^\d{4,6}$/.test(pin)) {
+        if (errEl) errEl.textContent = 'Enter 4 to 6 digits.';
+        return;
+      }
+      const vault = await getVaultModule();
+      const meta = readVaultMeta();
+
+      if (vaultState.mode === 'setup-step1') {
+        vaultState.firstPin = pin;
+        vaultState.digits = '';
+        vaultState.mode = 'setup-step2';
+        $('#vault-title').textContent = 'Confirm Master PIN';
+        $('#vault-subtitle').textContent = `Re-enter your ${pin.length}-digit Master PIN to confirm.`;
+        $('#vault-submit-pin-btn').textContent = 'Create Vault →';
+        if (errEl) errEl.textContent = '';
+        renderVaultDots();
+        return;
+      }
+
+      if (vaultState.mode === 'setup-step2') {
+        if (pin !== vaultState.firstPin) {
+          vaultState.digits = '';
+          if (errEl) errEl.textContent = 'PINs did not match. Try again.';
+          renderVaultDots();
+          return;
+        }
+        try {
+          const created = await vault.createVault(pin);
+          writeVaultMeta(created.meta);
+          sessionDek = created.dekKey;
+          transientSetupPin = pin;
+          resetVaultIdleTimer();
+          syncVaultButtons();
+
+          // Reveal One-Time Recovery Key card
+          $('#vault-pad-section').hidden = true;
+          $('#vault-recovery-reveal').hidden = false;
+          $('#vault-title').textContent = 'Save Recovery Key';
+          $('#vault-subtitle').textContent = 'Keep this code somewhere safe before locking your folder.';
+          $('#vault-recovery-code').textContent = created.recoveryKey;
+          $('#vault-rec-copied').textContent = '';
+          const setupBioBtn = $('#vault-setup-bio-btn');
+          if (setupBioBtn) {
+            const sup = await vault.isBiometricSupported();
+            setupBioBtn.hidden = !sup;
+            setupBioBtn.disabled = false;
+            setupBioBtn.textContent = 'Enable Fingerprint / Face';
+          }
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || 'Could not create vault.';
+        }
+        return;
+      }
+
+      if (vaultState.mode === 'change-cur') {
+        try {
+          await vault.unlockVaultWithPin(meta, pin);
+          vaultState.currentVerifiedPin = pin;
+          vaultState.digits = '';
+          vaultState.mode = 'change-new';
+          $('#vault-title').textContent = 'New Master PIN';
+          $('#vault-subtitle').textContent = 'Choose a new 4–6 digit Master PIN.';
+          $('#vault-submit-pin-btn').textContent = 'Save PIN →';
+          if (errEl) errEl.textContent = '';
+          renderVaultDots();
+        } catch {
+          vaultState.digits = '';
+          if (errEl) errEl.textContent = 'Incorrect current PIN.';
+          renderVaultDots();
+        }
+        return;
+      }
+
+      if (vaultState.mode === 'change-new') {
+        try {
+          const updated = await vault.changeVaultPin(meta, vaultState.currentVerifiedPin, pin);
+          writeVaultMeta(updated.meta);
+          sessionDek = updated.dekKey;
+          transientSetupPin = pin;
+          resetVaultIdleTimer();
+          syncVaultButtons();
+          const cb = vaultState.onSuccess;
+          vaultDialog.close();
+          await cb?.();
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || 'Could not update PIN.';
+        }
+        return;
+      }
+
+      // 'unlock' or 'verify'
+      try {
+        const dek = await vault.unlockVaultWithPin(meta, pin);
+        sessionDek = dek;
+        transientSetupPin = pin;
+        resetVaultIdleTimer();
+        syncVaultButtons();
+        const cb = vaultState.onSuccess;
+        vaultDialog.close();
+        await render();
+        await cb?.();
+      } catch {
+        vaultState.digits = '';
+        if (errEl) errEl.textContent = 'Incorrect Master PIN.';
+        renderVaultDots();
+      }
+    }
+
+    function pushPinDigit(d) {
+      if (vaultState.digits.length >= 6) return;
+      vaultState.digits += String(d);
+      $('#vault-error-msg').textContent = '';
+      renderVaultDots();
+      const meta = readVaultMeta();
+      const expectedLen = (vaultState.mode === 'unlock' || vaultState.mode === 'verify' || vaultState.mode === 'change-cur')
+        ? (meta?.pinLen || 0)
+        : (vaultState.mode === 'setup-step2' ? vaultState.firstPin.length : 0);
+      if (expectedLen >= 4 && vaultState.digits.length === expectedLen) {
+        void handleVaultPinSubmit();
+      }
+    }
+
+    document.querySelectorAll('#vault-pin-dialog .pin-key[data-digit]').forEach((btn) => {
+      btn.addEventListener('click', () => pushPinDigit(btn.dataset.digit), { signal: sig });
+    });
+    $('#pin-clear-btn')?.addEventListener('click', () => {
+      vaultState.digits = '';
+      renderVaultDots();
+    }, { signal: sig });
+    $('#pin-back-btn')?.addEventListener('click', () => {
+      vaultState.digits = vaultState.digits.slice(0, -1);
+      renderVaultDots();
+    }, { signal: sig });
+    $('#vault-submit-pin-btn')?.addEventListener('click', () => void handleVaultPinSubmit(), { signal: sig });
+    $('#close-vault-dialog')?.addEventListener('click', () => {
+      transientSetupPin = '';
+      vaultDialog?.close();
+    }, { signal: sig });
+
+    // Physical keyboard support inside PIN dialog
+    vaultDialog?.addEventListener('keydown', (e) => {
+      if ($('#vault-pad-section')?.hidden) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pushPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        vaultState.digits = vaultState.digits.slice(0, -1);
+        renderVaultDots();
+      } else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        void handleVaultPinSubmit();
+      }
+    }, { signal: sig });
+
+    $('#vault-bio-unlock-btn')?.addEventListener('click', async () => {
+      try {
+        const vault = await getVaultModule();
+        const dek = await vault.unlockVaultWithBiometric(owner());
+        sessionDek = dek;
+        resetVaultIdleTimer();
+        syncVaultButtons();
+        const cb = vaultState.onSuccess;
+        vaultDialog.close();
+        await render();
+        await cb?.();
+      } catch (err) {
+        $('#vault-error-msg').textContent = err.message || 'Biometric unlock failed; use PIN.';
+      }
+    }, { signal: sig });
+
+    $('#vault-copy-rec-btn')?.addEventListener('click', async () => {
+      const code = $('#vault-recovery-code')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        $('#vault-rec-copied').textContent = 'COPIED TO CLIPBOARD ✓';
+      } catch {
+        $('#vault-rec-copied').textContent = 'SELECT & COPY CODE ABOVE';
+      }
+    }, { signal: sig });
+
+    $('#vault-dl-rec-btn')?.addEventListener('click', () => {
+      const code = $('#vault-recovery-code')?.textContent || '';
+      const blob = new Blob([
+        `HabitArc Encrypted Notes Vault — Recovery Key\n\nRecovery Key: ${code}\nCreated: ${new Date().toISOString()}\n\nKeep this file private. Use it if you ever forget your Master PIN.\n`
+      ], { type: 'text/plain' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'habitarc-vault-recovery-key.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+      $('#vault-rec-copied').textContent = 'RECOVERY FILE SAVED ✓';
+    }, { signal: sig });
+
+    $('#vault-setup-bio-btn')?.addEventListener('click', async () => {
+      const btn = $('#vault-setup-bio-btn');
+      const meta = readVaultMeta();
+      if (!meta || !transientSetupPin) return;
+      try {
+        const vault = await getVaultModule();
+        await vault.enrollBiometricUnlock(owner(), meta, transientSetupPin);
+        if (btn) {
+          btn.textContent = 'Fingerprint / Face Enabled ✓';
+          btn.disabled = true;
+        }
+      } catch (err) {
+        $('#vault-rec-copied').textContent = err.message || 'Biometric setup cancelled';
+      }
+    }, { signal: sig });
+
+    $('#vault-finish-setup-btn')?.addEventListener('click', async () => {
+      const cb = vaultState.onSuccess;
+      transientSetupPin = '';
+      vaultDialog.close();
+      await render();
+      await cb?.();
+    }, { signal: sig });
+
+    $('#vault-forgot-btn')?.addEventListener('click', () => {
+      $('#vault-pad-section').hidden = true;
+      $('#vault-recover-form').hidden = false;
+      $('#vault-title').textContent = 'Reset Master PIN';
+      $('#vault-subtitle').textContent = 'Enter your saved HARC Recovery Key and choose a new Master PIN.';
+      $('#vault-rec-err').textContent = '';
+      $('#vault-rec-input')?.focus();
+    }, { signal: sig });
+
+    $('#vault-rec-cancel-btn')?.addEventListener('click', () => {
+      $('#vault-recover-form').hidden = true;
+      $('#vault-pad-section').hidden = false;
+      $('#vault-title').textContent = 'Unlock Folder';
+      $('#vault-subtitle').textContent = 'Enter your Master PIN to decrypt this folder.';
+    }, { signal: sig });
+
+    $('#vault-recover-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const recKey = ($('#vault-rec-input')?.value || '').trim();
+      const newPin = ($('#vault-rec-newpin')?.value || '').trim();
+      const errEl = $('#vault-rec-err');
+      try {
+        const vault = await getVaultModule();
+        const meta = readVaultMeta();
+        const res = await vault.resetPinWithRecoveryKey(meta, recKey, newPin);
+        writeVaultMeta(res.meta);
+        sessionDek = res.dekKey;
+        resetVaultIdleTimer();
+        syncVaultButtons();
+        const cb = vaultState.onSuccess;
+        vaultDialog.close();
+        await render();
+        await cb?.();
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message || 'Recovery Key did not match.';
+      }
+    }, { signal: sig });
+
+    async function ensureVaultReadyAndUnlocked(onReady) {
+      const meta = readVaultMeta();
+      if (!meta?.pinWrappedDek) {
+        openVaultPrompt({
+          mode: 'setup-step1',
+          title: 'Set Master PIN',
+          subtitle: 'Create one 4–6 digit Master PIN for all your locked folders.',
+          onSuccess: onReady
+        });
+        return;
+      }
+      if (sessionDek) {
+        resetVaultIdleTimer();
+        await onReady?.();
+        return;
+      }
+      openVaultPrompt({
+        mode: 'unlock',
+        title: 'Unlock Folder',
+        subtitle: 'Enter your Master PIN to decrypt and open.',
+        onSuccess: onReady
+      });
+    }
+
+    async function applyFolderLockState(colId, wantLocked) {
+      const cols = getAllCollections();
+      const col = cols.find((c) => c.id === colId);
+      if (!col || Boolean(col.locked) === Boolean(wantLocked)) return;
+
+      await ensureVaultReadyAndUnlocked(async () => {
+        const vault = await getVaultModule();
+        const freshCols = getAllCollections();
+        const colMap = readNoteFolderMap();
+        const allRaw = (await query('list')).filter((n) => n.owner === owner());
+        const inFolder = allRaw.filter((n) => resolveCollectionForNote(n, freshCols, colMap) === colId);
+
+        if (wantLocked) {
+          for (const item of inFolder) {
+            const plain = isEncRaw(item)
+              ? (await vault.decryptNoteRecord(item, sessionDek)) || item
+              : item;
+            const encRec = await vault.encryptNoteRecord(plain, colId, sessionDek);
+            await query('save', encRec);
+            recordMutation(encRec.id, 'upsert');
+          }
+        } else {
+          for (const item of inFolder) {
+            if (isEncRaw(item)) {
+              const decRec = await vault.decryptNoteRecord(item, sessionDek);
+              if (decRec) {
+                const { _wasEncrypted, collectionId, ...clean } = decRec;
+                clean.cloudHasPhoto = false;
+                clean.cloudHasAudio = false;
+                await query('save', clean);
+                recordMutation(clean.id, 'upsert');
+              }
+            }
+          }
+        }
+
+        if (col.isBase) {
+          const ov = readBaseOverrides();
+          ov[colId] = { ...(ov[colId] || {}), locked: Boolean(wantLocked), updatedAt: new Date().toISOString() };
+          writeBaseOverrides(ov);
+        } else {
+          const list = readCustomCollections().map((c) => (
+            c.id === colId ? { ...c, locked: Boolean(wantLocked), updatedAt: new Date().toISOString() } : c
+          ));
+          writeCustomCollections(list);
+        }
+
+        syncVaultButtons();
+        await render();
+      });
+    }
+
+    /* ══════════ FULL PHONE-STYLE FOLDER WORKSPACE ══════════ */
+    const homeView = $('#notes-home-view');
+    const wsView = $('#notes-folder-workspace');
+
+    function openFolderWorkspace(colId) {
+      const cols = getAllCollections();
+      const col = cols.find((c) => c.id === colId);
+      if (!col) return;
+      if (col.locked && !sessionDek) {
+        void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colId));
+        return;
+      }
+      activeWorkspaceColId = colId;
+      folderFilter = colId;
+      if (homeView) homeView.hidden = true;
+      if (wsView) wsView.hidden = false;
+      const fwSearch = $('#fw-search-input');
+      if (fwSearch) fwSearch.value = '';
+      renderFolderWorkspace();
+      window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeFolderWorkspace(doRender = true) {
+      activeWorkspaceColId = null;
+      folderFilter = null;
+      if (wsView) wsView.hidden = true;
+      if (homeView) homeView.hidden = false;
+      if (doRender) {
+        renderFolders(viewNotes);
+        renderNotesListOnly();
+      }
+    }
+
+    $('#fw-back-btn')?.addEventListener('click', () => closeFolderWorkspace(true), { signal: sig });
+    $('#vault-lock-now-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
+    $('#fw-lock-session-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
+
+    $('#fw-toggle-lock-btn')?.addEventListener('click', () => {
+      if (!activeWorkspaceColId) return;
+      const col = getAllCollections().find((c) => c.id === activeWorkspaceColId);
+      if (!col) return;
+      void applyFolderLockState(col.id, !col.locked);
+    }, { signal: sig });
+
+    $('#fw-edit-folder-btn')?.addEventListener('click', () => {
+      if (!activeWorkspaceColId) return;
+      openCollectionEditor(activeWorkspaceColId);
+    }, { signal: sig });
+
+    $('#fw-new-note-btn')?.addEventListener('click', () => {
+      if (activeWorkspaceColId) open(null, activeWorkspaceColId);
+    }, { signal: sig });
+
+    $('#fw-new-checklist-btn')?.addEventListener('click', () => {
+      if (activeWorkspaceColId) open(null, activeWorkspaceColId, '', '- [ ] ');
+    }, { signal: sig });
+
+    $('#fw-search-input')?.addEventListener('input', () => renderFolderWorkspace(), { signal: sig });
+
+    $('#fw-quick-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeWorkspaceColId) return;
+      const inp = $('#fw-quick-input');
+      const raw = (inp?.value || '').trim();
+      const col = getAllCollections().find((c) => c.id === activeWorkspaceColId);
+      if (!col) return;
+      if (!raw) {
+        open(null, col.id);
+        return;
+      }
+      const now = new Date().toISOString();
+      const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const isUrl = /^https?:\/\//i.test(raw);
+      const plain = {
+        id: crypto.randomUUID(),
+        owner: owner(),
+        title: isUrl ? raw.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 64) : raw.slice(0, 100),
+        body: isUrl ? raw : '',
+        date: todayIso,
+        pinned: false,
+        color: col.tone,
+        createdAt: now,
+        updatedAt: now
+      };
+      if (inp) inp.value = '';
+      await savePlainOrEncryptedNote(plain, col);
+      await render();
+    }, { signal: sig });
 
     /* ══════════ 240Hz MATRIX3D 3D SPRING FOLDER ENGINE ══════════ */
     const foldersGrid = $('#notes-folders-grid');
@@ -299,33 +1031,40 @@
       }
     }
 
-    function createFolderWidget(slotEl, colDef, colNotes, colIdx, totalCols) {
+    function createFolderWidget(slotEl, colDef, colNotes, totalRawCount, colIdx, totalCols) {
       const widthPx = Math.max(142, Math.min(230, slotEl.clientWidth || 168));
       const g = measureFolder(widthPx);
       const rgb = hexToRgb(colDef.hex);
       const tabTop = rgbStr(mixRgb(rgb, [255, 255, 255], 0.08));
       const pocketBot = rgbStr(mixRgb(rgb, [0, 0, 0], 0.16));
       const pathStr = backPath(g);
+      const isSealed = Boolean(colDef.locked && !sessionDek);
 
-      const displayItems = colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => ({
-        id: n.id,
-        title: n.title,
-        body: n.body || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view or edit'),
-        tag: n.pinned ? 'PINNED' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : 'NOTE',
-        realNote: n,
-        isStarter: false
-      }));
+      const displayItems = isSealed ? [] : colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => {
+        const chk = parseChecklists(n.body);
+        const bodyPreview = chk.total > 0
+          ? `${chk.done}/${chk.total} tasks · ${chk.items[0]?.text || ''}`
+          : (n.body || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view'));
+        return {
+          id: n.id,
+          title: n.title,
+          body: bodyPreview,
+          tag: n.pinned ? 'PINNED' : chk.total > 0 ? 'LIST' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : 'NOTE',
+          realNote: n
+        };
+      });
 
       const host = document.createElement('div');
       host.className = 'neo-folder-root';
       host.dataset.colId = colDef.id;
+      host.dataset.locked = String(Boolean(colDef.locked));
       host.style.cssText = `position:relative;width:${g.w}px;height:${g.totalH}px;user-select:none;-webkit-tap-highlight-color:transparent;z-index:5;`;
 
       const stage = document.createElement('div');
       stage.setAttribute('role', 'button');
       stage.setAttribute('tabindex', '0');
       stage.setAttribute('aria-expanded', 'false');
-      stage.setAttribute('aria-label', `${colDef.title} collection (${colNotes.length} notes)`);
+      stage.setAttribute('aria-label', `${colDef.title} folder (${totalRawCount} notes${colDef.locked ? ', encrypted' : ''})`);
       stage.style.cssText = `position:absolute;inset:0;perspective:${Math.round(Math.max(g.w, g.h) * 5.2)}px;perspective-origin:${g.w / 2}px ${g.tabH + g.h / 2}px;cursor:pointer;outline:none;`;
 
       const shadowEl = document.createElement('div');
@@ -334,33 +1073,42 @@
       const backEl = document.createElement('div');
       backEl.style.cssText = `position:absolute;left:0;top:0;width:${g.w}px;height:${g.totalH}px;transform-origin:top left;will-change:transform;z-index:4;pointer-events:none;`;
       const gradId = `nfgrad-${colDef.id}-${Math.random().toString(36).slice(2, 6)}`;
-      const emptyPocketHint = colNotes.length === 0
-        ? `<text x="${(g.w / 2).toFixed(1)}" y="${(g.tabH + g.h * 0.42).toFixed(1)}" text-anchor="middle" fill="rgba(18,18,21,0.42)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" letter-spacing="0.06em">EMPTY FOLDER</text>`
+      const pocketLabel = isSealed
+        ? 'ENCRYPTED VAULT'
+        : (totalRawCount === 0 ? 'EMPTY FOLDER · TAP TO OPEN' : '');
+      const pocketHintSvg = pocketLabel
+        ? `<text x="${(g.w / 2).toFixed(1)}" y="${(g.tabH + g.h * 0.42).toFixed(1)}" text-anchor="middle" fill="rgba(18,18,21,0.45)" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" letter-spacing="0.06em">${pocketLabel}</text>`
         : '';
-      backEl.innerHTML = `<svg width="${g.w}" height="${g.totalH}" viewBox="0 0 ${g.w} ${g.totalH}" style="overflow:visible;display:block;"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${tabTop}"/><stop offset="34%" stop-color="${colDef.hex}"/><stop offset="100%" stop-color="${pocketBot}"/></linearGradient></defs><path d="${pathStr}" fill="url(#${gradId})" stroke="#121215" stroke-width="2.1" stroke-linejoin="round"/>${emptyPocketHint}</svg>`;
+      backEl.innerHTML = `<svg width="${g.w}" height="${g.totalH}" viewBox="0 0 ${g.w} ${g.totalH}" style="overflow:visible;display:block;"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${tabTop}"/><stop offset="34%" stop-color="${colDef.hex}"/><stop offset="100%" stop-color="${pocketBot}"/></linearGradient></defs><path d="${pathStr}" fill="url(#${gradId})" stroke="#121215" stroke-width="2.1" stroke-linejoin="round"/>${pocketHintSvg}</svg>`;
 
       const itemsHost = document.createElement('div');
       itemsHost.style.cssText = 'position:absolute;inset:0;z-index:12;pointer-events:none;';
 
       const frontEl = document.createElement('div');
       frontEl.style.cssText = `position:absolute;left:0;top:0;width:${g.w}px;height:${g.frontH}px;transform-origin:top left;will-change:transform;z-index:40;border-radius:${g.r}px;background:var(--paper,#ffffff);border:2.1px solid #121215;padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5);`;
-      const countLabel = `${colNotes.length} ${colNotes.length === 1 ? 'note' : 'notes'}`;
+      const countLabel = `${totalRawCount} ${totalRawCount === 1 ? 'note' : 'notes'}`;
+      const lockBadgeHtml = colDef.locked
+        ? (isSealed
+          ? `<span style="padding:2px 6px;border-radius:6px;background:#121215;color:#fde047;display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:8px;font-weight:800;">${PADLOCK_CLOSED_SVG}LOCKED</span>`
+          : `<span style="padding:2px 6px;border-radius:6px;background:#dcfce7;color:#14532d;border:1.2px solid #121215;display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:8px;font-weight:800;">${PADLOCK_OPEN_SVG}OPEN</span>`)
+        : '';
+
       frontEl.innerHTML = `
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;position:relative;z-index:2;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:5px;position:relative;z-index:2;">
           <span style="width:34px;height:34px;border-radius:9px;background:${colDef.hex};border:1.9px solid #121215;box-shadow:2px 2px 0 #121215;display:grid;place-items:center;color:#121215;flex-shrink:0;">${colDef.iconSvg}</span>
-          <div style="display:flex;align-items:center;gap:4px;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
             <span class="nf-cnt" style="font-family:var(--head);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;">${escape(countLabel)}</span>
-            ${colDef.isNew ? '<span style="padding:1.5px 5px;border-radius:5px;background:#f43f5e;color:#fff;font-family:var(--mono);font-size:8px;font-weight:800;">NEW</span>' : ''}
+            ${lockBadgeHtml}
           </div>
         </div>
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:4px;position:relative;z-index:2;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:5px;position:relative;z-index:2;">
           <span style="font-family:var(--head);font-size:13.5px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;color:var(--ink);">${escape(colDef.title)}</span>
-          <span class="nf-state-lbl" style="font-family:var(--mono);font-size:8px;font-weight:800;color:var(--muted);opacity:0;transition:opacity 0.16s ease;">CLOSE</span>
+          <span class="nf-open-chip" style="padding:2.5px 6.5px;border-radius:6px;background:#121215;color:#47e393;font-family:var(--mono);font-size:8px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity 0.16s ease;">OPEN →</span>
         </div>
         <span class="nf-sheen" style="position:absolute;inset:0;pointer-events:none;z-index:1;"></span>
       `;
       const sheenEl = frontEl.querySelector('.nf-sheen');
-      const stateLblEl = frontEl.querySelector('.nf-state-lbl');
+      const openChipEl = frontEl.querySelector('.nf-open-chip');
 
       const itemNodes = [];
       const itemStates = [];
@@ -415,7 +1163,7 @@
         displayItems,
         itemNodes,
         itemStates,
-        isOpen: folderFilter === colDef.id,
+        isOpen: !isSealed && folderFilter === colDef.id && !activeWorkspaceColId,
         hovered: false,
         pressed: false,
         receiving: false,
@@ -442,7 +1190,7 @@
           });
           host.style.zIndex = this.isOpen ? '65' : (this.receiving ? '45' : (this.hovered ? '25' : '5'));
           stage.setAttribute('aria-expanded', String(this.isOpen));
-          if (stateLblEl) stateLblEl.style.opacity = this.isOpen ? '1' : '0';
+          if (openChipEl) openChipEl.style.opacity = this.isOpen ? '1' : '0';
         },
 
         setOpen(val) {
@@ -464,8 +1212,8 @@
           const hint = $('#notes-collections-hint');
           if (hint) {
             hint.textContent = next
-              ? `${colDef.title.toUpperCase()} · TAP NOTE OR DRAG`
-              : 'TAP TO FAN · DRAG TO MOVE';
+              ? `${colDef.title.toUpperCase()} · TAP AGAIN TO OPEN FOLDER`
+              : '1ST TAP PEEK · 2ND TAP OPEN';
           }
           renderNotesListOnly();
           wakeFolders();
@@ -516,8 +1264,8 @@
 
           let phase = 'rest';
           if (this.isOpen) phase = 'open';
-          else if (this.receiving || this.simTime < this.receiveUntil) phase = 'receive';
-          else if (this.hovered) phase = 'peek';
+          else if (!isSealed && (this.receiving || this.simTime < this.receiveUntil)) phase = 'receive';
+          else if (!isSealed && this.hovered) phase = 'peek';
 
           if (phase !== this.phase) {
             this.previous = this.phase;
@@ -604,7 +1352,6 @@
             busy = integrate(st.my, magnet ? st.localY * 6 * g.scale : 0, soft, 0.85, dt) || busy;
           });
 
-          // Commit matrix3d transforms
           const pX = g.w / 2, pY = g.tabH + g.h / 2;
           const theta = this.front.value;
           const ang = (theta * Math.PI) / 180;
@@ -671,12 +1418,13 @@
 
       stage.addEventListener('pointerdown', (e) => {
         if (e.button > 0) return;
+        resetVaultIdleTimer();
         const docEl = e.target.closest?.('.neo-folder-doc');
         if (inst.isOpen && docEl && itemsHost.contains(docEl)) {
           const idx = Number(docEl.dataset.docIdx);
           const entry = displayItems[idx];
           const st = itemStates[idx];
-          if (entry && !entry.isStarter && st) {
+          if (entry && st) {
             const box = host.getBoundingClientRect();
             const dX = e.clientX - box.left;
             const dY = e.clientY - box.top;
@@ -749,19 +1497,24 @@
           const movedEntry = displayItems[d.idx];
           if (movedEntry?.realNote) {
             const targetCol = d.targetInst.colDef;
-            const updatedNote = {
-              ...movedEntry.realNote,
-              color: targetCol.tone,
-              updatedAt: new Date().toISOString()
+            const performMove = async () => {
+              const updatedPlain = {
+                ...movedEntry.realNote,
+                color: targetCol.tone,
+                updatedAt: new Date().toISOString()
+              };
+              pendingDropCollectionId = targetCol.id;
+              folderFilter = null;
+              await savePlainOrEncryptedNote(updatedPlain, targetCol);
+              const hint = $('#notes-collections-hint');
+              if (hint) hint.textContent = `MOVED TO ${targetCol.title.toUpperCase()} ✓`;
+              await render();
             };
-            setNoteFolderMapping(updatedNote.id, targetCol.id);
-            pendingDropCollectionId = targetCol.id;
-            folderFilter = null;
-            await query('save', updatedNote);
-            recordMutation(updatedNote.id, 'upsert');
-            const hint = $('#notes-collections-hint');
-            if (hint) hint.textContent = `MOVED TO ${targetCol.title.toUpperCase()} ✓`;
-            await render();
+            if (targetCol.locked && !sessionDek) {
+              await ensureVaultReadyAndUnlocked(performMove);
+            } else {
+              await performMove();
+            }
             return;
           }
         }
@@ -776,25 +1529,40 @@
           e.stopPropagation();
           return;
         }
+        // Locked folder while vault is sealed -> immediate PIN / Biometric prompt, then open Full Folder Workspace
+        if (isSealed) {
+          e.stopPropagation();
+          void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
+          return;
+        }
         const docEl = e.target.closest?.('.neo-folder-doc');
         if (inst.isOpen && docEl && itemsHost.contains(docEl)) {
           e.stopPropagation();
           const idx = Number(docEl.dataset.docIdx);
           const entry = displayItems[idx];
-          if (entry?.realNote) {
-            open(entry.realNote);
-          } else if (entry?.isStarter) {
-            open(null, colDef.id, entry.title, entry.body);
-          }
+          if (entry?.realNote) open(entry.realNote);
           return;
         }
-        inst.setOpen(!inst.isOpen);
+        // 2-Step Gesture: 1st tap = Semi-Circle Peek + OPEN chip, 2nd tap (or empty folder / OPEN chip) = Full Folder Workspace
+        if (inst.isOpen || colNotes.length === 0 || e.target.closest?.('.nf-open-chip')) {
+          inst.setOpen(false);
+          openFolderWorkspace(colDef.id);
+          return;
+        }
+        inst.setOpen(true);
       }, { signal: sig });
 
       stage.addEventListener('keydown', (e) => {
         if (e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          inst.setOpen(!inst.isOpen);
+          if (isSealed) {
+            void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
+          } else if (inst.isOpen || colNotes.length === 0) {
+            inst.setOpen(false);
+            openFolderWorkspace(colDef.id);
+          } else {
+            inst.setOpen(true);
+          }
         }
       }, { signal: sig });
 
@@ -807,18 +1575,14 @@
       const sel = $('#note-collection');
       if (sel) {
         const curVal = sel.value;
-        sel.innerHTML = cols.map((c) => `<option value="${escape(c.id)}">${escape(c.title)}</option>`).join('');
+        sel.innerHTML = cols.map((c) => (
+          `<option value="${escape(c.id)}">${c.locked ? '🔒 ' : ''}${escape(c.title)}</option>`
+        )).join('');
         if (curVal && cols.some((c) => c.id === curVal)) sel.value = curVal;
-      }
-      const qcPill = $('#notes-quick-folder-pill');
-      if (qcPill && cols.length) {
-        const activeCol = cols[quickTargetIdx % cols.length] || cols[0];
-        qcPill.textContent = activeCol.short;
-        qcPill.style.backgroundColor = activeCol.hex;
       }
     }
 
-    function renderFolders(allNotes) {
+    function renderFolders(unlockedNotes) {
       if (!foldersGrid) return;
       const cols = getAllCollections();
       const colMap = readNoteFolderMap();
@@ -831,13 +1595,171 @@
         const slot = document.createElement('div');
         slot.className = 'notes-folder-slot';
         foldersGrid.appendChild(slot);
-        const colNotes = allNotes
+        const totalInCol = rawNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === colDef.id).length;
+        const colNotes = unlockedNotes
           .filter((n) => resolveCollectionForNote(n, cols, colMap) === colDef.id)
           .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
-        const inst = createFolderWidget(slot, colDef, colNotes, idx, cols.length);
+        const inst = createFolderWidget(slot, colDef, colNotes, totalInCol, idx, cols.length);
         folderInstances.push(inst);
       });
       wakeFolders();
+    }
+
+    function buildNoteCardElement(n, idx, cols, colById, colMap, inWorkspace) {
+      const card = document.createElement('article');
+      card.className = n.pinned ? 'note-card is-pinned-card' : 'note-card';
+      const colId = resolveCollectionForNote(n, cols, colMap);
+      const colObj = colById.get(colId);
+      const palette = ['lavender', 'mint', 'peach', 'white'];
+      const tone = n.pinned ? 'lavender' : n.audio ? 'mint' : n.photo ? 'peach' : (n.color || palette[idx % palette.length]);
+      card.dataset.color = tone;
+      card.style.animationDelay = `${Math.min(idx * 24, 160)}ms`;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', 'Edit ' + n.title);
+
+      const chk = parseChecklists(n.body);
+      const badgeLabel = n.pinned
+        ? 'PINNED'
+        : chk.total > 0
+          ? `LIST ${chk.done}/${chk.total}`
+          : n.audio
+            ? 'VOICE'
+            : n.photo
+              ? 'PHOTO'
+              : (colObj ? colObj.short.toUpperCase() : 'NOTE');
+      const shortDate = new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+
+      let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(shortDate)}</span></div><h3>${escape(n.title)}</h3>`;
+      if (chk.plainPreview) {
+        inner += `<p>${escape(chk.plainPreview)}</p>`;
+      }
+      card.innerHTML = inner;
+
+      if (chk.total > 0) {
+        const listWrap = document.createElement('div');
+        listWrap.className = 'note-card-checklist';
+        chk.items.slice(0, inWorkspace ? 6 : 4).forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
+          btn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
+          btn.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            resetVaultIdleTimer();
+            const nextBody = toggleChecklistAt(n.body, item.lineIndex);
+            const targetCol = colObj || BASE_COLLECTIONS[0];
+            await savePlainOrEncryptedNote({ ...n, body: nextBody, updatedAt: new Date().toISOString() }, targetCol);
+            await render();
+          });
+          listWrap.appendChild(btn);
+        });
+        card.appendChild(listWrap);
+      }
+
+      if (n.photo) {
+        const u = URL.createObjectURL(n.photo);
+        urls.push(u);
+        const img = document.createElement('img');
+        img.src = u;
+        img.alt = 'Attached photo';
+        card.append(img);
+      }
+      if (n.audio) {
+        const u = URL.createObjectURL(n.audio);
+        urls.push(u);
+        const audio = document.createElement('audio');
+        audio.src = u;
+        audio.controls = true;
+        audio.addEventListener('click', (e) => e.stopPropagation());
+        card.append(audio);
+      }
+
+      if (inWorkspace) {
+        const foot = document.createElement('div');
+        foot.className = 'note-card-foot-bar';
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'note-card-mini-btn';
+        pinBtn.textContent = n.pinned ? 'UNPIN' : 'PIN';
+        pinBtn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const targetCol = colObj || BASE_COLLECTIONS[0];
+          await savePlainOrEncryptedNote({ ...n, pinned: !n.pinned, updatedAt: new Date().toISOString() }, targetCol);
+          await render();
+        });
+        const editLbl = document.createElement('span');
+        editLbl.style.cssText = 'font-family:var(--mono);font-size:8.5px;font-weight:800;opacity:0.6;';
+        editLbl.textContent = 'TAP TO EDIT';
+        foot.append(pinBtn, editLbl);
+        card.appendChild(foot);
+      }
+
+      card.addEventListener('click', () => open(n));
+      card.addEventListener('keydown', (e) => {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          open(n);
+        }
+      });
+      return card;
+    }
+
+    function renderFolderWorkspace() {
+      if (!wsView || !activeWorkspaceColId) return;
+      const cols = getAllCollections();
+      const colMap = readNoteFolderMap();
+      const colById = new Map(cols.map((c) => [c.id, c]));
+      const col = colById.get(activeWorkspaceColId);
+      if (!col) {
+        closeFolderWorkspace(true);
+        return;
+      }
+
+      const heroIcon = $('#fw-hero-icon');
+      if (heroIcon) {
+        heroIcon.style.background = col.hex;
+        heroIcon.innerHTML = col.iconSvg;
+      }
+      const heroTitle = $('#fw-hero-title');
+      if (heroTitle) heroTitle.textContent = col.title;
+
+      const badge = $('#fw-hero-badge');
+      if (badge) {
+        badge.textContent = col.locked ? '🔒 AES-256 PROTECTED' : 'COLLECTION';
+        badge.classList.toggle('is-encrypted', Boolean(col.locked));
+      }
+
+      const lockBtn = $('#fw-toggle-lock-btn');
+      if (lockBtn) {
+        lockBtn.classList.toggle('is-locked-active', Boolean(col.locked));
+        lockBtn.title = col.locked ? 'Remove Master PIN lock from this folder' : 'Lock this folder with Master PIN';
+        const rawSvg = col.locked ? PADLOCK_CLOSED_SVG : PADLOCK_OPEN_SVG;
+        lockBtn.innerHTML = rawSvg.replace('width="11" height="11"', 'width="17" height="17"');
+      }
+
+      const qcInput = $('#fw-quick-input');
+      if (qcInput) qcInput.placeholder = `Quick note inside ${col.title}…`;
+
+      const term = ($('#fw-search-input')?.value || '').trim().toLowerCase();
+      const folderNotes = viewNotes
+        .filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id)
+        .filter((n) => !term || (n.title + ' ' + n.body).toLowerCase().includes(term))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+
+      const countEl = $('#fw-hero-count');
+      if (countEl) countEl.textContent = `${folderNotes.length} ${folderNotes.length === 1 ? 'note' : 'notes'}`;
+
+      const fwGrid = $('#fw-notes-grid');
+      if (!fwGrid) return;
+      if (!folderNotes.length) {
+        fwGrid.innerHTML = `<div class="notes-empty"><span class="material-symbols-outlined">${col.locked ? 'enhanced_encryption' : 'folder_open'}</span><h3>${term ? 'No matching notes' : 'Empty folder'}</h3><p>${col.locked ? 'Notes added here are encrypted end-to-end with your Master PIN.' : 'Drop a quick note above, start a checklist, or tap + Note.'}</p></div>`;
+        return;
+      }
+      fwGrid.replaceChildren();
+      folderNotes.forEach((n, idx) => {
+        fwGrid.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, true));
+      });
     }
 
     function renderNotesListOnly() {
@@ -860,13 +1782,17 @@
       }
 
       const term = ($('#notes-search')?.value || '').trim().toLowerCase();
-      const items = cachedNotes
+      const items = viewNotes
         .filter((n) => {
+          const nColId = resolveCollectionForNote(n, cols, colMap);
+          const nCol = colById.get(nColId);
+          // Keep locked-folder notes tucked inside their folder unless that folder is actively peeked
+          if (nCol?.locked && folderFilter !== nColId) return false;
           const matchesType = filter === 'all'
             || (filter === 'image' && n.photo)
             || (filter === 'audio' && n.audio)
             || (filter === 'text' && !n.photo && !n.audio);
-          const matchesFolder = !folderFilter || resolveCollectionForNote(n, cols, colMap) === folderFilter;
+          const matchesFolder = !folderFilter || nColId === folderFilter;
           const matchesTerm = !term || (n.title + ' ' + n.body).toLowerCase().includes(term);
           return matchesType && matchesFolder && matchesTerm;
         })
@@ -874,56 +1800,16 @@
 
       if (!items.length) {
         grid.innerHTML = '<div class="notes-empty"><span class="material-symbols-outlined">sticky_note_2</span><h3>Nothing here yet</h3><p>Type a quick note above or tap a Collection folder to start.</p></div>';
-        return;
+      } else {
+        grid.replaceChildren();
+        items.forEach((n, idx) => {
+          grid.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, false));
+        });
       }
 
-      grid.replaceChildren();
-      const palette = ['lavender', 'mint', 'peach', 'white'];
-      items.forEach((n, idx) => {
-        const card = document.createElement('article');
-        card.className = n.pinned ? 'note-card is-pinned-card' : 'note-card';
-        const colId = resolveCollectionForNote(n, cols, colMap);
-        const colObj = colById.get(colId);
-        const tone = n.pinned ? 'lavender' : n.audio ? 'mint' : n.photo ? 'peach' : (n.color || palette[idx % palette.length]);
-        card.dataset.color = tone;
-        card.style.animationDelay = `${Math.min(idx * 28, 180)}ms`;
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', 'Edit ' + n.title);
-
-        const badgeLabel = n.pinned ? 'PINNED' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : (colObj ? colObj.short.toUpperCase() : 'NOTE');
-        const shortDate = new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
-        card.innerHTML =
-          '<div class="note-card-top"><span class="note-card-type">' + escape(badgeLabel) + '</span><span class="note-card-date">' + escape(shortDate) + '</span></div>' +
-          '<h3>' + escape(n.title) + '</h3>' +
-          (n.body ? '<p>' + escape(n.body) + '</p>' : '');
-
-        if (n.photo) {
-          const u = URL.createObjectURL(n.photo);
-          urls.push(u);
-          const img = document.createElement('img');
-          img.src = u;
-          img.alt = 'Attached photo';
-          card.append(img);
-        }
-        if (n.audio) {
-          const u = URL.createObjectURL(n.audio);
-          urls.push(u);
-          const audio = document.createElement('audio');
-          audio.src = u;
-          audio.controls = true;
-          audio.addEventListener('click', (e) => e.stopPropagation());
-          card.append(audio);
-        }
-        card.addEventListener('click', () => open(n));
-        card.addEventListener('keydown', (e) => {
-          if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            open(n);
-          }
-        });
-        grid.append(card);
-      });
+      if (activeWorkspaceColId) {
+        renderFolderWorkspace();
+      }
     }
 
     async function render() {
@@ -931,19 +1817,104 @@
       try {
         const all = (await query('list')).filter((n) => n.owner === owner());
         if (disposed || !grid.isConnected) return;
-        cachedNotes = all;
+        rawNotes = all;
+        const cols = getAllCollections();
+        const colMap = readNoteFolderMap();
+        const colById = new Map(cols.map((c) => [c.id, c]));
+
+        const resolved = [];
+        for (const n of all) {
+          if (isEncRaw(n)) {
+            if (!sessionDek) continue; // Hidden while vault is sealed
+            const cacheKey = `${n.id}:${n.updatedAt}`;
+            let decNote = decryptedCache.get(cacheKey);
+            if (!decNote) {
+              const vault = await getVaultModule();
+              decNote = await vault.decryptNoteRecord(n, sessionDek).catch(() => null);
+              if (decNote) decryptedCache.set(cacheKey, decNote);
+            }
+            if (decNote) resolved.push(decNote);
+          } else {
+            const cId = resolveCollectionForNote(n, cols, colMap);
+            if (colById.get(cId)?.locked && !sessionDek) continue;
+            resolved.push(n);
+          }
+        }
+        viewNotes = resolved;
+        syncVaultButtons();
+
         const countEl = $('#notes-count');
         if (countEl) countEl.textContent = String(all.length);
         const savedBadge = $('#notes-saved-badge');
         if (savedBadge) savedBadge.textContent = `${all.length} SAVED`;
-        renderFolders(all);
+        renderFolders(viewNotes);
         renderNotesListOnly();
       } catch (e) {
         grid.innerHTML = '<div class="notes-empty">Could not load notes: ' + escape(e.message) + '</div>';
       }
     }
 
+    /* ══════════ INTERACTIVE CHECKLIST BUILDER IN NOTE DIALOG ══════════ */
+    function renderDialogChecklistPreview() {
+      const bodyEl = $('#note-body');
+      const liveHost = $('#note-checklist-live');
+      const sumEl = $('#note-checklist-summary');
+      if (!bodyEl || !liveHost) return;
+      const chk = parseChecklists(bodyEl.value);
+      if (sumEl) {
+        sumEl.textContent = chk.total > 0
+          ? `${chk.done} of ${chk.total} completed`
+          : 'Tap + Item to add interactive to-dos';
+      }
+      liveHost.replaceChildren();
+      chk.items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'notes-chk-edit-row';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
+        toggleBtn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
+        toggleBtn.addEventListener('click', () => {
+          bodyEl.value = toggleChecklistAt(bodyEl.value, item.lineIndex);
+          renderDialogChecklistPreview();
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'notes-chk-edit-del';
+        delBtn.setAttribute('aria-label', 'Remove item');
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          bodyEl.value = removeChecklistAt(bodyEl.value, item.lineIndex);
+          renderDialogChecklistPreview();
+        });
+        row.append(toggleBtn, delBtn);
+        liveHost.appendChild(row);
+      });
+    }
+
+    $('#note-checklist-add-btn')?.addEventListener('click', () => {
+      const inp = $('#note-checklist-input');
+      const bodyEl = $('#note-body');
+      if (!inp || !bodyEl) return;
+      const txt = inp.value.trim();
+      if (!txt) { inp.focus(); return; }
+      bodyEl.value = appendChecklistLine(bodyEl.value, txt);
+      inp.value = '';
+      renderDialogChecklistPreview();
+      inp.focus();
+    }, { signal: sig });
+
+    $('#note-checklist-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('#note-checklist-add-btn')?.click();
+      }
+    }, { signal: sig });
+
+    $('#note-body')?.addEventListener('input', renderDialogChecklistPreview, { signal: sig });
+
     function open(note = null, presetCollectionId = null, presetTitle = '', presetBody = '') {
+      resetVaultIdleTimer();
       editing = note;
       photo = note?.photo || null;
       audioBlob = note?.audio || null;
@@ -960,7 +1931,7 @@
         const colMap = readNoteFolderMap();
         const chosenCol = note
           ? resolveCollectionForNote(note, cols, colMap)
-          : (presetCollectionId || folderFilter || (cols[quickTargetIdx % cols.length]?.id) || 'learning');
+          : (presetCollectionId || activeWorkspaceColId || folderFilter || 'unsorted');
         if (cols.some((c) => c.id === chosenCol)) colSel.value = chosenCol;
       }
 
@@ -972,60 +1943,61 @@
       $('#dialog-title').textContent = note ? 'Edit note' : 'Create a note';
       $('#delete-note').hidden = !note;
       $('#attachment-status').textContent = [photo ? 'Photo attached' : '', audioBlob ? 'Voice note attached' : ''].filter(Boolean).join(' · ');
+      renderDialogChecklistPreview();
       dialog.showModal();
       $('#note-title').focus();
     }
 
-    $('#new-note')?.addEventListener('click', () => open(), { signal: sig });
+    $('#new-note')?.addEventListener('click', () => open(null, activeWorkspaceColId || folderFilter || 'unsorted'), { signal: sig });
     $('#close-note')?.addEventListener('click', () => { stopMedia(); dialog.close(); }, { signal: sig });
 
-    // Tuckii Quick-Capture Bar (routes to open collection, or Unsorted by default)
+    // Home Quick-Capture Bar
     $('#notes-quick-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const qcInp = $('#notes-quick-input');
       const raw = (qcInp?.value || '').trim();
       const cols = getAllCollections();
-      const targetCol = (folderFilter && cols.find((c) => c.id === folderFilter)) || BASE_COLLECTIONS[0];
+      const targetCol = (folderFilter && cols.find((c) => c.id === folderFilter)) || cols[0] || BASE_COLLECTIONS[0];
       if (!raw) {
-        open(null, targetCol.id);
+        if (targetCol.locked && !sessionDek) {
+          await ensureVaultReadyAndUnlocked(() => open(null, targetCol.id));
+        } else {
+          open(null, targetCol.id);
+        }
         return;
       }
       const plusBtn = $('#notes-quick-add-btn');
       plusBtn?.classList.add('is-pressing');
       setTimeout(() => plusBtn?.classList.remove('is-pressing'), 160);
 
-      const now = new Date().toISOString();
-      const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      const isUrl = /^https?:\/\//i.test(raw);
-      const title = isUrl ? raw.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 64) : raw.slice(0, 100);
-      const body = isUrl ? raw : '';
-      const note = {
-        id: crypto.randomUUID(),
-        owner: owner(),
-        title,
-        body,
-        date: todayIso,
-        photo: null,
-        audio: null,
-        cloudHasPhoto: false,
-        cloudHasAudio: false,
-        pinned: false,
-        color: targetCol.tone,
-        createdAt: now,
-        updatedAt: now
-      };
-      setNoteFolderMapping(note.id, targetCol.id);
-      pendingDropCollectionId = targetCol.id;
-      folderFilter = null;
-      if (qcInp) qcInp.value = '';
-      try {
-        await query('save', note);
-        recordMutation(note.id, 'upsert');
+      const saveQuick = async () => {
+        const now = new Date().toISOString();
+        const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        const isUrl = /^https?:\/\//i.test(raw);
+        const plain = {
+          id: crypto.randomUUID(),
+          owner: owner(),
+          title: isUrl ? raw.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 64) : raw.slice(0, 100),
+          body: isUrl ? raw : '',
+          date: todayIso,
+          pinned: false,
+          color: targetCol.tone,
+          createdAt: now,
+          updatedAt: now
+        };
+        pendingDropCollectionId = targetCol.id;
+        folderFilter = null;
+        if (qcInp) qcInp.value = '';
+        await savePlainOrEncryptedNote(plain, targetCol);
         const hint = $('#notes-collections-hint');
         if (hint) hint.textContent = `SAVED INTO ${targetCol.title.toUpperCase()} ✓`;
         await render();
-      } catch (err) {
-        console.warn('Quick note save failed:', err);
+      };
+
+      if (targetCol.locked && !sessionDek) {
+        await ensureVaultReadyAndUnlocked(saveQuick);
+      } else {
+        await saveQuick();
       }
     }, { signal: sig });
 
@@ -1046,19 +2018,66 @@
       renderNotesListOnly();
     }, { signal: sig });
 
-    // Create Custom Collection Dialog
+    /* ══════════ CREATE & CUSTOMIZE COLLECTION FOLDER DIALOG ══════════ */
     const colDialog = $('#collection-dialog');
     const colForm = $('#collection-form');
     let pickedColTone = 'mint';
     let pickedColHex = '#47e393';
+    let pickedColIcon = 'folder';
 
-    $('#new-folder-btn')?.addEventListener('click', () => {
+    function selectColSwatchesAndIcon(hex, tone, icon) {
+      pickedColTone = tone || 'mint';
+      pickedColHex = hex || '#47e393';
+      pickedColIcon = ICON_SVGS[icon] ? icon : 'folder';
+      document.querySelectorAll('#collection-swatches .col-swatch').forEach((sw) => {
+        sw.classList.toggle('selected', (sw.dataset.hex || '').toLowerCase() === pickedColHex.toLowerCase());
+      });
+      document.querySelectorAll('#collection-icons .col-icon-btn').forEach((ib) => {
+        ib.classList.toggle('selected', ib.dataset.icon === pickedColIcon);
+      });
+    }
+
+    async function openCollectionEditor(colId = null) {
       if (!colDialog) return;
+      const cols = getAllCollections();
+      const target = colId ? cols.find((c) => c.id === colId) : null;
+      editingColId = target ? target.id : null;
       colForm?.reset();
+
+      $('#collection-dialog-title').textContent = target ? 'Customize Folder' : 'New Collection';
+      $('#save-collection-btn').textContent = target ? 'Save Changes' : 'Create Folder';
+      $('#collection-name-input').value = target ? target.title : '';
+      const lockCheck = $('#collection-lock-check');
+      if (lockCheck) lockCheck.checked = Boolean(target?.locked);
+
+      selectColSwatchesAndIcon(
+        target?.hex || '#47e393',
+        target?.tone || 'mint',
+        target?.icon || 'folder'
+      );
+
+      const delBtn = $('#delete-collection-btn');
+      if (delBtn) delBtn.hidden = !target || Boolean(target.isBase);
+
+      const vaultTools = $('#collection-vault-tools');
+      const meta = readVaultMeta();
+      if (vaultTools) {
+        vaultTools.hidden = !meta?.pinWrappedDek;
+        const bioBtn = $('#col-enroll-bio-btn');
+        if (bioBtn && meta?.pinWrappedDek) {
+          const vault = await getVaultModule();
+          const sup = await vault.isBiometricSupported();
+          const enrolled = sup ? await vault.hasBiometricEnrolled(owner()) : false;
+          bioBtn.hidden = !sup;
+          bioBtn.textContent = enrolled ? 'Fingerprint / Face Active ✓' : 'Enable Fingerprint / Face';
+        }
+      }
+
       colDialog.showModal();
       $('#collection-name-input')?.focus();
-    }, { signal: sig });
+    }
 
+    $('#new-folder-btn')?.addEventListener('click', () => void openCollectionEditor(null), { signal: sig });
     $('#close-collection')?.addEventListener('click', () => colDialog?.close(), { signal: sig });
 
     document.querySelectorAll('#collection-swatches .col-swatch').forEach((sw) => {
@@ -1070,33 +2089,149 @@
       }, { signal: sig });
     });
 
-    colForm?.addEventListener('submit', (e) => {
+    document.querySelectorAll('#collection-icons .col-icon-btn').forEach((ib) => {
+      ib.addEventListener('click', () => {
+        document.querySelectorAll('#collection-icons .col-icon-btn').forEach((x) => x.classList.remove('selected'));
+        ib.classList.add('selected');
+        pickedColIcon = ib.dataset.icon || 'folder';
+      }, { signal: sig });
+    });
+
+    $('#col-change-pin-btn')?.addEventListener('click', () => {
+      colDialog?.close();
+      openVaultPrompt({
+        mode: 'change-cur',
+        title: 'Change Master PIN',
+        subtitle: 'Enter your current Master PIN first.',
+        onSuccess: () => {
+          const hint = $('#notes-collections-hint');
+          if (hint) hint.textContent = 'MASTER PIN UPDATED ✓';
+        }
+      });
+    }, { signal: sig });
+
+    $('#col-enroll-bio-btn')?.addEventListener('click', () => {
+      colDialog?.close();
+      openVaultPrompt({
+        mode: 'verify',
+        title: 'Enable Biometric Unlock',
+        subtitle: 'Confirm your Master PIN to link Fingerprint / Face ID.',
+        onSuccess: async () => {
+          const meta = readVaultMeta();
+          if (!meta || !transientSetupPin) return;
+          try {
+            const vault = await getVaultModule();
+            await vault.enrollBiometricUnlock(owner(), meta, transientSetupPin);
+          } catch {}
+          transientSetupPin = '';
+        }
+      });
+    }, { signal: sig });
+
+    $('#delete-collection-btn')?.addEventListener('click', async () => {
+      if (!editingColId) return;
+      const col = getAllCollections().find((c) => c.id === editingColId);
+      if (!col || col.isBase) return;
+      if (!confirm(`Delete folder "${col.title}"? Notes inside will move safely to Unsorted.`)) return;
+
+      const finishDelete = async () => {
+        const cols = getAllCollections();
+        const colMap = readNoteFolderMap();
+        const unsorted = cols.find((c) => c.id === 'unsorted') || BASE_COLLECTIONS[0];
+        const inFolder = viewNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id);
+        for (const item of inFolder) {
+          await savePlainOrEncryptedNote({ ...item, updatedAt: new Date().toISOString() }, unsorted);
+        }
+        const nextList = readCustomCollections().filter((c) => c.id !== col.id);
+        writeCustomCollections(nextList);
+        colDialog?.close();
+        if (activeWorkspaceColId === col.id) closeFolderWorkspace(false);
+        await render();
+      };
+
+      if (col.locked && !sessionDek) {
+        colDialog?.close();
+        await ensureVaultReadyAndUnlocked(finishDelete);
+      } else {
+        await finishDelete();
+      }
+    }, { signal: sig });
+
+    colForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameVal = ($('#collection-name-input')?.value || '').trim();
       if (!nameVal) return;
+      const wantLock = Boolean($('#collection-lock-check')?.checked);
+      const now = new Date().toISOString();
+
+      if (editingColId) {
+        const existing = getAllCollections().find((c) => c.id === editingColId);
+        if (!existing) return;
+        if (existing.isBase) {
+          const ov = readBaseOverrides();
+          ov[existing.id] = {
+            ...(ov[existing.id] || {}),
+            title: nameVal.slice(0, 28),
+            tone: pickedColTone,
+            hex: pickedColHex,
+            icon: pickedColIcon,
+            updatedAt: now
+          };
+          writeBaseOverrides(ov);
+        } else {
+          const list = readCustomCollections().map((c) => (
+            c.id === existing.id
+              ? { ...c, title: nameVal.slice(0, 28), tone: pickedColTone, hex: pickedColHex, icon: pickedColIcon, updatedAt: now }
+              : c
+          ));
+          writeCustomCollections(list);
+        }
+        colDialog?.close();
+        if (Boolean(existing.locked) !== wantLock) {
+          await applyFolderLockState(existing.id, wantLock);
+        } else {
+          await render();
+        }
+        return;
+      }
+
+      const newId = 'col-' + Date.now().toString(36);
       const list = readCustomCollections();
-      const newCol = {
-        id: 'col-' + Date.now().toString(36),
+      list.push({
+        id: newId,
         title: nameVal.slice(0, 28),
         tone: pickedColTone,
-        hex: pickedColHex
-      };
-      list.push(newCol);
+        hex: pickedColHex,
+        icon: pickedColIcon,
+        locked: false,
+        updatedAt: now
+      });
       writeCustomCollections(list);
       colDialog?.close();
+
       const allCols = getAllCollections();
       quickTargetIdx = Math.max(0, allCols.length - 1);
-      renderFolders(cachedNotes);
+      if (wantLock) {
+        await applyFolderLockState(newId, true);
+      } else {
+        await render();
+      }
     }, { signal: sig });
 
-    // Close open 3D folder when clicking outside folders
+    // Close open 3D folder peek when clicking outside folders
     document.addEventListener('pointerdown', (e) => {
+      resetVaultIdleTimer();
       const insideFolder = folderInstances.some((inst) => inst.host.contains(e.target));
       const insideUi = e.target.closest?.('.notes-dialog, .notes-quick-capture, #notes-clear-folder-filter');
       if (!insideFolder && !insideUi && folderInstances.some((inst) => inst.isOpen)) {
         folderInstances.forEach((inst) => { inst.isOpen = false; inst.syncInteractivity(); });
         wakeFolders();
       }
+    }, { signal: sig });
+
+    document.addEventListener('keydown', () => resetVaultIdleTimer(), { signal: sig });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) sealVaultSession();
     }, { signal: sig });
 
     // Photo & Voice Attachments + Note Dialog Submit
@@ -1157,10 +2292,10 @@
       const title = $('#note-title').value.trim();
       if (!title) return;
       const cols = getAllCollections();
-      const chosenColId = $('#note-collection')?.value || 'learning';
-      const chosenCol = cols.find((c) => c.id === chosenColId) || BASE_COLLECTIONS[2];
+      const chosenColId = $('#note-collection')?.value || 'unsorted';
+      const chosenCol = cols.find((c) => c.id === chosenColId) || cols[0] || BASE_COLLECTIONS[0];
       const now = new Date().toISOString();
-      const note = {
+      const plain = {
         id: editing?.id || crypto.randomUUID(),
         owner: owner(),
         title,
@@ -1168,22 +2303,30 @@
         date: $('#note-date').value,
         photo,
         audio: audioBlob,
-        cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo,
-        cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio,
+        cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo && !chosenCol.locked,
+        cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio && !chosenCol.locked,
         pinned: Boolean($('#note-pinned')?.checked),
         color: chosenCol.tone,
         createdAt: editing?.createdAt || now,
         updatedAt: now
       };
-      setNoteFolderMapping(note.id, chosenCol.id);
-      if (!editing) pendingDropCollectionId = chosenCol.id;
-      try {
-        await query('save', note);
-        recordMutation(note.id, 'upsert');
+
+      const commitSave = async () => {
+        if (!editing) pendingDropCollectionId = chosenCol.id;
+        try {
+          await savePlainOrEncryptedNote(plain, chosenCol);
+          dialog.close();
+          await render();
+        } catch (err) {
+          $('#attachment-status').textContent = 'Save failed: ' + err.message;
+        }
+      };
+
+      if (chosenCol.locked && !sessionDek) {
         dialog.close();
-        await render();
-      } catch (err) {
-        $('#attachment-status').textContent = 'Save failed: ' + err.message;
+        await ensureVaultReadyAndUnlocked(commitSave);
+      } else {
+        await commitSave();
       }
     }, { signal: sig });
 
@@ -1193,7 +2336,7 @@
       setNoteFolderMapping(editing.id, null);
       recordMutation(editing.id, 'delete');
       dialog.close();
-      render();
+      await render();
     }, { signal: sig });
 
     $('#notes-search')?.addEventListener('input', renderNotesListOnly, { signal: sig });
@@ -1204,16 +2347,24 @@
         renderNotesListOnly();
       }, { signal: sig });
     });
-    window.addEventListener('habitarc-auth-state-changed', render, { signal: sig });
+    window.addEventListener('habitarc-auth-state-changed', () => {
+      sealVaultSession();
+      void render();
+    }, { signal: sig });
+    window.addEventListener('habitarc:data-changed', () => void render(), { signal: sig });
 
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => renderFolders(cachedNotes), 150);
+      resizeTimer = setTimeout(() => renderFolders(viewNotes), 150);
     }, { signal: sig });
 
     function cleanup() {
       disposed = true;
+      sessionDek = null;
+      transientSetupPin = '';
+      clearTimeout(vaultIdleTimer);
+      decryptedCache.clear();
       cancelAnimationFrame(folderRaf);
       folderRaf = 0;
       clearTimeout(resizeTimer);
@@ -1224,6 +2375,7 @@
       urls = [];
       if (dialog.open) dialog.close();
       if (colDialog?.open) colDialog.close();
+      if (vaultDialog?.open) vaultDialog.close();
     }
     active = { grid, cleanup };
 
@@ -1271,7 +2423,7 @@
       void query('list').then((notes) => {
         if (disposed || !grid.isConnected) return;
         const matching = notes.find((note) => note.id === linkedId && note.owner === owner());
-        if (matching) open(matching);
+        if (matching && !isEncRaw(matching)) open(matching);
       }).catch(() => {});
     } else if (!capturedTitle && new URLSearchParams(location.search).has('date')) {
       open();

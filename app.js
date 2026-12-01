@@ -2114,7 +2114,7 @@ const HabitArc = (() => {
         }
         data.habits.push(...toAdd.map(h => _cloneData(h)));
         if (includeSettings && snapshot.settings && typeof snapshot.settings === 'object') {
-            const allowed = ['theme','aiName','aiAvatar','aiTone','wakeUpTime','goalDuration','startWeekOn','defaultReminderTime','userName','userBio','dailyReminder','weeklySummary'];
+            const allowed = ['theme','aiName','aiAvatar','aiTone','wakeUpTime','goalDuration','startWeekOn','defaultReminderTime','userName','userBio','dailyReminder','weeklySummary','noteCollections','noteFolderOverrides','noteFolderMap','noteVault'];
             for (const key of allowed) if (Object.hasOwn(snapshot.settings,key)) data.settings[key] = snapshot.settings[key];
         }
         _save(data);
