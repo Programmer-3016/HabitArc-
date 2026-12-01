@@ -137,18 +137,5 @@ function initialize(){
 export function mountCommandHub(){
  if(!dialog)initialize();
  taskStore.start();
- document.querySelectorAll('body > header').forEach(header=>{
-  if(header.querySelector('.ha-command-trigger'))return;
-  const mobile=header.classList.contains('notes-mobile-header')||header.classList.contains('md:hidden');
-  const desktop=header.classList.contains('notes-topbar')||header.classList.contains('md:block');
-  if(!mobile&&!desktop)return;
-  const button=document.createElement('button');
-  button.type='button';button.className='ha-command-trigger';
-  button.setAttribute('aria-label','Search and Quick Capture');button.title='Search (Ctrl+K)';
-  button.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  button.addEventListener('click',open);
-  const profile=header.querySelector('a.ha-hdr-profile');
-  if(profile)profile.before(button);
-  else header.append(button);
- });
+ document.querySelectorAll('body > header .ha-command-trigger').forEach(btn=>btn.remove());
 }

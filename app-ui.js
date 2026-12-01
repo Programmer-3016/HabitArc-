@@ -308,7 +308,7 @@
 
         function syncHeaderStreakBadges() {
             const liveStreak = window.HabitArc?.getOverallCurrentStreak?.();
-            for (const [id, suffix] of [['header-streak-count', 'd'], ['header-streak-count-web', ' Day Streak']]) {
+            for (const id of ['header-streak-count', 'header-streak-count-web']) {
                 const countEl = document.getElementById(id);
                 const pill = countEl?.parentElement;
                 if (!countEl || !pill) continue;
@@ -320,12 +320,10 @@
                 } else if (!pill.querySelector('.ha-streak-emblem')) {
                     pill.insertAdjacentHTML('afterbegin', STREAK_FLAME_SVG);
                 }
-                if (Number.isFinite(liveStreak)) {
-                    countEl.textContent = liveStreak + suffix;
-                }
                 const parsed = Number.isFinite(liveStreak)
                     ? liveStreak
                     : (Number.parseInt(String(countEl.textContent || '0'), 10) || 0);
+                countEl.textContent = String(parsed);
                 pill.setAttribute('data-streak-active', String(parsed > 0));
                 pill.setAttribute('data-streak-hot', String(parsed >= 7));
             }

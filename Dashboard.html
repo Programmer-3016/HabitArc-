@@ -75,11 +75,8 @@
                     <circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/>
                 </svg>
             </span>
-            <span id="header-streak-count">0d</span>
+            <span id="header-streak-count">0</span>
         </div>
-        <a class="ha-mobile-top-action" href="Arc_AI.html" aria-label="Ask ARC AI">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
-        </a>
         <a class="ha-mobile-top-action" href="Leaderboard.html" aria-label="Open leaderboard">
             <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
         </a>
@@ -135,7 +132,7 @@
                         <circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/>
                     </svg>
                 </span>
-                <span id="header-streak-count-web">0 Day Streak</span>
+                <span id="header-streak-count-web">0</span>
             </div>
             <a id="dashboard-profile-link" class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
                 <img id="dashboard-profile-avatar" class="hidden w-full h-full object-cover" alt="" referrerpolicy="no-referrer" />
@@ -366,12 +363,12 @@
         const mobStreakEl = document.getElementById('header-streak-count');
         const webStreakEl = document.getElementById('header-streak-count-web');
         if (mobStreakEl) {
-            mobStreakEl.textContent = overallStreak + 'd';
+            mobStreakEl.textContent = String(overallStreak);
             mobStreakEl.parentElement?.setAttribute?.('data-streak-active', String(overallStreak > 0));
             mobStreakEl.parentElement?.setAttribute?.('data-streak-hot', String(overallStreak >= 7));
         }
         if (webStreakEl) {
-            webStreakEl.textContent = overallStreak + (overallStreak === 1 ? ' Day Streak' : ' Day Streak');
+            webStreakEl.textContent = String(overallStreak);
             webStreakEl.parentElement?.setAttribute?.('data-streak-active', String(overallStreak > 0));
             webStreakEl.parentElement?.setAttribute?.('data-streak-hot', String(overallStreak >= 7));
         }

@@ -201,7 +201,7 @@ test('Arc_AI keeps 4A Zen cards with 4D 28-day momentum check and locked 100dvh 
 
 test('Arc_AI populates dynamic 4A cards + 4D momentum metrics and handles empty state cleanly', () => {
     const active = arcAi();
-    assert.equal(active.elements.get('header-streak-count').textContent, '14d');
+    assert.equal(active.elements.get('header-streak-count').textContent, '14');
     assert.equal(active.elements.get('arc-streak-badge').textContent, '14D');
     assert.equal(active.elements.get('arc-streak-title').textContent, 'Protect my 14d streak');
     assert.match(active.elements.get('arc-priority-title').textContent, /Read <20> pages/);

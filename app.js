@@ -3335,8 +3335,8 @@ function _syncHeaderChrome() {
         const streak = HabitArc.getOverallCurrentStreak() || 0;
         const mobileEl = document.getElementById('header-streak-count');
         const webEl = document.getElementById('header-streak-count-web');
-        if (mobileEl) mobileEl.textContent = `${streak}d`;
-        if (webEl) webEl.textContent = `${streak} Day Streak`;
+        if (mobileEl) mobileEl.textContent = String(streak);
+        if (webEl) webEl.textContent = String(streak);
     } catch (e) {
         console.warn('Header streak calculation deferred:', e);
     }

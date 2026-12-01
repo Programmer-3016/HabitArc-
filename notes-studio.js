@@ -307,23 +307,14 @@
       const pocketBot = rgbStr(mixRgb(rgb, [0, 0, 0], 0.16));
       const pathStr = backPath(g);
 
-      const displayItems = colNotes.length > 0
-        ? colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => ({
-            id: n.id,
-            title: n.title,
-            body: n.body || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view or edit'),
-            tag: n.pinned ? 'PINNED' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : 'NOTE',
-            realNote: n,
-            isStarter: false
-          }))
-        : [{
-            id: `starter-${colDef.id}`,
-            title: colDef.starter.title,
-            body: colDef.starter.body,
-            tag: 'IDEA',
-            realNote: null,
-            isStarter: true
-          }];
+      const displayItems = colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => ({
+        id: n.id,
+        title: n.title,
+        body: n.body || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view or edit'),
+        tag: n.pinned ? 'PINNED' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : 'NOTE',
+        realNote: n,
+        isStarter: false
+      }));
 
       const host = document.createElement('div');
       host.className = 'neo-folder-root';
@@ -343,7 +334,10 @@
       const backEl = document.createElement('div');
       backEl.style.cssText = `position:absolute;left:0;top:0;width:${g.w}px;height:${g.totalH}px;transform-origin:top left;will-change:transform;z-index:4;pointer-events:none;`;
       const gradId = `nfgrad-${colDef.id}-${Math.random().toString(36).slice(2, 6)}`;
-      backEl.innerHTML = `<svg width="${g.w}" height="${g.totalH}" viewBox="0 0 ${g.w} ${g.totalH}" style="overflow:visible;display:block;"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${tabTop}"/><stop offset="34%" stop-color="${colDef.hex}"/><stop offset="100%" stop-color="${pocketBot}"/></linearGradient></defs><path d="${pathStr}" fill="url(#${gradId})" stroke="#121215" stroke-width="2.1" stroke-linejoin="round"/></svg>`;
+      const emptyPocketHint = colNotes.length === 0
+        ? `<text x="${(g.w / 2).toFixed(1)}" y="${(g.tabH + g.h * 0.42).toFixed(1)}" text-anchor="middle" fill="rgba(18,18,21,0.42)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" letter-spacing="0.06em">EMPTY FOLDER</text>`
+        : '';
+      backEl.innerHTML = `<svg width="${g.w}" height="${g.totalH}" viewBox="0 0 ${g.w} ${g.totalH}" style="overflow:visible;display:block;"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${tabTop}"/><stop offset="34%" stop-color="${colDef.hex}"/><stop offset="100%" stop-color="${pocketBot}"/></linearGradient></defs><path d="${pathStr}" fill="url(#${gradId})" stroke="#121215" stroke-width="2.1" stroke-linejoin="round"/>${emptyPocketHint}</svg>`;
 
       const itemsHost = document.createElement('div');
       itemsHost.style.cssText = 'position:absolute;inset:0;z-index:12;pointer-events:none;';
@@ -396,14 +390,14 @@
         const isDroppedTop = dropJustHappened && idx === 0 && !reducedMotion;
         itemStates.push({
           x: spring(g.w / 2),
-          y: spring(isDroppedTop ? -g.docH * 0.85 : g.frontTop + g.docH * 0.42),
-          z: spring(isDroppedTop ? 18 : 0),
-          r: spring(isDroppedTop ? -7 : (FLAP_REST[idx % 6]?.r || 0)),
-          s: spring(isDroppedTop ? 1.05 : 0.92),
-          hover: spring(isDroppedTop ? 1 : 0),
+          y: spring(isDroppedTop ? -g.docH * 0.18 : g.frontTop + g.docH * 0.42),
+          z: spring(isDroppedTop ? 16 : 0),
+          r: spring(isDroppedTop ? -5 : (FLAP_REST[idx % 6]?.r || 0)),
+          s: spring(isDroppedTop ? 0.96 : 0.90),
+          hover: spring(isDroppedTop ? 0.8 : 0),
           mx: spring(0),
           my: spring(0),
-          insertUntil: isDroppedTop ? 0.38 : 0,
+          insertUntil: isDroppedTop ? 0.36 : 0,
           localX: 0,
           localY: 0
         });
@@ -483,26 +477,34 @@
           const mid = (count - 1) / 2;
           if (phase === 'open') {
             const shown = Math.max(1, count);
-            const fit = shown >= 4 ? 0.88 : 0.94;
-            const gap = 8 * g.scale;
-            const step = Math.min(g.docW * fit * 0.82 + gap, (270 - g.docW * fit) / Math.max(1, shown - 1));
+            const norm = shown <= 1 ? 0 : (rank - mid) / Math.max(1, mid);
+            const maxAngle = shown <= 1 ? 0 : Math.min(48, 22 + (shown - 2) * 10);
+            const angleDeg = norm * maxAngle;
+            const rad = (angleDeg * Math.PI) / 180;
+            const fit = shown >= 4 ? 0.78 : (shown === 3 ? 0.82 : 0.85);
             const isMobile2Col = window.innerWidth < 768 || totalCols <= 2;
-            const colBias = isMobile2Col ? ((colIdx % 2 === 0) ? 42 * g.scale : -42 * g.scale) : 0;
+            const colBias = (isMobile2Col && shown >= 3)
+              ? ((colIdx % 2 === 0) ? 10 * g.scale : -10 * g.scale)
+              : 0;
+            const rx = g.w * (shown >= 4 ? 0.44 : 0.38);
+            const ry = g.h * 0.46;
+            const pivotX = g.w / 2 + colBias;
+            const pivotY = g.tabH + g.h * 0.82;
             return {
-              x: g.w / 2 + colBias + (rank - mid) * step,
-              y: -g.docH * 0.34 + (SPREAD_DROP[rank % 6] || 0) * g.h * 0.65,
-              z: 18 + rank * 3,
-              r: (SPREAD_TURN[rank % 6] || 0) * 0.72,
+              x: pivotX + Math.sin(rad) * rx,
+              y: pivotY - Math.cos(rad) * ry,
+              z: 10 + rank * 2.2,
+              r: angleDeg * 0.74,
               s: fit
             };
           }
           const part = phase === 'receive' ? 1.45 : phase === 'peek' ? 1.25 : 1;
           const x = g.w / 2 + rest.x * g.w * part;
-          if (phase === 'rest') return { x, y: floor - rest.rise * g.h, z: 0, r: rest.r, s: 0.92 };
+          if (phase === 'rest') return { x, y: floor - rest.rise * g.h * 0.75, z: 0, r: rest.r, s: 0.90 };
           const ptrPx = this.hovered ? ((this.pointerX + 1) / 2) * g.w : null;
           const near = phase === 'peek' && ptrPx != null ? Math.max(0, 1 - Math.abs(ptrPx - x) / (g.w * 0.38)) : 0;
-          const rise = rest.rise + (phase === 'receive' ? 0.06 : 0.15);
-          return { x, y: floor - rise * g.h - near * near * g.h * 0.11, z: 6, r: rest.r * 1.45, s: 0.95 };
+          const rise = rest.rise * 0.75 + (phase === 'receive' ? 0.05 : 0.12);
+          return { x, y: floor - rise * g.h - near * near * g.h * 0.08, z: 6, r: rest.r * 1.4, s: 0.93 };
         },
 
         step(dt) {
@@ -572,8 +574,8 @@
 
               if (st.insertUntil > this.simTime) {
                 busy = true;
-                target = { ...target, y: Math.min(target.y, g.frontTop - g.docH * 0.42) };
-                liftVal = 0.7;
+                target = { ...target, y: Math.min(target.y, g.frontTop - g.docH * 0.12) };
+                liftVal = 0.6;
               } else if (leadSlot && actPhase === 'open') {
                 if (hIdx === idx) {
                   target = { ...target, y: target.y - 8 * g.scale, r: target.r * 0.25, s: target.s * 1.07 };
@@ -625,8 +627,8 @@
             if (!node) return;
             const z = 3 * g.scale + st.z.value + st.hover.value * 22 * g.scale;
             node.style.transform = toCss(chain(desk, move(st.x.value + st.mx.value, st.y.value + st.my.value, z), turnZ(st.r.value), stretch(st.s.value, st.s.value), move(-g.docW / 2, -g.docH / 2)));
-            let zIdx = 12 + (MAX_FOLDER_ITEMS - idx);
-            if (this.phase === 'open' && this.hoveredItem === idx) zIdx = 35;
+            let zIdx = this.phase === 'open' ? (14 + idx) : (12 + (MAX_FOLDER_ITEMS - idx));
+            if (this.phase === 'open' && this.hoveredItem === idx) zIdx = 36;
             if (this.drag?.active && this.drag.idx === idx) zIdx = 90;
             node.style.zIndex = String(zIdx);
           });
@@ -977,21 +979,13 @@
     $('#new-note')?.addEventListener('click', () => open(), { signal: sig });
     $('#close-note')?.addEventListener('click', () => { stopMedia(); dialog.close(); }, { signal: sig });
 
-    // Tuckii Quick-Capture Bar
-    const qcPillBtn = $('#notes-quick-folder-pill');
-    qcPillBtn?.addEventListener('click', () => {
-      const cols = getAllCollections();
-      if (!cols.length) return;
-      quickTargetIdx = (quickTargetIdx + 1) % cols.length;
-      syncCollectionSelectAndPill(cols);
-    }, { signal: sig });
-
+    // Tuckii Quick-Capture Bar (routes to open collection, or Unsorted by default)
     $('#notes-quick-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const qcInp = $('#notes-quick-input');
       const raw = (qcInp?.value || '').trim();
       const cols = getAllCollections();
-      const targetCol = cols[quickTargetIdx % cols.length] || BASE_COLLECTIONS[2];
+      const targetCol = (folderFilter && cols.find((c) => c.id === folderFilter)) || BASE_COLLECTIONS[0];
       if (!raw) {
         open(null, targetCol.id);
         return;
