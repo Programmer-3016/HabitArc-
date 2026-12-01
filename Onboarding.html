@@ -15,7 +15,7 @@
 <title>HabitArc - Welcome Journey</title>
 <link rel="stylesheet" href="tailwind.generated.css"/>
 <link rel="stylesheet" href="ai-buddy.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;family=Geist:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">window.tailwind = window.tailwind || { config: { darkMode: "class" } };</script>
 <style>
@@ -640,6 +640,420 @@
         color: var(--s4-cta-text, #ffffff) !important;
     }
 
+    /* ── Upgraded Kinetic Cards, Highlight Sweeps & Opening Chest Pods ── */
+    .ob-display {
+        font-family: 'Space Grotesk', 'Hanken Grotesk', sans-serif;
+        letter-spacing: -0.036em;
+        font-weight: 800;
+    }
+    .hl-word {
+        position: relative;
+        display: inline-block;
+        z-index: 1;
+        padding: 0 3px;
+    }
+    .hl-sweep {
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        bottom: 2px;
+        height: 38%;
+        background: var(--s4-hl, rgba(255, 255, 255, 0.58));
+        border-radius: 4px;
+        z-index: -1;
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    .step-card.active .hl-sweep {
+        transform: scaleX(1);
+    }
+
+    /* Step 1 Kinetic Tuck-In Distraction Cards + Living 28d DAILY ARC Hero */
+    .s1-card-stage {
+        position: relative;
+        width: 268px;
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    .tuck-ghost {
+        position: absolute;
+        width: 194px;
+        padding: 8px 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 2px solid #031e13;
+        box-shadow: 0 3px 0 #031e13;
+        font-size: 11px;
+        font-weight: 700;
+        color: #012d1d;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: transform 0.72s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.55s ease;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .tuck-ghost.g-left { transform: translate(-42px, -60px) rotate(-13deg); }
+    .tuck-ghost.g-right { transform: translate(44px, 56px) rotate(11deg); }
+    #step-1.tucked .tuck-ghost.g-left { transform: translate(-8px, -6px) rotate(-7deg) scale(0.92); opacity: 0.46; }
+    #step-1.tucked .tuck-ghost.g-right { transform: translate(8px, 8px) rotate(5deg) scale(0.92); opacity: 0.46; }
+
+    .daily-arc-hero {
+        position: relative;
+        z-index: 3;
+        width: 232px;
+        background: #ffffff;
+        border: 2.6px solid #031e13;
+        box-shadow: 5px 6px 0 #031e13;
+        border-radius: 22px;
+        padding: 14px 15px 13px;
+        transform: rotate(-3.2deg);
+    }
+    .da-grid-28 {
+        margin-top: 11px;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+    }
+    .da-sq {
+        aspect-ratio: 1;
+        border-radius: 5px;
+        background: #edf4f0;
+        border: 1.3px solid transparent;
+        display: grid;
+        place-items: center;
+        transition: background-color 0.24s ease, transform 0.26s cubic-bezier(0.34, 1.6, 0.64, 1), border-color 0.24s ease;
+    }
+    .da-sq.s-soft { background: #d3efe0; }
+    .da-sq.s-mint { background: #47e393; border-color: #031e13; transform: scale(1.04); }
+    .da-sq.s-ink  { background: #012d1d; border-color: #031e13; color: #47e393; transform: scale(1.06); }
+
+    .pill-14d {
+        position: absolute;
+        z-index: 5;
+        top: -6px;
+        right: -4px;
+        background: #f59e0b;
+        color: #012d1d;
+        border: 2.3px solid #031e13;
+        box-shadow: 3px 3.5px 0 #031e13;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-family: 'Geist', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transform: rotate(4deg) scale(0);
+        transition: transform 0.38s cubic-bezier(0.34, 1.65, 0.64, 1);
+    }
+    .pill-logged {
+        position: absolute;
+        z-index: 5;
+        bottom: -4px;
+        left: -6px;
+        background: #012d1d;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        box-shadow: 3px 4px 0 #031e13;
+        border-radius: 999px;
+        padding: 5px 12px 5px 7px;
+        font-family: 'Geist', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transform: rotate(-2deg) scale(0);
+        transition: transform 0.38s cubic-bezier(0.34, 1.65, 0.64, 1);
+    }
+    #step-1.badges-pop .pill-14d { transform: rotate(4deg) scale(1); }
+    #step-1.badges-pop .pill-logged { transform: rotate(-2deg) scale(1); }
+
+    .s1-bonus-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px 6px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid #031e13;
+        box-shadow: 0 3px 0 #031e13;
+        font-size: 12px;
+        font-weight: 700;
+        color: #012d1d;
+        max-width: 100%;
+    }
+
+    /* Step 2 Live Locked-In Feedback Bar */
+    .live-feedback-pill {
+        margin-top: 11px;
+        padding: 8.5px 13px;
+        border-radius: 14px;
+        background: #0d1612;
+        color: #ffffff;
+        border: 2px solid #031e13;
+        box-shadow: 0 3px 0 rgba(3, 30, 19, 0.35);
+        font-size: 12px;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .live-feedback-pill.visible {
+        display: flex;
+        animation: stepGlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Step 3 Challenge Rows with Unfolding Counter-Move Strip */
+    .challenge-opt.has-unfold {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+    }
+    .chal-row-main {
+        width: 100%;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .chal-row-main .opt-label { flex: 1; }
+    .selected .chal-row-main > .check-badge { opacity: 1; transform: scale(1); }
+    .chal-unfold {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        background: #eafaf1;
+        color: #012d1d;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.2s ease;
+    }
+    .challenge-opt.selected .chal-unfold {
+        max-height: 40px;
+        opacity: 1;
+        padding: 6.5px 14px;
+        border-top: 1.5px solid #031e13;
+    }
+
+    /* Step 4 & Step 7 Chest Pedestal Pod Inside Progress Card */
+    .cp-chest-pod {
+        width: 66px;
+        height: 60px;
+        border-radius: 16px;
+        background: var(--s4-pod-bg, #eafaf1);
+        color: var(--s4-pod-fg, #012d1d);
+        border: 2px solid var(--s4-card-border, #031e13);
+        box-shadow: 0 2.5px 0 var(--s4-card-border, #031e13);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        flex-shrink: 0;
+        transition: transform 0.28s cubic-bezier(0.34, 1.65, 0.64, 1), background-color 0.25s ease, color 0.25s ease;
+    }
+    .cp-chest-pod img {
+        width: 34px;
+        height: 30px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+    .cp-chest-lbl {
+        font-family: 'JetBrains Mono', 'Geist', monospace;
+        font-size: 8.8px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+    @keyframes podHop {
+        0% { transform: translateY(0) rotate(0deg); }
+        38% { transform: translateY(-6px) rotate(-6deg) scale(1.09); }
+        72% { transform: translateY(-2px) rotate(5deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+    }
+    .cp-chest-pod.hop { animation: podHop 0.42s cubic-bezier(0.34, 1.65, 0.64, 1); }
+
+    /* Step 5 Live Companion Speech Card */
+    .buddy-live-voice-card {
+        margin-top: 12px;
+        background: #ffffff;
+        border: 2px solid #031e13;
+        box-shadow: 0 3px 0 #031e13;
+        border-radius: 18px;
+        padding: 9px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Step 6 Forest-Ink Morning Lockscreen Preview */
+    .forest-lockscreen {
+        margin-top: 12px;
+        border-radius: 22px;
+        background: #0d1612;
+        color: #ffffff;
+        border: 2px solid #031e13;
+        box-shadow: 0 4px 0 #031e13;
+        padding: 11px 13px 12px;
+        overflow: hidden;
+    }
+    .fl-clock {
+        text-align: center;
+        font-family: 'Space Grotesk', 'Geist', sans-serif;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+    }
+    .fl-notif {
+        margin-top: 8px;
+        background: #ffffff;
+        color: #012d1d;
+        border-radius: 15px;
+        padding: 8px 11px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        transform: translateY(-14px) scale(0.96);
+        opacity: 0;
+        transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    }
+    .fl-notif.dropped {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    /* Step 7 Tuckii-Style Interactive Day-1 Rehearsal + Opening Chest */
+    .day1-rehearsal-card {
+        margin-top: 15px;
+        background: #ffffff;
+        border: 2px solid #031e13;
+        box-shadow: 0 4px 0 #031e13;
+        border-radius: 22px;
+        padding: 13px 14px;
+        color: #012d1d;
+        position: relative;
+    }
+    .d1-prog-strip {
+        background: #eafaf1;
+        border: 1.8px solid #031e13;
+        border-radius: 16px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .d1-bar-track {
+        margin-top: 7px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(1, 45, 29, 0.14);
+        border: 1.3px solid #031e13;
+        overflow: hidden;
+    }
+    .d1-bar-fill {
+        height: 100%;
+        width: 66%;
+        background: #012d1d;
+        border-radius: 999px;
+        transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .d1-bar-fill.full {
+        width: 100%;
+        background: #47e393;
+    }
+    .d1-habit-row {
+        margin-top: 10px;
+        padding: 10px 11px;
+        border-radius: 15px;
+        background: #f8faf9;
+        border: 1.8px solid #031e13;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: background-color 0.24s ease;
+    }
+    .d1-habit-row.done { background: #eafaf1; }
+    .d1-check-key {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 2px solid #031e13;
+        box-shadow: 0 2.5px 0 #031e13;
+        background: #ffffff;
+        color: transparent;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.65, 0.64, 1);
+    }
+    .d1-check-key.checked {
+        background: #47e393;
+        color: #012d1d;
+        transform: scale(1.05);
+    }
+
+    /* Step 8 Ready Summary Card */
+    .ready-summary-card {
+        background: #0d1612;
+        color: #ffffff;
+        border: 2px solid #031e13;
+        box-shadow: 0 4px 0 #031e13;
+        border-radius: 22px;
+        padding: 13px 15px;
+        margin-bottom: 14px;
+    }
+
+    /* XP Burst & Pixel Sparks */
+    .ob-xp-pop {
+        position: fixed;
+        z-index: 150;
+        padding: 3px 8px;
+        border-radius: 7px;
+        background: #0d1612;
+        color: #47e393;
+        border: 1.5px solid #47e393;
+        font-family: 'JetBrains Mono', 'Geist', monospace;
+        font-size: 10px;
+        font-weight: 800;
+        pointer-events: none;
+        animation: obXpRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes obXpRise {
+        0% { opacity: 0; transform: translate(-50%, 4px) scale(0.7); }
+        24% { opacity: 1; transform: translate(-50%, -12px) scale(1.08); }
+        100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+    }
+    .ob-spark-px {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 1.5px;
+        border: 1px solid #031e13;
+        pointer-events: none;
+        z-index: 149;
+        animation: obSpOut 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes obSpOut {
+        0% { opacity: 1; transform: translate(0, 0) scale(1); }
+        100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+
     @keyframes customFadePop {
         0%   { opacity: 0; }
         100% { opacity: 1; }
@@ -659,23 +1073,33 @@
     @media (prefers-reduced-motion: reduce) {
         .hero-card-float,
         .animate-in,
-        .custom-opt-enter {
+        .custom-opt-enter,
+        .cp-chest-pod.hop,
+        .ob-xp-pop,
+        .ob-spark-px {
             animation: none !important;
+        }
+        .hl-sweep,
+        .tuck-ghost,
+        .fl-notif {
+            transition-duration: 0.01ms !important;
         }
     }
     @media (max-width: 359px) {
         header, main { padding-inline: 16px !important; }
         #step-1 .step-1-headline { font-size: 28px; }
-        .hero-card-float { width: 224px; }
+        .s1-card-stage { width: 240px; min-height: 204px; }
+        .daily-arc-hero { width: 214px; padding: 12px 13px; }
+        .s1-bonus-pill { font-size: 11px; padding: 5px 10px 5px 7px; gap: 6px; }
         .opt { padding: 14px 8px 12px; }
         .opt-label { font-size: 13.5px; }
         #bottom-nav button { padding-inline: 14px; font-size: 13.5px; }
     }
     @media (max-height: 680px) {
-        #step-1 { gap: 14px; padding-bottom: 12px; }
-        #step-1 .step-1-headline { font-size: 29px; }
-        .hero-card-float { width: 215px; }
-        .step-card { padding-top: 12px !important; }
+        #step-1 { gap: 12px; padding-bottom: 10px; }
+        #step-1 .step-1-headline { font-size: 28px; }
+        .s1-card-stage { min-height: 196px; }
+        .step-card { padding-top: 10px !important; }
         .ai-face-slot { height: 50px; }
         .ai-face-slot .ha-live-buddy { --buddy-size: 50px !important; }
         .ai-face-opt { padding: 9px 4px 8px; border-radius: 18px; }
@@ -712,117 +1136,104 @@
 <main class="flex-1 w-full max-w-md mx-auto flex flex-col px-6 overflow-y-auto pb-32">
 
     <!-- STEP 1: Welcome -->
-    <div id="step-1" class="step-card active animate-in my-auto pb-8 text-center flex flex-col items-center gap-6 sm:gap-7">
-        <h1 class="step-1-headline text-[34px] sm:text-[38px] leading-[1.12] font-bold tracking-tight text-primary">
+    <div id="step-1" class="step-card active animate-in my-auto pb-8 text-center flex flex-col items-center gap-5 sm:gap-6">
+        <h1 class="step-1-headline ob-display text-[33px] sm:text-[37px] leading-[1.1] text-primary">
             Build habits.<br/>
             Understand yourself.<br/>
-            <span class="step-1-headline-accent text-secondary">Grow every day.</span>
+            <span class="step-1-headline-accent hl-word">Grow every day.<span class="hl-sweep"></span></span>
         </h1>
 
-        <!-- HabitArc Bento Widget Illustration (GPU-Composited Float Wrapper) -->
-        <div class="hero-card-float w-[268px] sm:w-[292px] mx-auto select-none pointer-events-none" aria-hidden="true">
-            <svg viewBox="0 0 300 246" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto overflow-visible">
-                <!-- Ambient Ink Accents -->
-                <path d="M24 72 H32 M28 68 V76" stroke="#012d1d" stroke-width="2" stroke-linecap="round"/>
-                <path d="M268 156 H276 M272 152 V160" stroke="#012d1d" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="272" cy="86" r="2.6" fill="#012d1d"/>
+        <!-- Kinetic Tuck-In Distraction Cards + Living 28-Day DAILY ARC Matrix -->
+        <div class="hero-card-float s1-card-stage select-none pointer-events-none" aria-hidden="true">
+            <div class="tuck-ghost g-left">
+                <span>7:00 AM Alarm</span>
+                <span style="opacity:0.62;">Snoozed</span>
+            </div>
+            <div class="tuck-ghost g-right">
+                <span>Sticky note</span>
+                <span style="opacity:0.62;">Day 3</span>
+            </div>
 
-                <g transform="rotate(-3.5 150 124)">
-                    <!-- Hard Offset Cast Shadow -->
-                    <rect x="46" y="42" width="212" height="168" rx="22" fill="#031e13"/>
-                    <!-- Main Tactile Card -->
-                    <rect x="40" y="34" width="212" height="168" rx="22" fill="#ffffff" stroke="#031e13" stroke-width="2.8"/>
+            <span class="pill-14d">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffffff" stroke="#031e13" stroke-width="2.2"><path d="M12 2c1.5 3.5 4 5.5 4 9a4 4 0 1 1-8 0c0-2 1-3.5 2-5-0.5 2 1 3 2 3 0-2.5 0-4.5 0-7z"/></svg>
+                <span>14d streak</span>
+            </span>
 
-                    <!-- Card Header -->
-                    <circle cx="65" cy="58" r="8.5" fill="#012d1d"/>
-                    <path d="M60.5 60 C62.5 55.5 66 54 69.5 54.5" stroke="#47e393" stroke-width="2" stroke-linecap="round"/>
-                    <text x="78" y="61.5" fill="#012d1d" font-size="10" font-weight="800" letter-spacing="0.05em" font-family="Geist, Hanken Grotesk, sans-serif">DAILY ARC</text>
+            <div class="daily-arc-hero" id="s1-arc-card">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider text-[#012d1d] geist">
+                        <span class="w-4 h-4 rounded-full bg-[#012d1d] inline-flex items-center justify-center">
+                            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#47e393" stroke-width="3"><path d="M4 17l6-6 4 4 6-8"/></svg>
+                        </span>
+                        <span>DAILY ARC</span>
+                    </span>
+                    <span id="s1-pct-pill" class="px-2 py-0.5 rounded-full bg-[#dcfce7] border border-[#0e6c4a] text-[9.5px] font-extrabold text-[#012d1d] geist">+24% ↑</span>
+                </div>
+                <div class="da-grid-28" id="s1-grid-28"></div>
+                <div class="mt-2.5 flex items-center justify-end gap-1.5 text-[9px] font-bold text-[#415249] geist">
+                    <span>28d Grid</span>
+                    <span class="inline-flex gap-1">
+                        <i class="w-1.5 h-1.5 rounded-full bg-[#d3efe0]"></i>
+                        <i class="w-1.5 h-1.5 rounded-full bg-[#47e393]"></i>
+                        <i class="w-1.5 h-1.5 rounded-full bg-[#012d1d]"></i>
+                    </span>
+                </div>
+            </div>
 
-                    <rect x="148" y="48" width="48" height="19" rx="9.5" fill="#dcfce7" stroke="#0e6c4a" stroke-width="1.4"/>
-                    <text x="172" y="61" text-anchor="middle" fill="#012d1d" font-size="9.5" font-weight="800" font-family="Geist, Hanken Grotesk, sans-serif">+24% ↑</text>
+            <span class="pill-logged">
+                <span class="w-4 h-4 rounded-full bg-[#47e393] text-[#012d1d] inline-flex items-center justify-center">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </span>
+                <span>Habit logged</span>
+            </span>
+        </div>
 
-                    <!-- 7x4 Rising Arc Habit Matrix -->
-                    <g transform="translate(61, 80)">
-                        <!-- Row 0 (Peak Right) -->
-                        <rect x="0"   y="0" width="20" height="20" rx="5" fill="#edf4f0"/>
-                        <rect x="25"  y="0" width="20" height="20" rx="5" fill="#edf4f0"/>
-                        <rect x="50"  y="0" width="20" height="20" rx="5" fill="#d3efe0"/>
-                        <rect x="75"  y="0" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="100" y="0" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="125" y="0" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="150" y="0" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <path d="M156 10 L159 13 L164.5 7" stroke="#47e393" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-
-                        <!-- Row 1 -->
-                        <rect x="0"   y="25" width="20" height="20" rx="5" fill="#edf4f0"/>
-                        <rect x="25"  y="25" width="20" height="20" rx="5" fill="#d3efe0"/>
-                        <rect x="50"  y="25" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="75"  y="25" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="100" y="25" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="125" y="25" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="150" y="25" width="20" height="20" rx="5" fill="#0e6c4a"/>
-
-                        <!-- Row 2 -->
-                        <rect x="0"   y="50" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="25"  y="50" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="50"  y="50" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="75"  y="50" width="20" height="20" rx="5" fill="#0e6c4a"/>
-                        <rect x="100" y="50" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="125" y="50" width="20" height="20" rx="5" fill="#d3efe0"/>
-                        <rect x="150" y="50" width="20" height="20" rx="5" fill="#edf4f0"/>
-
-                        <!-- Row 3 -->
-                        <rect x="0"   y="75" width="20" height="20" rx="5" fill="#012d1d" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="25"  y="75" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="50"  y="75" width="20" height="20" rx="5" fill="#d3efe0"/>
-                        <rect x="75"  y="75" width="20" height="20" rx="5" fill="#47e393" stroke="#031e13" stroke-width="1.4"/>
-                        <rect x="100" y="75" width="20" height="20" rx="5" fill="#edf4f0"/>
-                        <rect x="125" y="75" width="20" height="20" rx="5" fill="#d3efe0"/>
-                        <rect x="150" y="75" width="20" height="20" rx="5" fill="#edf4f0"/>
-                    </g>
-
-                    <!-- Card Footer Mini Caption -->
-                    <text x="139" y="191" fill="#415249" font-size="9" font-weight="600" font-family="Geist, Hanken Grotesk, sans-serif">28d Grid</text>
-                    <circle cx="206" cy="187.5" r="3.5" fill="#d3efe0"/>
-                    <circle cx="216" cy="187.5" r="3.5" fill="#47e393"/>
-                    <circle cx="226" cy="187.5" r="3.5" fill="#012d1d"/>
-                </g>
-
-                <!-- Bottom-Left Popping Check Pill -->
-                <g>
-                    <rect x="20" y="192" width="110" height="30" rx="15" fill="#031e13" transform="translate(3,4)"/>
-                    <rect x="20" y="192" width="110" height="30" rx="15" fill="#012d1d" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="36" cy="207" r="8" fill="#47e393"/>
-                    <path d="M32.5 207 L35 209.5 L40 204.5" stroke="#012d1d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <text x="50" y="210.5" fill="#ffffff" font-size="10.2" font-weight="700" font-family="Geist, Hanken Grotesk, sans-serif">Habit logged</text>
-                </g>
-
-                <!-- Top-Right Amber Streak Pill -->
-                <g transform="rotate(4 235 24)">
-                    <rect x="184" y="10" width="99" height="31" rx="15.5" fill="#031e13" transform="translate(3,4)"/>
-                    <rect x="184" y="10" width="99" height="31" rx="15.5" fill="#f59e0b" stroke="#031e13" stroke-width="2.4"/>
-                    <path d="M201 18.5 C205 22 206.5 25.5 204.5 28.5 C203 30.5 199 30.5 197.5 28.5 C195.5 26 198 22 201 18.5 Z" fill="#ffffff" stroke="#031e13" stroke-width="1.3"/>
-                    <text x="215" y="29.5" fill="#012d1d" font-size="10.5" font-weight="800" font-family="Geist, Hanken Grotesk, sans-serif">14d streak</text>
-                </g>
-            </svg>
+        <div class="s1-bonus-pill" aria-hidden="true">
+            <span id="s1-mini-buddy" class="inline-flex items-center justify-center shrink-0"></span>
+            <span class="truncate">1-tap check-ins · AI Buddy · Milestone Chests</span>
+            <img src="icons/chests/layers/gold-closed.png" alt="" class="w-[22px] h-[20px] object-contain shrink-0" style="image-rendering:pixelated;"/>
         </div>
     </div>
 
     <!-- STEP 2: What brought you here? -->
     <div id="step-2" class="step-card animate-in pt-5 sm:pt-8 w-full">
-        <h2 class="text-[30px] leading-tight font-bold tracking-tight text-primary">What brought you<br/>here today?</h2>
+        <h2 class="ob-display text-[30px] leading-tight text-primary">What brought you<br/><span class="hl-word">here today?<span class="hl-sweep"></span></span></h2>
         <p class="mt-2 text-[15px] text-outline">Select all that apply.</p>
-        <div class="mt-5 grid grid-cols-2 gap-3" id="intent-options">
-            <button type="button" class="opt intent-opt btn-press" data-val="Health"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">favorite</span><span class="opt-label">Health</span></button>
-            <button type="button" class="opt intent-opt btn-press" data-val="Fitness"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">fitness_center</span><span class="opt-label">Fitness</span></button>
-            <button type="button" class="opt intent-opt btn-press" data-val="Study"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">auto_stories</span><span class="opt-label">Study</span></button>
-            <button type="button" class="opt intent-opt btn-press" data-val="Productivity"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">bolt</span><span class="opt-label">Productivity</span></button>
-            <button type="button" class="opt intent-opt btn-press" data-val="Mindfulness"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">self_improvement</span><span class="opt-label">Mindfulness</span></button>
-            <button type="button" class="opt intent-opt btn-press" data-val="Finance"><span class="check-badge"><span class="material-symbols-outlined">check</span></span><span class="material-symbols-outlined opt-ico">account_balance_wallet</span><span class="opt-label">Finance</span></button>
+        <div class="mt-4 grid grid-cols-2 gap-3" id="intent-options">
+            <button type="button" class="opt intent-opt btn-press" data-val="Health">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+                <span class="opt-label">Health</span>
+            </button>
+            <button type="button" class="opt intent-opt btn-press" data-val="Fitness">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg></span>
+                <span class="opt-label">Fitness</span>
+            </button>
+            <button type="button" class="opt intent-opt btn-press" data-val="Study">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span>
+                <span class="opt-label">Study</span>
+            </button>
+            <button type="button" class="opt intent-opt btn-press" data-val="Productivity">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <span class="opt-label">Productivity</span>
+            </button>
+            <button type="button" class="opt intent-opt btn-press" data-val="Mindfulness">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c1.8 2.8 2.8 5.4 2.8 8a2.8 2.8 0 0 1-5.6 0c0-2.6 1-5.2 2.8-8Z"/><path d="M4 19h16"/></svg></span>
+                <span class="opt-label">Mindfulness</span>
+            </button>
+            <button type="button" class="opt intent-opt btn-press" data-val="Finance">
+                <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <span class="opt-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M16 12h.01"/></svg></span>
+                <span class="opt-label">Finance</span>
+            </button>
         </div>
         <div class="mt-3.5" id="custom-intent-wrap">
             <button id="add-intent-toggle" type="button" class="chip btn-press inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                 <span>Add your own</span>
             </button>
             <div id="custom-intent-form" class="hidden flex items-center gap-2 mt-1">
@@ -830,22 +1241,73 @@
                 <button id="custom-intent-add-btn" type="button" class="btn-press bg-[#0d1612] text-white text-[14px] font-semibold px-4 py-2.5 rounded-2xl border-2 border-[#031e13] shadow-[0_3px_0_#031e13] shrink-0">Add</button>
             </div>
         </div>
+        <div class="live-feedback-pill" id="s2-intent-feedback" aria-live="polite">
+            <span id="s2-intent-feedback-txt" class="truncate">Goals locked into your Daily Arc</span>
+            <span class="text-[#47e393] geist text-[10.5px] font-extrabold shrink-0">READY ✓</span>
+        </div>
     </div>
 
     <!-- STEP 3: Biggest challenge -->
     <div id="step-3" class="step-card animate-in pt-5 sm:pt-8 w-full">
-        <h2 class="text-[30px] leading-tight font-bold tracking-tight text-primary">What's your<br/>biggest challenge?</h2>
-        <p class="mt-2 text-[15px] text-outline">Select all that apply — we'll personalize your insights.</p>
-        <div class="mt-5 space-y-2.5" id="challenge-options">
-            <button type="button" class="opt-row challenge-opt btn-press" data-val="consistency"><span class="material-symbols-outlined opt-ico-box">event_repeat</span><span class="opt-label">I lose consistency</span><span class="check-badge"><span class="material-symbols-outlined">check</span></span></button>
-            <button type="button" class="opt-row challenge-opt btn-press" data-val="distracted"><span class="material-symbols-outlined opt-ico-box">center_focus_weak</span><span class="opt-label">I get distracted</span><span class="check-badge"><span class="material-symbols-outlined">check</span></span></button>
-            <button type="button" class="opt-row challenge-opt btn-press" data-val="time"><span class="material-symbols-outlined opt-ico-box">schedule</span><span class="opt-label">I don't have enough time</span><span class="check-badge"><span class="material-symbols-outlined">check</span></span></button>
-            <button type="button" class="opt-row challenge-opt btn-press" data-val="motivation"><span class="material-symbols-outlined opt-ico-box">local_fire_department</span><span class="opt-label">I lose motivation</span><span class="check-badge"><span class="material-symbols-outlined">check</span></span></button>
-            <button type="button" class="opt-row challenge-opt btn-press" data-val="forget"><span class="material-symbols-outlined opt-ico-box">psychology</span><span class="opt-label">I forget my habits</span><span class="check-badge"><span class="material-symbols-outlined">check</span></span></button>
+        <h2 class="ob-display text-[30px] leading-tight text-primary">What's your<br/><span class="hl-word">biggest challenge?<span class="hl-sweep"></span></span></h2>
+        <p class="mt-2 text-[15px] text-outline">Select all that apply — we'll arm your streak defenses.</p>
+        <div class="mt-4 space-y-2.5" id="challenge-options">
+            <button type="button" class="opt-row challenge-opt has-unfold btn-press" data-val="consistency">
+                <span class="chal-row-main">
+                    <span class="opt-ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
+                    <span class="opt-label">I lose consistency</span>
+                    <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                </span>
+                <span class="chal-unfold">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#47e393" stroke="#012d1d" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Consistency Shield + 2m Rescue Mode armed</span>
+                </span>
+            </button>
+            <button type="button" class="opt-row challenge-opt has-unfold btn-press" data-val="distracted">
+                <span class="chal-row-main">
+                    <span class="opt-ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></span>
+                    <span class="opt-label">I get distracted</span>
+                    <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                </span>
+                <span class="chal-unfold">
+                    <span>Built-in Focus Timer &amp; calm 1-screen Today view</span>
+                </span>
+            </button>
+            <button type="button" class="opt-row challenge-opt has-unfold btn-press" data-val="time">
+                <span class="chal-row-main">
+                    <span class="opt-ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+                    <span class="opt-label">I don't have enough time</span>
+                    <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                </span>
+                <span class="chal-unfold">
+                    <span>Micro-habits keep your chain alive in 2 minutes</span>
+                </span>
+            </button>
+            <button type="button" class="opt-row challenge-opt has-unfold btn-press" data-val="motivation">
+                <span class="chal-row-main">
+                    <span class="opt-ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1.5 3.5 4 5.5 4 9a4 4 0 1 1-8 0c0-2 1-3.5 2-5-0.5 2 1 3 2 3 0-2.5 0-4.5 0-7z"/></svg></span>
+                    <span class="opt-label">I lose motivation</span>
+                    <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                </span>
+                <span class="chal-unfold">
+                    <img src="icons/chests/layers/gold-open.png" alt="" class="w-4 h-[15px] object-contain shrink-0" style="image-rendering:pixelated;"/>
+                    <span>Milestone Pixel Chests &amp; XP unlock on cleared days</span>
+                </span>
+            </button>
+            <button type="button" class="opt-row challenge-opt has-unfold btn-press" data-val="forget">
+                <span class="chal-row-main">
+                    <span class="opt-ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                    <span class="opt-label">I forget my habits</span>
+                    <span class="check-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                </span>
+                <span class="chal-unfold">
+                    <span>Morning Wake-Up Sync + smart AI buddy nudges</span>
+                </span>
+            </button>
         </div>
         <div class="mt-3.5" id="custom-challenge-wrap">
             <button id="add-challenge-toggle" type="button" class="chip btn-press inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined" style="font-size:17px;">add</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                 <span>Add another reason</span>
             </button>
             <div id="custom-challenge-form" class="hidden flex items-center gap-2 mt-1">
@@ -856,19 +1318,29 @@
     </div>
 
     <!-- STEP 4: Make it yours -->
-    <div id="step-4" class="step-card animate-in pt-6 sm:pt-10 w-full">
-        <h2 class="text-[30px] leading-tight font-bold tracking-tight text-primary">Make it yours.</h2>
+    <div id="step-4" class="step-card animate-in pt-5 sm:pt-9 w-full">
+        <h2 class="ob-display text-[30px] leading-tight text-primary">Make it <span class="hl-word">yours.<span class="hl-sweep"></span></span></h2>
         <p class="mt-2 text-[15px] text-outline">Pick a theme. Change it anytime.</p>
 
-        <div id="mini-dashboard-preview" class="mt-7 rounded-2xl p-4 border transition-all duration-300" style="background:#ffffff; color:#012d1d; border-color:#e2e8f0;">
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold">Good morning, Alex</span>
-                <span id="mini-ring" class="w-9 h-9 rounded-full border-[3px] flex items-center justify-center text-[10px] font-bold geist" style="border-color:#0e6c4a;">85%</span>
+        <div id="mini-dashboard-preview" class="mt-5 rounded-2xl p-4 border transition-all duration-300" style="background:#ffffff; color:#012d1d; border-color:#031e13;">
+            <div class="flex items-center justify-between text-[9.5px] font-extrabold tracking-wider opacity-80 geist">
+                <span>TODAY'S PROGRESS</span>
+                <span>STREAK · 14D</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="ob-display text-[30px] leading-none">4 <span class="text-[16px] opacity-75 font-bold">/ 4 done</span></div>
+                    <div class="text-[12px] font-semibold opacity-80 mt-1">All habits completed · Chest unlocked!</div>
+                </div>
+                <div id="s4-chest-pod" class="cp-chest-pod">
+                    <img id="s4-chest-img" src="icons/chests/layers/gold-open.png" alt=""/>
+                    <span class="cp-chest-lbl">OPENED!</span>
+                </div>
             </div>
             <div id="mini-grid-cells" class="mt-3 grid grid-cols-14 gap-1"></div>
         </div>
 
-        <div class="mt-7 grid grid-cols-3 gap-y-5 justify-items-center" id="theme-grid">
+        <div class="mt-6 grid grid-cols-3 gap-y-5 justify-items-center" id="theme-grid">
             <button type="button" class="theme-btn btn-press" data-theme="light"><span class="swatch" style="background:#ffffff;"></span><span class="swatch-label">Light</span></button>
             <button type="button" class="theme-btn btn-press" data-theme="forest"><span class="swatch" style="background:#1b4332;"></span><span class="swatch-label">Forest</span></button>
             <button type="button" class="theme-btn btn-press" data-theme="dark"><span class="swatch" style="background:#15181e;"></span><span class="swatch-label">Dark</span></button>
@@ -879,129 +1351,193 @@
     </div>
 
     <!-- STEP 5: Name your AI buddy -->
-    <div id="step-5" class="step-card animate-in pt-5 sm:pt-8 w-full">
-        <h2 class="text-[30px] leading-tight font-bold tracking-tight text-primary">Name your AI.</h2>
-        <p class="mt-1.5 text-[15px] text-outline">Pick your pixel buddy &amp; give it a name.</p>
+    <div id="step-5" class="step-card animate-in pt-4 sm:pt-7 w-full">
+        <h2 class="ob-display text-[30px] leading-tight text-primary">Name <span class="hl-word">your AI.<span class="hl-sweep"></span></span></h2>
+        <p class="mt-1 text-[15px] text-outline">Pick your pixel buddy &amp; give it a name.</p>
         <p class="sr-only" aria-live="polite"><span id="ob-ai-preview-name">ARC</span> (<span id="ob-ai-preview-face">BEAM</span>) — <span id="ob-ai-preview-inline">ARC</span> selected</p>
 
-        <div id="ai-avatar-grid" class="mt-5 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Choose an AI pixel buddy">
+        <div id="ai-avatar-grid" class="mt-4 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Choose an AI pixel buddy">
             <button type="button" class="ai-face-opt selected" data-avatar="beam" role="radio" aria-checked="true" aria-label="Beam — Happy pixel bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="beam"></span>
                 <span class="ai-face-lbl geist">BEAM</span>
             </button>
             <button type="button" class="ai-face-opt" data-avatar="winky" role="radio" aria-checked="false" aria-label="Winky — Playful headset bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="winky"></span>
                 <span class="ai-face-lbl geist">WINKY</span>
             </button>
             <button type="button" class="ai-face-opt" data-avatar="shades" role="radio" aria-checked="false" aria-label="Shades — Cool sunglasses bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="shades"></span>
                 <span class="ai-face-lbl geist">SHADES</span>
             </button>
             <button type="button" class="ai-face-opt" data-avatar="nova" role="radio" aria-checked="false" aria-label="Nova — Lavender cat bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="nova"></span>
                 <span class="ai-face-lbl geist">NOVA</span>
             </button>
             <button type="button" class="ai-face-opt" data-avatar="locked" role="radio" aria-checked="false" aria-label="Locked — Fierce focus bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="locked"></span>
                 <span class="ai-face-lbl geist">LOCKED</span>
             </button>
             <button type="button" class="ai-face-opt" data-avatar="zen" role="radio" aria-checked="false" aria-label="Zen — Calm sprout bot">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="ai-face-slot" data-buddy-slot="zen"></span>
                 <span class="ai-face-lbl geist">ZEN</span>
             </button>
         </div>
 
-        <input id="ai-name-input" type="text" maxlength="16" autocomplete="off" aria-label="Name your HabitArc AI" class="mt-5 w-full bg-transparent border-0 border-b-2 border-primary px-0 py-2 text-[22px] font-semibold text-primary outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none focus:border-primary placeholder:font-normal placeholder:text-outline/50" placeholder="e.g. ARC, NOVA, KAI" value="ARC"/>
-        <div class="mt-3.5 flex flex-wrap gap-2" id="ai-name-chips">
+        <input id="ai-name-input" type="text" maxlength="16" autocomplete="off" aria-label="Name your HabitArc AI" class="mt-4 w-full bg-transparent border-0 border-b-2 border-primary px-0 py-1.5 text-[21px] font-bold text-primary outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none focus:border-primary placeholder:font-normal placeholder:text-outline/50" placeholder="e.g. ARC, NOVA, KAI" value="ARC"/>
+        <div class="mt-3 flex flex-wrap gap-2" id="ai-name-chips">
             <button type="button" class="chip selected-chip btn-press">ARC</button>
             <button type="button" class="chip btn-press">NOVA</button>
             <button type="button" class="chip btn-press">KAI</button>
             <button type="button" class="chip btn-press">ATLAS</button>
         </div>
+
+        <div class="buddy-live-voice-card" id="ob-buddy-voice-card" aria-hidden="true">
+            <span id="ob-voice-buddy-slot" class="inline-flex items-center justify-center shrink-0"></span>
+            <div class="flex-1 min-w-0">
+                <div id="ob-voice-tag" class="text-[9.5px] font-extrabold text-[#0e6c4a] geist tracking-wider">ARC · BEAM · AI BUDDY</div>
+                <div id="ob-voice-line" class="text-[12.5px] font-bold text-[#012d1d] leading-snug">"Hey! I'll build habits with you right in chat &amp; guard your streak."</div>
+            </div>
+        </div>
     </div>
 
     <!-- STEP 6: Wake-Up Time -->
-    <div id="step-6" class="step-card animate-in pt-5 sm:pt-8 w-full">
-        <h2 class="text-[30px] leading-tight font-bold tracking-tight text-primary">When do you usually<br/>wake up?</h2>
-        <p class="mt-2 text-[15px] text-outline">We'll align your morning rhythm &amp; daily schedule around your day.</p>
-        <div class="mt-5 grid grid-cols-2 gap-3" id="wake-time-options" role="radiogroup" aria-label="Usual wake-up time">
-            <button type="button" class="wake-opt opt btn-press" data-val="06:00" role="radio" aria-checked="false">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
-                <span class="material-symbols-outlined opt-ico">wb_twilight</span>
+    <div id="step-6" class="step-card animate-in pt-4 sm:pt-7 w-full">
+        <h2 class="ob-display text-[30px] leading-tight text-primary">When do you usually<br/><span class="hl-word">wake up?<span class="hl-sweep"></span></span></h2>
+
+        <!-- Forest-Ink Morning Lockscreen Notification Preview (+30m) -->
+        <div class="forest-lockscreen" aria-hidden="true">
+            <div class="text-center text-[10px] font-semibold text-white/65">Morning Nudge Preview (+30m)</div>
+            <div class="fl-clock" id="ob-lock-clock">07:30</div>
+            <div class="fl-notif dropped" id="ob-lock-notif">
+                <span id="ob-lock-buddy" class="inline-flex items-center justify-center shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[9.5px] font-extrabold text-[#0e6c4a] geist">
+                        <span id="ob-lock-hdr">HABITARC · ARC</span>
+                        <span class="text-slate-500">now</span>
+                    </div>
+                    <div id="ob-lock-msg" class="text-[12px] font-bold text-[#012d1d] truncate">
+                        07:30 AM · Morning rhythm ready — log Rep #1!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2.5" id="wake-time-options" role="radiogroup" aria-label="Usual wake-up time">
+            <button type="button" class="wake-opt opt btn-press" style="padding:12px 10px;" data-val="06:00" role="radio" aria-checked="false">
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="opt-label geist">6:00 AM</span>
                 <span class="wake-sub">Early bird</span>
             </button>
-            <button type="button" class="wake-opt opt btn-press selected" data-val="07:00" role="radio" aria-checked="true">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
-                <span class="material-symbols-outlined opt-ico">wb_sunny</span>
+            <button type="button" class="wake-opt opt btn-press selected" style="padding:12px 10px;" data-val="07:00" role="radio" aria-checked="true">
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="opt-label geist">7:00 AM</span>
                 <span class="wake-sub">Classic start</span>
             </button>
-            <button type="button" class="wake-opt opt btn-press" data-val="08:00" role="radio" aria-checked="false">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
-                <span class="material-symbols-outlined opt-ico">light_mode</span>
+            <button type="button" class="wake-opt opt btn-press" style="padding:12px 10px;" data-val="08:00" role="radio" aria-checked="false">
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="opt-label geist">8:00 AM</span>
                 <span class="wake-sub">Steady rhythm</span>
             </button>
-            <button type="button" class="wake-opt opt btn-press" data-val="09:00" role="radio" aria-checked="false">
-                <span class="check-badge"><span class="material-symbols-outlined">check</span></span>
-                <span class="material-symbols-outlined opt-ico">coffee</span>
+            <button type="button" class="wake-opt opt btn-press" style="padding:12px 10px;" data-val="09:00" role="radio" aria-checked="false">
+                <span class="check-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 <span class="opt-label geist">9:00 AM</span>
                 <span class="wake-sub">Flexible start</span>
             </button>
         </div>
-        <div class="mt-3.5 bg-white border-2 border-[#031e13] shadow-[0_3px_0_#031e13] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-            <label for="wake-time-input" class="text-[14px] font-semibold text-[#012d1d] flex items-center gap-2 cursor-pointer">
-                <span class="material-symbols-outlined" style="font-size:19px;">schedule</span>
+        <div class="mt-2.5 bg-white border-2 border-[#031e13] shadow-[0_3px_0_#031e13] rounded-2xl px-4 py-2 flex items-center justify-between gap-3">
+            <label for="wake-time-input" class="text-[13.5px] font-semibold text-[#012d1d] flex items-center gap-2 cursor-pointer">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 <span>Custom wake-up time</span>
             </label>
             <input id="wake-time-input" type="time" value="07:00" class="geist shrink-0"/>
         </div>
     </div>
 
-    <!-- STEP 7: North Star -->
-    <div id="step-7" class="step-card animate-in pt-6 sm:pt-10 w-full">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eaf5ef] text-primary text-[11px] font-bold geist uppercase tracking-wider">
-            <span class="material-symbols-outlined fill" style="font-size:14px;">star</span> North Star
+    <!-- STEP 7: North Star + Interactive Day-1 Rehearsal & Opening Chest -->
+    <div id="step-7" class="step-card animate-in pt-4 sm:pt-8 w-full">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-primary text-[10.5px] font-extrabold geist uppercase tracking-wider">
+            <span>★</span> North Star
         </span>
-        <h2 class="mt-4 text-[30px] leading-tight font-bold tracking-tight text-primary">If you could build<br/>only one habit<br/>this year?</h2>
-        <p class="mt-2 text-[15px] text-outline">Your single most important habit.</p>
-        <input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Your single most important habit" class="mt-7 w-full bg-transparent border-0 border-b-2 border-primary px-0 py-2 text-[22px] font-semibold text-primary outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none focus:border-primary placeholder:font-normal placeholder:text-outline/50" placeholder="e.g. Daily Meditation"/>
-        <div class="mt-4 flex flex-wrap gap-2" id="north-star-chips">
+        <h2 class="mt-3 ob-display text-[29px] leading-tight text-primary">If you could build<br/><span class="hl-word">only one habit<span class="hl-sweep"></span></span><br/>this year?</h2>
+        <input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Your single most important habit" class="mt-4 w-full bg-transparent border-0 border-b-2 border-primary px-0 py-1.5 text-[21px] font-bold text-primary outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none focus:border-primary placeholder:font-normal placeholder:text-outline/50" placeholder="e.g. Daily Meditation"/>
+        <div class="mt-3 flex flex-wrap gap-2" id="north-star-chips">
             <button type="button" class="chip btn-press">Read 20 pages</button>
             <button type="button" class="chip btn-press">Workout</button>
             <button type="button" class="chip btn-press">Wake up at 6</button>
         </div>
+
+        <!-- Tuckii-Inspired 1-Tap Live Day-1 Habit Rehearsal + Opening Chest Inside Progress Card -->
+        <div class="day1-rehearsal-card" id="ob-day1-rehearsal">
+            <div class="d1-prog-strip">
+                <div class="flex-1 min-w-0">
+                    <div id="ob-d1-kicker" class="text-[9px] font-extrabold text-[#0e6c4a] geist tracking-wider">TRY IT LIVE · TAP [ ] BELOW</div>
+                    <div id="ob-d1-title" class="ob-display text-[19px] leading-tight mt-0.5">2 of 3 completed</div>
+                    <div class="d1-bar-track"><div class="d1-bar-fill" id="ob-d1-bar"></div></div>
+                </div>
+                <div class="cp-chest-pod" id="ob-d1-chest-pod" style="background:#ffffff; color:#012d1d; border-color:#031e13; box-shadow:0 2.5px 0 #031e13;">
+                    <img id="ob-d1-chest-img" src="icons/chests/layers/iron-closed.png" alt=""/>
+                    <span class="cp-chest-lbl" id="ob-d1-chest-lbl">67%</span>
+                </div>
+            </div>
+
+            <div class="d1-habit-row" id="ob-d1-row">
+                <span class="opt-ico shrink-0" style="width:38px;height:38px;border-radius:11px;border:1.6px solid #031e13;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+                </span>
+                <div class="flex-1 min-w-0">
+                    <div id="ob-d1-habit-name" class="ob-display text-[15px] truncate">Read 20 pages</div>
+                    <div id="ob-d1-habit-sub" class="text-[11.5px] font-semibold text-[#012d1d]/70">Tap checkbox to ignite Day 1 →</div>
+                </div>
+                <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Try checking off your Day 1 habit">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- STEP 8: Save progress -->
-    <div id="step-8" class="step-card animate-in pt-6 sm:pt-10 w-full">
-        <h2 id="auth-mode-title" class="text-[30px] leading-tight font-bold tracking-tight text-primary">Save Your Progress</h2>
-        <p id="auth-mode-sub" class="mt-2 text-[15px] text-outline">Sync across your devices.</p>
+    <div id="step-8" class="step-card animate-in pt-4 sm:pt-7 w-full">
+        <div id="ob-ready-summary" class="ready-summary-card">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9.5px] font-extrabold text-[#47e393] geist tracking-wider">✓ YOUR HABITARC IS READY</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#47e393] text-[#012d1d] text-[9px] font-extrabold geist">DAY 1 LIT</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span id="ob-s8-buddy" class="inline-flex items-center justify-center shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                    <div id="ob-s8-ns" class="ob-display text-[16.5px] text-white truncate">★ Read 20 pages</div>
+                    <div id="ob-s8-sub" class="text-[11.5px] font-semibold text-white/75 truncate">Buddy: ARC · 07:30 AM Nudge · +25 XP</div>
+                </div>
+                <img src="icons/chests/layers/iron-open.png" alt="" class="w-[38px] h-[34px] object-contain shrink-0" style="image-rendering:pixelated;"/>
+            </div>
+        </div>
 
-        <div class="mt-6 grid grid-cols-2 p-1 rounded-2xl bg-surface-container w-full" id="auth-tabs">
+        <h2 id="auth-mode-title" class="ob-display text-[27px] leading-tight text-primary">Save Your Progress</h2>
+        <p id="auth-mode-sub" class="mt-1 text-[14.5px] text-outline">Sync across your devices — or start locally in 1 tap.</p>
+
+        <div class="mt-4 grid grid-cols-2 p-1 rounded-2xl bg-surface-container w-full" id="auth-tabs">
             <button id="tab-register" type="button" class="auth-tab-btn py-2 rounded-xl text-sm font-semibold transition-all bg-primary text-on-primary" data-mode="register">Create account</button>
             <button id="tab-login" type="button" class="auth-tab-btn py-2 rounded-xl text-sm font-semibold transition-all text-on-surface-variant" data-mode="login">Log in</button>
         </div>
 
-        <div class="mt-5 space-y-3">
+        <div class="mt-4 space-y-2.5">
             <button id="google-signin-btn" type="button" class="auth-btn btn-press">
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
                 <span id="google-btn-text">Continue with Google</span>
             </button>
 
             <button id="email-toggle-btn" type="button" class="auth-btn btn-press">
-                <span class="material-symbols-outlined" style="font-size:20px;">mail</span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                 <span>Continue with email</span>
             </button>
 
-            <div id="email-form" class="hidden space-y-3 pt-1">
+            <div id="email-form" class="hidden space-y-2.5 pt-1">
                 <div id="name-input-group">
                     <input id="acc-name-input" type="text" autocomplete="name" class="auth-input outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none" placeholder="Your name"/>
                 </div>
@@ -1009,24 +1545,24 @@
                 <input id="acc-password-input" type="password" autocomplete="new-password" minlength="6" class="auth-input outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none" placeholder="Password (min 6 characters)"/>
                 <button id="email-submit-btn" type="button" class="w-full btn-press bg-primary text-on-primary text-[15px] font-semibold py-3.5 rounded-2xl flex items-center justify-center gap-2">
                     <span id="email-submit-text">Create Account &amp; Continue</span>
-                    <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </button>
             </div>
 
             <p id="auth-error" class="hidden text-xs font-medium text-error text-center" role="alert" aria-live="polite"></p>
 
-            <div id="guest-divider" class="flex items-center gap-3 py-1">
+            <div id="guest-divider" class="flex items-center gap-3 py-0.5">
                 <div class="h-px flex-1 bg-[#e5e8e6]"></div>
                 <span class="text-xs text-outline geist">or</span>
                 <div class="h-px flex-1 bg-[#e5e8e6]"></div>
             </div>
 
             <button id="guest-signin-btn" type="button" class="auth-btn btn-press" style="background:transparent; border-color:#e4e7e8; color:#414844;">
-                <span class="material-symbols-outlined" style="font-size:19px;">phone_iphone</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
                 <span>Continue as guest</span>
             </button>
         </div>
-        <p id="guest-note" class="mt-4 text-center text-xs text-outline geist">Guest data stays on this device.</p>
+        <p id="guest-note" class="mt-3 text-center text-xs text-outline geist">Guest data stays privately on this device.</p>
     </div>
 
 </main>
@@ -1041,12 +1577,12 @@
     </div>
     <footer id="bottom-nav" class="w-full pointer-events-auto bg-white/95 backdrop-blur-xl border border-outline-variant/40 rounded-2xl shadow-[0_8px_28px_rgba(1,45,29,0.10)] p-2 flex items-center justify-between gap-2">
         <button id="prev-step-btn" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-on-surface-variant text-sm font-semibold hover:bg-surface-container-low transition-all disabled:opacity-30" disabled>
-            <span class="material-symbols-outlined" style="font-size:17px;">arrow_back</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
             <span>Back</span>
         </button>
         <button id="next-step-btn" type="button" class="btn-press bg-primary text-on-primary text-[15px] font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition-all flex items-center gap-2">
             <span id="next-step-label">Get started</span>
-            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
     </footer>
 </div>
@@ -1212,6 +1748,107 @@
             selectedDuration = pendingGoogleRedirectDraft.selectedDuration;
         }
     }
+    // Step 1: Build & animate living 28-day DAILY ARC matrix + mini BEAM buddy
+    const s1GridEl = document.getElementById('s1-grid-28');
+    const s1States = [
+        0,0,1,2,3,3,3,
+        0,1,3,3,2,2,3,
+        2,3,2,3,2,1,0,
+        3,2,1,2,0,1,0
+    ];
+    if (s1GridEl) {
+        s1States.forEach((st, idx) => {
+            const sq = document.createElement('div');
+            sq.className = 'da-sq';
+            if (idx === 6) {
+                sq.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+            }
+            s1GridEl.appendChild(sq);
+        });
+    }
+    const s1MiniBuddyEl = document.getElementById('s1-mini-buddy');
+    if (s1MiniBuddyEl) {
+        HabitArc.mountLiveBuddy?.(s1MiniBuddyEl, 'beam', 28);
+    }
+
+    function playStep1Kinetic() {
+        const step1El = document.getElementById('step-1');
+        if (!step1El) return;
+        step1El.classList.remove('tucked', 'badges-pop');
+        if (s1GridEl) {
+            Array.from(s1GridEl.children).forEach((sq, idx) => {
+                sq.className = 'da-sq';
+                const st = s1States[idx];
+                window.setTimeout(() => {
+                    if (st === 1) sq.classList.add('s-soft');
+                    else if (st === 2) sq.classList.add('s-mint');
+                    else if (st === 3) sq.classList.add('s-ink');
+                }, 90 + (idx % 7) * 45 + Math.floor(idx / 7) * 35);
+            });
+        }
+        window.setTimeout(() => step1El.classList.add('tucked'), 140);
+        window.setTimeout(() => step1El.classList.add('badges-pop'), 380);
+    }
+
+    function format12HourTime(hhmm) {
+        const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || '07:30'));
+        if (!m) return '7:30 AM';
+        let h = parseInt(m[1], 10);
+        const mins = m[2];
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mins} ${ampm}`;
+    }
+
+    function getActiveNorthStarPreview() {
+        const nsVal = document.getElementById('north-star-input')?.value?.trim();
+        return nsVal || 'Read 20 pages';
+    }
+
+    function syncStep6Lockscreen(replayDrop = false) {
+        const rem24 = HabitArc.deriveReminderFromWakeTime?.(selectedWakeTime) || '07:30';
+        const clockEl = document.getElementById('ob-lock-clock');
+        const hdrEl = document.getElementById('ob-lock-hdr');
+        const msgEl = document.getElementById('ob-lock-msg');
+        const notifEl = document.getElementById('ob-lock-notif');
+        const buddyEl = document.getElementById('ob-lock-buddy');
+        if (clockEl) clockEl.textContent = rem24;
+        if (hdrEl) hdrEl.textContent = `HABITARC · ${selectedAiName || 'ARC'}`;
+        if (msgEl) msgEl.textContent = `${format12HourTime(rem24)} · Ready for ${getActiveNorthStarPreview()}?`;
+        if (buddyEl) HabitArc.mountLiveBuddy?.(buddyEl, selectedAiAvatar || 'beam', 34);
+        if (replayDrop && notifEl) {
+            notifEl.classList.remove('dropped');
+            void notifEl.offsetWidth;
+            window.setTimeout(() => notifEl.classList.add('dropped'), 40);
+        } else if (notifEl) {
+            notifEl.classList.add('dropped');
+        }
+    }
+
+    function syncStep7NorthStarPreview() {
+        const nameEl = document.getElementById('ob-d1-habit-name');
+        const previewName = getActiveNorthStarPreview();
+        if (nameEl) nameEl.textContent = previewName;
+        const typedLower = (document.getElementById('north-star-input')?.value || '').trim().toLowerCase();
+        document.querySelectorAll('#north-star-chips .chip').forEach((chip) => {
+            chip.classList.toggle('selected-chip', chip.textContent.trim().toLowerCase() === typedLower && typedLower.length > 0);
+        });
+    }
+
+    function syncStep8ReadySummary() {
+        const summaryCard = document.getElementById('ob-ready-summary');
+        if (summaryCard) {
+            summaryCard.style.display = (typeof authMode === 'string' && authMode === 'login') ? 'none' : 'block';
+        }
+        const buddySlot = document.getElementById('ob-s8-buddy');
+        const nsEl = document.getElementById('ob-s8-ns');
+        const subEl = document.getElementById('ob-s8-sub');
+        const rem24 = HabitArc.deriveReminderFromWakeTime?.(selectedWakeTime) || '07:30';
+        if (buddySlot) HabitArc.mountLiveBuddy?.(buddySlot, selectedAiAvatar || 'beam', 42);
+        if (nsEl) nsEl.textContent = `★ ${getActiveNorthStarPreview()}`;
+        if (subEl) subEl.textContent = `Buddy: ${selectedAiName || 'ARC'} · ${format12HourTime(rem24)} Nudge · +25 XP`;
+    }
+
     function updateStep() {
         document.querySelectorAll('.step-card').forEach((card, idx) => {
             card.classList.toggle('active', idx + 1 === currentStep);
@@ -1248,7 +1885,7 @@
             welcomeLoginBar.style.display = (currentStep === 1 && !pendingGoogleRedirectDraft) ? 'block' : 'none';
         }
 
-        // Step 1 highlights "Get started"; Step 7 delegates primary CTA to Google / email buttons.
+        // Step 1 highlights "Get started"; Step 8 delegates primary CTA to Google / email buttons.
         const nextBtn = document.getElementById('next-step-btn');
         const nextLabel = document.getElementById('next-step-label');
         if (nextLabel) nextLabel.textContent = (currentStep === 1) ? 'Get started' : 'Continue';
@@ -1263,12 +1900,26 @@
         const main = document.querySelector('main');
         if (main) main.scrollTop = 0;
 
+        if (currentStep === 1) playStep1Kinetic();
         if (currentStep === 4) updatePreview();
+        if (currentStep === 6) syncStep6Lockscreen(true);
+        if (currentStep === 7) syncStep7NorthStarPreview();
+        if (currentStep === 8) syncStep8ReadySummary();
+    }
+
+    function syncIntentFeedbackBar() {
+        const bar = document.getElementById('s2-intent-feedback');
+        const txt = document.getElementById('s2-intent-feedback-txt');
+        if (!bar || !txt) return;
+        bar.classList.toggle('visible', selectedIntents.length > 0);
+        if (selectedIntents.length > 0) {
+            txt.textContent = `${selectedIntents.join(' + ')} locked into your Arc`;
+        }
     }
 
     // Shared helper for multi-select option toggles + custom option builders (Steps 2 & 3)
     function setupMultiOptionStep({
-        containerId, optionSelector, rowMode, customIcon,
+        containerId, optionSelector, rowMode,
         toggleBtnId, formId, inputId, addBtnId, maxLen,
         getList, setList
     }) {
@@ -1307,12 +1958,12 @@
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `${rowMode ? 'opt-row challenge-opt' : 'opt intent-opt'} btn-press selected${animateIn ? ' custom-opt-enter' : ''}`;
+            btn.className = `${rowMode ? 'opt-row challenge-opt has-unfold' : 'opt intent-opt'} btn-press selected${animateIn ? ' custom-opt-enter' : ''}`;
             btn.dataset.val = cleaned;
 
             const iconSpan = document.createElement('span');
-            iconSpan.className = `material-symbols-outlined ${rowMode ? 'opt-ico-box' : 'opt-ico'}`;
-            iconSpan.textContent = customIcon;
+            iconSpan.className = rowMode ? 'opt-ico-box' : 'opt-ico';
+            iconSpan.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L19.5 10l-5.3 1.7L12 17l-2.2-5.3L4.5 10l5.3-1.7L12 3z"/></svg>';
 
             const labelSpan = document.createElement('span');
             labelSpan.className = 'opt-label';
@@ -1320,13 +1971,16 @@
 
             const badgeSpan = document.createElement('span');
             badgeSpan.className = 'check-badge';
-            const checkIcon = document.createElement('span');
-            checkIcon.className = 'material-symbols-outlined';
-            checkIcon.textContent = 'check';
-            badgeSpan.appendChild(checkIcon);
+            badgeSpan.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
             if (rowMode) {
-                btn.append(iconSpan, labelSpan, badgeSpan);
+                const rowMain = document.createElement('span');
+                rowMain.className = 'chal-row-main';
+                rowMain.append(iconSpan, labelSpan, badgeSpan);
+                const unfold = document.createElement('span');
+                unfold.className = 'chal-unfold';
+                unfold.textContent = 'Personalized streak safeguard armed';
+                btn.append(rowMain, unfold);
             } else {
                 btn.append(badgeSpan, iconSpan, labelSpan);
             }
@@ -1387,21 +2041,19 @@
         containerId: 'intent-options',
         optionSelector: '.intent-opt',
         rowMode: false,
-        customIcon: 'auto_awesome',
         toggleBtnId: 'add-intent-toggle',
         formId: 'custom-intent-form',
         inputId: 'custom-intent-input',
         addBtnId: 'custom-intent-add-btn',
         maxLen: 32,
         getList: () => selectedIntents,
-        setList: (next) => { selectedIntents = next; }
+        setList: (next) => { selectedIntents = next; syncIntentFeedbackBar(); }
     });
 
     const challengeStepApi = setupMultiOptionStep({
         containerId: 'challenge-options',
         optionSelector: '.challenge-opt',
         rowMode: true,
-        customIcon: 'edit_note',
         toggleBtnId: 'add-challenge-toggle',
         formId: 'custom-challenge-form',
         inputId: 'custom-challenge-input',
@@ -1411,37 +2063,43 @@
         setList: (next) => { selectedChallenges = next; }
     });
 
-    // Step 4: full-screen theme preview + compact dashboard card
+    // Step 4: full-screen theme preview + Progress Card with Opening Pixel Chest
     const previewThemes = {
         purple: {
             bg: '#311f52', text: '#f5f0ff', border: '#c084fc', accent: '#c084fc', off: 'rgba(255,255,255,0.13)',
             pageBg: '#22153a', pageText: '#f5f0ff', pageSub: 'rgba(245,240,255,0.74)', pageTrack: 'rgba(255,255,255,0.18)',
-            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(42,26,70,0.94)', ctaBg: '#c084fc', ctaText: '#1c0f30'
+            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(42,26,70,0.94)', ctaBg: '#c084fc', ctaText: '#1c0f30',
+            podBg: '#c084fc', podFg: '#1c0f30', hl: 'rgba(192,132,252,0.3)'
         },
         dark: {
             bg: '#1c212b', text: '#f8fafc', border: '#34d399', accent: '#34d399', off: 'rgba(255,255,255,0.11)',
             pageBg: '#12151b', pageText: '#f8fafc', pageSub: 'rgba(248,250,252,0.72)', pageTrack: 'rgba(255,255,255,0.16)',
-            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(24,29,38,0.95)', ctaBg: '#34d399', ctaText: '#091510'
+            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(24,29,38,0.95)', ctaBg: '#34d399', ctaText: '#091510',
+            podBg: '#34d399', podFg: '#091510', hl: 'rgba(52,211,153,0.28)'
         },
         light: {
             bg: '#ffffff', text: '#012d1d', border: '#031e13', accent: '#0e6c4a', off: 'rgba(1,45,29,0.08)',
             pageBg: '#f4f7f5', pageText: '#012d1d', pageSub: 'rgba(1,45,29,0.72)', pageTrack: 'rgba(1,45,29,0.14)',
-            swatchBorder: '#031e13', navBg: 'rgba(255,255,255,0.96)', ctaBg: '#0d1612', ctaText: '#ffffff'
+            swatchBorder: '#031e13', navBg: 'rgba(255,255,255,0.96)', ctaBg: '#0d1612', ctaText: '#ffffff',
+            podBg: '#eafaf1', podFg: '#012d1d', hl: 'rgba(71,227,147,0.45)'
         },
         forest: {
             bg: '#123626', text: '#ecfdf5', border: '#47e393', accent: '#47e393', off: 'rgba(255,255,255,0.12)',
             pageBg: '#0b2419', pageText: '#ecfdf5', pageSub: 'rgba(236,253,245,0.72)', pageTrack: 'rgba(71,227,147,0.2)',
-            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(15,48,34,0.94)', ctaBg: '#47e393', ctaText: '#012d1d'
+            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(15,48,34,0.94)', ctaBg: '#47e393', ctaText: '#012d1d',
+            podBg: '#47e393', podFg: '#012d1d', hl: 'rgba(71,227,147,0.28)'
         },
         ocean: {
             bg: '#163156', text: '#f0f9ff', border: '#38bdf8', accent: '#38bdf8', off: 'rgba(255,255,255,0.12)',
             pageBg: '#0e203a', pageText: '#f0f9ff', pageSub: 'rgba(240,249,255,0.74)', pageTrack: 'rgba(255,255,255,0.18)',
-            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(18,41,72,0.94)', ctaBg: '#38bdf8', ctaText: '#071c2e'
+            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(18,41,72,0.94)', ctaBg: '#38bdf8', ctaText: '#071c2e',
+            podBg: '#38bdf8', podFg: '#071c2e', hl: 'rgba(56,189,248,0.28)'
         },
         sunset: {
             bg: '#521e34', text: '#fff1f2', border: '#fb7185', accent: '#fb7185', off: 'rgba(255,255,255,0.13)',
             pageBg: '#3a1424', pageText: '#fff1f2', pageSub: 'rgba(255,241,242,0.76)', pageTrack: 'rgba(255,255,255,0.18)',
-            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(71,24,44,0.94)', ctaBg: '#fb7185', ctaText: '#2c0a17'
+            swatchBorder: 'rgba(255,255,255,0.36)', navBg: 'rgba(71,24,44,0.94)', ctaBg: '#fb7185', ctaText: '#2c0a17',
+            podBg: '#fb7185', podFg: '#2c0a17', hl: 'rgba(251,113,133,0.3)'
         }
     };
 
@@ -1450,11 +2108,11 @@
             document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('selected-theme'));
             this.classList.add('selected-theme');
             selectedTheme = this.dataset.theme;
-            updatePreview();
+            updatePreview(true);
         });
     });
 
-    function updatePreview() {
+    function updatePreview(hopChest = false) {
         const t = previewThemes[selectedTheme] || previewThemes.light;
         const bodyStyle = document.body.style;
         bodyStyle.setProperty('--s4-bg', t.pageBg);
@@ -1468,6 +2126,9 @@
         bodyStyle.setProperty('--s4-nav-bg', t.navBg);
         bodyStyle.setProperty('--s4-cta-bg', t.ctaBg);
         bodyStyle.setProperty('--s4-cta-text', t.ctaText);
+        bodyStyle.setProperty('--s4-pod-bg', t.podBg);
+        bodyStyle.setProperty('--s4-pod-fg', t.podFg);
+        bodyStyle.setProperty('--s4-hl', t.hl);
 
         const card = document.getElementById('mini-dashboard-preview');
         if (card) {
@@ -1475,8 +2136,14 @@
             card.style.color = t.text;
             card.style.borderColor = t.border;
         }
-        const ring = document.getElementById('mini-ring');
-        if (ring) ring.style.borderColor = t.accent;
+        if (hopChest) {
+            const pod = document.getElementById('s4-chest-pod');
+            if (pod) {
+                pod.classList.remove('hop');
+                void pod.offsetWidth;
+                pod.classList.add('hop');
+            }
+        }
 
         const cells = document.getElementById('mini-grid-cells');
         if (cells) {
@@ -1493,11 +2160,30 @@
     }
     document.querySelector('.theme-btn[data-theme="light"]')?.classList.add('selected-theme');
 
-    // Step 5: Name your AI buddy & Pick Pixel Face
+    // Step 5: Name your AI buddy & Pick Pixel Face + Live Companion Speech Card
     const aiNameInput = document.getElementById('ai-name-input');
     const aiPreviewName = document.getElementById('ob-ai-preview-name');
     const aiPreviewFace = document.getElementById('ob-ai-preview-face');
     const aiPreviewInline = document.getElementById('ob-ai-preview-inline');
+    const buddyVoiceLines = {
+        beam:   "Hey! I'll build habits with you right in chat & guard your streak.",
+        winky:  "Playful morning nudges & zero guilt — let's crush Day 1!",
+        shades: "Cool, calm, consistent. One rep a day keeps streaks alive.",
+        nova:   "Cozy evening recaps & gentle morning sparks!",
+        locked: "Laser-focused mode ready. Distractions stay out.",
+        zen:    "Unhurried, steady progress — breathe & log one habit."
+    };
+
+    function syncCompanionVoiceCard() {
+        const slot = document.getElementById('ob-voice-buddy-slot');
+        const tag = document.getElementById('ob-voice-tag');
+        const line = document.getElementById('ob-voice-line');
+        const face = selectedAiAvatar || 'beam';
+        const nm = selectedAiName || 'ARC';
+        if (slot) HabitArc.mountLiveBuddy?.(slot, face, 44);
+        if (tag) tag.textContent = `${nm} · ${face.toUpperCase()} · AI BUDDY`;
+        if (line) line.textContent = `"${buddyVoiceLines[face] || buddyVoiceLines.beam}"`;
+    }
 
     function syncAiAvatarSelection(avatarId) {
         const cleanAvatar = HabitArc.normaliseAiAvatar?.(avatarId) || String(avatarId || 'beam').trim().toLowerCase() || 'beam';
@@ -1508,10 +2194,11 @@
             btn.setAttribute('aria-checked', String(active));
         });
         if (aiPreviewFace) aiPreviewFace.textContent = cleanAvatar.toUpperCase();
+        syncCompanionVoiceCard();
     }
 
     document.querySelectorAll('#ai-avatar-grid [data-buddy-slot]').forEach((slot) => {
-        HabitArc.mountLiveBuddy?.(slot, slot.dataset.buddySlot, 64);
+        HabitArc.mountLiveBuddy?.(slot, slot.dataset.buddySlot, 60);
     });
     document.querySelectorAll('#ai-avatar-grid .ai-face-opt').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1531,6 +2218,7 @@
         document.querySelectorAll('#ai-name-chips .chip').forEach((chip) => {
             chip.classList.toggle('selected-chip', chip.textContent.trim().toUpperCase() === upperTyped);
         });
+        syncCompanionVoiceCard();
     }
     if (aiNameInput) {
         aiNameInput.addEventListener('input', () => syncAiNamePreview(aiNameInput.value));
@@ -1551,9 +2239,9 @@
     syncAiAvatarSelection(selectedAiAvatar);
     syncAiNamePreview(aiNameInput?.value || selectedAiName);
 
-    // Step 6: Wake-Up Time
+    // Step 6: Wake-Up Time + Morning Lockscreen Preview
     const wakeTimeInput = document.getElementById('wake-time-input');
-    function syncWakeTimeSelection(rawTime, updateInput = true) {
+    function syncWakeTimeSelection(rawTime, updateInput = true, replayDrop = false) {
         const cleanTime = HabitArc.normaliseWakeUpTime?.(rawTime) || (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(rawTime || '').trim()) ? String(rawTime).trim() : '07:00');
         selectedWakeTime = cleanTime;
         if (updateInput && wakeTimeInput && wakeTimeInput.value !== cleanTime) {
@@ -1564,25 +2252,102 @@
             btn.classList.toggle('selected', match);
             btn.setAttribute('aria-checked', String(match));
         });
+        syncStep6Lockscreen(replayDrop);
     }
     document.querySelectorAll('#wake-time-options .wake-opt').forEach((opt) => {
         opt.addEventListener('click', function() {
-            syncWakeTimeSelection(this.dataset.val, true);
+            syncWakeTimeSelection(this.dataset.val, true, true);
         });
     });
     if (wakeTimeInput) {
-        wakeTimeInput.addEventListener('input', () => syncWakeTimeSelection(wakeTimeInput.value, false));
-        wakeTimeInput.addEventListener('change', () => syncWakeTimeSelection(wakeTimeInput.value, true));
+        wakeTimeInput.addEventListener('input', () => syncWakeTimeSelection(wakeTimeInput.value, false, true));
+        wakeTimeInput.addEventListener('change', () => syncWakeTimeSelection(wakeTimeInput.value, true, true));
     }
-    syncWakeTimeSelection(selectedWakeTime, true);
+    syncWakeTimeSelection(selectedWakeTime, true, false);
 
-    // Step 6: North Star suggestion chips
+    // Step 7: North Star suggestion chips + Interactive Day-1 Habit Rehearsal & Opening Chest
+    const northStarInputEl = document.getElementById('north-star-input');
+    northStarInputEl?.addEventListener('input', syncStep7NorthStarPreview);
     document.querySelectorAll('#north-star-chips .chip').forEach(chip => {
         chip.addEventListener('click', () => {
             const input = document.getElementById('north-star-input');
             if (input) { input.value = chip.textContent.trim(); input.blur?.(); }
+            syncStep7NorthStarPreview();
         });
     });
+
+    function spawnDay1RehearsalBurst(anchorEl) {
+        if (!anchorEl || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+        const r = anchorEl.getBoundingClientRect();
+        const cx = r.left + r.width * 0.5;
+        const cy = r.top + r.height * 0.5;
+
+        const xp = document.createElement('div');
+        xp.className = 'ob-xp-pop';
+        xp.textContent = '+25 XP!';
+        xp.style.left = `${cx}px`;
+        xp.style.top = `${cy - 8}px`;
+        document.body.appendChild(xp);
+        window.setTimeout(() => xp.remove(), 780);
+
+        const cols = ['#47e393', '#ffdc38', '#c4b5fd', '#ffffff'];
+        for (let i = 0; i < 8; i += 1) {
+            const a = (Math.PI * 2 * i) / 8;
+            const d = 24 + (i % 2) * 10;
+            const s = document.createElement('span');
+            s.className = 'ob-spark-px';
+            s.style.left = `${cx - 3}px`;
+            s.style.top = `${cy - 3}px`;
+            s.style.backgroundColor = cols[i % cols.length];
+            s.style.setProperty('--dx', `${(Math.cos(a) * d).toFixed(1)}px`);
+            s.style.setProperty('--dy', `${(Math.sin(a) * d).toFixed(1)}px`);
+            document.body.appendChild(s);
+            window.setTimeout(() => s.remove(), 500);
+        }
+    }
+
+    let day1RehearsalDone = false;
+    const d1CheckBtn = document.getElementById('ob-d1-check-btn');
+    if (d1CheckBtn) {
+        d1CheckBtn.addEventListener('click', function() {
+            day1RehearsalDone = !day1RehearsalDone;
+            this.classList.toggle('checked', day1RehearsalDone);
+            document.getElementById('ob-d1-row')?.classList.toggle('done', day1RehearsalDone);
+            document.getElementById('ob-d1-bar')?.classList.toggle('full', day1RehearsalDone);
+            const kickerEl = document.getElementById('ob-d1-kicker');
+            const titleEl = document.getElementById('ob-d1-title');
+            const subEl = document.getElementById('ob-d1-habit-sub');
+            const podEl = document.getElementById('ob-d1-chest-pod');
+            const imgEl = document.getElementById('ob-d1-chest-img');
+            const lblEl = document.getElementById('ob-d1-chest-lbl');
+            if (day1RehearsalDone) {
+                if (kickerEl) kickerEl.textContent = 'DAY 1 STREAK IGNITED!';
+                if (titleEl) titleEl.textContent = '3 of 3 completed!';
+                if (subEl) subEl.textContent = 'Completed · +25 XP earned!';
+                spawnDay1RehearsalBurst(this);
+                window.setTimeout(() => {
+                    if (podEl) {
+                        podEl.classList.remove('hop');
+                        void podEl.offsetWidth;
+                        podEl.classList.add('hop');
+                        podEl.style.backgroundColor = '#47e393';
+                    }
+                    if (imgEl) imgEl.src = 'icons/chests/layers/iron-open.png';
+                    if (lblEl) lblEl.textContent = 'OPENED!';
+                }, 140);
+            } else {
+                if (kickerEl) kickerEl.textContent = 'TRY IT LIVE · TAP [ ] BELOW';
+                if (titleEl) titleEl.textContent = '2 of 3 completed';
+                if (subEl) subEl.textContent = 'Tap checkbox to ignite Day 1 →';
+                if (podEl) {
+                    podEl.classList.remove('hop');
+                    podEl.style.backgroundColor = '#ffffff';
+                }
+                if (imgEl) imgEl.src = 'icons/chests/layers/iron-closed.png';
+                if (lblEl) lblEl.textContent = '67%';
+            }
+        });
+    }
 
     // Step 1: returning-user login shortcut jumps directly to Step 7 Log in
     const welcomeLoginBtn = document.getElementById('welcome-login-btn');
@@ -1634,6 +2399,8 @@
             passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
             passwordInput.placeholder = mode === 'register' ? 'Password (min 6 characters)' : 'Password';
         }
+        const readySummaryEl = document.getElementById('ob-ready-summary');
+        if (readySummaryEl) readySummaryEl.style.display = mode === 'register' ? 'block' : 'none';
         if (guestDivider) guestDivider.style.display = mode === 'register' ? 'flex' : 'none';
         if (guestSignInBtn) guestSignInBtn.style.display = mode === 'register' ? 'flex' : 'none';
         if (guestNote) guestNote.style.display = mode === 'register' ? 'block' : 'none';
@@ -1649,7 +2416,7 @@
 
             if (nameGroup) nameGroup.style.display = 'block';
             if (authTitle) authTitle.textContent = 'Save Your Progress';
-            if (authSub) authSub.textContent = 'Sync across your devices.';
+            if (authSub) authSub.textContent = 'Sync across your devices — or start locally in 1 tap.';
             if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
             if (emailSubmitText) emailSubmitText.textContent = 'Create Account & Continue';
         } else {
