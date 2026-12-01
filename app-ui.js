@@ -471,6 +471,7 @@
         window.addEventListener?.('habitarc:pwa-state-changed', renderInstallBanner);
 
         window.addEventListener?.('habitarc:sw-update-ready', () => {
+            pageCache.clear();
             if (document.getElementById('ha-sw-update-toast')) return;
             const toast = document.createElement('div');
             toast.id = 'ha-sw-update-toast';

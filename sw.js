@@ -1,7 +1,7 @@
 // Offline-capable app-shell service worker for HabitArc PWA.
 // Static shell files return from cache while they refresh; query navigations
 // stay network-first and never replace the public shell with their responses.
-const CACHE_NAME = 'habitarc-shell-v152';
+const CACHE_NAME = 'habitarc-shell-v153';
 const CDN_CACHE_NAME = 'habitarc-cdn-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
@@ -191,7 +191,7 @@ function offlineNavigation(cache) {
 async function respondFromShellCache(request, key, event, { navigation = false } = {}) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(key);
-  const refreshing = fetch(request)
+  const refreshing = fetch(request, { cache: 'no-cache' })
     .then(async (response) => {
       if (isCacheableResponse(response)) {
         // A full cache must not turn a successful network response into a 503.
