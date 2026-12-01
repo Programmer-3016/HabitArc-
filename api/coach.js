@@ -1,6 +1,6 @@
 import { createVerify, randomUUID } from 'node:crypto';
 import { isCoachStarterHabit } from '../habit-analytics.js';
-import { groundCoachAnswer, mayNeedGrounding } from './_coach-grounding.js';
+import { groundCoachAnswer, matchNamedHabits, mayNeedGrounding } from './_coach-grounding.js';
 import {
     buildHabitCoachContext,
     extractAndValidateCoachAction,
@@ -768,8 +768,23 @@ function textMatchesHabit(text, habit) {
     return targetStems.some(s => queryStems.has(s) || [...queryStems].some(q => q.startsWith(s) || s.startsWith(q)));
 }
 
+function resolveRequestedHabits(text, habits = []) {
+    const list = Array.isArray(habits) ? habits.filter(Boolean) : [];
+    const exact = matchNamedHabits(text, list);
+    if (exact.length > 0) return exact;
+    const queryStems = new Set(extractHabitStems(String(text || '').toLowerCase()));
+    let bestScore = 0;
+    const scored = list.map(h => {
+        const stems = extractHabitStems(h.name);
+        const hits = stems.filter(s => queryStems.has(s) || [...queryStems].some(q => q.startsWith(s) || s.startsWith(q))).length;
+        if (hits > bestScore) bestScore = hits;
+        return { h, hits };
+    });
+    return bestScore > 0 ? scored.filter(x => x.hits === bestScore).map(x => x.h) : [];
+}
+
 function mentionsKnownHabit(lowerText, habits = []) {
-    return (Array.isArray(habits) ? habits : []).some(h => textMatchesHabit(lowerText, h));
+    return resolveRequestedHabits(lowerText, habits).length > 0;
 }
 
 export function isExplicitHabitCreateRequest(question, recentConversation = []) {
@@ -795,24 +810,25 @@ export function validateRequestedCoachAction(action, { question = '', habits = [
 
     if (action.type === 'update_habit') {
         if (!isExplicitHabitUpdateRequest(clean, list) || isExplicitHabitDeleteRequest(clean, list)) return null;
-        const target = list.find(h => h && h.id === action.habitId);
-        if (!target || !textMatchesHabit(clean, target)) return null;
-        if (action.reminder !== undefined && !/\b(?:reminder|time|clock|slot|earlier|later|morning|evening|night|afternoon|subah|shaam|raat|dopahar|baje|am|pm|\d{1,2}(?::\d{2})?)\b/i.test(clean)) return null;
-        if (action.repeat !== undefined && !/\b(?:repeat|days?|schedule|daily|weekdays?|weekends?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|roz|haft[ae]|din|shanivar|ravivar)\b/i.test(clean)) return null;
-        if (action.why !== undefined && !/\b(?:why|reason|motivation|goal|purpose|kyun|karan|maqsad)\b/i.test(clean)) return null;
+        const allowedTargets = resolveRequestedHabits(clean, list);
+        const target = allowedTargets.find(h => h && h.id === action.habitId);
+        if (!target) return null;
+        if (action.reminder !== undefined && !/\b(?:reminder|time|clock|slot|earlier|later|morning|evening|night|afternoon|subah|shaam|raat|dopahar|baje|am|pm|\d{1,2}(?::\d{2})?)\b|(?:रिमाइंडर|समय|वक्त|सुबह|शाम|रात|दोपहर|बजे)/iu.test(clean)) return null;
+        if (action.repeat !== undefined && !/\b(?:repeat|days?|schedule|daily|weekdays?|weekends?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|roz|haft[ae]|din|shanivar|ravivar)\b|(?:शेड्यूल|दिन|रोज़|वीकेंड|शनिवार|रविवार)/iu.test(clean)) return null;
+        if (action.why !== undefined && !/\b(?:why|reason|motivation|goal|purpose|kyun|karan|maqsad)\b|(?:क्यों|मकसद|लक्ष्य|कारण)/iu.test(clean)) return null;
         return action;
     }
 
     if (action.type === 'delete_habit') {
         if (!isExplicitHabitDeleteRequest(clean, list)) return null;
-        const target = list.find(h => h && h.id === action.habitId);
-        return target && textMatchesHabit(clean, target) ? action : null;
+        const target = resolveRequestedHabits(clean, list).find(h => h && h.id === action.habitId);
+        return target ? action : null;
     }
 
     if (action.type === 'complete_habit') {
         if (!isExplicitHabitCompleteRequest(clean, list)) return null;
-        const target = list.find(h => h && h.id === action.habitId);
-        return target && textMatchesHabit(clean, target) ? action : null;
+        const target = resolveRequestedHabits(clean, list).find(h => h && h.id === action.habitId);
+        return target ? action : null;
     }
 
     if (action.type === 'create_task') {
@@ -1092,7 +1108,7 @@ export function createCoachHandler({
                     const collector = createCoachStreamCollector(text => {
                         if (hold) return;
                         pending += text;
-                        const boundary = /^(.*(?:[.!?]\s+|\n))/s.exec(pending);
+                        const boundary = /^(.*(?:[.!?।]\s+|\n))/su.exec(pending);
                         if (!boundary) return;
                         const segment = boundary[1];
                         if (mayNeedGrounding(segment)) { hold = true; return; }

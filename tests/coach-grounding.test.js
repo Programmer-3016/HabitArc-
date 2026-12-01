@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildHabitCoachContext, isCoachStarterHabit } from '../habit-analytics.js';
-import { groundCoachAnswer } from '../api/_coach-grounding.js';
+import { groundCoachAnswer, matchNamedHabits } from '../api/_coach-grounding.js';
 import { createCoachHandler, validateRequestedCoachAction } from '../api/coach.js';
 
 const now = new Date('2026-12-01T09:00:00Z');
@@ -235,4 +235,109 @@ for (const mode of ['json', 'stream']) {
         assert.match(result.answer, /Read a chapter: 2\/8 scheduled check-ins logged\./);
         assert.match(result.answer, /Try placing your book on your pillow Friday night so Saturday feels effortless\./);
     });
+
+    test(mode + ': Roman Hindi and देवनागरी record-backed personal duration claims are grounded without leaking 45 minutes', async () => {
+        const hiLatn = await runCoachMode(mode, {
+            question: 'Mere liye kitne minute sahi hain?',
+            rawReply: 'Tumhare records ke hisaab se 45 minute hi tumhare liye sabse sahi hain.'
+        });
+        assert.doesNotMatch(hiLatn.result.answer, /45/);
+        assert.doesNotMatch(JSON.stringify(hiLatn.res.events), /45/);
+        assert.match(hiLatn.result.answer, /5 minute try karo/);
+
+        const hiDeva = await runCoachMode(mode, {
+            question: 'मेरे लिए कितने मिनट सही हैं?',
+            rawReply: 'तुम्हारे रिकॉर्ड के हिसाब से 45 मिनट ही तुम्हारे लिए सबसे सही हैं।'
+        });
+        assert.doesNotMatch(hiDeva.result.answer, /45|४५/);
+        assert.doesNotMatch(JSON.stringify(hiDeva.res.events), /45|४५/);
+        assert.match(hiDeva.result.answer, /प्रयोग|5 मिनट/);
+    });
 }
+
+test('this weekend on Sunday morning keeps Saturday 1/1 and never treats in-progress Sunday as missed or 28d 1/8', () => {
+    const sundayMorning = new Date('2026-11-29T06:00:00Z');
+    const readingSnap = buildHabitCoachContext({
+        now: sundayMorning,
+        timeZone: 'Asia/Kolkata',
+        habits: [{ id: 'r', name: 'Reading', repeat: ['sat', 'sun'], createdAt: '2026-10-01', completions: { '2026-11-28': true } }]
+    }).snapshot;
+
+    for (const [q, a] of [
+        ['How is Reading going this weekend so far?', 'For Reading, you logged 1 of 1 check-ins this weekend before today; Sunday is still open.'],
+        ['Is weekend Reading kaisi gayi?', 'Is weekend Reading mein 1 mein se 1 scheduled check-in log hua, aaj Sunday abhi baaki hai.'],
+        ['इस वीकेंड Reading कैसी गई?', 'इस वीकेंड Reading में 1 में से 1 शेड्यूल चेक-इन लॉग हुआ, आज रविवार अभी बाकी है।']
+    ]) {
+        assert.deepEqual(groundCoachAnswer(a, q, readingSnap), { answer: a, replaced: false });
+    }
+
+    // Wrong count on "this weekend" shows this weekend's dates (2026-11-28 – 2026-11-29) and 1/1, never 1/8 or missed Sunday
+    const fixedLatn = groundCoachAnswer('Is weekend Reading mein 2 mein se 0 check-in hue, Sunday miss ho gaya.', 'Is weekend Reading kaisi gayi?', readingSnap);
+    assert.equal(fixedLatn.replaced, true);
+    assert.match(fixedLatn.answer, /2026-11-28 – 2026-11-29/);
+    assert.match(fixedLatn.answer, /Reading: 1\/1/);
+    assert.match(fixedLatn.answer, /aaj ka din abhi chal raha hai/);
+    assert.doesNotMatch(fixedLatn.answer, /1\/8/);
+
+    const fixedDeva = groundCoachAnswer('इस वीकेंड Reading में २ में से ० चेक-इन हुए।', 'इस वीकेंड Reading कैसी गई?', readingSnap);
+    assert.equal(fixedDeva.replaced, true);
+    assert.match(fixedDeva.answer, /2026-11-28 – 2026-11-29/);
+    assert.match(fixedDeva.answer, /Reading: 1\/1/);
+    assert.match(fixedDeva.answer, /आज का दिन अभी चल रहा है/);
+    assert.doesNotMatch(fixedDeva.answer, /1\/8/);
+});
+
+test('overlapping habit names ("Yoga" vs "Yoga Nidra") match longest non-overlapping span in analytics and actions', () => {
+    const mk = (id, name, completions) => ({ id, name, createdAt: '2026-10-01', repeat: ['sat', 'sun'], completions });
+    const yoga = mk('y', 'Yoga', { '2026-11-07': true, '2026-11-14': true, '2026-11-21': true });
+    const nidra = mk('n', 'Yoga Nidra', { '2026-11-28': true });
+    const s = buildHabitCoachContext({
+        now: new Date('2026-11-29T06:00:00Z'),
+        timeZone: 'Asia/Kolkata',
+        habits: [yoga, nidra]
+    }).snapshot;
+
+    assert.deepEqual(matchNamedHabits('Yoga Nidra ka progress batao', s.habits).map(h => h.id), ['n']);
+    assert.deepEqual(matchNamedHabits('Yoga ka progress batao', s.habits).map(h => h.id), ['y']);
+    assert.deepEqual(matchNamedHabits('Yoga aur Yoga Nidra dono ka progress batao', s.habits).map(h => h.id), ['y', 'n']);
+
+    // Accurate 1/8 for Yoga Nidra stays untouched even though Yoga (3/8) also exists
+    const accurateNidra = 'For Yoga Nidra, you logged 1 of 8 weekend check-ins. Keep a calm bedtime cue.';
+    assert.deepEqual(groundCoachAnswer(accurateNidra, 'Yoga Nidra ka progress batao', s), { answer: accurateNidra, replaced: false });
+
+    // Wrong 5/8 for Yoga Nidra corrects specifically to Yoga Nidra: 1/8 (never merging Yoga's 3/8)
+    const correctedNidra = groundCoachAnswer('Yoga Nidra mein 8 mein se 5 weekend check-ins log hue.', 'Yoga Nidra ka progress batao', s);
+    assert.equal(correctedNidra.replaced, true);
+    assert.match(correctedNidra.answer, /Yoga Nidra: 1\/8/);
+    assert.doesNotMatch(correctedNidra.answer, /^Yoga:/m);
+
+    // Action validation targets Yoga Nidra only, rejecting sibling Yoga
+    assert.ok(validateRequestedCoachAction(
+        { type: 'update_habit', habitId: 'n', habitName: 'Yoga Nidra', reminder: '21:30' },
+        { question: 'Yoga Nidra reminder evening mein karo', habits: [yoga, nidra] }
+    ));
+    assert.equal(validateRequestedCoachAction(
+        { type: 'update_habit', habitId: 'y', habitName: 'Yoga', reminder: '21:30' },
+        { question: 'Yoga Nidra reminder evening mein karo', habits: [yoga, nidra] }
+    ), null);
+});
+
+test('Roman Hindi and देवनागरी experiments pass while personal optima with Hindi digits are grounded', () => {
+    const snapshot = snap(habit, records);
+    for (const ok of [
+        'Subah aur shaam 5 minute try karke dekho kaunsa slot aasaan lagta hai.',
+        'सुबह और शाम 5 मिनट करके देखें कि कौन-सा समय ज़्यादा आसान लगता है।',
+        'चेक-इन से यह पता नहीं चलता कि आपके लिए कौन-सा समय सबसे सही है।'
+    ]) {
+        assert.deepEqual(groundCoachAnswer(ok, 'मेरे लिए कितने मिनट सही हैं?', snapshot), { answer: ok, replaced: false });
+    }
+    for (const ungrounded of [
+        'Tumhare records ke hisaab se 45 minute hi tumhare liye sabse sahi hain.',
+        'तुम्हारे रिकॉर्ड के हिसाब से ४५ मिनट ही तुम्हारे लिए सबसे सही हैं।',
+        'आपके लिए सुबह का समय सबसे अच्छा है।'
+    ]) {
+        const res = groundCoachAnswer(ungrounded, 'मेरे लिए कितने मिनट सही हैं?', snapshot);
+        assert.equal(res.replaced, true);
+        assert.doesNotMatch(res.answer, /45|४५|सबसे अच्छा है/);
+    }
+});

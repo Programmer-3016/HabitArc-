@@ -304,7 +304,7 @@
             }
             return notesModulePromise;
         }
-        const STREAK_FLAME_SVG = '<span class="ha-streak-emblem" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path class="ha-streak-flame-outer" d="M10.4 1.8c.4 2.5-.9 4.1-2.2 5.5-1.4 1.5-2.5 3-2.5 5.1 0 3 2.3 5.4 5.3 5.4 3.2 0 5.5-2.5 5.5-5.8 0-2.8-1.6-5.2-3.3-6.6-.2 1.4-.9 2.3-1.8 2.7.3-2.1-.1-4.3-1-6.3Z" fill="#FF5E1A" stroke="#121215" stroke-width="1.6" stroke-linejoin="round"/><path class="ha-streak-flame-core" d="M10.8 8.9c.2 1.2-.4 2.1-1.1 2.9-.7.8-1.2 1.5-1.2 2.6 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.2 2.6-2.7 0-1.6-.9-3.2-2.8-5.3Z" fill="#FFE14D"/><circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/></svg></span>';
+        const STREAK_FLAME_SVG = '<span class="ha-streak-emblem" data-soul-flame="1" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path class="ha-streak-flame-outer" d="M12 2L16.8 9.2L20 7.6L18.6 15.2C18.2 19 15.4 21.8 12 21.8C8.6 21.8 5.8 19 5.4 15.2L4 7.6L7.2 9.2L12 2Z" fill="var(--ha-soul-outer, #D4D4D8)" stroke="#121215" stroke-width="2" stroke-linejoin="round"/><path class="ha-streak-flame-core" d="M12 8.2L14.8 13.2C15.1 15.8 13.8 18.2 12 18.2C10.2 18.2 8.9 15.8 9.2 13.2L12 8.2Z" fill="var(--ha-soul-inner, #F4F4F5)" stroke="#121215" stroke-width="1.3" stroke-linejoin="round"/><circle class="ha-streak-spark" cx="12" cy="15.2" r="1.7" fill="var(--ha-soul-core, transparent)"/></svg></span>';
 
         function syncHeaderStreakBadges() {
             const liveStreak = window.HabitArc?.getOverallCurrentStreak?.();
@@ -315,17 +315,22 @@
                 pill.classList.add('ha-streak-sign');
                 if (!pill.getAttribute('title')) pill.setAttribute('title', 'Current daily streak');
                 const legacyIcon = pill.querySelector('.material-symbols-outlined');
+                const existingEmblem = pill.querySelector('.ha-streak-emblem');
                 if (legacyIcon) {
                     legacyIcon.outerHTML = STREAK_FLAME_SVG;
-                } else if (!pill.querySelector('.ha-streak-emblem')) {
+                } else if (!existingEmblem) {
                     pill.insertAdjacentHTML('afterbegin', STREAK_FLAME_SVG);
+                } else if (!existingEmblem.getAttribute('data-soul-flame')) {
+                    existingEmblem.outerHTML = STREAK_FLAME_SVG;
                 }
                 const parsed = Number.isFinite(liveStreak)
                     ? liveStreak
                     : (Number.parseInt(String(countEl.textContent || '0'), 10) || 0);
+                const tier = parsed >= 30 ? 'mythic' : parsed >= 7 ? 'soul' : parsed >= 1 ? 'ember' : 'zero';
                 countEl.textContent = String(parsed);
                 pill.setAttribute('data-streak-active', String(parsed > 0));
                 pill.setAttribute('data-streak-hot', String(parsed >= 7));
+                pill.setAttribute('data-streak-tier', tier);
             }
         }
 
@@ -476,7 +481,10 @@
             toast.className = 'ha-sw-update-toast';
             toast.setAttribute('role', 'status');
             toast.innerHTML = '<span>UPDATE READY</span><button type="button">REFRESH</button>';
-            toast.querySelector('button')?.addEventListener('click', () => location.reload());
+            toast.querySelector('button')?.addEventListener('click', () => {
+                if (typeof window.__haTriggerSwRefresh === 'function') window.__haTriggerSwRefresh();
+                else location.reload();
+            });
             document.body?.append?.(toast);
         });
 

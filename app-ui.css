@@ -874,8 +874,11 @@ body > header nav a[aria-current="page"] {
     box-shadow: none !important;
 }
 
-/* Header Streak Keycap Sign, Profile Circle & CTA Controls */
+/* Header Streak Keycap Sign (Option 6 · Tier-Evolving Soul Flame), Profile Circle & CTA Controls */
 body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web)) {
+    --ha-soul-outer: #d4d4d8;
+    --ha-soul-inner: #f4f4f5;
+    --ha-soul-core: transparent;
     height: 32px;
     padding: 0 10px 0 8px !important;
     display: inline-flex; align-items: center; gap: 5px;
@@ -892,16 +895,55 @@ body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-coun
     line-height: 1;
     transition: transform 0.16s ease, background 0.22s ease;
 }
-html.light body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="true"] {
+body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="ember"] {
+    --ha-soul-outer: #ff5e1a;
+    --ha-soul-inner: #ffd60a;
+    --ha-soul-core: #fffbeb;
+}
+body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="soul"] {
+    --ha-soul-outer: #8b5cf6;
+    --ha-soul-inner: #38bdf8;
+    --ha-soul-core: #fef08a;
+}
+body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="mythic"] {
+    --ha-soul-outer: #f43f5e;
+    --ha-soul-inner: #facc15;
+    --ha-soul-core: #ffffff;
+}
+html.light body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="ember"] {
     background: linear-gradient(180deg, #fffef7 0%, #ffeab8 100%) !important;
     color: #121215 !important;
     border-color: #121215 !important;
     box-shadow: 2px 2px 0 #121215, inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
-html.dark body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="true"] {
+html.light body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="soul"] {
+    background: linear-gradient(180deg, #f5f3ff 0%, #ddd6fe 100%) !important;
+    color: #121215 !important;
+    border-color: #121215 !important;
+    box-shadow: 2px 2px 0 #121215, inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+html.light body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="mythic"] {
+    background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%) !important;
+    color: #121215 !important;
+    border-color: #121215 !important;
+    box-shadow: 2px 2px 0 #121215, inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+html.dark body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="ember"] {
     background: linear-gradient(180deg, rgba(251, 146, 60, 0.24) 0%, rgba(234, 88, 12, 0.12) 100%) !important;
     color: #fde68a !important;
     border-color: rgba(251, 191, 36, 0.55) !important;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45) !important;
+}
+html.dark body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="soul"] {
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.30) 0%, rgba(56, 189, 248, 0.16) 100%) !important;
+    color: #ede9fe !important;
+    border-color: rgba(167, 139, 250, 0.62) !important;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45) !important;
+}
+html.dark body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-tier="mythic"] {
+    background: linear-gradient(180deg, rgba(244, 63, 94, 0.28) 0%, rgba(250, 204, 21, 0.14) 100%) !important;
+    color: #fecdd3 !important;
+    border-color: rgba(251, 113, 133, 0.62) !important;
     box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45) !important;
 }
 body > header .ha-streak-emblem {
@@ -916,34 +958,33 @@ body > header .ha-streak-emblem svg {
     overflow: visible;
 }
 body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="false"] .ha-streak-emblem {
-    opacity: 0.58;
-    filter: saturate(0.35);
+    opacity: 0.72;
 }
 body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web)) .ha-streak-spark {
     opacity: 0;
-    transform-origin: 15.8px 4.2px;
+    transform-origin: 12px 15.2px;
     transition: opacity 0.2s ease;
 }
-body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-hot="true"] .ha-streak-spark {
+body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="true"] .ha-streak-spark {
     opacity: 1;
 }
 body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web)) .ha-streak-flame-core {
-    transform-origin: 10.8px 14.5px;
+    transform-origin: 12px 17px;
 }
 @keyframes haStreakFlamePulse {
-    0%, 100% { transform: scaleY(1) scaleX(1) rotate(0deg); }
-    50% { transform: scaleY(1.1) scaleX(0.94) rotate(-3deg); }
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    50% { transform: scaleY(1.09) scaleX(0.94); }
 }
 @keyframes haStreakSparkFloat {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-1.4px) scale(1.15); }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
 }
 @media (prefers-reduced-motion: no-preference) {
     body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="true"] .ha-streak-flame-core {
-        animation: haStreakFlamePulse 1.9s ease-in-out infinite;
+        animation: haStreakFlamePulse 2.1s ease-in-out infinite;
     }
-    body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-hot="true"] .ha-streak-spark {
-        animation: haStreakSparkFloat 1.9s ease-in-out infinite;
+    body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web))[data-streak-active="true"] .ha-streak-spark {
+        animation: haStreakSparkFloat 2.1s ease-in-out infinite;
     }
 }
 body > header :is(div:has(> #header-streak-count), div:has(> #header-streak-count-web)) .material-symbols-outlined {
