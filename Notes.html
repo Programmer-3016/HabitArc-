@@ -209,41 +209,138 @@
     <div id="fw-notes-grid" class="notes-grid notes-fw-grid" aria-live="polite"></div>
   </section>
 
-  <dialog id="note-dialog" class="notes-dialog">
-    <form id="note-form" method="dialog">
-      <div class="notes-dialog-head">
-        <h2 id="dialog-title">Create a note</h2>
-        <button type="button" id="close-note" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
+  <!-- Full-Page Rich-Text Notepad Editor (Zero Form Boxes · Real Note-Making App) -->
+  <section id="notes-pad-workspace" class="notes-pad-ws" hidden aria-label="Rich text note editor">
+    <header class="notes-pad-topbar">
+      <div class="notes-pad-top-left">
+        <button id="np-back-btn" type="button" class="notes-fw-back" title="Back and save">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Notes</span>
+        </button>
+        <span id="np-save-status" class="notes-pad-status">Ready</span>
       </div>
-      <label class="notes-field">Title<input id="note-title" maxlength="100" placeholder="Give your note a title..." required></label>
-      <div class="notes-field-row">
-        <label class="notes-field">Collection<select id="note-collection"></select></label>
-        <label class="notes-field">Note date<input id="note-date" type="date"></label>
+
+      <div class="notes-pad-top-right">
+        <label class="notes-pad-folder-pill" title="Target folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <select id="note-collection" aria-label="Folder"></select>
+        </label>
+        <input id="note-date" type="date" class="notes-pad-date-chip" aria-label="Note date"/>
+        <button id="np-pin-btn" type="button" class="notes-pad-icon-btn" aria-pressed="false" title="Pin note to top">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+        </button>
+        <button id="delete-note" type="button" class="notes-pad-icon-btn is-danger" hidden title="Delete note" aria-label="Delete note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="np-save-btn" type="button" class="notes-pad-save-btn">Save</button>
       </div>
-      <div class="notes-checklist-box">
-        <div class="notes-checklist-head">
-          <span>Checklist items</span>
-          <small id="note-checklist-summary">Tap + to add interactive to-dos</small>
+    </header>
+
+    <!-- Notepad Sheet Surface -->
+    <div class="notes-pad-sheet">
+      <!-- Rich-Text Formatting Toolbar -->
+      <div id="np-toolbar" class="notes-rt-toolbar" role="toolbar" aria-label="Text formatting toolbar">
+        <div class="notes-rt-group">
+          <button type="button" class="rt-btn" data-rt-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+          <button type="button" class="rt-btn" data-rt-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
         </div>
-        <div id="note-checklist-live" class="notes-checklist-live"></div>
-        <div class="notes-checklist-adder">
-          <input id="note-checklist-input" type="text" maxlength="120" placeholder="Add a checklist item…"/>
-          <button id="note-checklist-add-btn" type="button">+ Item</button>
+
+        <span class="notes-rt-sep" aria-hidden="true"></span>
+
+        <!-- Font Size Controls (Preset + Exact px + A-/A+) -->
+        <div class="notes-rt-group">
+          <button type="button" id="rt-size-down" class="rt-btn rt-size-step" title="Decrease text size">A−</button>
+          <select id="rt-font-size" class="rt-select" aria-label="Text size" title="Font size">
+            <option value="13">13 px · Small</option>
+            <option value="16" selected>16 px · Normal</option>
+            <option value="19">19 px · Medium</option>
+            <option value="24">24 px · Subheading</option>
+            <option value="30">30 px · Heading</option>
+            <option value="38">38 px · Display Title</option>
+          </select>
+          <button type="button" id="rt-size-up" class="rt-btn rt-size-step" title="Increase text size">A+</button>
+        </div>
+
+        <span class="notes-rt-sep" aria-hidden="true"></span>
+
+        <!-- Bold / Italic / Underline / Strikethrough -->
+        <div class="notes-rt-group">
+          <button type="button" class="rt-btn rt-fmt-b" data-rt-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold">B</button>
+          <button type="button" class="rt-btn rt-fmt-i" data-rt-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic">I</button>
+          <button type="button" class="rt-btn rt-fmt-u" data-rt-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline">U</button>
+          <button type="button" class="rt-btn rt-fmt-s" data-rt-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough">S</button>
+        </div>
+
+        <span class="notes-rt-sep" aria-hidden="true"></span>
+
+        <!-- Highlighter & Text Color -->
+        <div class="notes-rt-group" aria-label="Highlight and ink color">
+          <button type="button" class="rt-swatch is-hl" data-rt-hl="#fef08a" style="background:#fef08a;" title="Yellow highlight" aria-label="Yellow highlight">H</button>
+          <button type="button" class="rt-swatch is-hl" data-rt-hl="#bbf7d0" style="background:#bbf7d0;" title="Mint highlight" aria-label="Mint highlight">H</button>
+          <button type="button" class="rt-swatch is-hl" data-rt-hl="#ddd6fe" style="background:#ddd6fe;" title="Lavender highlight" aria-label="Lavender highlight">H</button>
+          <button type="button" class="rt-swatch is-hl-clear" data-rt-hl="transparent" title="Clear highlight" aria-label="Clear highlight">⊘</button>
+          <button type="button" class="rt-ink-dot" data-rt-fg="#121215" style="background:#121215;" title="Default ink" aria-label="Black ink"></button>
+          <button type="button" class="rt-ink-dot" data-rt-fg="#6d28d9" style="background:#6d28d9;" title="Purple ink" aria-label="Purple ink"></button>
+          <button type="button" class="rt-ink-dot" data-rt-fg="#047857" style="background:#047857;" title="Emerald ink" aria-label="Emerald ink"></button>
+          <button type="button" class="rt-ink-dot" data-rt-fg="#be123c" style="background:#be123c;" title="Crimson ink" aria-label="Crimson ink"></button>
+        </div>
+
+        <span class="notes-rt-sep" aria-hidden="true"></span>
+
+        <!-- Lists, Checklists, Alignment, Divider -->
+        <div class="notes-rt-group">
+          <button type="button" class="rt-btn" data-rt-cmd="insertUnorderedList" title="Bullet list" aria-label="Bullet list">• List</button>
+          <button type="button" class="rt-btn" data-rt-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. List</button>
+          <button type="button" id="rt-insert-todo" class="rt-btn is-accent" title="Insert interactive checkbox">☑ Todo</button>
+          <button type="button" class="rt-btn" data-rt-cmd="justifyLeft" title="Align left" aria-label="Align left">⇤</button>
+          <button type="button" class="rt-btn" data-rt-cmd="justifyCenter" title="Align center" aria-label="Align center">⇔</button>
+          <button type="button" id="rt-insert-hr" class="rt-btn" title="Insert divider line" aria-label="Insert divider">―</button>
+        </div>
+
+        <span class="notes-rt-sep" aria-hidden="true"></span>
+
+        <!-- Inline Media (Photo + Voice) -->
+        <div class="notes-rt-group">
+          <label class="rt-btn rt-media-lbl" title="Attach photo">
+            <span>📷 Photo</span>
+            <input id="note-image" type="file" accept="image/*" hidden/>
+          </label>
+          <button type="button" id="record-audio" class="rt-btn" title="Record voice memo">
+            <span>🎙️</span> <span id="record-label">Voice</span>
+          </button>
         </div>
       </div>
-      <label class="notes-field">Your thoughts<textarea id="note-body" rows="5" maxlength="6800" placeholder="Write notes, links, or - [ ] checklist lines…"></textarea></label>
-      <label class="notes-pin-check"><input id="note-pinned" type="checkbox"> <span>Pin note to top</span></label>
-      <div class="notes-attachments">
-        <label class="notes-attach"><span class="material-symbols-outlined">add_photo_alternate</span> Add photo<input id="note-image" type="file" accept="image/*" hidden></label>
-        <button id="record-audio" class="notes-attach" type="button"><span class="material-symbols-outlined">mic</span><span id="record-label">Record voice</span></button>
+
+      <!-- Blank Seamless Notepad Canvas -->
+      <div class="notes-pad-body-wrap">
+        <input id="note-title" class="notes-pad-title-input" type="text" maxlength="100" placeholder="Untitled note" autocomplete="off" aria-label="Note title"/>
+        <div id="np-editor" class="notes-pad-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Start writing… select any text to change font size, Bold, Underline, highlight, or add lists &amp; checkboxes."></div>
+
+        <!-- Inline Attached Media Tray -->
+        <div id="np-media-tray" class="notes-pad-media-tray" hidden>
+          <div id="np-photo-card" class="notes-pad-media-item" hidden>
+            <img id="np-photo-preview" alt="Attached note photo"/>
+            <button type="button" id="np-remove-photo" class="notes-pad-media-rm" aria-label="Remove photo">✕ Remove photo</button>
+          </div>
+          <div id="np-audio-card" class="notes-pad-media-item" hidden>
+            <audio id="np-audio-preview" controls></audio>
+            <button type="button" id="np-remove-audio" class="notes-pad-media-rm" aria-label="Remove voice memo">✕ Remove audio</button>
+          </div>
+        </div>
       </div>
-      <div id="attachment-status" role="status" aria-live="polite"></div>
-      <div class="notes-dialog-actions">
-        <button type="button" id="delete-note" class="notes-danger" hidden>Delete</button>
-        <button type="submit" class="notes-primary">Save note</button>
-      </div>
-    </form>
-  </dialog>
+
+      <footer class="notes-pad-footer">
+        <span id="attachment-status" role="status" aria-live="polite"></span>
+        <div class="notes-pad-stats">
+          <span id="np-vault-indicator" class="notes-pad-vault-tag" hidden>🔒 AES-256 Encrypted</span>
+          <span id="np-word-count">0 words</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Hidden legacy dialog landmark preserved for shell mount contract -->
+  <dialog id="note-dialog" class="notes-dialog" hidden aria-hidden="true"></dialog>
 
   <dialog id="collection-dialog" class="notes-dialog notes-collection-dialog">
     <form id="collection-form" method="dialog">

@@ -121,7 +121,15 @@ test('Locked notes stay shielded from Ask ARC AI, global Ctrl+K search is disabl
   assert.doesNotMatch(hub, /e\.key\.toLowerCase\(\)==='k'/);
   assert.match(sw, /'\/notes-vault\.js'/);
   assert.match(notesHtml, /id="notes-folder-workspace"/);
+  assert.match(notesHtml, /id="notes-pad-workspace"/);
+  assert.match(notesHtml, /id="np-editor"\s+class="notes-pad-editor"\s+contenteditable="true"/);
+  assert.match(notesHtml, /id="rt-font-size"/);
+  assert.match(notesHtml, /data-rt-cmd="bold"/);
+  assert.match(notesHtml, /data-rt-cmd="underline"/);
+  assert.doesNotMatch(notesHtml, /Your thoughts/);
   assert.match(notesHtml, /id="vault-pin-dialog"/);
   assert.match(studioJs, /openFolderWorkspace/);
+  assert.match(studioJs, /applyFontSizePx/);
+  assert.match(studioJs, /sanitizeRichHtml/);
   assert.match(studioJs, /sealVaultSession/);
 });

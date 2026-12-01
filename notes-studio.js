@@ -86,14 +86,135 @@
     return t.startsWith(ENC_TITLE_PREFIX) ? (t.slice(ENC_TITLE_PREFIX.length) || '') : '';
   }
 
+  function isRichHtml(str) {
+    return /<(?:div|p|span|b|strong|i|em|u|s|strike|mark|ul|ol|li|h[1-3]|blockquote|hr|br)\b/i.test(String(str || ''));
+  }
+
+  function sanitizeRichHtml(rawHtml, { forCardPreview = false } = {}) {
+    const src = String(rawHtml || '').replace(/\u200B/g, '');
+    if (!src.trim() || typeof DOMParser === 'undefined') return src.trim();
+    const doc = new DOMParser().parseFromString(src, 'text/html');
+    const ALLOWED_TAGS = new Set([
+      'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'MARK', 'SPAN',
+      'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'BLOCKQUOTE', 'HR'
+    ]);
+
+    function cleanNode(node) {
+      if (node.nodeType === 3) return document.createTextNode(node.nodeValue || '');
+      if (node.nodeType !== 1) return null;
+      let tag = node.tagName.toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT') return null;
+      if (tag === 'FONT') tag = 'SPAN';
+      if (!ALLOWED_TAGS.has(tag)) {
+        const frag = document.createDocumentFragment();
+        Array.from(node.childNodes).forEach((ch) => {
+          const c = cleanNode(ch);
+          if (c) frag.appendChild(c);
+        });
+        return frag;
+      }
+
+      if (node.classList?.contains('np-todo-line')) {
+        if (forCardPreview) return null;
+        const checked = node.getAttribute('data-checked') === 'true';
+        const wrap = document.createElement('div');
+        wrap.className = 'np-todo-line';
+        wrap.setAttribute('data-checked', String(checked));
+        const box = document.createElement('span');
+        box.className = 'np-todo-box';
+        box.setAttribute('contenteditable', 'false');
+        box.textContent = checked ? '✓' : '';
+        const txt = document.createElement('span');
+        txt.className = 'np-todo-text';
+        const srcTxt = node.querySelector('.np-todo-text') || node;
+        Array.from(srcTxt.childNodes).forEach((ch) => {
+          if (ch.nodeType === 1 && ch.classList?.contains('np-todo-box')) return;
+          const c = cleanNode(ch);
+          if (c) txt.appendChild(c);
+        });
+        wrap.append(box, txt);
+        return wrap;
+      }
+
+      const out = document.createElement(tag.toLowerCase());
+      const st = node.style;
+      if (st) {
+        if (st.fontSize && /^\d{1,2}(?:\.\d+)?px$/i.test(st.fontSize)) {
+          const px = clamp( parseFloat(st.fontSize), 11, forCardPreview ? 15 : 46 );
+          out.style.fontSize = `${px}px`;
+        }
+        if (st.fontWeight && /^(?:bold|normal|[4-9]00)$/i.test(st.fontWeight)) {
+          out.style.fontWeight = st.fontWeight;
+        }
+        if (st.fontStyle && /^(?:italic|normal)$/i.test(st.fontStyle)) {
+          out.style.fontStyle = st.fontStyle;
+        }
+        const td = st.textDecorationLine || st.textDecoration;
+        if (td && /^(?:underline|line-through|underline line-through|line-through underline|none)$/i.test(td.trim())) {
+          out.style.textDecoration = td.trim();
+        }
+        if (st.color && /^(?:#[0-9a-f]{3,6}|rgba?\([^)]+\))$/i.test(st.color.trim())) {
+          out.style.color = st.color.trim();
+        }
+        if (st.backgroundColor && /^(?:#[0-9a-f]{3,6}|rgba?\([^)]+\)|transparent)$/i.test(st.backgroundColor.trim())) {
+          out.style.backgroundColor = st.backgroundColor.trim();
+        }
+        if (st.textAlign && /^(?:left|center|right)$/i.test(st.textAlign.trim())) {
+          out.style.textAlign = st.textAlign.trim();
+        }
+      }
+
+      Array.from(node.childNodes).forEach((ch) => {
+        const c = cleanNode(ch);
+        if (c) out.appendChild(c);
+      });
+      return out;
+    }
+
+    const holder = document.createElement('div');
+    Array.from(doc.body.childNodes).forEach((ch) => {
+      const c = cleanNode(ch);
+      if (c) holder.appendChild(c);
+    });
+    return holder.innerHTML.trim();
+  }
+
+  function htmlToPlainText(body) {
+    const str = String(body || '');
+    if (!isRichHtml(str) || typeof DOMParser === 'undefined') return str;
+    const doc = new DOMParser().parseFromString(str, 'text/html');
+    return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
   function parseChecklists(body) {
-    const lines = String(body || '').split('\n');
+    const raw = String(body || '');
+    if (isRichHtml(raw) && typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(raw, 'text/html');
+      const items = [];
+      doc.body.querySelectorAll('.np-todo-line').forEach((el, idx) => {
+        const checked = el.getAttribute('data-checked') === 'true';
+        const txtEl = el.querySelector('.np-todo-text');
+        const text = (txtEl ? txtEl.textContent : el.textContent || '').replace(/^✓\s*/, '').trim();
+        if (text) items.push({ todoIdx: idx, isRich: true, checked, text });
+        el.remove();
+      });
+      const plainPreview = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+      return {
+        total: items.length,
+        done: items.filter((i) => i.checked).length,
+        items,
+        plainPreview,
+        richPreviewHtml: sanitizeRichHtml(raw, { forCardPreview: true })
+      };
+    }
+
+    const lines = raw.split('\n');
     const items = [];
     const plainLines = [];
     lines.forEach((line, lineIndex) => {
       const m = line.match(CHECKLIST_RE);
       if (m) {
-        items.push({ lineIndex, checked: m[2].toLowerCase() === 'x', text: m[4] || '' });
+        items.push({ lineIndex, isRich: false, checked: m[2].toLowerCase() === 'x', text: m[4] || '' });
       } else if (line.trim()) {
         plainLines.push(line);
       }
@@ -102,8 +223,38 @@
       total: items.length,
       done: items.filter((i) => i.checked).length,
       items,
-      plainPreview: plainLines.join(' ').trim()
+      plainPreview: plainLines.join(' ').trim(),
+      richPreviewHtml: ''
     };
+  }
+
+  function toggleChecklistItemUniversal(body, item) {
+    if (item?.isRich && typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(String(body || ''), 'text/html');
+      const all = doc.body.querySelectorAll('.np-todo-line');
+      const target = all[item.todoIdx];
+      if (!target) return String(body || '');
+      const next = target.getAttribute('data-checked') !== 'true';
+      target.setAttribute('data-checked', String(next));
+      const box = target.querySelector('.np-todo-box');
+      if (box) box.textContent = next ? '✓' : '';
+      return sanitizeRichHtml(doc.body.innerHTML);
+    }
+    return toggleChecklistAt(body, item.lineIndex);
+  }
+
+  function bodyToEditorHtml(body, escFn) {
+    const raw = String(body || '');
+    if (!raw.trim()) return '';
+    if (isRichHtml(raw)) return sanitizeRichHtml(raw);
+    return raw.split('\n').map((line) => {
+      const m = line.match(CHECKLIST_RE);
+      if (m) {
+        const checked = m[2].toLowerCase() === 'x';
+        return `<div class="np-todo-line" data-checked="${checked}"><span class="np-todo-box" contenteditable="false">${checked ? '✓' : ''}</span><span class="np-todo-text">${escFn(m[4] || '') || '<br>'}</span></div>`;
+      }
+      return line.trim() ? `<div>${escFn(line)}</div>` : '<div><br></div>';
+    }).join('');
   }
 
   function toggleChecklistAt(body, lineIndex) {
@@ -229,9 +380,9 @@
   function mount() {
     const $ = (s) => document.querySelector(s);
     const grid = $('#notes-grid');
-    const dialog = $('#note-dialog');
-    const form = $('#note-form');
-    if (!grid || !dialog || !form) return;
+    const padWs = $('#notes-pad-workspace');
+    const npEditor = $('#np-editor');
+    if (!grid || !padWs || !npEditor) return;
     if (active?.grid === grid) return;
     active?.cleanup();
 
@@ -243,8 +394,12 @@
     let filter = 'all';
     let folderFilter = null;
     let activeWorkspaceColId = null;
+    let returnToWorkspaceColId = null;
     let editing = null;
     let editingColId = null;
+    let notePinned = false;
+    let savedEditorRange = null;
+    let mediaPreviewUrls = [];
     let photo = null;
     let audioBlob = null;
     let recorder = null;
@@ -419,6 +574,13 @@
       clearTimeout(vaultIdleTimer);
       decryptedCache.clear();
       const cols = getAllCollections();
+      if (!padWs.hidden) {
+        const padColId = $('#note-collection')?.value;
+        const padCol = cols.find((c) => c.id === padColId);
+        if (padCol?.locked || editing?._wasEncrypted) {
+          closeNotepad(false);
+        }
+      }
       if (activeWorkspaceColId) {
         const activeCol = cols.find((c) => c.id === activeWorkspaceColId);
         if (activeCol?.locked) {
@@ -1042,9 +1204,10 @@
 
       const displayItems = isSealed ? [] : colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => {
         const chk = parseChecklists(n.body);
+        const plainTxt = chk.plainPreview || htmlToPlainText(n.body);
         const bodyPreview = chk.total > 0
           ? `${chk.done}/${chk.total} tasks · ${chk.items[0]?.text || ''}`
-          : (n.body || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view'));
+          : (plainTxt || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view'));
         return {
           id: n.id,
           title: n.title,
@@ -1631,7 +1794,9 @@
       const shortDate = new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
 
       let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(shortDate)}</span></div><h3>${escape(n.title)}</h3>`;
-      if (chk.plainPreview) {
+      if (chk.richPreviewHtml) {
+        inner += `<div class="note-card-rich-preview">${chk.richPreviewHtml}</div>`;
+      } else if (chk.plainPreview) {
         inner += `<p>${escape(chk.plainPreview)}</p>`;
       }
       card.innerHTML = inner;
@@ -1647,7 +1812,7 @@
           btn.addEventListener('click', async (ev) => {
             ev.stopPropagation();
             resetVaultIdleTimer();
-            const nextBody = toggleChecklistAt(n.body, item.lineIndex);
+            const nextBody = toggleChecklistItemUniversal(n.body, item);
             const targetCol = colObj || BASE_COLLECTIONS[0];
             await savePlainOrEncryptedNote({ ...n, body: nextBody, updatedAt: new Date().toISOString() }, targetCol);
             await render();
@@ -1744,7 +1909,7 @@
       const term = ($('#fw-search-input')?.value || '').trim().toLowerCase();
       const folderNotes = viewNotes
         .filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id)
-        .filter((n) => !term || (n.title + ' ' + n.body).toLowerCase().includes(term))
+        .filter((n) => !term || (n.title + ' ' + htmlToPlainText(n.body)).toLowerCase().includes(term))
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
 
       const countEl = $('#fw-hero-count');
@@ -1793,7 +1958,7 @@
             || (filter === 'audio' && n.audio)
             || (filter === 'text' && !n.photo && !n.audio);
           const matchesFolder = !folderFilter || nColId === folderFilter;
-          const matchesTerm = !term || (n.title + ' ' + n.body).toLowerCase().includes(term);
+          const matchesTerm = !term || (n.title + ' ' + htmlToPlainText(n.body)).toLowerCase().includes(term);
           return matchesType && matchesFolder && matchesTerm;
         })
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
@@ -1854,75 +2019,394 @@
       }
     }
 
-    /* ══════════ INTERACTIVE CHECKLIST BUILDER IN NOTE DIALOG ══════════ */
-    function renderDialogChecklistPreview() {
-      const bodyEl = $('#note-body');
-      const liveHost = $('#note-checklist-live');
-      const sumEl = $('#note-checklist-summary');
-      if (!bodyEl || !liveHost) return;
-      const chk = parseChecklists(bodyEl.value);
-      if (sumEl) {
-        sumEl.textContent = chk.total > 0
-          ? `${chk.done} of ${chk.total} completed`
-          : 'Tap + Item to add interactive to-dos';
-      }
-      liveHost.replaceChildren();
-      chk.items.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'notes-chk-edit-row';
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
-        toggleBtn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
-        toggleBtn.addEventListener('click', () => {
-          bodyEl.value = toggleChecklistAt(bodyEl.value, item.lineIndex);
-          renderDialogChecklistPreview();
-        });
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'notes-chk-edit-del';
-        delBtn.setAttribute('aria-label', 'Remove item');
-        delBtn.textContent = '✕';
-        delBtn.addEventListener('click', () => {
-          bodyEl.value = removeChecklistAt(bodyEl.value, item.lineIndex);
-          renderDialogChecklistPreview();
-        });
-        row.append(toggleBtn, delBtn);
-        liveHost.appendChild(row);
-      });
+    /* ══════════ FULL-PAGE RICH-TEXT NOTEPAD CONTROLLER ══════════ */
+    const FONT_SIZE_STEPS = [13, 16, 19, 24, 30, 38];
+
+    function clearMediaPreviews() {
+      mediaPreviewUrls.forEach((u) => URL.revokeObjectURL(u));
+      mediaPreviewUrls = [];
     }
 
-    $('#note-checklist-add-btn')?.addEventListener('click', () => {
-      const inp = $('#note-checklist-input');
-      const bodyEl = $('#note-body');
-      if (!inp || !bodyEl) return;
-      const txt = inp.value.trim();
-      if (!txt) { inp.focus(); return; }
-      bodyEl.value = appendChecklistLine(bodyEl.value, txt);
-      inp.value = '';
-      renderDialogChecklistPreview();
-      inp.focus();
+    function syncNotepadMediaTray() {
+      clearMediaPreviews();
+      const tray = $('#np-media-tray');
+      const pCard = $('#np-photo-card');
+      const pImg = $('#np-photo-preview');
+      const aCard = $('#np-audio-card');
+      const aEl = $('#np-audio-preview');
+      if (!tray) return;
+
+      if (photo && pCard && pImg) {
+        const u = URL.createObjectURL(photo);
+        mediaPreviewUrls.push(u);
+        pImg.src = u;
+        pCard.hidden = false;
+      } else if (pCard) {
+        pCard.hidden = true;
+        if (pImg) pImg.removeAttribute('src');
+      }
+
+      if (audioBlob && aCard && aEl) {
+        const u = URL.createObjectURL(audioBlob);
+        mediaPreviewUrls.push(u);
+        aEl.src = u;
+        aCard.hidden = false;
+      } else if (aCard) {
+        aCard.hidden = true;
+        if (aEl) aEl.removeAttribute('src');
+      }
+
+      tray.hidden = !photo && !audioBlob;
+    }
+
+    function syncNotepadStatsAndVaultBadge() {
+      const text = (npEditor.textContent || '').replace(/\u200B/g, '').trim();
+      const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+      const wcEl = $('#np-word-count');
+      if (wcEl) wcEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+
+      const cols = getAllCollections();
+      const chosenId = $('#note-collection')?.value;
+      const col = cols.find((c) => c.id === chosenId);
+      const vaultInd = $('#np-vault-indicator');
+      if (vaultInd) vaultInd.hidden = !col?.locked;
+    }
+
+    function captureEditorSelection() {
+      const sel = window.getSelection?.();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      if (npEditor.contains(range.commonAncestorContainer)) {
+        savedEditorRange = range.cloneRange();
+      }
+    }
+
+    function restoreEditorSelection() {
+      npEditor.focus();
+      const sel = window.getSelection?.();
+      if (!sel || !savedEditorRange) return sel;
+      if (npEditor.contains(savedEditorRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(savedEditorRange);
+      }
+      return sel;
+    }
+
+    function syncToolbarActiveState() {
+      if (padWs.hidden) return;
+      captureEditorSelection();
+      ['bold', 'italic', 'underline', 'strikeThrough'].forEach((cmd) => {
+        const btn = document.querySelector(`#np-toolbar [data-rt-cmd="${cmd}"]`);
+        if (!btn) return;
+        let on = false;
+        try { on = document.queryCommandState(cmd); } catch {}
+        btn.classList.toggle('is-active', Boolean(on));
+      });
+
+      const sel = window.getSelection?.();
+      if (sel && sel.rangeCount) {
+        let node = sel.anchorNode;
+        if (node?.nodeType === 3) node = node.parentElement;
+        if (node && npEditor.contains(node)) {
+          const px = Math.round(parseFloat(getComputedStyle(node).fontSize) || 16);
+          const selEl = $('#rt-font-size');
+          if (selEl) {
+            let best = FONT_SIZE_STEPS[0];
+            for (const step of FONT_SIZE_STEPS) {
+              if (Math.abs(step - px) < Math.abs(best - px)) best = step;
+            }
+            selEl.value = String(best);
+          }
+        }
+      }
+    }
+
+    function applyFontSizePx(rawPx) {
+      const px = clamp(Math.round(Number(rawPx) || 16), 12, 44);
+      const sel = restoreEditorSelection();
+      if (!sel) return;
+
+      if (!sel.rangeCount) {
+        const r = document.createRange();
+        r.selectNodeContents(npEditor);
+        r.collapse(false);
+        sel.addRange(r);
+      }
+      const range = sel.getRangeAt(0);
+
+      if (!range.collapsed) {
+        try { document.execCommand('styleWithCSS', false, false); } catch {}
+        document.execCommand('fontSize', false, '7');
+        const createdSpans = [];
+        npEditor.querySelectorAll('font[size="7"]').forEach((fontEl) => {
+          const span = document.createElement('span');
+          span.style.fontSize = `${px}px`;
+          while (fontEl.firstChild) {
+            const child = fontEl.firstChild;
+            if (child.nodeType === 1 && child.tagName === 'SPAN' && child.style.fontSize && child.style.length === 1) {
+              while (child.firstChild) span.appendChild(child.firstChild);
+              child.remove();
+            } else {
+              span.appendChild(child);
+            }
+          }
+          fontEl.replaceWith(span);
+          createdSpans.push(span);
+        });
+        if (createdSpans.length) {
+          const nextRange = document.createRange();
+          nextRange.setStartBefore(createdSpans[0]);
+          nextRange.setEndAfter(createdSpans[createdSpans.length - 1]);
+          sel.removeAllRanges();
+          sel.addRange(nextRange);
+          savedEditorRange = nextRange.cloneRange();
+        }
+      } else {
+        const span = document.createElement('span');
+        span.style.fontSize = `${px}px`;
+        span.textContent = '\u200B';
+        range.insertNode(span);
+        const caret = document.createRange();
+        caret.setStart(span.firstChild, 1);
+        caret.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(caret);
+        savedEditorRange = caret.cloneRange();
+      }
+
+      const selEl = $('#rt-font-size');
+      if (selEl) {
+        let best = FONT_SIZE_STEPS[0];
+        for (const step of FONT_SIZE_STEPS) {
+          if (Math.abs(step - px) < Math.abs(best - px)) best = step;
+        }
+        selEl.value = String(best);
+      }
+      markNotepadDirty();
+    }
+
+    function insertTodoRowAtCursor(initialText = '') {
+      const sel = restoreEditorSelection();
+      const row = document.createElement('div');
+      row.className = 'np-todo-line';
+      row.setAttribute('data-checked', 'false');
+      const box = document.createElement('span');
+      box.className = 'np-todo-box';
+      box.setAttribute('contenteditable', 'false');
+      const txt = document.createElement('span');
+      txt.className = 'np-todo-text';
+      if (initialText) txt.textContent = initialText;
+      else txt.innerHTML = '<br>';
+      row.append(box, txt);
+
+      if (sel && sel.rangeCount) {
+        const range = sel.getRangeAt(0);
+        const curTodo = range.startContainer.nodeType === 1
+          ? range.startContainer.closest?.('.np-todo-line')
+          : range.startContainer.parentElement?.closest?.('.np-todo-line');
+        if (curTodo && npEditor.contains(curTodo)) {
+          curTodo.after(row);
+        } else {
+          range.deleteContents();
+          range.insertNode(row);
+        }
+      } else {
+        npEditor.appendChild(row);
+      }
+
+      const caret = document.createRange();
+      caret.selectNodeContents(txt);
+      caret.collapse(Boolean(initialText));
+      sel?.removeAllRanges();
+      sel?.addRange(caret);
+      savedEditorRange = caret.cloneRange();
+      markNotepadDirty();
+      syncNotepadStatsAndVaultBadge();
+    }
+
+    function markNotepadDirty() {
+      const st = $('#np-save-status');
+      if (st) st.textContent = 'Unsaved ●';
+      syncNotepadStatsAndVaultBadge();
+    }
+
+    // Keep text selection alive inside #np-editor when clicking toolbar buttons
+    document.querySelectorAll('#np-toolbar button, #np-toolbar .rt-swatch, #np-toolbar .rt-ink-dot').forEach((el) => {
+      el.addEventListener('mousedown', (e) => e.preventDefault(), { signal: sig });
+    });
+
+    document.querySelectorAll('#np-toolbar [data-rt-cmd]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        restoreEditorSelection();
+        try { document.execCommand(btn.dataset.rtCmd, false, null); } catch {}
+        captureEditorSelection();
+        syncToolbarActiveState();
+        markNotepadDirty();
+      }, { signal: sig });
+    });
+
+    document.querySelectorAll('#np-toolbar [data-rt-hl]').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        restoreEditorSelection();
+        const col = sw.dataset.rtHl || 'transparent';
+        try {
+          if (!document.execCommand('hiliteColor', false, col)) {
+            document.execCommand('backColor', false, col);
+          }
+        } catch {}
+        captureEditorSelection();
+        markNotepadDirty();
+      }, { signal: sig });
+    });
+
+    document.querySelectorAll('#np-toolbar [data-rt-fg]').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        restoreEditorSelection();
+        try { document.execCommand('foreColor', false, dot.dataset.rtFg || '#121215'); } catch {}
+        captureEditorSelection();
+        markNotepadDirty();
+      }, { signal: sig });
+    });
+
+    $('#rt-font-size')?.addEventListener('change', (e) => {
+      applyFontSizePx(Number(e.target.value) || 16);
     }, { signal: sig });
 
-    $('#note-checklist-input')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        $('#note-checklist-add-btn')?.click();
+    $('#rt-size-down')?.addEventListener('click', () => {
+      const cur = Number($('#rt-font-size')?.value || 16);
+      const idx = FONT_SIZE_STEPS.findIndex((s) => s >= cur);
+      const next = FONT_SIZE_STEPS[Math.max(0, (idx === -1 ? 1 : idx) - 1)];
+      applyFontSizePx(next);
+    }, { signal: sig });
+
+    $('#rt-size-up')?.addEventListener('click', () => {
+      const cur = Number($('#rt-font-size')?.value || 16);
+      const idx = FONT_SIZE_STEPS.findIndex((s) => s >= cur);
+      const next = FONT_SIZE_STEPS[Math.min(FONT_SIZE_STEPS.length - 1, (idx === -1 ? 1 : idx) + 1)];
+      applyFontSizePx(next);
+    }, { signal: sig });
+
+    $('#rt-insert-todo')?.addEventListener('click', () => insertTodoRowAtCursor(''), { signal: sig });
+
+    $('#rt-insert-hr')?.addEventListener('click', () => {
+      restoreEditorSelection();
+      try { document.execCommand('insertHorizontalRule', false, null); } catch {}
+      captureEditorSelection();
+      markNotepadDirty();
+    }, { signal: sig });
+
+    // Interactive checkbox click & Enter continuation inside #np-editor
+    npEditor.addEventListener('click', (e) => {
+      const box = e.target.closest?.('.np-todo-box');
+      if (!box || !npEditor.contains(box)) return;
+      const line = box.closest('.np-todo-line');
+      if (!line) return;
+      const next = line.getAttribute('data-checked') !== 'true';
+      line.setAttribute('data-checked', String(next));
+      box.textContent = next ? '✓' : '';
+      markNotepadDirty();
+    }, { signal: sig });
+
+    npEditor.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const sel = window.getSelection?.();
+        if (sel && sel.rangeCount) {
+          const node = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+          const todoLine = node?.closest?.('.np-todo-line');
+          if (todoLine && npEditor.contains(todoLine)) {
+            e.preventDefault();
+            const txtEl = todoLine.querySelector('.np-todo-text');
+            const curTxt = (txtEl?.textContent || '').replace(/\u200B/g, '').trim();
+            if (!curTxt) {
+              const p = document.createElement('div');
+              p.innerHTML = '<br>';
+              todoLine.replaceWith(p);
+              const r = document.createRange();
+              r.setStart(p, 0);
+              r.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(r);
+              savedEditorRange = r.cloneRange();
+            } else {
+              insertTodoRowAtCursor('');
+            }
+            markNotepadDirty();
+          }
+        }
       }
     }, { signal: sig });
 
-    $('#note-body')?.addEventListener('input', renderDialogChecklistPreview, { signal: sig });
+    npEditor.addEventListener('input', () => {
+      captureEditorSelection();
+      markNotepadDirty();
+    }, { signal: sig });
+    npEditor.addEventListener('keyup', syncToolbarActiveState, { signal: sig });
+    npEditor.addEventListener('mouseup', syncToolbarActiveState, { signal: sig });
+    document.addEventListener('selectionchange', () => {
+      if (!padWs.hidden && document.activeElement === npEditor) {
+        syncToolbarActiveState();
+      }
+    }, { signal: sig });
+
+    $('#note-title')?.addEventListener('input', markNotepadDirty, { signal: sig });
+    $('#note-collection')?.addEventListener('change', () => {
+      markNotepadDirty();
+      syncNotepadStatsAndVaultBadge();
+    }, { signal: sig });
+
+    $('#np-pin-btn')?.addEventListener('click', () => {
+      notePinned = !notePinned;
+      $('#np-pin-btn')?.setAttribute('aria-pressed', String(notePinned));
+      markNotepadDirty();
+    }, { signal: sig });
+
+    $('#np-remove-photo')?.addEventListener('click', () => {
+      photo = null;
+      const inp = $('#note-image');
+      if (inp) inp.value = '';
+      syncNotepadMediaTray();
+      markNotepadDirty();
+    }, { signal: sig });
+
+    $('#np-remove-audio')?.addEventListener('click', () => {
+      audioBlob = null;
+      syncNotepadMediaTray();
+      markNotepadDirty();
+    }, { signal: sig });
+
+    function extractDerivedTitle() {
+      const explicit = ($('#note-title')?.value || '').trim();
+      if (explicit) return explicit.slice(0, 100);
+      const clone = npEditor.cloneNode(true);
+      clone.querySelectorAll('.np-todo-box').forEach((b) => b.remove());
+      const lines = (clone.innerText || clone.textContent || '')
+        .replace(/\u200B/g, '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length) return lines[0].slice(0, 80);
+      if (photo) return 'Photo Note';
+      if (audioBlob) return 'Voice Memo';
+      return '';
+    }
 
     function open(note = null, presetCollectionId = null, presetTitle = '', presetBody = '') {
       resetVaultIdleTimer();
+      returnToWorkspaceColId = activeWorkspaceColId;
       editing = note;
       photo = note?.photo || null;
       audioBlob = note?.audio || null;
-      form.reset();
+      notePinned = Boolean(note?.pinned);
+      savedEditorRange = null;
+
+      $('#np-pin-btn')?.setAttribute('aria-pressed', String(notePinned));
       $('#note-title').value = note?.title || presetTitle || '';
-      $('#note-body').value = note?.body || presetBody || '';
-      const pinBox = $('#note-pinned');
-      if (pinBox) pinBox.checked = Boolean(note?.pinned);
+
+      if (presetBody === '- [ ] ') {
+        npEditor.innerHTML = '<div class="np-todo-line" data-checked="false"><span class="np-todo-box" contenteditable="false"></span><span class="np-todo-text"><br></span></div>';
+      } else {
+        npEditor.innerHTML = bodyToEditorHtml(note?.body || presetBody || '', escape);
+      }
 
       const cols = getAllCollections();
       syncCollectionSelectAndPill(cols);
@@ -1940,16 +2424,129 @@
         (note?.createdAt ? String(note.createdAt).slice(0, 10) : '') ||
         new URLSearchParams(location.search).get('date') ||
         new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      $('#dialog-title').textContent = note ? 'Edit note' : 'Create a note';
+
       $('#delete-note').hidden = !note;
-      $('#attachment-status').textContent = [photo ? 'Photo attached' : '', audioBlob ? 'Voice note attached' : ''].filter(Boolean).join(' · ');
-      renderDialogChecklistPreview();
-      dialog.showModal();
-      $('#note-title').focus();
+      $('#attachment-status').textContent = '';
+      $('#np-save-status').textContent = note ? 'Saved ✓' : 'New note';
+      const backSpan = $('#np-back-btn span');
+      if (backSpan) {
+        const backCol = returnToWorkspaceColId ? cols.find((c) => c.id === returnToWorkspaceColId) : null;
+        backSpan.textContent = backCol ? backCol.title : 'Notes';
+      }
+
+      syncNotepadMediaTray();
+      syncNotepadStatsAndVaultBadge();
+
+      if (homeView) homeView.hidden = true;
+      if (wsView) wsView.hidden = true;
+      padWs.hidden = false;
+      window.scrollTo?.({ top: 0, behavior: 'instant' });
+
+      if (presetBody === '- [ ] ') {
+        const firstTodoTxt = npEditor.querySelector('.np-todo-text');
+        if (firstTodoTxt) {
+          npEditor.focus();
+          const r = document.createRange();
+          r.selectNodeContents(firstTodoTxt);
+          r.collapse(true);
+          const s = window.getSelection?.();
+          s?.removeAllRanges();
+          s?.addRange(r);
+          savedEditorRange = r.cloneRange();
+        }
+      } else if (!note?.title && !presetTitle) {
+        npEditor.focus();
+      } else {
+        $('#note-title').focus();
+      }
+    }
+
+    function closeNotepad(restorePrevView = true) {
+      stopMedia();
+      clearMediaPreviews();
+      padWs.hidden = true;
+      if (!restorePrevView) return;
+      if (returnToWorkspaceColId) {
+        openFolderWorkspace(returnToWorkspaceColId);
+      } else {
+        if (wsView) wsView.hidden = true;
+        if (homeView) homeView.hidden = false;
+        renderFolders(viewNotes);
+        renderNotesListOnly();
+      }
+    }
+
+    async function commitNotepadSave({ closeAfter = true } = {}) {
+      if (recorder?.state === 'recording') {
+        recorder.stop();
+        $('#attachment-status').textContent = 'Recording stopped — tap Save again to store.';
+        return;
+      }
+      const cleanRichBody = sanitizeRichHtml(npEditor.innerHTML);
+      const plainCheck = htmlToPlainText(cleanRichBody);
+      const derivedTitle = extractDerivedTitle();
+
+      // If closing a brand-new completely blank note via Back, discard cleanly
+      if (!editing && !derivedTitle && !plainCheck && !photo && !audioBlob) {
+        if (closeAfter) closeNotepad(true);
+        return;
+      }
+
+      const finalTitle = derivedTitle || 'Untitled note';
+      const cols = getAllCollections();
+      const chosenColId = $('#note-collection')?.value || 'unsorted';
+      const chosenCol = cols.find((c) => c.id === chosenColId) || cols[0] || BASE_COLLECTIONS[0];
+      const now = new Date().toISOString();
+
+      const plain = {
+        id: editing?.id || crypto.randomUUID(),
+        owner: owner(),
+        title: finalTitle,
+        body: cleanRichBody.slice(0, 9500),
+        date: $('#note-date')?.value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+        photo,
+        audio: audioBlob,
+        cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo && !chosenCol.locked,
+        cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio && !chosenCol.locked,
+        pinned: notePinned,
+        color: chosenCol.tone,
+        createdAt: editing?.createdAt || now,
+        updatedAt: now
+      };
+
+      const doSave = async () => {
+        if (!editing) pendingDropCollectionId = chosenCol.id;
+        try {
+          await savePlainOrEncryptedNote(plain, chosenCol);
+          editing = plain;
+          $('#delete-note').hidden = false;
+          $('#np-save-status').textContent = 'Saved ✓';
+          await render();
+          if (closeAfter) {
+            closeNotepad(true);
+          }
+        } catch (err) {
+          $('#attachment-status').textContent = 'Save failed: ' + err.message;
+        }
+      };
+
+      if (chosenCol.locked && !sessionDek) {
+        await ensureVaultReadyAndUnlocked(doSave);
+      } else {
+        await doSave();
+      }
     }
 
     $('#new-note')?.addEventListener('click', () => open(null, activeWorkspaceColId || folderFilter || 'unsorted'), { signal: sig });
-    $('#close-note')?.addEventListener('click', () => { stopMedia(); dialog.close(); }, { signal: sig });
+    $('#np-save-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: true }), { signal: sig });
+    $('#np-back-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: true }), { signal: sig });
+
+    padWs.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void commitNotepadSave({ closeAfter: false });
+      }
+    }, { signal: sig });
 
     // Home Quick-Capture Bar
     $('#notes-quick-form')?.addEventListener('submit', async (e) => {
@@ -2234,7 +2831,7 @@
       if (document.hidden) sealVaultSession();
     }, { signal: sig });
 
-    // Photo & Voice Attachments + Note Dialog Submit
+    // Photo & Voice Attachments in Rich Notepad
     $('#note-image')?.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -2243,13 +2840,17 @@
         return;
       }
       photo = f;
+      syncNotepadMediaTray();
+      markNotepadDirty();
       $('#attachment-status').textContent = 'Photo attached: ' + f.name;
     }, { signal: sig });
 
     $('#record-audio')?.addEventListener('click', async () => {
+      const recBtn = $('#record-audio');
       if (recorder?.state === 'recording') {
         recorder.stop();
-        $('#record-label').textContent = 'Record voice';
+        recBtn?.classList.remove('is-recording');
+        $('#record-label').textContent = 'Voice';
         return;
       }
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -2264,6 +2865,7 @@
         recorder.onstop = () => {
           stream?.getTracks().forEach((t) => t.stop());
           stream = null;
+          recBtn?.classList.remove('is-recording');
           if (disposed) return;
           const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
           if (blob.size > 8 * 1024 * 1024) {
@@ -2271,62 +2873,17 @@
             return;
           }
           audioBlob = blob;
-          $('#attachment-status').textContent = 'Voice note recorded. Save the note to keep it.';
-          $('#record-label').textContent = 'Record voice';
+          syncNotepadMediaTray();
+          markNotepadDirty();
+          $('#attachment-status').textContent = 'Voice memo ready · Save to keep.';
+          $('#record-label').textContent = 'Voice';
         };
         recorder.start();
-        $('#record-label').textContent = 'Stop recording';
-        $('#attachment-status').textContent = 'Recording… tap Stop when finished.';
+        recBtn?.classList.add('is-recording');
+        $('#record-label').textContent = 'Stop';
+        $('#attachment-status').textContent = 'Recording voice… tap Stop when done.';
       } catch (e) {
         $('#attachment-status').textContent = 'Microphone unavailable: ' + e.message;
-      }
-    }, { signal: sig });
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (recorder?.state === 'recording') {
-        recorder.stop();
-        $('#attachment-status').textContent = 'Wait for the recording to finish, then save.';
-        return;
-      }
-      const title = $('#note-title').value.trim();
-      if (!title) return;
-      const cols = getAllCollections();
-      const chosenColId = $('#note-collection')?.value || 'unsorted';
-      const chosenCol = cols.find((c) => c.id === chosenColId) || cols[0] || BASE_COLLECTIONS[0];
-      const now = new Date().toISOString();
-      const plain = {
-        id: editing?.id || crypto.randomUUID(),
-        owner: owner(),
-        title,
-        body: $('#note-body').value.trim(),
-        date: $('#note-date').value,
-        photo,
-        audio: audioBlob,
-        cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo && !chosenCol.locked,
-        cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio && !chosenCol.locked,
-        pinned: Boolean($('#note-pinned')?.checked),
-        color: chosenCol.tone,
-        createdAt: editing?.createdAt || now,
-        updatedAt: now
-      };
-
-      const commitSave = async () => {
-        if (!editing) pendingDropCollectionId = chosenCol.id;
-        try {
-          await savePlainOrEncryptedNote(plain, chosenCol);
-          dialog.close();
-          await render();
-        } catch (err) {
-          $('#attachment-status').textContent = 'Save failed: ' + err.message;
-        }
-      };
-
-      if (chosenCol.locked && !sessionDek) {
-        dialog.close();
-        await ensureVaultReadyAndUnlocked(commitSave);
-      } else {
-        await commitSave();
       }
     }, { signal: sig });
 
@@ -2335,7 +2892,7 @@
       await query('delete', editing.id);
       setNoteFolderMapping(editing.id, null);
       recordMutation(editing.id, 'delete');
-      dialog.close();
+      closeNotepad(true);
       await render();
     }, { signal: sig });
 
@@ -2371,9 +2928,9 @@
       sync?.stop?.();
       lifecycle.abort();
       stopMedia();
+      clearMediaPreviews();
       urls.forEach((url) => URL.revokeObjectURL(url));
       urls = [];
-      if (dialog.open) dialog.close();
       if (colDialog?.open) colDialog.close();
       if (vaultDialog?.open) vaultDialog.close();
     }
