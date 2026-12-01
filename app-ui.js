@@ -304,6 +304,33 @@
             }
             return notesModulePromise;
         }
+        const STREAK_FLAME_SVG = '<span class="ha-streak-emblem" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path class="ha-streak-flame-outer" d="M10.4 1.8c.4 2.5-.9 4.1-2.2 5.5-1.4 1.5-2.5 3-2.5 5.1 0 3 2.3 5.4 5.3 5.4 3.2 0 5.5-2.5 5.5-5.8 0-2.8-1.6-5.2-3.3-6.6-.2 1.4-.9 2.3-1.8 2.7.3-2.1-.1-4.3-1-6.3Z" fill="#FF5E1A" stroke="#121215" stroke-width="1.6" stroke-linejoin="round"/><path class="ha-streak-flame-core" d="M10.8 8.9c.2 1.2-.4 2.1-1.1 2.9-.7.8-1.2 1.5-1.2 2.6 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.2 2.6-2.7 0-1.6-.9-3.2-2.8-5.3Z" fill="#FFE14D"/><circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/></svg></span>';
+
+        function syncHeaderStreakBadges() {
+            const liveStreak = window.HabitArc?.getOverallCurrentStreak?.();
+            for (const [id, suffix] of [['header-streak-count', 'd'], ['header-streak-count-web', ' Day Streak']]) {
+                const countEl = document.getElementById(id);
+                const pill = countEl?.parentElement;
+                if (!countEl || !pill) continue;
+                pill.classList.add('ha-streak-sign');
+                if (!pill.getAttribute('title')) pill.setAttribute('title', 'Current daily streak');
+                const legacyIcon = pill.querySelector('.material-symbols-outlined');
+                if (legacyIcon) {
+                    legacyIcon.outerHTML = STREAK_FLAME_SVG;
+                } else if (!pill.querySelector('.ha-streak-emblem')) {
+                    pill.insertAdjacentHTML('afterbegin', STREAK_FLAME_SVG);
+                }
+                if (Number.isFinite(liveStreak)) {
+                    countEl.textContent = liveStreak + suffix;
+                }
+                const parsed = Number.isFinite(liveStreak)
+                    ? liveStreak
+                    : (Number.parseInt(String(countEl.textContent || '0'), 10) || 0);
+                pill.setAttribute('data-streak-active', String(parsed > 0));
+                pill.setAttribute('data-streak-hot', String(parsed >= 7));
+            }
+        }
+
         function syncPageChrome() {
             const page = location.pathname.split('/').pop() || 'Dashboard.html';
             const main = document.querySelector('main');
@@ -421,6 +448,7 @@
                 syncOnlineBadge();
             }
             renderInstallBanner();
+            syncHeaderStreakBadges();
             if (typeof _syncHeaderChrome === 'function') _syncHeaderChrome();
             if (page === 'Leaderboard.html' && main?.classList.contains('ha-leaderboard')) {
                 void ensureLeaderboardStyles?.();
@@ -436,6 +464,8 @@
         }
 
         syncPageChrome();
+        window.addEventListener?.('habitarc:data-changed', syncHeaderStreakBadges);
+        window.addEventListener?.('habitarc-auth-state-changed', syncHeaderStreakBadges);
         window.addEventListener?.('online', syncOnlineBadge);
         window.addEventListener?.('offline', syncOnlineBadge);
         window.addEventListener?.('habitarc:pwa-state-changed', renderInstallBanner);
@@ -661,6 +691,7 @@
                         } finally {
                             capturingPageListeners = false;
                         }
+                        syncHeaderStreakBadges();
                     }
                     window.HabitArcSheet?.sync?.();
                     return;

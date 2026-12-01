@@ -67,8 +67,14 @@
         <span class="ha-brand-wordmark">HabitArc</span>
     </a>
     <div class="ha-mobile-pixel-actions flex items-center gap-2">
-        <div class="ha-mobile-streak px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/15 text-amber-600 flex items-center gap-1 font-semibold text-[11px] geist">
-            <span class="material-symbols-outlined text-sm fill text-amber-500">local_fire_department</span>
+        <div class="ha-mobile-streak ha-streak-sign" data-streak-active="false" title="Current daily streak">
+            <span class="ha-streak-emblem" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+                    <path class="ha-streak-flame-outer" d="M10.4 1.8c.4 2.5-.9 4.1-2.2 5.5-1.4 1.5-2.5 3-2.5 5.1 0 3 2.3 5.4 5.3 5.4 3.2 0 5.5-2.5 5.5-5.8 0-2.8-1.6-5.2-3.3-6.6-.2 1.4-.9 2.3-1.8 2.7.3-2.1-.1-4.3-1-6.3Z" fill="#FF5E1A" stroke="#121215" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path class="ha-streak-flame-core" d="M10.8 8.9c.2 1.2-.4 2.1-1.1 2.9-.7.8-1.2 1.5-1.2 2.6 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.2 2.6-2.7 0-1.6-.9-3.2-2.8-5.3Z" fill="#FFE14D"/>
+                    <circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/>
+                </svg>
+            </span>
             <span id="header-streak-count">0d</span>
         </div>
         <a class="ha-mobile-top-action" href="Arc_AI.html" aria-label="Ask ARC AI">
@@ -121,8 +127,14 @@
                 <span class="material-symbols-outlined text-base">add</span>
                 New
             </a>
-            <div class="px-3 py-1.5 rounded-full bg-amber-500/8 border border-amber-500/15 text-amber-600 flex items-center gap-1.5 font-semibold text-xs geist">
-                <span class="material-symbols-outlined text-sm fill text-amber-500">local_fire_department</span>
+            <div class="ha-streak-sign flex items-center gap-1.5" data-streak-active="false" title="Current daily streak">
+                <span class="ha-streak-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="17" height="17" fill="none">
+                        <path class="ha-streak-flame-outer" d="M10.4 1.8c.4 2.5-.9 4.1-2.2 5.5-1.4 1.5-2.5 3-2.5 5.1 0 3 2.3 5.4 5.3 5.4 3.2 0 5.5-2.5 5.5-5.8 0-2.8-1.6-5.2-3.3-6.6-.2 1.4-.9 2.3-1.8 2.7.3-2.1-.1-4.3-1-6.3Z" fill="#FF5E1A" stroke="#121215" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path class="ha-streak-flame-core" d="M10.8 8.9c.2 1.2-.4 2.1-1.1 2.9-.7.8-1.2 1.5-1.2 2.6 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.2 2.6-2.7 0-1.6-.9-3.2-2.8-5.3Z" fill="#FFE14D"/>
+                        <circle class="ha-streak-spark" cx="15.8" cy="4.2" r="1.45" fill="#FFD60A" stroke="#121215" stroke-width="1.1"/>
+                    </svg>
+                </span>
                 <span id="header-streak-count-web">0 Day Streak</span>
             </div>
             <a id="dashboard-profile-link" class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
@@ -154,7 +166,6 @@
     <section class="ha-progress-card ha-dashboard-hero fade-up" aria-labelledby="progress-title">
         <div class="ha-rpg-hero-toprow">
             <h2 id="progress-title" class="ha-dashboard-eyebrow">TODAY'S PROGRESS</h2>
-            <span id="hero-streak-chip" class="ha-dashboard-hero-chip"><span aria-hidden="true">♨</span> streak · 0d</span>
             <span id="dash-ai-pill" class="ha-ai-dash-pill sr-only" aria-label="Open HabitArc AI">
                 <span id="dash-ai-pill-label">ARC · LVL 1</span>
             </span>
@@ -352,10 +363,18 @@
         document.getElementById('today-date').textContent = HabitArc.getFormattedToday();
 
         const overallStreak = HabitArc.getOverallCurrentStreak();
-        if (document.getElementById('header-streak-count')) document.getElementById('header-streak-count').textContent = overallStreak + 'd';
-        if (document.getElementById('header-streak-count-web')) document.getElementById('header-streak-count-web').textContent = overallStreak + ' Day Streak';
-        const heroStreakChip = document.getElementById('hero-streak-chip');
-        if (heroStreakChip) heroStreakChip.innerHTML = `<span aria-hidden="true">♨</span> streak · ${overallStreak}d`;
+        const mobStreakEl = document.getElementById('header-streak-count');
+        const webStreakEl = document.getElementById('header-streak-count-web');
+        if (mobStreakEl) {
+            mobStreakEl.textContent = overallStreak + 'd';
+            mobStreakEl.parentElement?.setAttribute?.('data-streak-active', String(overallStreak > 0));
+            mobStreakEl.parentElement?.setAttribute?.('data-streak-hot', String(overallStreak >= 7));
+        }
+        if (webStreakEl) {
+            webStreakEl.textContent = overallStreak + (overallStreak === 1 ? ' Day Streak' : ' Day Streak');
+            webStreakEl.parentElement?.setAttribute?.('data-streak-active', String(overallStreak > 0));
+            webStreakEl.parentElement?.setAttribute?.('data-streak-hot', String(overallStreak >= 7));
+        }
         updateProfileShortcut();
 
         const prog = HabitArc.getAiProgression?.() || {
