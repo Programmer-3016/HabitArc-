@@ -165,13 +165,18 @@
                 <p class="ha-dashboard-complete-word">habits completed</p>
                 <p id="progress-msg">Start your day strong.</p>
             </div>
-            <div id="progress-ring" class="ha-dashboard-ring" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+            <div id="progress-ring" class="ha-dashboard-ring" data-chest-state="closed" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <svg class="ha-ring-svg w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
                     <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" class="ha-ring-track"/>
                     <circle id="progress-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" stroke-dasharray="0, 100" stroke-linecap="round" class="ha-ring-fill progress-ring-circle"/>
                 </svg>
+                <span class="ha-hero-chest-rays" aria-hidden="true"></span>
                 <div class="ha-dashboard-ring-label">
-                    <img id="hero-chest" class="ha-dashboard-hero-chest" src="icons/chests/layers/wood-closed.png" alt="" aria-hidden="true"/>
+                    <span class="ha-hero-chest-stack" aria-hidden="true">
+                        <img id="hero-chest" class="ha-dashboard-hero-chest" src="icons/chests/layers/wood-closed.png" alt=""/>
+                        <img id="hero-chest-hoard" class="ha-dashboard-hero-hoard" src="icons/chests/layers/wood-hoard-float.png" alt=""/>
+                        <img id="hero-chest-sparks" class="ha-dashboard-hero-sparks" src="icons/chests/layers/wood-sparks-a.png" alt=""/>
+                    </span>
                     <span id="progress-pct" class="ha-dashboard-ring-frac">0%</span>
                 </div>
             </div>
@@ -406,20 +411,45 @@
         const donePill = document.getElementById('today-done-pill');
         if (donePill) donePill.textContent = `${progress.completed} of ${progress.total} done`;
         const barFill = document.getElementById('progress-bar-fill');
-        if (barFill) barFill.style.setProperty('width', pct + '%');
-        document.getElementById('progress-ring').setAttribute('aria-valuenow', pct);
-        document.getElementById('progress-ring').setAttribute('aria-valuetext', `${progress.completed} of ${progress.total} habits completed`);
+        if (barFill) {
+            barFill.style.setProperty('width', pct + '%');
+            if (progress.total > 0 && pct === 100) barFill.classList?.add?.('is-all-clear');
+            else barFill.classList?.remove?.('is-all-clear');
+        }
+        const ringEl = document.getElementById('progress-ring');
+        ringEl.setAttribute('aria-valuenow', pct);
+        ringEl.setAttribute('aria-valuetext', `${progress.completed} of ${progress.total} habits completed`);
         document.getElementById('progress-pct').textContent = pct + '%';
         document.getElementById('progress-arc').setAttribute('stroke-dasharray', pct + ', 100');
-        document.getElementById('habits-remaining').textContent = progress.total === 0 ? 'Nothing scheduled'
+
+        // Sync interactive Opening Pixel Chest right inside the Hero Progress Card
+        const chestTier = curStreak >= 30 ? 'ruby' : curStreak >= 14 ? 'gold' : curStreak >= 3 ? 'iron' : 'wood';
+        const chestState = (progress.total > 0 && pct === 100) ? 'open' : (progress.total > 1 && pct >= 65) ? 'peek' : 'closed';
+        if (ringEl?.dataset) ringEl.dataset.chestState = chestState;
+        const heroChestImg = document.getElementById('hero-chest');
+        const heroHoardImg = document.getElementById('hero-chest-hoard');
+        const heroSparksImg = document.getElementById('hero-chest-sparks');
+        const ribbonImg = ribbon?.querySelector?.('img');
+        const chestFile = `icons/chests/layers/${chestTier}-${chestState}.png`;
+        if (heroChestImg) heroChestImg.setAttribute('src', chestFile);
+        if (heroHoardImg) heroHoardImg.setAttribute('src', `icons/chests/layers/${chestTier}-hoard-float.png`);
+        if (heroSparksImg) heroSparksImg.setAttribute('src', `icons/chests/layers/${chestTier}-sparks-a.png`);
+        if (ribbonImg) ribbonImg.setAttribute('src', chestFile);
+
+        const remEl = document.getElementById('habits-remaining');
+        remEl.textContent = progress.total === 0 ? 'Nothing scheduled'
             : progress.completed === progress.total ? 'All done today' : `${progress.total - progress.completed} remaining`;
+        if (progress.total > 0 && progress.completed === progress.total) remEl.classList?.add?.('is-all-done');
+        else remEl.classList?.remove?.('is-all-done');
 
         const leftCount = Math.max(0, progress.total - progress.completed);
         const msg = progress.total === 0
             ? 'Add a routine to start your daily rhythm.'
             : pct === 100
-                ? 'All habits completed today! Streak locked in.'
-                : `${leftCount} item${leftCount === 1 ? '' : 's'} left to lock your ${curStreak + 1}-day streak`;
+                ? 'All habits completed · Chest unlocked!'
+                : chestState === 'peek'
+                    ? `${leftCount} item${leftCount === 1 ? '' : 's'} left — chest is peeking!`
+                    : `${leftCount} item${leftCount === 1 ? '' : 's'} left to lock your ${curStreak + 1}-day streak`;
         document.getElementById('progress-msg').textContent = msg;
 
         // Streaks
@@ -471,7 +501,7 @@
                     <span class="ha-dashboard-habit-icon" aria-hidden="true"><span class="material-symbols-outlined">${safeIcon}</span></span>
                     <a class="ha-dashboard-habit-link" href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}">
                         <div class="ha-dashboard-habit-copy">
-                            <h3 class="text-on-surface">${safeName}</h3>
+                            <h3 class="text-on-surface">${safeName}<span class="ha-logged-pill" aria-hidden="true">✓ LOGGED</span></h3>
                             <span class="ha-dashboard-habit-meta text-on-surface-variant">
                                 <span>${isCompleted ? completedLine : reminderLine}</span>
                                 <span class="ha-meta-reserve" aria-hidden="true">${isCompleted ? reminderLine : completedLine}</span>
@@ -515,8 +545,47 @@
                 const refocusedBtn = [...document.querySelectorAll('.habit-toggle')].find(button => button.dataset.id === id);
                 refocusedBtn?.focus({ preventScroll: true });
                 if (didComplete && !reducedMotion?.matches) {
-                    refocusedBtn?.classList.add('ha-check-settle');
-                    refocusedBtn?.closest?.('.ha-dashboard-habit')?.classList.add('ha-check-wash');
+                    refocusedBtn?.classList?.add?.('ha-check-settle');
+                    refocusedBtn?.closest?.('.ha-dashboard-habit')?.classList?.add?.('ha-check-wash');
+                    const heroPod = document.getElementById('progress-ring');
+                    if (heroPod) {
+                        heroPod.classList?.remove?.('ha-chest-pod-hop');
+                        void heroPod.offsetWidth;
+                        heroPod.classList?.add?.('ha-chest-pod-hop');
+                    }
+                    const doneNumEl = document.getElementById('progress-completed');
+                    if (doneNumEl) {
+                        doneNumEl.classList?.remove?.('ha-count-pop');
+                        void doneNumEl.offsetWidth;
+                        doneNumEl.classList?.add?.('ha-count-pop');
+                    }
+                    if (refocusedBtn?.getBoundingClientRect && document.body?.appendChild) {
+                        const r = refocusedBtn.getBoundingClientRect();
+                        const cx = r.left + r.width * 0.5;
+                        const cy = r.top + r.height * 0.5;
+                        const nowProg = HabitArc.getTodayProgress?.() || {};
+                        const toast = document.createElement('span');
+                        toast.className = 'ha-xp-burst-toast';
+                        toast.textContent = (nowProg.total > 0 && nowProg.completed === nowProg.total) ? '+50 XP CHEST!' : '+15 XP';
+                        toast.style.left = `${cx}px`;
+                        toast.style.top = `${cy - 8}px`;
+                        document.body.appendChild(toast);
+                        setTimeout(() => toast.remove?.(), 780);
+                        const sparkCols = ['#47e393', '#ffdc38', '#c5b6ff', '#ffffff'];
+                        for (let si = 0; si < 8; si += 1) {
+                            const ang = (Math.PI * 2 * si) / 8;
+                            const dist = 22 + (si % 2) * 10;
+                            const sp = document.createElement('span');
+                            sp.className = 'ha-xp-spark-px';
+                            sp.style.left = `${cx - 3}px`;
+                            sp.style.top = `${cy - 3}px`;
+                            sp.style.backgroundColor = sparkCols[si % sparkCols.length];
+                            sp.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+                            sp.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+                            document.body.appendChild(sp);
+                            setTimeout(() => sp.remove?.(), 480);
+                        }
+                    }
                 }
             });
         });

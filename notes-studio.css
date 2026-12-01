@@ -43,11 +43,11 @@
 .notes-heading {
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   text-align: left;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
 }
 
 .notes-v1-kicker {
@@ -62,12 +62,235 @@
 
 .notes-heading h1 {
   font-family: var(--head);
-  font-size: 26px;
+  font-size: clamp(26px, 5vw, 32px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.05;
   color: var(--ink);
+}
+
+.notes-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.notes-sq-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 3px 3px 0 var(--rpg-shadow-ink, #121215);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 140ms ease;
+}
+.notes-sq-btn:active,
+.notes-sq-btn[aria-expanded="true"] {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0 var(--rpg-shadow-ink, #121215);
+}
+.notes-sq-btn[aria-expanded="true"] {
+  background: var(--lavender);
+  color: var(--lavender-ink);
+}
+
+/* Tuckii Neo-Brutalist Quick-Capture Bar */
+.notes-quick-capture {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.notes-qc-input-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--paper);
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #121215);
+  padding: 0 9px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 140ms ease;
+}
+.notes-qc-hash {
+  font-family: var(--head);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  user-select: none;
+}
+.notes-qc-input-wrap input,
+.notes-qc-input-wrap input:focus,
+.notes-qc-input-wrap input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-color: transparent !important;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0;
+}
+.notes-qc-pill {
+  padding: 3.5px 8px;
+  border-radius: 7px;
+  background: #fcd34d;
+  color: #121215;
+  border: 1.5px solid #121215;
+  font-family: var(--mono);
+  font-size: 8.8px;
+  font-weight: 800;
+  flex-shrink: 0;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-qc-plus {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #ffdc38;
+  color: #121215;
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #121215);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 120ms cubic-bezier(0.34, 1.65, 0.64, 1), box-shadow 120ms ease;
+}
+.notes-qc-plus:active,
+.notes-qc-plus.is-pressing {
+  transform: translate(2px, 2px) scale(0.96);
+  box-shadow: 1.5px 1.5px 0 var(--rpg-shadow-ink, #121215);
+}
+
+/* My Collections + 3D Spring Folders Grid */
+.notes-collections-sec {
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 20;
+}
+.notes-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.notes-subhead h2 {
+  font-family: var(--head);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+}
+.notes-subhint {
+  font-family: var(--mono);
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.notes-recent-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.notes-folder-filter-chip {
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  border: 1.5px solid #121215;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.notes-folders-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 18px;
+  justify-items: stretch;
+  position: relative;
+  z-index: 20;
+}
+.notes-folder-slot {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.notes-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.notes-field select {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+  color: var(--ink);
+  padding: 10.5px 10px;
+  font: inherit;
+}
+.notes-field select:focus,
+.notes-field select:focus-visible {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgb(var(--ha-primary, 124 58 237) / 0.22) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-color: transparent !important;
+}
+
+.notes-col-swatches {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.col-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid #121215;
+  box-shadow: 2px 2px 0 #121215;
+  transition: transform 140ms cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+.col-swatch.selected {
+  transform: scale(1.14);
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@keyframes noteCardSpringIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .notes-v1-new {
@@ -332,26 +555,32 @@
   --note-kicker: var(--muted);
   background: var(--paper);
   color: var(--ink);
-  border: 1.6px solid rgb(var(--ha-outline-variant, 18 18 21) / 0.16);
-  border-radius: 20px;
-  padding: 16px;
-  min-height: 168px;
+  border: 2px solid var(--rpg-shadow-ink, var(--line));
+  border-radius: 18px;
+  padding: 15px;
+  min-height: 148px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  box-shadow: none;
+  box-shadow: 3px 3px 0 var(--rpg-shadow-ink, #121215);
   cursor: pointer;
-  transition: transform 140ms ease;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease;
   min-width: 0;
+  animation: noteCardSpringIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .note-card.is-pinned-card {
   border: 2px solid var(--rpg-shadow-ink, var(--line));
-  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #121215);
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #121215);
 }
 
 .note-card:hover {
-  transform: translate(-1px, -1px);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--rpg-shadow-ink, #121215);
+}
+.note-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px 0 var(--rpg-shadow-ink, #121215);
 }
 
 .note-card[data-color="lavender"] {
@@ -658,20 +887,29 @@
     line-height: 1.35;
   }
   .notes-heading .notes-primary {
-    flex: 0 0 auto;
-    padding: 9px 12px;
-    font-size: 12px;
+    display: none;
   }
-  .notes-heading .notes-primary .material-symbols-outlined {
-    font-size: 17px;
+  .notes-folders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 15px;
   }
-  .notes-feature {
+  .notes-field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .notes-toolbar.is-collapsed-mobile {
+    display: none;
+  }
+  .notes-toolbar:not(.is-collapsed-mobile) {
     display: flex;
-    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 14px;
+    animation: noteCardSpringIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .notes-toolbar {
-    display: block;
-    margin: 0 0 12px;
+  .notes-toolbar:not(.is-collapsed-mobile) .notes-filters {
+    display: flex;
   }
   .notes-search {
     max-width: none;
@@ -750,8 +988,18 @@
 }
 
 @media (min-width: 768px) and (max-width: 1080px) {
+  .notes-folders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .notes-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-card,
+  .notes-toolbar:not(.is-collapsed-mobile) {
+    animation: none !important;
   }
 }
 

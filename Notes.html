@@ -95,14 +95,108 @@
   <div class="notes-heading notes-v1-head">
     <div>
       <p class="notes-v1-kicker">SECOND BRAIN</p>
-      <h1>Notes</h1>
+      <h1>Save now.<br/>Find anytime.</h1>
     </div>
     <p class="sr-only"><span id="notes-count">0</span> saved · <span id="notes-storage-label">Private to this device</span></p>
-    <button id="new-note" class="notes-primary notes-v1-new" type="button">+ New Note</button>
+    <div class="notes-head-actions">
+      <button id="new-folder-btn" class="notes-sq-btn" type="button" aria-label="Create collection folder" title="New collection folder">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>
+      </button>
+      <button id="toggle-search-btn" class="notes-sq-btn" type="button" aria-label="Search and filter notes" aria-expanded="false" title="Search notes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button id="new-note" class="notes-primary notes-v1-new" type="button">+ New Note</button>
+    </div>
   </div>
-  <div class="notes-toolbar"><label class="notes-search"><input id="notes-search" type="search" placeholder="Search notes, voice memos, photos…" autocomplete="off" aria-label="Search notes"></label><div class="notes-filters" role="group" aria-label="Filter notes"><button type="button" data-filter="all" class="selected">All</button><button type="button" data-filter="text">Text</button><button type="button" data-filter="image">Images</button><button type="button" data-filter="audio">Audio</button></div></div>
+
+  <!-- Tuckii Neo-Brutalist Quick-Capture Bar -->
+  <form id="notes-quick-form" class="notes-quick-capture" autocomplete="off">
+    <div class="notes-qc-input-wrap">
+      <span class="notes-qc-hash" aria-hidden="true">#</span>
+      <input id="notes-quick-input" type="text" maxlength="100" placeholder="Quick note or paste link…" aria-label="Quick note or link"/>
+      <button id="notes-quick-folder-pill" type="button" class="notes-qc-pill" title="Switch target collection">Learning</button>
+    </div>
+    <button id="notes-quick-add-btn" type="submit" class="notes-qc-plus" aria-label="Save quick note">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </form>
+
+  <div id="notes-toolbar" class="notes-toolbar is-collapsed-mobile">
+    <label class="notes-search"><input id="notes-search" type="search" placeholder="Search notes, voice memos, photos…" autocomplete="off" aria-label="Search notes"></label>
+    <div class="notes-filters" role="group" aria-label="Filter notes">
+      <button type="button" data-filter="all" class="selected">All</button>
+      <button type="button" data-filter="text">Text</button>
+      <button type="button" data-filter="image">Images</button>
+      <button type="button" data-filter="audio">Audio</button>
+    </div>
+  </div>
+
+  <!-- 240Hz matrix3d 3D Spring Folders (My Collections) -->
+  <section class="notes-collections-sec" aria-labelledby="notes-collections-title">
+    <div class="notes-subhead">
+      <h2 id="notes-collections-title">My Collections</h2>
+      <span id="notes-collections-hint" class="notes-subhint">TAP TO FAN · DRAG TO MOVE</span>
+    </div>
+    <div id="notes-folders-grid" class="notes-folders-grid"></div>
+  </section>
+
+  <div class="notes-subhead notes-recent-head">
+    <div class="notes-recent-title-wrap">
+      <h2 id="notes-list-heading">Pinned &amp; Recent</h2>
+      <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
+    </div>
+    <span id="notes-saved-badge" class="notes-subhint">0 SAVED</span>
+  </div>
   <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
-<dialog id="note-dialog" class="notes-dialog"><form id="note-form" method="dialog"><div class="notes-dialog-head"><h2 id="dialog-title">Create a note</h2><button type="button" id="close-note" aria-label="Close"><span class="material-symbols-outlined">close</span></button></div><label class="notes-field">Title<input id="note-title" maxlength="100" placeholder="Give your note a title..." required></label><label class="notes-field">Note date<input id="note-date" type="date"></label><label class="notes-field">Your thoughts<textarea id="note-body" rows="6" maxlength="10000" placeholder="What's on your mind?"></textarea></label><label class="notes-pin-check"><input id="note-pinned" type="checkbox"> <span>📌 Pin note to top</span></label><div class="notes-attachments"><label class="notes-attach"><span class="material-symbols-outlined">add_photo_alternate</span> Add photo<input id="note-image" type="file" accept="image/*" hidden></label><button id="record-audio" class="notes-attach" type="button"><span class="material-symbols-outlined">mic</span><span id="record-label">Record voice</span></button></div><div id="attachment-status" role="status" aria-live="polite"></div><div class="notes-dialog-actions"><button type="button" id="delete-note" class="notes-danger" hidden>Delete</button><button type="submit" class="notes-primary">Save note</button></div></form></dialog>
+
+  <dialog id="note-dialog" class="notes-dialog">
+    <form id="note-form" method="dialog">
+      <div class="notes-dialog-head">
+        <h2 id="dialog-title">Create a note</h2>
+        <button type="button" id="close-note" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <label class="notes-field">Title<input id="note-title" maxlength="100" placeholder="Give your note a title..." required></label>
+      <div class="notes-field-row">
+        <label class="notes-field">Collection<select id="note-collection"></select></label>
+        <label class="notes-field">Note date<input id="note-date" type="date"></label>
+      </div>
+      <label class="notes-field">Your thoughts<textarea id="note-body" rows="6" maxlength="10000" placeholder="What's on your mind?"></textarea></label>
+      <label class="notes-pin-check"><input id="note-pinned" type="checkbox"> <span>Pin note to top</span></label>
+      <div class="notes-attachments">
+        <label class="notes-attach"><span class="material-symbols-outlined">add_photo_alternate</span> Add photo<input id="note-image" type="file" accept="image/*" hidden></label>
+        <button id="record-audio" class="notes-attach" type="button"><span class="material-symbols-outlined">mic</span><span id="record-label">Record voice</span></button>
+      </div>
+      <div id="attachment-status" role="status" aria-live="polite"></div>
+      <div class="notes-dialog-actions">
+        <button type="button" id="delete-note" class="notes-danger" hidden>Delete</button>
+        <button type="submit" class="notes-primary">Save note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="collection-dialog" class="notes-dialog notes-collection-dialog">
+    <form id="collection-form" method="dialog">
+      <div class="notes-dialog-head">
+        <h2>New Collection</h2>
+        <button type="button" id="close-collection" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <label class="notes-field">Collection name<input id="collection-name-input" maxlength="28" placeholder="e.g. Weekend Recipes" required></label>
+      <div class="notes-field">Folder tab color
+        <div id="collection-swatches" class="notes-col-swatches">
+          <button type="button" class="col-swatch selected" data-tone="mint" data-hex="#47e393" style="background:#47e393;" aria-label="Mint"></button>
+          <button type="button" class="col-swatch" data-tone="peach" data-hex="#fcd34d" style="background:#fcd34d;" aria-label="Butter"></button>
+          <button type="button" class="col-swatch" data-tone="lavender" data-hex="#a78bfa" style="background:#a78bfa;" aria-label="Lavender"></button>
+          <button type="button" class="col-swatch" data-tone="white" data-hex="#fb7185" style="background:#fb7185;" aria-label="Coral"></button>
+          <button type="button" class="col-swatch" data-tone="mint" data-hex="#a3e635" style="background:#a3e635;" aria-label="Lime"></button>
+          <button type="button" class="col-swatch" data-tone="lavender" data-hex="#38bdf8" style="background:#38bdf8;" aria-label="Sky"></button>
+        </div>
+      </div>
+      <div class="notes-dialog-actions">
+        <span></span>
+        <button type="submit" class="notes-primary">Create Folder</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
   <a class="ha-bottom-nav-link" href="Dashboard.html">
