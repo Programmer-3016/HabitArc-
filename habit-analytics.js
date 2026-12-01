@@ -38,6 +38,21 @@ function dayKeyForDate(date) {
     return DAY_KEYS[new Date(date + 'T12:00:00.000Z').getUTCDay()];
 }
 
+// Same legacy template signatures as app.js; common names like "Reading"
+// alone cannot identify a starter.
+const STARTER_SIGNATURES = new Map([
+    ['Stay healthy and energized throughout the day', 'Water is the foundation of life'],
+    ['Calm my mind and build mental resilience', 'Peace begins from within'],
+    ['Read 20 pages every day to grow intellectually', 'Knowledge compounds over time'],
+    ['Build strength and discipline', 'The body achieves what the mind believes'],
+    ['Reflect on my day and track my thoughts', 'Writing is thinking on paper'],
+    ['Reduce screen time and focus on real life', 'Attention is the new currency']
+]);
+export function isCoachStarterHabit(habit) {
+    return habit?.starterHabit === true || (habit?.starterHabit == null &&
+        STARTER_SIGNATURES.has(habit?.why) && STARTER_SIGNATURES.get(habit.why) === habit.motivation);
+}
+
 function toSafeHabit(rawHabit) {
     if (!rawHabit || typeof rawHabit !== 'object' || typeof rawHabit.id !== 'string') return null;
     if (!rawHabit.id || rawHabit.id.length > 128) return null;
@@ -53,6 +68,11 @@ function toSafeHabit(rawHabit) {
             ? [...new Set(rawHabit.repeat.slice(0, 7).filter((day) => DAY_KEYS.includes(day)))]
             : DAY_KEYS,
         createdAt: isDateKey(rawHabit.createdAt) ? rawHabit.createdAt : null,
+        starter: isCoachStarterHabit(rawHabit),
+        adoptedOn: isDateKey(rawHabit.starterAdoptedOn) && rawHabit.starterAdoptedOn >= rawHabit.createdAt ? rawHabit.starterAdoptedOn : null,
+        periods: (Array.isArray(rawHabit.scheduleHistory) ? rawHabit.scheduleHistory : [])
+            .filter(p => isDateKey(p?.from) && Array.isArray(p.days) && p.days.every(d => DAY_KEYS.includes(d)))
+            .map(p => ({ from: p.from, days: p.days })).sort((a, b) => a.from.localeCompare(b.from)),
         legacyCompletions: rawHabit.completions && typeof rawHabit.completions === 'object'
             ? rawHabit.completions : {}
     };
@@ -60,7 +80,9 @@ function toSafeHabit(rawHabit) {
 
 function isScheduled(habit, date) {
     // An unknown start date cannot establish that a habit was missed in the past.
-    return Boolean(habit.createdAt && date >= habit.createdAt && habit.repeat.includes(dayKeyForDate(date)));
+    if (!habit.createdAt || date < habit.createdAt || (habit.starter && (!habit.adoptedOn || date < habit.adoptedOn))) return false;
+    const period = habit.periods.findLast(p => p.from <= date);
+    return (period?.days ?? habit.repeat).includes(dayKeyForDate(date));
 }
 
 function completionTimestamp(record) {
@@ -72,12 +94,20 @@ function completionTimestamp(record) {
 
 function normaliseCompletionHistory(history, habits, dates) {
     const explicit = new Map();
-    const knownHabitIds = new Set(habits.map((habit) => habit.id));
+    const byId = new Map(habits.map(h => [h.id, h]));
     const knownDates = new Set(dates);
+    const today = dates.at(-1);
     for (const record of (Array.isArray(history) ? history : []).slice(0, MAX_HISTORY_RECORDS)) {
         if (!record || typeof record !== 'object') continue;
-        if (!knownHabitIds.has(record.habitId) || !knownDates.has(record.date)) continue;
+        const habit = byId.get(record.habitId);
+        if (!habit || !isDateKey(record.date) || record.date > today || record.date < habit.createdAt) continue;
         if (record.status !== 'completed' && record.status !== 'not_completed') continue;
+        if (habit.starter) {
+            if (!completionTimestamp(record) || (record.status === 'completed' &&
+                record.updatedAt === record.date + 'T12:00:00.000Z' && record.completedAt === record.updatedAt)) continue;
+            if (!habit.adoptedOn || record.date < habit.adoptedOn) habit.adoptedOn = record.date;
+        }
+        if (!knownDates.has(record.date)) continue;
         const id = record.habitId + '_' + record.date;
         const previous = explicit.get(id);
         const updatedAt = completionTimestamp(record);
@@ -89,6 +119,7 @@ function normaliseCompletionHistory(history, habits, dates) {
     const completed = new Set();
     // Lookup only the bounded date window; do not enumerate an unbounded legacy map.
     for (const habit of habits) {
+        if (habit.starter) continue;
         for (const date of dates) {
             if (habit.legacyCompletions[date] === true) completed.add(habit.id + '_' + date);
         }
@@ -116,7 +147,7 @@ function totalForDays(days) {
  * Shared deterministic analytics for Insights and the server-side Coach.
  * The server supplies its own verified-UID records, never client metrics.
  * Text fields stay bounded JSON data, never instructions. No email is included.
- * Current schedules are estimates of past schedules;
+ * Saved schedule revisions take precedence over the current repeat days;
  * records do not establish real-world causality, duration, or optimum timing.
  */
 export function buildHabitCoachContext({ habits = [], completionHistory = [], settings = {}, now = new Date(), timeZone, truncated = false } = {}) {
@@ -148,6 +179,9 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
             id: habit.id, name: habit.name, category: habit.category, reminder: habit.reminder,
             why: habit.why, motivation: habit.motivation,
             repeat: habit.repeat, createdAt: habit.createdAt,
+            starterExample: habit.starter && (!habit.adoptedOn || habit.adoptedOn > today),
+            weekends: totalForDays(scheduled.filter(d => ['sat','sun'].includes(dayKeyForDate(d)))
+                .map(d => ({ scheduled: 1, completed: Number(completionIndex.has(habit.id + '_' + d)) }))),
             scheduled: scheduled.length, completed, rate: percentage(completed, scheduled.length),
             latestWeek: totalForDays(dayStats.slice(-7).map(({ date }) => ({
                 scheduled: Number(isScheduled(habit, date)),
@@ -208,7 +242,8 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
         },
         limitations: [
             'Historical rates cover 28 finished calendar days; today is in progress, not a missed day.',
-            'Rates use the CURRENT repeat schedule and recorded creation date; schedule changes are not versioned.',
+            'Rates use each date’s saved schedule; where no revision exists the current repeat schedule is an estimate.',
+            'Unused starter templates are not personal history. Prefilled check-ins never count; tracking starts at the first evidenced personal action.',
             'Unmarked dates mean no completion was logged, not proof the real-world habit was missed.',
             'Duration, energy, obstacles and actual completion time are not reliably tracked. Do not invent them or infer causation.',
             'Habits without valid creation dates are excluded from historical denominators.',

@@ -498,6 +498,7 @@ const HabitArc = (() => {
     }
 
     function _applyCompletionHistoryToHabits(habits, completionHistory) {
+        const today = _today();
         const habitsById = new Map(
             habits.filter((habit) => habit?.id).map((habit) => [habit.id, habit])
         );
@@ -505,6 +506,14 @@ const HabitArc = (() => {
         Object.values(completionHistory).forEach((record) => {
             const habit = habitsById.get(record.habitId);
             if (!habit) return;
+            // Remember the earliest real check-in (or undo) even after it
+            // ages out of the Coach's bounded cloud query.
+            if (habit.starterHabit && record.date >= habit.createdAt && record.date <= today &&
+                Number.isFinite(Date.parse(record.updatedAt)) &&
+                !(record.status === 'completed' && record.updatedAt === _legacyCompletionTimestamp(record.date) && record.completedAt === record.updatedAt) &&
+                (!_isDateKey(habit.starterAdoptedOn) || record.date < habit.starterAdoptedOn)) {
+                habit.starterAdoptedOn = record.date;
+            }
 
             if (!habit.completions || typeof habit.completions !== 'object') {
                 habit.completions = {};

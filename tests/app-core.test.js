@@ -88,6 +88,21 @@ test('local midnight completion, edit and undo retain canonical daily history', 
     assert.equal(app.getTodayProgress().percentage, 0);
 });
 
+test('starter keeps earliest real use through undo, reload and backfill without adopting seed entries', () => {
+    const { app, storage } = application();
+    storage.delete('habitarc_data');
+    const template = app.getHabits().find(h => h.starterHabit);
+    assert.ok(template);
+    assert.equal(template.starterAdoptedOn, undefined);
+    const today = '2026-11-13', earlier = '2026-11-12';
+    assert.equal(app.completeHabit(template.id,today), true);
+    assert.equal(app.uncompleteHabit(template.id,today), true);
+    assert.equal(app.getHabitById(template.id).starterAdoptedOn, today);
+    assert.equal(app.completeHabit(template.id,earlier), true);
+    const persisted = JSON.parse(storage.get('habitarc_data')).habits.find(h => h.id === template.id);
+    assert.equal(persisted.starterAdoptedOn, earlier);
+});
+
 test('empty schedules remain unscheduled and accent/HTML input is safe', () => {
     const { app } = application();
     const { habit } = app.addHabit({ name: '<script>', category: 'Health', repeat: [], accentColor: 'red;display:none' });

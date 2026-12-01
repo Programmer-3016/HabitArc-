@@ -328,7 +328,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         `${snapshot.dateWindow.start} – ${snapshot.dateWindow.end} · ${snapshot.total.completed}/${snapshot.total.scheduled} scheduled check-ins logged. ` +
         (snapshot.insufficientData ? 'Patterns need at least 7 scheduled days. ' : '') +
         (sync.signedIn && (!sync.connected || sync.pendingChanges) ? 'Showing this device’s data; cloud sync pending. ' : '') +
-        'Uses your current repeat schedules. Unmarked days are not proof of a missed habit.';
+        'Uses saved schedules where available. Unmarked days are not proof of a missed habit.';
 
     // Metrics Data
     const overallRate = snapshot.fourWeekRate;
