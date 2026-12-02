@@ -1095,6 +1095,9 @@
       if (wsView) wsView.hidden = false;
       const fwSearch = $('#fw-search-input');
       if (fwSearch) fwSearch.value = '';
+      const fwSearchWrap = $('#fw-search-wrap');
+      if (fwSearchWrap) fwSearchWrap.hidden = true;
+      $('#fw-toggle-search-btn')?.setAttribute('aria-expanded', 'false');
       renderFolderWorkspace();
       window.scrollTo?.({ top: 0, behavior: 'smooth' });
     }
@@ -1111,6 +1114,18 @@
     }
 
     $('#fw-back-btn')?.addEventListener('click', () => closeFolderWorkspace(true), { signal: sig });
+    $('#fw-toggle-search-btn')?.addEventListener('click', () => {
+      const wrap = $('#fw-search-wrap');
+      if (!wrap) return;
+      const nextOpen = wrap.hidden;
+      wrap.hidden = !nextOpen;
+      $('#fw-toggle-search-btn')?.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) $('#fw-search-input')?.focus();
+      else if ($('#fw-search-input')) {
+        $('#fw-search-input').value = '';
+        renderFolderWorkspace();
+      }
+    }, { signal: sig });
     $('#vault-lock-now-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
     $('#fw-lock-session-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
 
@@ -1455,19 +1470,17 @@
         foot.className = 'note-card-foot-bar';
         const pinBtn = document.createElement('button');
         pinBtn.type = 'button';
-        pinBtn.className = 'note-card-mini-btn';
-        pinBtn.textContent = n.pinned ? 'UNPIN' : 'PIN';
+        pinBtn.className = 'note-card-mini-btn' + (n.pinned ? ' is-pinned' : '');
+        pinBtn.textContent = n.pinned ? '★ Pinned' : 'Pin';
         pinBtn.addEventListener('click', async (ev) => {
           ev.stopPropagation();
           const targetCol = colObj || BASE_COLLECTIONS[0];
           await savePlainOrEncryptedNote({ ...n, pinned: !n.pinned, updatedAt: new Date().toISOString() }, targetCol);
           await render();
         });
-        const editLbl = document.createElement('span');
-        editLbl.style.cssText = 'font-family:var(--mono);font-size:8.5px;font-weight:800;opacity:0.6;';
-        editLbl.textContent = 'TAP TO EDIT';
-        foot.append(pinBtn, editLbl);
+        foot.append(pinBtn);
         card.appendChild(foot);
+        if (n.pinned) card.classList.add('is-fw-pinned');
       }
 
       card.addEventListener('click', () => open(n));
@@ -1492,6 +1505,7 @@
       }
 
       const heroIcon = $('#fw-hero-icon');
+      wsView.style.setProperty('--fw-accent', col.hex || '#c5b6ff');
       if (heroIcon) {
         heroIcon.style.background = col.hex;
         heroIcon.innerHTML = col.iconSvg;
@@ -1528,7 +1542,8 @@
       const fwGrid = $('#fw-notes-grid');
       if (!fwGrid) return;
       if (!folderNotes.length) {
-        fwGrid.innerHTML = `<div class="notes-empty"><span class="material-symbols-outlined">${col.locked ? 'enhanced_encryption' : 'folder_open'}</span><h3>${term ? 'No matching notes' : 'Empty folder'}</h3><p>${col.locked ? 'Notes added here are encrypted end-to-end with your Master PIN.' : 'Drop a quick note above, start a checklist, or tap + Note.'}</p></div>`;
+        const emptyIco = col.locked ? PADLOCK_CLOSED_SVG.replace('width="11" height="11"', 'width="24" height="24"') : col.iconSvg;
+        fwGrid.innerHTML = `<div class="notes-empty"><span class="notes-fw-empty-ico" aria-hidden="true">${emptyIco}</span><h3>${term ? 'No matching notes' : 'No notes in ' + escape(col.title) + ' yet'}</h3><p>${col.locked ? 'Notes added here are encrypted end-to-end with your Master PIN.' : 'Tap + Note to start writing, or + Checklist for a quick list.'}</p></div>`;
         return;
       }
       fwGrid.replaceChildren();
@@ -2041,8 +2056,23 @@
     function positionEditor() {
       if (padWs.hidden) return;
       const viewport = window.visualViewport;
-      padWs.style.setProperty('--writing-height', viewport ? viewport.height + 'px' : '100dvh');
-      padWs.style.setProperty('--writing-top', (viewport?.offsetTop || 0) + 'px');
+      const vvh = viewport ? Math.round(viewport.height) : window.innerHeight;
+      const vvt = viewport ? Math.round(viewport.offsetTop) : 0;
+      padWs.style.setProperty('--writing-height', vvh ? `${vvh}px` : '100dvh');
+      padWs.style.setProperty('--writing-top', `${vvt}px`);
+      const kbOpen = Boolean(viewport && (window.innerHeight - viewport.height) > 110);
+      padWs.classList.toggle('is-kb-open', kbOpen);
+      if (kbOpen && document.activeElement === npEditor) {
+        requestAnimationFrame(() => {
+          const sel = window.getSelection?.();
+          if (!sel || !sel.rangeCount || !npEditor.contains(sel.anchorNode)) return;
+          const rect = sel.getRangeAt(0).getBoundingClientRect();
+          const toolsTop = padWs.querySelector('.notes-writing-tools')?.getBoundingClientRect().top || vvh;
+          if (rect.bottom > toolsTop - 16) {
+            padWs.querySelector('.notes-pad-body-wrap')?.scrollBy({ top: rect.bottom - toolsTop + 36, behavior: 'smooth' });
+          }
+        });
+      }
     }
     window.visualViewport?.addEventListener('resize', positionEditor, { signal: sig });
     window.visualViewport?.addEventListener('scroll', positionEditor, { signal: sig });

@@ -2552,13 +2552,171 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   max-width: 100%;
 }
 #notes-pad-workspace :is(button, summary, select):focus-visible,
-#notes-home-view :is(button, summary, .note-card, .neo-manila-stage):focus-visible {
+#notes-home-view :is(button, summary, .note-card, .neo-manila-stage):focus-visible,
+#notes-folder-workspace :is(button, .note-card):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ─── Restyled Calm Collection Folder Workspace + Mobile Keyboard Polish + Dark Theme Contrast ─── */
+#notes-folder-workspace {
+  max-width: 54rem;
+  margin-inline: auto;
+  gap: 14px;
+}
+#notes-folder-workspace [hidden] {
+  display: none !important;
+}
+#notes-folder-workspace .notes-fw-back {
+  height: 40px;
+  padding: 0 13px 0 9px;
+  border-radius: 11px;
+  border: 1.9px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 2px 2.5px 0 var(--rpg-shadow-ink, #161518);
+  background: var(--paper);
+  color: var(--ink);
+  font: 760 0.9rem/1 var(--head);
+}
+#notes-folder-workspace .notes-sq-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1.9px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 2px 2.5px 0 var(--rpg-shadow-ink, #161518);
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+}
+#notes-folder-workspace .notes-sq-btn[aria-expanded="true"] {
+  background: var(--lavender);
+  color: #161518;
+  border-color: #161518;
+}
+#notes-folder-workspace .notes-sq-btn.is-locked-active {
+  background: #fde047;
+  color: #161518;
+  border-color: #161518;
+}
+#notes-folder-workspace .notes-fw-hero {
+  padding: 17px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 28%, var(--paper));
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 3.5px 4px 0 var(--rpg-shadow-ink, #161518);
+}
+#notes-folder-workspace .notes-fw-icon-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid #161518;
+  box-shadow: 2px 2.5px 0 #161518;
+}
+#notes-folder-workspace .notes-fw-hero h2 {
+  font-size: clamp(1.5rem, 4.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+#notes-folder-workspace .notes-fw-btn.is-primary {
+  height: 41px;
+  padding: 0 17px;
+  border-radius: 11px;
+  background: #ffda4b;
+  color: #161518;
+  border: 2.2px solid #161518;
+  box-shadow: 3px 3.5px 0 #161518;
+  font: 800 0.94rem/1 var(--head);
+}
+#notes-folder-workspace .notes-fw-btn.is-checklist {
+  height: 41px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.9px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 2px 2.5px 0 var(--rpg-shadow-ink, #161518);
+  font: 740 0.88rem/1 var(--head);
+}
+#notes-folder-workspace #fw-notes-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+@media (min-width: 760px) {
+  #notes-folder-workspace #fw-notes-grid:has(> .note-card:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#notes-folder-workspace #fw-notes-grid .note-card {
+  padding: 15px 17px;
+  min-height: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1.8px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: none;
+  gap: 6px;
+}
+#notes-folder-workspace #fw-notes-grid .note-card.is-fw-pinned {
+  background: color-mix(in srgb, #b79cff 26%, var(--paper));
+  border-color: color-mix(in srgb, #7c3aed 26%, transparent);
+}
+#notes-folder-workspace #fw-notes-grid .note-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+#notes-folder-workspace .note-card-foot-bar {
+  margin-top: 6px;
+  padding-top: 8px;
+  justify-content: flex-end;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+#notes-folder-workspace .note-card-mini-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paper-soft);
+  color: var(--ink);
+  border: 1.4px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font: 700 0.72rem/1 var(--head);
+}
+#notes-folder-workspace .note-card-mini-btn.is-pinned {
+  background: #fde68a;
+  color: #161518;
+  border-color: #161518;
+}
+.notes-fw-empty-ico {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 36%, var(--paper));
+  border: 1.8px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+/* Virtual Keyboard Open State for Writing Sheet */
+#notes-pad-workspace.is-kb-open .notes-pad-body-wrap {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+#notes-pad-workspace.is-kb-open .notes-pad-footer {
+  display: none;
+}
+
+/* Dark Themes Contrast for Notes Controls */
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-home-view #toggle-search-btn,
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-home-view #new-folder-btn,
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-sq-btn:not(.is-locked-active):not([aria-expanded="true"]),
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-back,
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-hero,
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-btn.is-checklist {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #notes-home-view .note-card,
   #notes-home-view .neo-manila-stage,
+  #notes-folder-workspace .note-card,
   #notes-pad-workspace * {
     animation-duration: 0s;
     transition-duration: 0s;

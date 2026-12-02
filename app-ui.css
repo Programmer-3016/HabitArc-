@@ -2255,7 +2255,8 @@ body > main:has(#theme-selector-grid) div:has(> div > .toggle-checkbox) > div:fi
 body > main:has(#theme-selector-grid) #restore-backup-file { max-width: 100%; overflow: hidden; }
 #add-habit-form :is(input, select, textarea) { min-width: 0; max-width: 100%; }
 @media (min-width: 768px) {
-    body > main.ha-profile { padding-top: 28px !important; padding-bottom: 56px !important; }
+    body > main.ha-profile { max-width: 880px !important; margin-inline: auto !important; padding-top: 28px !important; padding-bottom: 56px !important; }
+    body:has(#add-habit-form) > main { max-width: 820px !important; margin-inline: auto !important; padding-top: 28px !important; padding-bottom: 56px !important; }
 }
 @media (max-width: 479px) {
     #add-habit-form > div:last-child { flex-wrap: wrap; gap: 10px; }
@@ -6329,6 +6330,9 @@ dialog.ha-day-chest-modal[data-phase="opened"] .ha-day-chest-cta {
   overflow: hidden;
   white-space: nowrap;
 }
+html:not(.ha-icons-ready) .material-symbols-outlined:not(:has(svg)) {
+  color: transparent !important;
+}
 body > nav.ha-bottom-nav > a.ha-bottom-nav-link > svg {
   width: 20px;
   height: 20px;
@@ -6339,6 +6343,10 @@ body > nav.ha-bottom-nav > a.ha-bottom-nav-link > svg {
 @media (max-width: 767px) {
   body:has(#ha-arc-fab:not([hidden])) > main {
     padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* Insights already renders an inline Coach Signal [Ask ARC ->] card when habits exist; avoid duplicate CTA overlapping 2m Reset */
+  body:has(main.ha-insights .ha-groww-signal-card:not([hidden])) .ha-arc-fab {
+    display: none !important;
   }
 }
 
@@ -6812,6 +6820,46 @@ body main.ha-habits .ha-library-card {
 .ha-habit-submit-cta:active {
   transform: translate(1.5px, 2px);
   box-shadow: 1.5px 2px 0 #161518;
+}
+
+/* ─── Dark Themes Contrast & Crisp Borders Across All 6 Dark Palettes ─── */
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-id-card {
+  border-color: var(--ha-hero-border, rgb(var(--ha-primary) / 0.42));
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-edit-chip {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-edit-form {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-sec-btn {
+  border-color: rgba(255, 255, 255, 0.26);
+  color: rgb(var(--ha-on-surface));
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-pri-btn {
+  background: var(--rpg-cta, #ffda4b);
+  color: var(--rpg-cta-fg, #161518);
+  border-color: #161518;
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-stats-strip {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-surface-card,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-plan-routines-surface,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-plan-modes,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-habit-live-preview,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-habit-builder-card,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-repeat-seg,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-insights-v1-chart,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-insights-v1-28d,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-groww-signal-card {
+  border-color: rgba(255, 255, 255, 0.17);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-repeat-pill.is-active {
+  border-color: rgb(var(--ha-primary) / 0.55);
 }
 
 

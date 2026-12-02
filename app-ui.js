@@ -928,6 +928,32 @@
         pets: '<circle cx="6.5" cy="9.5" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="9.5" r="1.8"/><path d="M12 12c-3 0-5.5 2.4-5.5 5 0 1.6 1.4 2.5 3 2.5 1 0 1.8-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3-.9 3-2.5 0-2.6-2.5-5-5.5-5Z"/>',
         yard: '<path d="M12 21v-9M12 12C8 12 5.5 9 5.5 4.5 10 4.5 12 7 12 12Zm0 0c4 0 6.5-3 6.5-7.5-4.5 0-6.5 2.5-6.5 7.5Z"/>',
         language: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+        local_fire_department: '<path d="M12 22c4 0 7-2.8 7-7 0-3-1.6-5.4-3.5-7.5-.3 1.6-1.2 2.6-2.2 3C13.6 7.8 12.4 4.8 10 2c.2 3.2-1.5 5.3-3.200 7.400C5.300 11.300 5 13 5 15c0 4.200 3 7 7 7Z"/>',
+        no_drinks: '<path d="m6 3 1.4 16.2A2 2 0 0 0 9.4 21h5.2a2 2 0 0 0 2-1.8L18 3H6Z"/><path d="M3 3l18 18"/>',
+        phone_disabled: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M3 3l18 18M11 18h2"/>',
+        podcasts: '<circle cx="12" cy="11" r="2"/><path d="M12 13v8M7.8 15.2a6 6 0 1 1 8.4 0M5 18a10 10 0 1 1 14 0"/>',
+        cleaning_services: '<path d="M15 3l4 4-6.5 6.5-4-4zM8.5 9.5 4 20l10.5-4.5"/>',
+        volunteer_activism: '<path d="M12 11c-2.2-1.6-3.5-2.7-3.5-4.2A2.1 2.1 0 0 1 12 5.4a2.1 2.1 0 0 1 3.5 1.4c0 1.5-1.3 2.6-3.5 4.2Z"/><path d="M3 14h3l4 2h5a1.8 1.8 0 0 0 0-3.6h-3M6 21H3v-7M15 21l6-3.5c1-.6 0-2.3-1.2-1.8L15 17"/>',
+        military_tech: '<path d="M8 2h8l-2 6h-4z"/><circle cx="12" cy="16" r="5"/><path d="m12 13.500.8 1.600 1.700.3-1.200 1.200.3 1.700-1.600-.8-1.600.8.3-1.700-1.200-1.200 1.700-.3z"/>',
+        verified: '<path d="M12 2.500l2.400 1.700 2.900-.1 1 2.800 2.300 1.800-.9 2.800.9 2.800-2.300 1.800-1 2.800-2.900-.1L12 21.500l-2.400-1.700-2.900.1-1-2.800-2.300-1.800.9-2.800-.9-2.800 2.300-1.800 1-2.800 2.900.1z"/><path d="m9 12 2 2 4-4"/>',
+        repeat: '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+        trending_flat: '<path d="M3 12h18m-5-5 5 5-5 5"/>',
+        folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.690-.9L9.600 3.900A2 2 0 0 0 7.930 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+        heart: '<path d="M19 14c1.500-1.500 3-3.200 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.800 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7Z"/>',
+        stars: '<path d="m12 3 2.600 5.600 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z"/>',
+        event: '<rect x="3.500" y="4.500" width="17" height="16" rx="2.500"/><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.500h17M8 14h3v3H8z"/>',
+        more_horiz: '<circle cx="5" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="19" cy="12" r="1.400"/>',
+        progress_activity: '<path d="M21 12a9 9 0 1 1-6.200-8.600"/>',
+        notifications_active: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.700 21a2 2 0 0 1-3.400 0M2 8a10 10 0 0 1 3-6M22 8a10 10 0 0 0-3-6"/>',
+        event_busy: '<rect x="3.500" y="4.500" width="17" height="16" rx="2.500"/><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.500h17M10 13l4 4M14 13l-4 4"/>',
+        summarize: '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 11h6M9 15h6M9 19h3"/>',
+        schedule: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        backup: '<path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 10.500 3.800 3.800 0 0 1 17.500 18M12 12v8m0-8-3 3m3-3 3 3"/>',
+        settings_backup_restore: '<path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5M12 8v4l3 2"/>',
+        restart_alt: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>',
+        person_remove: '<circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0 1 14 0M17 11h5"/>',
+        policy: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        warning: '<path d="M12 3 2 20h20zM12 10v5M12 18h.01"/>',
         check_circle: '<circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/>',
         check: '<path d="M20 6 9 17l-5-5"/>',
         chevron_right: '<path d="m9 18 6-6-6-6"/>',
@@ -1003,6 +1029,25 @@
                 subtree: true,
                 characterData: true
             });
+        }
+        // Until the real icon font is confirmed loaded, un-upgraded glyph names stay invisible
+        // (never flash clipped letters like "rsc" / "dir" on slow or offline networks).
+        const root = document.documentElement;
+        if (!root?.classList) return;
+        const fontLoaded = () => {
+            try {
+                for (const face of document.fonts) {
+                    if (/Material Symbols/i.test(face.family) && face.status === 'loaded') return true;
+                }
+            } catch {}
+            return false;
+        };
+        const markReady = () => { if (fontLoaded()) root.classList.add('ha-icons-ready'); };
+        markReady();
+        if (!root.classList.contains('ha-icons-ready') && document.fonts) {
+            document.fonts.load("24px 'Material Symbols Outlined'").then(markReady).catch(() => {});
+            document.fonts.addEventListener?.('loadingdone', markReady);
+            window.addEventListener('load', () => setTimeout(markReady, 300), { once: true });
         }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootIcons, { once: true });
