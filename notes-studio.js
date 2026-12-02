@@ -321,7 +321,7 @@
     const w = clamp(widthPx || 170, 136, 250);
     const scale = w / 170;
     const tabH = Math.round(16 * scale);
-    const h = Math.round(112 * scale);
+    const h = Math.round(66 * scale);
     const r = Math.round(14 * scale);
     const shoulder = Math.round(tabH * 0.68);
     const tabW = Math.round(w * 0.42);
@@ -1193,545 +1193,109 @@
       }
     }
 
-    function createFolderWidget(slotEl, colDef, colNotes, totalRawCount, colIdx, totalCols) {
-      const widthPx = Math.max(142, Math.min(230, slotEl.clientWidth || 168));
-      const g = measureFolder(widthPx);
-      const rgb = hexToRgb(colDef.hex);
-      const tabTop = rgbStr(mixRgb(rgb, [255, 255, 255], 0.08));
-      const pocketBot = rgbStr(mixRgb(rgb, [0, 0, 0], 0.16));
-      const pathStr = backPath(g);
+    function createFolderWidget(slotEl, colDef, _colNotes, totalRawCount) {
+      const w = Math.max(136, Math.min(290, Math.floor(slotEl.clientWidth || 176)));
+      const tabH = 11;
+      const bodyH = 54;
+      const totalH = tabH + bodyH;
+      const r = 10;
+      const tabW = Math.max(58, Math.min(98, Math.round(w * 0.41)));
       const isSealed = Boolean(colDef.locked && !sessionDek);
+      if (pendingDropCollectionId === colDef.id) pendingDropCollectionId = null;
 
-      const displayItems = isSealed ? [] : colNotes.slice(0, MAX_FOLDER_ITEMS).map((n) => {
-        const chk = parseChecklists(n.body);
-        const plainTxt = chk.plainPreview || htmlToPlainText(n.body);
-        const bodyPreview = chk.total > 0
-          ? `${chk.done}/${chk.total} tasks · ${chk.items[0]?.text || ''}`
-          : (plainTxt || (n.photo ? 'Attached photo' : n.audio ? 'Voice memo' : 'Tap to view'));
-        return {
-          id: n.id,
-          title: n.title,
-          body: bodyPreview,
-          tag: n.pinned ? 'PINNED' : chk.total > 0 ? 'LIST' : n.audio ? 'VOICE' : n.photo ? 'PHOTO' : 'NOTE',
-          realNote: n
-        };
-      });
+      const rgb = hexToRgb(colDef.hex);
+      const fillCol = isSealed
+        ? '#23212b'
+        : rgbStr(mixRgb(rgb, [255, 255, 255], 0.44));
+      const textCol = isSealed ? '#faf9f6' : '#161518';
+
+      const manilaPath = [
+        `M 1.2 ${totalH - 1.2 - r}`,
+        `L 1.2 ${1.2 + r}`,
+        `Q 1.2 1.2 ${1.2 + r} 1.2`,
+        `L ${tabW - 6} 1.2`,
+        `Q ${tabW - 1} 1.2 ${tabW + 3} 5.2`,
+        `L ${tabW + 9} ${tabH - 2}`,
+        `Q ${tabW + 12.5} ${tabH + 0.8} ${tabW + 17.5} ${tabH + 0.8}`,
+        `L ${w - 1.2 - r} ${tabH + 0.8}`,
+        `Q ${w - 1.2} ${tabH + 0.8} ${w - 1.2} ${tabH + 0.8 + r}`,
+        `L ${w - 1.2} ${totalH - 1.2 - r}`,
+        `Q ${w - 1.2} ${totalH - 1.2} ${w - 1.2 - r} ${totalH - 1.2}`,
+        `L ${1.2 + r} ${totalH - 1.2}`,
+        `Q 1.2 ${totalH - 1.2} 1.2 ${totalH - 1.2 - r}`,
+        'Z'
+      ].join(' ');
 
       const host = document.createElement('div');
-      host.className = 'neo-folder-root';
+      host.className = 'neo-folder-root neo-manila-folder';
       host.dataset.colId = colDef.id;
       host.dataset.locked = String(Boolean(colDef.locked));
-      host.style.cssText = `position:relative;width:${g.w}px;height:${g.totalH}px;user-select:none;-webkit-tap-highlight-color:transparent;z-index:5;`;
+      host.style.cssText = `position:relative;width:100%;height:${totalH + 4}px;user-select:none;-webkit-tap-highlight-color:transparent;`;
 
       const stage = document.createElement('div');
+      stage.className = 'neo-manila-stage';
       stage.setAttribute('role', 'button');
       stage.setAttribute('tabindex', '0');
       stage.setAttribute('aria-expanded', 'false');
       stage.setAttribute('aria-label', `${colDef.title} folder (${totalRawCount} notes${colDef.locked ? ', encrypted' : ''})`);
-      stage.style.cssText = `position:absolute;inset:0;perspective:${Math.round(Math.max(g.w, g.h) * 5.2)}px;perspective-origin:${g.w / 2}px ${g.tabH + g.h / 2}px;cursor:pointer;outline:none;`;
 
-      const shadowEl = document.createElement('div');
-      shadowEl.style.cssText = `position:absolute;left:3.5px;top:${g.tabH + 3.5}px;width:${g.w}px;height:${g.h}px;border-radius:${g.r}px;background:var(--rpg-shadow-ink,#121215);pointer-events:none;z-index:1;transform-origin:top left;`;
-
-      const backEl = document.createElement('div');
-      backEl.style.cssText = `position:absolute;left:0;top:0;width:${g.w}px;height:${g.totalH}px;transform-origin:top left;will-change:transform;z-index:4;pointer-events:none;`;
-      const gradId = `nfgrad-${colDef.id}-${Math.random().toString(36).slice(2, 6)}`;
-      const pocketLabel = isSealed
-        ? 'ENCRYPTED VAULT'
-        : (totalRawCount === 0 ? 'EMPTY FOLDER · TAP TO OPEN' : '');
-      const pocketHintSvg = pocketLabel
-        ? `<text x="${(g.w / 2).toFixed(1)}" y="${(g.tabH + g.h * 0.42).toFixed(1)}" text-anchor="middle" fill="rgba(18,18,21,0.45)" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" letter-spacing="0.06em">${pocketLabel}</text>`
-        : '';
-      backEl.innerHTML = `<svg width="${g.w}" height="${g.totalH}" viewBox="0 0 ${g.w} ${g.totalH}" style="overflow:visible;display:block;"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${tabTop}"/><stop offset="34%" stop-color="${colDef.hex}"/><stop offset="100%" stop-color="${pocketBot}"/></linearGradient></defs><path d="${pathStr}" fill="url(#${gradId})" stroke="#121215" stroke-width="2.1" stroke-linejoin="round"/>${pocketHintSvg}</svg>`;
-
-      const itemsHost = document.createElement('div');
-      itemsHost.style.cssText = 'position:absolute;inset:0;z-index:12;pointer-events:none;';
-
-      const frontEl = document.createElement('div');
-      frontEl.style.cssText = `position:absolute;left:0;top:0;width:${g.w}px;height:${g.frontH}px;transform-origin:top left;will-change:transform;z-index:40;border-radius:${g.r}px;background:var(--paper,#ffffff);border:2.1px solid #121215;padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5);`;
-      const countLabel = `${totalRawCount} ${totalRawCount === 1 ? 'note' : 'notes'}`;
-      const lockBadgeHtml = colDef.locked
+      const rightBadge = colDef.locked
         ? (isSealed
-          ? `<span style="padding:2px 6px;border-radius:6px;background:#121215;color:#fde047;display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:8px;font-weight:800;">${PADLOCK_CLOSED_SVG}LOCKED</span>`
-          : `<span style="padding:2px 6px;border-radius:6px;background:#dcfce7;color:#14532d;border:1.2px solid #121215;display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:8px;font-weight:800;">${PADLOCK_OPEN_SVG}OPEN</span>`)
-        : '';
+          ? `<span class="manila-lock-pill is-sealed">${PADLOCK_CLOSED_SVG}</span>`
+          : `<span class="manila-lock-pill is-open">${PADLOCK_OPEN_SVG}</span>`)
+        : (totalRawCount > 0 ? `<span class="manila-count-pill">${totalRawCount}</span>` : '');
 
-      frontEl.innerHTML = `
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:5px;position:relative;z-index:2;">
-          <span style="width:34px;height:34px;border-radius:9px;background:${colDef.hex};border:1.9px solid #121215;box-shadow:2px 2px 0 #121215;display:grid;place-items:center;color:#121215;flex-shrink:0;">${colDef.iconSvg}</span>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
-            <span class="nf-cnt" style="font-family:var(--head);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;">${escape(countLabel)}</span>
-            ${lockBadgeHtml}
-          </div>
+      const sizedIcon = String(colDef.iconSvg || ICON_SVGS.folder)
+        .replace('width="17" height="17"', 'width="20" height="20"');
+
+      stage.innerHTML = `
+        <svg class="neo-manila-svg" width="100%" height="${totalH + 5}" viewBox="0 0 ${w + 4} ${totalH + 5}" style="display:block;overflow:visible;" aria-hidden="true">
+          <path d="${manilaPath}" transform="translate(2.8, 3.4)" fill="#161518"/>
+          <path d="${manilaPath}" fill="${fillCol}" stroke="#161518" stroke-width="2.15" stroke-linejoin="round"/>
+        </svg>
+        <div class="neo-manila-content" style="top:${tabH}px;height:${bodyH}px;color:${textCol};">
+          <span class="neo-manila-ico" style="color:${isSealed ? '#fde047' : '#161518'};" aria-hidden="true">${sizedIcon}</span>
+          <span class="neo-manila-title">${escape(colDef.title)}</span>
+          ${rightBadge}
         </div>
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:5px;position:relative;z-index:2;">
-          <span style="font-family:var(--head);font-size:13.5px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;color:var(--ink);">${escape(colDef.title)}</span>
-          <span class="nf-open-chip" style="padding:2.5px 6.5px;border-radius:6px;background:#121215;color:#47e393;font-family:var(--mono);font-size:8px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity 0.16s ease;">OPEN →</span>
-        </div>
-        <span class="nf-sheen" style="position:absolute;inset:0;pointer-events:none;z-index:1;"></span>
       `;
-      const sheenEl = frontEl.querySelector('.nf-sheen');
-      const openChipEl = frontEl.querySelector('.nf-open-chip');
 
-      const itemNodes = [];
-      const itemStates = [];
-      const dropJustHappened = pendingDropCollectionId === colDef.id;
-      if (dropJustHappened) pendingDropCollectionId = null;
-
-      displayItems.forEach((entry, idx) => {
-        const card = document.createElement('div');
-        card.className = 'neo-folder-doc';
-        card.dataset.docIdx = String(idx);
-        card.style.cssText = `position:absolute;left:0;top:0;width:${g.docW}px;height:${g.docH}px;transform-origin:top left;will-change:transform;border-radius:8px;background:#ffffff;border:1.6px solid #121215;box-shadow:0 2px 6px rgba(18,18,21,0.14);padding:7px 8px;display:flex;flex-direction:column;gap:4px;overflow:hidden;pointer-events:none;touch-action:none;`;
-        card.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;">
-            <span style="width:15px;height:4px;border-radius:99px;background:${colDef.hex};border:1px solid #121215;"></span>
-            <span style="font-family:var(--mono);font-size:6.8px;font-weight:800;color:#71717a;">${escape(entry.tag)}</span>
-          </div>
-          <div style="font-family:var(--head);font-size:9.4px;font-weight:800;line-height:1.18;color:#121215;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escape(entry.title)}</div>
-          <div style="font-size:7.6px;line-height:1.25;color:#52525b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escape(entry.body)}</div>
-          <div style="margin-top:auto;display:flex;flex-direction:column;gap:2.5px;opacity:0.42;">
-            <span style="height:2.5px;width:88%;border-radius:99px;background:#cbd5e1;"></span>
-            <span style="height:2.5px;width:62%;border-radius:99px;background:#cbd5e1;"></span>
-          </div>
-        `;
-        itemsHost.appendChild(card);
-        itemNodes.push(card);
-
-        const isDroppedTop = dropJustHappened && idx === 0 && !reducedMotion;
-        itemStates.push({
-          x: spring(g.w / 2),
-          y: spring(isDroppedTop ? -g.docH * 0.18 : g.frontTop + g.docH * 0.42),
-          z: spring(isDroppedTop ? 16 : 0),
-          r: spring(isDroppedTop ? -5 : (FLAP_REST[idx % 6]?.r || 0)),
-          s: spring(isDroppedTop ? 0.96 : 0.90),
-          hover: spring(isDroppedTop ? 0.8 : 0),
-          mx: spring(0),
-          my: spring(0),
-          insertUntil: isDroppedTop ? 0.36 : 0,
-          localX: 0,
-          localY: 0
-        });
-      });
-
-      stage.append(shadowEl, backEl, itemsHost, frontEl);
       host.appendChild(stage);
       slotEl.replaceChildren(host);
 
-      const inst = {
-        colDef,
-        host,
-        stage,
-        g,
-        displayItems,
-        itemNodes,
-        itemStates,
-        isOpen: !isSealed && folderFilter === colDef.id && !activeWorkspaceColId,
-        hovered: false,
-        pressed: false,
-        receiving: false,
-        receiveUntil: dropJustHappened && !reducedMotion ? 0.52 : 0,
-        simTime: 0,
-        phase: 'rest',
-        previous: 'rest',
-        changedAt: 0,
-        pointerX: 0,
-        pointerY: 0,
-        hoveredItem: -1,
-        front: spring(dropJustHappened && !reducedMotion ? -32 : 0),
-        rx: spring(0),
-        ry: spring(0),
-        lift: spring(0),
-        squash: spring(1),
-        drag: null,
-        suppressClick: false,
-
-        syncInteractivity() {
-          itemNodes.forEach((n) => {
-            n.style.pointerEvents = this.isOpen ? 'auto' : 'none';
-            n.style.cursor = this.isOpen ? 'grab' : 'pointer';
-          });
-          host.style.zIndex = this.isOpen ? '65' : (this.receiving ? '45' : (this.hovered ? '25' : '5'));
-          stage.setAttribute('aria-expanded', String(this.isOpen));
-          if (openChipEl) openChipEl.style.opacity = this.isOpen ? '1' : '0';
-        },
-
-        setOpen(val) {
-          const next = Boolean(val);
-          if (next === this.isOpen) return;
-          if (next) {
-            folderInstances.forEach((other) => {
-              if (other !== this && other.isOpen) {
-                other.isOpen = false;
-                other.syncInteractivity();
-              }
-            });
-            folderFilter = colDef.id;
-          } else if (folderFilter === colDef.id) {
-            folderFilter = null;
-          }
-          this.isOpen = next;
-          this.syncInteractivity();
-          const hint = $('#notes-collections-hint');
-          if (hint) {
-            hint.textContent = next
-              ? `${colDef.title.toUpperCase()} · TAP AGAIN TO OPEN FOLDER`
-              : '1ST TAP PEEK · 2ND TAP OPEN';
-          }
-          renderNotesListOnly();
-          wakeFolders();
-        },
-
-        placeFlap(rank, count, phase) {
-          const rest = FLAP_REST[rank % 6] || FLAP_REST[0];
-          const floor = g.frontTop + g.docH * 0.42;
-          const mid = (count - 1) / 2;
-          if (phase === 'open') {
-            const shown = Math.max(1, count);
-            const norm = shown <= 1 ? 0 : (rank - mid) / Math.max(1, mid);
-            const maxAngle = shown <= 1 ? 0 : Math.min(48, 22 + (shown - 2) * 10);
-            const angleDeg = norm * maxAngle;
-            const rad = (angleDeg * Math.PI) / 180;
-            const fit = shown >= 4 ? 0.78 : (shown === 3 ? 0.82 : 0.85);
-            const isMobile2Col = window.innerWidth < 768 || totalCols <= 2;
-            const colBias = (isMobile2Col && shown >= 3)
-              ? ((colIdx % 2 === 0) ? 10 * g.scale : -10 * g.scale)
-              : 0;
-            const rx = g.w * (shown >= 4 ? 0.44 : 0.38);
-            const ry = g.h * 0.46;
-            const pivotX = g.w / 2 + colBias;
-            const pivotY = g.tabH + g.h * 0.82;
-            return {
-              x: pivotX + Math.sin(rad) * rx,
-              y: pivotY - Math.cos(rad) * ry,
-              z: 10 + rank * 2.2,
-              r: angleDeg * 0.74,
-              s: fit
-            };
-          }
-          const part = phase === 'receive' ? 1.45 : phase === 'peek' ? 1.25 : 1;
-          const x = g.w / 2 + rest.x * g.w * part;
-          if (phase === 'rest') return { x, y: floor - rest.rise * g.h * 0.75, z: 0, r: rest.r, s: 0.90 };
-          const ptrPx = this.hovered ? ((this.pointerX + 1) / 2) * g.w : null;
-          const near = phase === 'peek' && ptrPx != null ? Math.max(0, 1 - Math.abs(ptrPx - x) / (g.w * 0.38)) : 0;
-          const rise = rest.rise * 0.75 + (phase === 'receive' ? 0.05 : 0.12);
-          return { x, y: floor - rise * g.h - near * near * g.h * 0.08, z: 6, r: rest.r * 1.4, s: 0.93 };
-        },
-
-        step(dt) {
-          this.simTime += dt;
-          const zeta = reducedMotion ? 1 : 0.68;
-          const frontOmega = TAU * 2.1;
-          const itemOmega = TAU * 2.2;
-          const soft = TAU * 1.65;
-
-          let phase = 'rest';
-          if (this.isOpen) phase = 'open';
-          else if (!isSealed && (this.receiving || this.simTime < this.receiveUntil)) phase = 'receive';
-          else if (!isSealed && this.hovered) phase = 'peek';
-
-          if (phase !== this.phase) {
-            this.previous = this.phase;
-            this.phase = phase;
-            this.changedAt = this.simTime;
-          }
-          const elapsed = this.simTime - this.changedAt;
-          const count = itemStates.length;
-          let busy = this.simTime < this.receiveUntil;
-
-          const closing = this.previous === 'open' && phase !== 'open';
-          const frontDelay = (closing && !reducedMotion) ? (0.06 + 0.03 * count) : 0;
-          const frontPhase = elapsed < frontDelay ? this.previous : phase;
-          if (elapsed < frontDelay) busy = true;
-
-          busy = integrate(this.front, FLAP_ANGLES[frontPhase], frontOmega, zeta, dt) || busy;
-          if (this.front.value > 0) {
-            this.front.value = -this.front.value;
-            this.front.velocity *= -0.35;
-          }
-          busy = integrate(this.rx, (this.hovered && !reducedMotion) ? -this.pointerY * 4 : 0, soft, 1, dt) || busy;
-          busy = integrate(this.ry, (this.hovered && !reducedMotion) ? this.pointerX * 5 : 0, soft, 1, dt) || busy;
-          busy = integrate(this.lift, (this.hovered && phase !== 'open') ? 1 : 0, soft, 1, dt) || busy;
-          busy = integrate(this.squash, this.pressed ? 0.972 : 1, TAU * 3.2, 0.65, dt) || busy;
-
-          const opening = phase === 'open' && this.previous !== 'open';
-          const hIdx = this.hoveredItem;
-          const leadSlot = (hIdx >= 0 && phase === 'open') ? this.placeFlap(hIdx, count, 'open') : null;
-
-          itemStates.forEach((st, idx) => {
-            let target;
-            let omega = itemOmega;
-            let damp = zeta;
-            let liftVal = 0;
-            let magnet = false;
-
-            if (this.drag?.active && this.drag.idx === idx) {
-              target = {
-                x: this.drag.deskX + this.drag.grabX,
-                y: this.drag.deskY + this.drag.grabY,
-                z: 40,
-                r: clamp(this.drag.vx * 0.012, -13, 13),
-                s: 1.04
-              };
-              omega = TAU * 5.0;
-              damp = 0.78;
-              liftVal = 1.5;
-              busy = true;
-            } else {
-              const delay = reducedMotion ? 0 : (opening ? (0.04 + idx * 0.042) : (idx * 0.026));
-              if (elapsed < delay) busy = true;
-              const actPhase = elapsed >= delay ? phase : this.previous;
-              target = this.placeFlap(idx, count, actPhase);
-
-              if (st.insertUntil > this.simTime) {
-                busy = true;
-                target = { ...target, y: Math.min(target.y, g.frontTop - g.docH * 0.12) };
-                liftVal = 0.6;
-              } else if (leadSlot && actPhase === 'open') {
-                if (hIdx === idx) {
-                  target = { ...target, y: target.y - 8 * g.scale, r: target.r * 0.25, s: target.s * 1.07 };
-                  liftVal = 1.1;
-                  magnet = true;
-                } else {
-                  const dist = target.x - leadSlot.x;
-                  target = {
-                    ...target,
-                    x: target.x + Math.sign(dist) * 11 * g.scale * Math.max(0, 1 - Math.abs(dist) / (g.w * 1.2))
-                  };
-                  liftVal = 0.2;
-                }
-              } else if (actPhase === 'open') {
-                liftVal = 0.25;
-              }
-            }
-
-            busy = integrate(st.x, target.x, omega, damp, dt) || busy;
-            busy = integrate(st.y, target.y, omega, damp, dt) || busy;
-            busy = integrate(st.z, target.z || 0, itemOmega, zeta, dt) || busy;
-            busy = integrate(st.r, target.r, omega, damp, dt) || busy;
-            busy = integrate(st.s, target.s, omega, damp, dt) || busy;
-            busy = integrate(st.hover, liftVal, itemOmega, zeta, dt) || busy;
-            busy = integrate(st.mx, magnet ? st.localX * 6 * g.scale : 0, soft, 0.85, dt) || busy;
-            busy = integrate(st.my, magnet ? st.localY * 6 * g.scale : 0, soft, 0.85, dt) || busy;
-          });
-
-          const pX = g.w / 2, pY = g.tabH + g.h / 2;
-          const theta = this.front.value;
-          const ang = (theta * Math.PI) / 180;
-          const zm = (1 + this.lift.value * 0.015) * this.squash.value;
-          const desk = chain(move(pX, pY), turnX(this.rx.value), turnY(this.ry.value), stretch(zm, zm), move(-pX, -pY));
-
-          backEl.style.transform = toCss(desk);
-          shadowEl.style.transform = toCss(desk);
-          frontEl.style.transform = toCss(chain(desk, move(0, g.tabH + g.h, 2 * g.scale), turnX(theta), move(0, -g.frontH)));
-
-          const facing = (Math.sin(ang) * 0.5 + Math.cos(ang) * 0.86) / 0.86;
-          const glint = clamp((facing - 1) * 0.9, 0, 0.2);
-          const dim = clamp((1 - facing) * 0.22, 0, 0.35);
-          if (sheenEl) {
-            sheenEl.style.background = glint > 0.01 ? `rgba(255,255,255,${glint.toFixed(3)})` : `rgba(0,0,0,${dim.toFixed(3)})`;
-          }
-
-          itemStates.forEach((st, idx) => {
-            const node = itemNodes[idx];
-            if (!node) return;
-            const z = 3 * g.scale + st.z.value + st.hover.value * 22 * g.scale;
-            node.style.transform = toCss(chain(desk, move(st.x.value + st.mx.value, st.y.value + st.my.value, z), turnZ(st.r.value), stretch(st.s.value, st.s.value), move(-g.docW / 2, -g.docH / 2)));
-            let zIdx = this.phase === 'open' ? (14 + idx) : (12 + (MAX_FOLDER_ITEMS - idx));
-            if (this.phase === 'open' && this.hoveredItem === idx) zIdx = 36;
-            if (this.drag?.active && this.drag.idx === idx) zIdx = 90;
-            node.style.zIndex = String(zIdx);
-          });
-
-          return busy;
+      const activateFolder = () => {
+        if (isSealed) {
+          void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
+        } else {
+          openFolderWorkspace(colDef.id);
         }
       };
-
-      stage.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
-        const box = host.getBoundingClientRect();
-        inst.pointerX = clamp(((e.clientX - box.left) / (box.width || 1)) * 2 - 1, -1.3, 1.3);
-        inst.pointerY = clamp(((e.clientY - box.top) / (box.height || 1)) * 2 - 1, -1.3, 1.3);
-        inst.hovered = true;
-        const docEl = e.target.closest?.('.neo-folder-doc');
-        if (docEl && itemsHost.contains(docEl) && !inst.drag?.active) {
-          const idx = Number(docEl.dataset.docIdx);
-          inst.hoveredItem = idx;
-          const r = docEl.getBoundingClientRect();
-          const st = itemStates[idx];
-          if (st) {
-            st.localX = clamp(((e.clientX - r.left) / (r.width || 1)) * 2 - 1, -1, 1);
-            st.localY = clamp(((e.clientY - r.top) / (r.height || 1)) * 2 - 1, -1, 1);
-          }
-        } else if (!inst.drag?.active) {
-          inst.hoveredItem = -1;
-        }
-        inst.syncInteractivity();
-        wakeFolders();
-      }, { signal: sig });
-
-      stage.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'touch' || inst.drag?.active) return;
-        inst.hovered = false;
-        inst.pressed = false;
-        inst.hoveredItem = -1;
-        inst.syncInteractivity();
-        wakeFolders();
-      }, { signal: sig });
-
-      stage.addEventListener('pointerdown', (e) => {
-        if (e.button > 0) return;
-        resetVaultIdleTimer();
-        const docEl = e.target.closest?.('.neo-folder-doc');
-        if (inst.isOpen && docEl && itemsHost.contains(docEl)) {
-          const idx = Number(docEl.dataset.docIdx);
-          const entry = displayItems[idx];
-          const st = itemStates[idx];
-          if (entry && st) {
-            const box = host.getBoundingClientRect();
-            const dX = e.clientX - box.left;
-            const dY = e.clientY - box.top;
-            inst.drag = {
-              idx,
-              id: e.pointerId,
-              startX: e.clientX,
-              startY: e.clientY,
-              grabX: st.x.value - dX,
-              grabY: st.y.value - dY,
-              deskX: dX,
-              deskY: dY,
-              lastX: e.clientX,
-              lastT: performance.now(),
-              vx: 0,
-              active: false,
-              targetInst: null
-            };
-            try { docEl.setPointerCapture(e.pointerId); } catch {}
-            e.stopPropagation();
-            wakeFolders();
-            return;
-          }
-        }
-        inst.pressed = true;
-        wakeFolders();
-      }, { signal: sig });
-
-      window.addEventListener('pointermove', (e) => {
-        const d = inst.drag;
-        if (!d || e.pointerId !== d.id) return;
-        const box = host.getBoundingClientRect();
-        d.deskX = e.clientX - box.left;
-        d.deskY = e.clientY - box.top;
-        const now = performance.now();
-        const dt = Math.max(8, now - d.lastT) / 1000;
-        d.vx = (e.clientX - d.lastX) / dt;
-        d.lastX = e.clientX;
-        d.lastT = now;
-
-        if (!d.active && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 7) {
-          d.active = true;
-          inst.suppressClick = true;
-        }
-        if (d.active) {
-          let hit = null;
-          folderInstances.forEach((other) => {
-            if (other === inst) { other.receiving = false; return; }
-            const r = other.host.getBoundingClientRect();
-            const inside = e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
-            other.receiving = inside;
-            other.syncInteractivity();
-            if (inside) hit = other;
-          });
-          d.targetInst = hit;
-        }
-        wakeFolders();
-      }, { signal: sig });
-
-      const finishPointer = async (e) => {
-        inst.pressed = false;
-        const d = inst.drag;
-        if (!d || e.pointerId !== d.id) { wakeFolders(); return; }
-        inst.drag = null;
-        folderInstances.forEach((other) => {
-          other.receiving = false;
-          other.syncInteractivity();
-        });
-        if (d.active && d.targetInst && d.targetInst !== inst) {
-          const movedEntry = displayItems[d.idx];
-          if (movedEntry?.realNote) {
-            const targetCol = d.targetInst.colDef;
-            const performMove = async () => {
-              const updatedPlain = {
-                ...movedEntry.realNote,
-                color: targetCol.tone,
-                updatedAt: new Date().toISOString()
-              };
-              pendingDropCollectionId = targetCol.id;
-              folderFilter = null;
-              await savePlainOrEncryptedNote(updatedPlain, targetCol);
-              const hint = $('#notes-collections-hint');
-              if (hint) hint.textContent = `MOVED TO ${targetCol.title.toUpperCase()} ✓`;
-              await render();
-            };
-            if (targetCol.locked && !sessionDek) {
-              await ensureVaultReadyAndUnlocked(performMove);
-            } else {
-              await performMove();
-            }
-            return;
-          }
-        }
-        wakeFolders();
-      };
-      window.addEventListener('pointerup', finishPointer, { signal: sig });
-      window.addEventListener('pointercancel', finishPointer, { signal: sig });
 
       stage.addEventListener('click', (e) => {
-        if (inst.suppressClick) {
-          inst.suppressClick = false;
-          e.stopPropagation();
-          return;
-        }
-        // Locked folder while vault is sealed -> immediate PIN / Biometric prompt, then open Full Folder Workspace
-        if (isSealed) {
-          e.stopPropagation();
-          void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
-          return;
-        }
-        const docEl = e.target.closest?.('.neo-folder-doc');
-        if (inst.isOpen && docEl && itemsHost.contains(docEl)) {
-          e.stopPropagation();
-          const idx = Number(docEl.dataset.docIdx);
-          const entry = displayItems[idx];
-          if (entry?.realNote) open(entry.realNote);
-          return;
-        }
-        // 2-Step Gesture: 1st tap = Semi-Circle Peek + OPEN chip, 2nd tap (or empty folder / OPEN chip) = Full Folder Workspace
-        if (inst.isOpen || colNotes.length === 0 || e.target.closest?.('.nf-open-chip')) {
-          inst.setOpen(false);
-          openFolderWorkspace(colDef.id);
-          return;
-        }
-        inst.setOpen(true);
+        e.stopPropagation();
+        resetVaultIdleTimer();
+        activateFolder();
       }, { signal: sig });
 
       stage.addEventListener('keydown', (e) => {
         if (e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          if (isSealed) {
-            void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
-          } else if (inst.isOpen || colNotes.length === 0) {
-            inst.setOpen(false);
-            openFolderWorkspace(colDef.id);
-          } else {
-            inst.setOpen(true);
-          }
+          activateFolder();
         }
       }, { signal: sig });
 
-      inst.syncInteractivity();
-      inst.step(1 / 60);
-      return inst;
+      return {
+        colDef,
+        host,
+        stage,
+        isOpen: false,
+        hovered: false,
+        pressed: false,
+        receiving: false,
+        syncInteractivity() {},
+        setOpen() {},
+        step() { return false; }
+      };
     }
 
     function syncCollectionSelectAndPill(cols) {
@@ -1768,6 +1332,42 @@
       wakeFolders();
     }
 
+    function formatNoteTimestamp(n) {
+      const src = n.updatedAt || n.createdAt || (n.date ? n.date + 'T12:00:00' : '');
+      const d = new Date(src);
+      if (Number.isNaN(d.getTime())) return String(n.date || '').toUpperCase();
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+      const yr = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${day} ${mon} ${yr}  ${hh}:${mm}`;
+    }
+
+    function extractHomeExcerpt(n, chk) {
+      const raw = String(n.body || '');
+      if (isRichHtml(raw) && typeof DOMParser !== 'undefined') {
+        const doc = new DOMParser().parseFromString(raw, 'text/html');
+        doc.body.querySelectorAll('.np-todo-line').forEach((el) => el.remove());
+        const blocks = [...doc.body.querySelectorAll('p, div, li, h1, h2, h3, blockquote')];
+        for (const b of blocks) {
+          const line = (b.textContent || '').replace(/\s+/g, ' ').trim();
+          if (line) return line;
+        }
+        const fallback = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        if (fallback) return fallback;
+      } else if (raw.trim()) {
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !CHECKLIST_RE.test(l));
+        if (lines.length) return lines[0];
+      }
+      if (chk.total > 0) {
+        return chk.items.slice(0, 2).map((it) => `${it.checked ? '☑' : '☐'} ${it.text}`).join(' · ');
+      }
+      if (n.photo) return 'Photo attached';
+      if (n.audio) return 'Voice memo';
+      return '';
+    }
+
     function buildNoteCardElement(n, idx, cols, colById, colMap, inWorkspace) {
       const card = document.createElement('article');
       card.className = n.pinned ? 'note-card is-pinned-card' : 'note-card';
@@ -1791,56 +1391,66 @@
             : n.photo
               ? 'PHOTO'
               : (colObj ? colObj.short.toUpperCase() : 'NOTE');
-      const shortDate = new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+      const displayStamp = inWorkspace
+        ? new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()
+        : formatNoteTimestamp(n);
 
-      let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(shortDate)}</span></div><h3>${escape(n.title)}</h3>`;
-      if (chk.richPreviewHtml) {
-        inner += `<div class="note-card-rich-preview">${chk.richPreviewHtml}</div>`;
-      } else if (chk.plainPreview) {
-        inner += `<p>${escape(chk.plainPreview)}</p>`;
-      }
-      card.innerHTML = inner;
+      let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(displayStamp)}</span></div><h3>${escape(n.title)}</h3>`;
 
-      if (chk.total > 0) {
-        const listWrap = document.createElement('div');
-        listWrap.className = 'note-card-checklist';
-        chk.items.slice(0, inWorkspace ? 6 : 4).forEach((item) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
-          btn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
-          btn.addEventListener('click', async (ev) => {
-            ev.stopPropagation();
-            resetVaultIdleTimer();
-            const nextBody = toggleChecklistItemUniversal(n.body, item);
-            const targetCol = colObj || BASE_COLLECTIONS[0];
-            await savePlainOrEncryptedNote({ ...n, body: nextBody, updatedAt: new Date().toISOString() }, targetCol);
-            await render();
+      if (!inWorkspace) {
+        const excerpt = extractHomeExcerpt(n, chk);
+        if (excerpt) inner += `<p>${escape(excerpt)}</p>`;
+        card.innerHTML = inner;
+        if (n.pinned) {
+          card.insertAdjacentHTML('beforeend', '<svg class="pinned-book" aria-hidden="true" viewBox="0 0 28 22" shape-rendering="crispEdges"><path fill="#211e28" d="M1 3h3V1h7v1h3v1h2V2h3V1h6v2h2v16h-3v1h-8v1h-4v-1H3v-2H1z"/><path fill="#f8c847" d="M3 5h21v12h2v1H15v1h-2v-1H3z"/><path fill="#fff9e8" d="M4 3h6v1h3v12h-3v-1H4zm12 1h3V3h5v12h-6v1h-3V5h1z"/><path fill="#a999e1" d="M6 6h5v1H6zm0 3h5v1H6zm11-2h5v1h-5zm0 3h5v1h-5z"/></svg>');
+        }
+      } else {
+        if (chk.richPreviewHtml) {
+          inner += `<div class="note-card-rich-preview">${chk.richPreviewHtml}</div>`;
+        } else if (chk.plainPreview) {
+          inner += `<p>${escape(chk.plainPreview)}</p>`;
+        }
+        card.innerHTML = inner;
+
+        if (chk.total > 0) {
+          const listWrap = document.createElement('div');
+          listWrap.className = 'note-card-checklist';
+          chk.items.slice(0, 6).forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
+            btn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
+            btn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              resetVaultIdleTimer();
+              const nextBody = toggleChecklistItemUniversal(n.body, item);
+              const targetCol = colObj || BASE_COLLECTIONS[0];
+              await savePlainOrEncryptedNote({ ...n, body: nextBody, updatedAt: new Date().toISOString() }, targetCol);
+              await render();
+            });
+            listWrap.appendChild(btn);
           });
-          listWrap.appendChild(btn);
-        });
-        card.appendChild(listWrap);
-      }
+          card.appendChild(listWrap);
+        }
 
-      if (n.photo) {
-        const u = URL.createObjectURL(n.photo);
-        urls.push(u);
-        const img = document.createElement('img');
-        img.src = u;
-        img.alt = 'Attached photo';
-        card.append(img);
-      }
-      if (n.audio) {
-        const u = URL.createObjectURL(n.audio);
-        urls.push(u);
-        const audio = document.createElement('audio');
-        audio.src = u;
-        audio.controls = true;
-        audio.addEventListener('click', (e) => e.stopPropagation());
-        card.append(audio);
-      }
+        if (n.photo) {
+          const u = URL.createObjectURL(n.photo);
+          urls.push(u);
+          const img = document.createElement('img');
+          img.src = u;
+          img.alt = 'Attached photo';
+          card.append(img);
+        }
+        if (n.audio) {
+          const u = URL.createObjectURL(n.audio);
+          urls.push(u);
+          const audio = document.createElement('audio');
+          audio.src = u;
+          audio.controls = true;
+          audio.addEventListener('click', (e) => e.stopPropagation());
+          card.append(audio);
+        }
 
-      if (inWorkspace) {
         const foot = document.createElement('div');
         foot.className = 'note-card-foot-bar';
         const pinBtn = document.createElement('button');
@@ -1942,7 +1552,7 @@
         if (listHeading) listHeading.textContent = colById.get(folderFilter).title;
         if (clearChip) clearChip.hidden = false;
       } else {
-        if (listHeading) listHeading.textContent = 'Pinned & Recent';
+        if (listHeading) listHeading.textContent = 'Recent';
         if (clearChip) clearChip.hidden = true;
       }
 
@@ -1963,13 +1573,20 @@
         })
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
 
+      const pinnedGrid = $('#notes-pinned-grid');
+      grid.replaceChildren();
+      pinnedGrid.replaceChildren();
+      items.forEach((n, idx) => {
+        const target = n.pinned ? pinnedGrid : grid;
+        target.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, false));
+      });
+      $('#notes-pinned-section').hidden = !pinnedGrid.childElementCount;
+      $('.notes-recent-head').hidden = !!items.length && !grid.childElementCount && !folderFilter;
       if (!items.length) {
-        grid.innerHTML = '<div class="notes-empty"><span class="material-symbols-outlined">sticky_note_2</span><h3>Nothing here yet</h3><p>Type a quick note above or tap a Collection folder to start.</p></div>';
-      } else {
-        grid.replaceChildren();
-        items.forEach((n, idx) => {
-          grid.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, false));
-        });
+        const filtered = !!term || filter !== 'all' || !!folderFilter;
+        grid.innerHTML = filtered
+          ? '<div class="notes-empty"><h3>No matching notes</h3><p>Try a different search or filter.</p></div>'
+          : '<div class="notes-empty"><h3>Your first page is waiting.</h3><p>Tap + Note to write something you want to remember.</p></div>';
       }
 
       if (activeWorkspaceColId) {
@@ -2015,6 +1632,8 @@
         renderFolders(viewNotes);
         renderNotesListOnly();
       } catch (e) {
+        $('#notes-pinned-grid').replaceChildren();
+        $('#notes-pinned-section').hidden = true;
         grid.innerHTML = '<div class="notes-empty">Could not load notes: ' + escape(e.message) + '</div>';
       }
     }
@@ -2224,15 +1843,61 @@
       syncNotepadStatsAndVaultBadge();
     }
 
+    let autoSaveTimer = 0;
+    let notepadDirty = false;
+
+    function syncPinButtonUi() {
+      const btn = $('#np-pin-btn');
+      const lbl = $('#np-pin-label');
+      btn?.setAttribute('aria-pressed', String(notePinned));
+      if (lbl) lbl.textContent = notePinned ? 'Pinned ✓' : 'Pin note';
+    }
+
+    function scheduleAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        if (disposed || padWs.hidden || !notepadDirty || recorder?.state === 'recording') return;
+        const cols = getAllCollections();
+        const chosenColId = $('#note-collection')?.value || 'unsorted';
+        const chosenCol = cols.find((c) => c.id === chosenColId);
+        if (chosenCol?.locked && !sessionDek) return;
+        const cleanBody = sanitizeRichHtml(npEditor.innerHTML);
+        if (!extractDerivedTitle() && !htmlToPlainText(cleanBody) && !photo && !audioBlob) return;
+        void commitNotepadSave({ closeAfter: false });
+      }, 950);
+    }
+
     function markNotepadDirty() {
+      notepadDirty = true;
       const st = $('#np-save-status');
-      if (st) st.textContent = 'Unsaved ●';
+      if (st) st.textContent = '● Save';
       syncNotepadStatsAndVaultBadge();
+      scheduleAutoSave();
     }
 
     // Keep text selection alive inside #np-editor when clicking toolbar buttons
     document.querySelectorAll('#np-toolbar button, #np-toolbar .rt-swatch, #np-toolbar .rt-ink-dot').forEach((el) => {
       el.addEventListener('mousedown', (e) => e.preventDefault(), { signal: sig });
+    });
+
+    document.querySelectorAll('#np-toolbar [data-rt-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.rtPreset;
+        restoreEditorSelection();
+        if (preset === 'heading') {
+          applyFontSizePx(24);
+          try { if (!document.queryCommandState('bold')) document.execCommand('bold', false, null); } catch {}
+        } else if (preset === 'subheading') {
+          applyFontSizePx(19);
+          try { if (!document.queryCommandState('bold')) document.execCommand('bold', false, null); } catch {}
+        } else {
+          applyFontSizePx(16);
+          try { if (document.queryCommandState('bold')) document.execCommand('bold', false, null); } catch {}
+        }
+        captureEditorSelection();
+        syncToolbarActiveState();
+        markNotepadDirty();
+      }, { signal: sig });
     });
 
     document.querySelectorAll('#np-toolbar [data-rt-cmd]').forEach((btn) => {
@@ -2349,6 +2014,50 @@
     }, { signal: sig });
 
     $('#note-title')?.addEventListener('input', markNotepadDirty, { signal: sig });
+    $('#note-title')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        npEditor.focus();
+      }
+    }, { signal: sig });
+    function refreshDateLabel() {
+      const iso = $('#note-date').value;
+      const label = $('#np-display-date');
+      label.dateTime = iso;
+      label.textContent = iso ? new Intl.DateTimeFormat('en-GB', {
+        day:'2-digit', month:'short', year:'numeric'
+      }).format(new Date(iso + 'T12:00:00')).toUpperCase() : '';
+    }
+    $('#note-date').addEventListener('change', () => { refreshDateLabel(); markNotepadDirty(); }, { signal: sig });
+    const formatBtn = $('#np-format-btn'), ribbon = $('#np-toolbar');
+    function toggleFormat(show) {
+      ribbon.hidden = !show;
+      formatBtn.setAttribute('aria-expanded', String(show));
+    }
+    formatBtn.addEventListener('mousedown', e => e.preventDefault(), { signal: sig });
+    formatBtn.addEventListener('click', () => { captureEditorSelection(); toggleFormat(ribbon.hidden); }, { signal: sig });
+    $('#rt-insert-todo').addEventListener('mousedown', e => e.preventDefault(), { signal: sig });
+    $('#np-photo-btn').addEventListener('click', () => $('#note-image').click(), { signal: sig });
+    function positionEditor() {
+      if (padWs.hidden) return;
+      const viewport = window.visualViewport;
+      padWs.style.setProperty('--writing-height', viewport ? viewport.height + 'px' : '100dvh');
+      padWs.style.setProperty('--writing-top', (viewport?.offsetTop || 0) + 'px');
+    }
+    window.visualViewport?.addEventListener('resize', positionEditor, { signal: sig });
+    window.visualViewport?.addEventListener('scroll', positionEditor, { signal: sig });
+    padWs.addEventListener('pointerdown', (e) => {
+      const options = $('.notes-pad-options');
+      if (options?.open && !options.contains(e.target)) {
+        options.open = false;
+      }
+    }, { signal: sig });
+    padWs.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const options = $('.notes-pad-options');
+      if (options.open) { options.open = false; options.querySelector('summary').focus(); }
+      else if (!ribbon.hidden) { toggleFormat(false); formatBtn.focus(); }
+    }, { signal: sig });
     $('#note-collection')?.addEventListener('change', () => {
       markNotepadDirty();
       syncNotepadStatsAndVaultBadge();
@@ -2356,7 +2065,7 @@
 
     $('#np-pin-btn')?.addEventListener('click', () => {
       notePinned = !notePinned;
-      $('#np-pin-btn')?.setAttribute('aria-pressed', String(notePinned));
+      syncPinButtonUi();
       markNotepadDirty();
     }, { signal: sig });
 
@@ -2391,6 +2100,8 @@
     }
 
     function open(note = null, presetCollectionId = null, presetTitle = '', presetBody = '') {
+      clearTimeout(autoSaveTimer);
+      notepadDirty = Boolean(!note && (presetTitle || presetBody));
       resetVaultIdleTimer();
       returnToWorkspaceColId = activeWorkspaceColId;
       editing = note;
@@ -2399,7 +2110,7 @@
       notePinned = Boolean(note?.pinned);
       savedEditorRange = null;
 
-      $('#np-pin-btn')?.setAttribute('aria-pressed', String(notePinned));
+      syncPinButtonUi();
       $('#note-title').value = note?.title || presetTitle || '';
 
       if (presetBody === '- [ ] ') {
@@ -2427,8 +2138,8 @@
 
       $('#delete-note').hidden = !note;
       $('#attachment-status').textContent = '';
-      $('#np-save-status').textContent = note ? 'Saved ✓' : 'New note';
-      const backSpan = $('#np-back-btn span');
+      $('#np-save-status').textContent = note ? '✓ Saved' : 'New note';
+      const backSpan = $('#np-back-label') || $('#np-back-btn span');
       if (backSpan) {
         const backCol = returnToWorkspaceColId ? cols.find((c) => c.id === returnToWorkspaceColId) : null;
         backSpan.textContent = backCol ? backCol.title : 'Notes';
@@ -2440,6 +2151,10 @@
       if (homeView) homeView.hidden = true;
       if (wsView) wsView.hidden = true;
       padWs.hidden = false;
+      toggleFormat(false);
+      $('.notes-pad-options').open = false;
+      refreshDateLabel();
+      positionEditor();
       window.scrollTo?.({ top: 0, behavior: 'instant' });
 
       if (presetBody === '- [ ] ') {
@@ -2454,32 +2169,50 @@
           s?.addRange(r);
           savedEditorRange = r.cloneRange();
         }
-      } else if (!note?.title && !presetTitle) {
-        npEditor.focus();
-      } else {
+      } else if (!note && !presetTitle) {
         $('#note-title').focus();
+      } else {
+        npEditor.focus();
+        const s = window.getSelection?.();
+        if (s && npEditor.childNodes.length) {
+          const r = document.createRange();
+          r.selectNodeContents(npEditor);
+          r.collapse(false);
+          s.removeAllRanges();
+          s.addRange(r);
+          savedEditorRange = r.cloneRange();
+        }
       }
     }
 
     function closeNotepad(restorePrevView = true) {
+      clearTimeout(autoSaveTimer);
       stopMedia();
       clearMediaPreviews();
       padWs.hidden = true;
       if (!restorePrevView) return;
       if (returnToWorkspaceColId) {
         openFolderWorkspace(returnToWorkspaceColId);
+        $('#fw-new-note-btn')?.focus({preventScroll:true});
       } else {
         if (wsView) wsView.hidden = true;
         if (homeView) homeView.hidden = false;
         renderFolders(viewNotes);
         renderNotesListOnly();
+        $('#new-note')?.focus({preventScroll:true});
       }
     }
 
     async function commitNotepadSave({ closeAfter = true } = {}) {
+      clearTimeout(autoSaveTimer);
       if (recorder?.state === 'recording') {
         recorder.stop();
         $('#attachment-status').textContent = 'Recording stopped — tap Save again to store.';
+        return;
+      }
+      // Opening an existing note just to read it should never overwrite updatedAt
+      if (editing && !notepadDirty) {
+        if (closeAfter) closeNotepad(true);
         return;
       }
       const cleanRichBody = sanitizeRichHtml(npEditor.innerHTML);
@@ -2519,8 +2252,9 @@
         try {
           await savePlainOrEncryptedNote(plain, chosenCol);
           editing = plain;
+          notepadDirty = false;
           $('#delete-note').hidden = false;
-          $('#np-save-status').textContent = 'Saved ✓';
+          $('#np-save-status').textContent = '✓ Saved';
           await render();
           if (closeAfter) {
             closeNotepad(true);
@@ -2538,7 +2272,7 @@
     }
 
     $('#new-note')?.addEventListener('click', () => open(null, activeWorkspaceColId || folderFilter || 'unsorted'), { signal: sig });
-    $('#np-save-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: true }), { signal: sig });
+    $('#np-save-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: false }), { signal: sig });
     $('#np-back-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: true }), { signal: sig });
 
     padWs.addEventListener('keydown', (e) => {
@@ -2921,6 +2655,7 @@
       sessionDek = null;
       transientSetupPin = '';
       clearTimeout(vaultIdleTimer);
+      clearTimeout(autoSaveTimer);
       decryptedCache.clear();
       cancelAnimationFrame(folderRaf);
       folderRaf = 0;
