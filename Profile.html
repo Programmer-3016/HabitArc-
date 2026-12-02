@@ -24,6 +24,173 @@
         .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
     </style>
 <link rel="stylesheet" href="app-ui.css"/>
+
+<style id="ha-free-pass-ticket-style">
+/* HabitArc Pass — FREE skin only. Other profile sections are not restyled.
+   data-pass-skin allows a future tier-specific skin without changing layout. */
+.ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
+  --pass-accent:#c8b7ff; --pass-line:#746a9d;
+  --pass-cutout:rgb(var(--ha-background, 248 249 250));
+  position:relative; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(112px,22%);
+  gap:0; padding:0; overflow:visible;
+  border:1.5px solid var(--pass-line) !important; border-radius:19px;
+  color:#f5f2ff;
+  background:linear-gradient(124deg,#25203c 0%,#1a182c 56%,#232039 100%);
+  box-shadow:0 9px 27px rgba(15,11,27,.27),3px 4px 0 rgba(7,6,14,.5);
+}
+.ha-pass-ticket::before,.ha-pass-ticket::after {
+  content:""; position:absolute; z-index:4; pointer-events:none;
+  top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;
+  background:var(--pass-cutout);
+}
+.ha-pass-ticket::before {left:-12px;border-right:1.5px solid var(--pass-line);}
+.ha-pass-ticket::after {right:-12px;border-left:1.5px solid var(--pass-line);}
+.ha-pass-ticket .ha-pass-face {
+  min-width:0;display:flex;flex-direction:column;gap:12px;
+  padding:17px 17px 15px;border-radius:18px 0 0 18px;
+  background:
+    radial-gradient(ellipse at 88% 4%,rgba(149,119,225,.16),transparent 53%),
+    linear-gradient(100deg,rgba(29,25,48,.5),transparent);
+}
+.ha-pass-ticket .ha-profile-id-top {gap:12px;min-width:0}
+.ha-pass-ticket .ha-profile-avatar-frame {
+  width:61px;height:61px;border-radius:15px;flex-shrink:0;
+  background:#302744;color:#f4eaff;
+  border:1.5px solid #9f8ecb;
+  box-shadow:0 0 0 3px rgba(189,168,245,.14);
+}
+.ha-pass-ticket .ha-profile-avatar-initial {font-size:26px}
+.ha-pass-ticket .ha-profile-id-copy {min-width:0}
+.ha-pass-ticket .ha-profile-kicker {
+  display:inline-flex;align-items:center;gap:6px;
+  color:#d8ccff;font:800 9px/1.4 'JetBrains Mono',monospace;
+  letter-spacing:.09em;opacity:1;
+}
+.ha-pass-ticket .ha-profile-kicker svg {width:13px;height:13px;flex:0 0 auto}
+.ha-pass-ticket .ha-profile-id-copy h2 {
+  color:#fbfaff;font-size:clamp(16px,2.3vw,22px) !important;
+  font-weight:800 !important;margin:3px 0 4px !important;
+}
+.ha-pass-ticket .ha-profile-id-copy p {
+  color:#c9c0de;opacity:1;font-size:11.5px;line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.ha-pass-ticket .ha-profile-edit-chip {
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid rgba(206,195,246,.34);border-radius:999px;
+  background:rgba(194,174,246,.12);color:#f7f1ff;
+  box-shadow:none;padding:6px 9px;font-size:11px;
+}
+.ha-pass-ticket .ha-profile-edit-chip:hover {background:rgba(194,174,246,.2)}
+.ha-pass-ticket .ha-profile-edit-form {
+  position:relative;z-index:5;border-color:rgba(192,175,235,.28);
+}
+.ha-pass-ticket .ha-profile-edit-form[hidden],
+.ha-pass-ticket #profile-edit-status[hidden] {display:none!important}
+.ha-pass-ticket #profile-edit-status {color:#e0d5ff}
+.ha-pass-ticket .ha-profile-stats-strip {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  margin-top:1px;padding-top:10px;gap:7px;
+  border-top:1px solid rgba(199,184,246,.17);
+}
+.ha-pass-ticket .ha-profile-stat-cell {
+  min-width:0;display:flex;flex-direction:column;gap:2px;
+  border-radius:11px;padding:8px 9px;
+  border:1px solid rgba(193,176,234,.21) !important;
+  background:rgba(9,8,19,.26) !important;
+  color:#f5f2ff;
+}
+.ha-pass-ticket .ha-profile-stat-lbl {
+  color:#c3b5e8;opacity:1;letter-spacing:.035em;
+  font-size:8px;line-height:1.3;
+}
+.ha-pass-ticket .ha-profile-stat-cell strong,
+.ha-pass-ticket .ha-profile-stat-cell .ha-goal-pill {
+  color:#fff !important;font-size:13px !important;line-height:1.25;
+}
+.ha-pass-ticket .ha-pass-stub {
+  position:relative;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:11px;text-align:center;padding:14px 11px;
+  border-left:1.5px dashed rgba(202,186,242,.5);
+  border-radius:0 18px 18px 0;
+  background:linear-gradient(160deg,rgba(179,150,246,.12),rgba(61,51,95,.09));
+}
+.ha-pass-ticket .ha-pass-stub::before,.ha-pass-ticket .ha-pass-stub::after {
+  content:"";position:absolute;z-index:3;pointer-events:none;
+  left:-10px;width:19px;height:19px;border-radius:50%;background:var(--pass-cutout);
+}
+.ha-pass-ticket .ha-pass-stub::before {
+  top:-10px;border-bottom:1px solid var(--pass-line);
+}
+.ha-pass-ticket .ha-pass-stub::after {
+  bottom:-10px;border-top:1px solid var(--pass-line);
+}
+.ha-pass-ticket .ha-pass-stub-eyebrow,
+.ha-pass-ticket .ha-pass-stub-foot {
+  color:#bdb2d5;letter-spacing:.09em;line-height:1.35;
+  font:750 9px/1.4 'JetBrains Mono',monospace;
+}
+.ha-pass-ticket .ha-pass-stub-code {
+  font:800 12px/1.3 'JetBrains Mono',monospace;color:#efeaff;
+  letter-spacing:.025em;overflow-wrap:anywhere;
+}
+.ha-pass-ticket .ha-pass-tier {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;border:1px solid rgba(202,187,247,.35);
+  padding:7px 12px;color:#ebe4ff;background:rgba(176,154,242,.14);
+  font:800 12px/1 'Space Grotesk',sans-serif;white-space:nowrap;
+}
+.ha-pass-ticket .ha-pass-tier svg {width:14px;height:14px}
+@media (max-width:600px) {
+ .ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
+   grid-template-columns:minmax(0,1fr) 79px;border-radius:15px;
+ }
+ .ha-pass-ticket .ha-pass-face {
+   padding:11px 9px 10px;gap:9px;border-radius:14px 0 0 14px;
+ }
+ .ha-pass-ticket .ha-profile-id-top {gap:8px;padding-top:22px;align-items:center}
+ .ha-pass-ticket .ha-profile-avatar-frame {
+   width:43px;height:43px;border-radius:11px;
+ }
+ .ha-pass-ticket .ha-profile-avatar-initial {font-size:19px}
+ .ha-pass-ticket .ha-profile-kicker {font-size:7px;letter-spacing:.02em;gap:3px}
+ .ha-pass-ticket .ha-profile-kicker svg {width:10px;height:10px}
+ .ha-pass-ticket .ha-profile-id-copy h2 {
+   font-size:clamp(13px,4vw,16px) !important;
+   white-space:normal;line-height:1.15 !important;
+   overflow-wrap:anywhere;
+ }
+ .ha-pass-ticket .ha-profile-id-copy p {
+   font-size:9px;line-height:1.25;display:-webkit-box;
+   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+ }
+ .ha-pass-ticket .ha-profile-edit-chip {
+   position:absolute;top:9px;right:88px;
+   font-size:9px;padding:3px 6px;gap:2px;
+ }
+ .ha-pass-ticket .ha-profile-edit-chip svg {width:11px;height:11px}
+ .ha-pass-ticket .ha-profile-stats-strip {gap:4px;padding-top:7px}
+ .ha-pass-ticket .ha-profile-stat-cell {padding:5px 4px;border-radius:8px}
+ .ha-pass-ticket .ha-profile-stat-lbl {font-size:6.6px;line-height:1.3}
+ .ha-pass-ticket .ha-profile-stat-cell strong,
+ .ha-pass-ticket .ha-profile-stat-cell .ha-goal-pill {
+   font-size:10px !important;overflow-wrap:anywhere;
+ }
+ .ha-pass-ticket .ha-pass-stub {gap:8px;padding:12px 5px;border-radius:0 14px 14px 0}
+ .ha-pass-ticket .ha-pass-stub-eyebrow,
+ .ha-pass-ticket .ha-pass-stub-foot {font-size:7px}
+ .ha-pass-ticket .ha-pass-stub-code {font-size:9px;letter-spacing:0}
+ .ha-pass-ticket .ha-pass-tier {padding:6px 8px;gap:4px;font-size:10px}
+ .ha-pass-ticket .ha-pass-tier svg {width:12px;height:12px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .ha-pass-ticket *, .ha-pass-ticket *::before, .ha-pass-ticket *::after {
+   animation:none !important;transition:none !important;
+ }
+}
+</style>
 <script src="app-ui.js"></script>
 </head>
 <body class="antialiased min-h-screen flex flex-col font-body-md">
@@ -90,14 +257,15 @@
 <!-- Main Content Canvas -->
 <main class="ha-profile flex-grow w-full max-w-3xl mx-auto px-container-padding pb-36 pt-4 space-y-4">
     <!-- HabitArc Member Identity Card -->
-    <section class="ha-profile-id-card" aria-label="Member identity card">
+    <section class="ha-profile-id-card ha-pass-ticket" data-pass-skin="free" aria-label="Free HabitArc member pass">
+        <div class="ha-pass-face">
         <div class="ha-profile-id-top">
             <div class="ha-profile-avatar-frame">
                 <img id="profile-avatar" alt="User Avatar" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer"/>
                 <span id="profile-avatar-initial" class="ha-profile-avatar-initial" aria-hidden="true">H</span>
             </div>
             <div class="ha-profile-id-copy">
-                <span class="ha-profile-kicker">HABITARC PASS</span>
+                <span class="ha-profile-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6.5h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4v-4Z"/><path d="M15 7v10" stroke-dasharray="2 2"/></svg> HABITARC PASS</span>
                 <h2 id="profile-display-name">HabitArc Member</h2>
                 <p id="profile-display-bio">Building stillness, one day at a time.</p>
             </div>
@@ -137,6 +305,13 @@
                 <strong id="profile-best-streak-val">0 Days</strong>
             </div>
         </div>
+        </div>
+        <aside class="ha-pass-stub" aria-label="Free membership ticket stub">
+            <span class="ha-pass-stub-eyebrow">PASS REF</span>
+            <strong id="profile-pass-code" class="ha-pass-stub-code">HA-FREE</strong>
+            <span class="ha-pass-tier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 4c-9 0-15 3-15 11a5 5 0 0 0 5 5c8 0 11-6 10-16Z"/><path d="M7 17c3-4 6-6 10-8"/></svg> Free</span>
+            <small class="ha-pass-stub-foot">MEMBER PASS</small>
+        </aside>
     </section>
 
     <!-- Clean Compact Preferences & Account Menu -->
@@ -287,6 +462,22 @@
         if (profileName) profileName.textContent = getDisplayName();
         if (profileBio) profileBio.textContent = settings.userBio?.trim() || 'Building stillness, one day at a time.';
         updateProfileAvatar();
+
+        // Display-only, stable pass reference; it is never an access token,
+        // account permission, subscription status or payment entitlement.
+        const passCodeEl = document.getElementById('profile-pass-code');
+        if (passCodeEl) {
+            const uid = signedInUser?.uid || '';
+            let code = 'HA-FREE';
+            if (uid) {
+                let hash = 2166136261;
+                for (let i = 0; i < uid.length; i++) {
+                    hash = Math.imul(hash ^ uid.charCodeAt(i), 16777619);
+                }
+                code = 'HA-' + (hash >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(-7);
+            }
+            passCodeEl.textContent = code;
+        }
 
         const goalPill = document.getElementById('profile-goal-pill');
         if (goalPill) {
