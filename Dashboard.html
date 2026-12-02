@@ -81,7 +81,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" fill="rgba(250,204,21,0.32)"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>
         </a>
         <a class="ha-hdr-profile flex items-center justify-center" href="Profile.html" aria-label="Profile">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
             <span id="dashboard-profile-initial" class="ha-mobile-profile-initial hidden" aria-hidden="true">S</span>
         </a>
     </div>
@@ -284,19 +284,19 @@
 <!-- ═══════════════════════════════════════════════════════ -->
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
   <a class="ha-bottom-nav-link" href="Dashboard.html" aria-current="page">
-    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>
     <span class="ha-bottom-nav-label">Today</span>
   </a>
   <a class="ha-bottom-nav-link" href="Habits.html">
-    <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>
     <span class="ha-bottom-nav-label">Plan</span>
   </a>
   <a class="ha-bottom-nav-link" href="Notes.html">
-    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>
     <span class="ha-bottom-nav-label">Notes</span>
   </a>
   <a class="ha-bottom-nav-link" href="Insights.html">
-    <span class="material-symbols-outlined" aria-hidden="true">insights</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
     <span class="ha-bottom-nav-label">Insights</span>
   </a>
 </nav>
@@ -516,9 +516,13 @@
                 return `<span class="ha-dashboard-day${completed ? ' is-completed' : ''}${d.isToday ? ' is-today' : ''}" role="img" aria-label="${HabitArc.escapeHTML(d.date)}: ${status}" title="${HabitArc.escapeHTML(d.date)}: ${status}"><span class="ha-dashboard-day-mark" aria-hidden="true"></span><span class="ha-dashboard-day-label" aria-hidden="true">${HabitArc.escapeHTML(d.label)}</span></span>`;
             }).join('');
 
+            const iconMarkup = (typeof window !== 'undefined' && window.HabitArcIcons?.svg)
+                ? window.HabitArcIcons.svg(habit.icon || 'check_circle', 20)
+                : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>`;
+
             card.innerHTML = `
                 <div class="ha-dashboard-habit-main">
-                    <span class="ha-dashboard-habit-icon" aria-hidden="true"><span class="material-symbols-outlined">${safeIcon}</span></span>
+                    <span class="ha-dashboard-habit-icon" aria-hidden="true">${iconMarkup}</span>
                     <a class="ha-dashboard-habit-link" href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}">
                         <div class="ha-dashboard-habit-copy">
                             <h3 class="text-on-surface">${safeName}</h3>
@@ -529,7 +533,7 @@
                         </div>
                     </a>
                     <button type="button" aria-label="Mark ${safeName} ${isCompleted ? 'incomplete' : 'complete'}" aria-pressed="${isCompleted}" class="habit-toggle" data-id="${HabitArc.escapeHTML(habit.id)}">
-                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                     </button>
                 </div>
                 <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span></div>

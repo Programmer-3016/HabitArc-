@@ -509,9 +509,21 @@
             });
             // Keep the same Plan destination and label across cached app pages.
             document.querySelectorAll('body > header nav a[href="Habits.html"]').forEach(link => { link.textContent = 'Plan'; });
+            const DOCK_SVGS = {
+                'Dashboard.html': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>',
+                'Habits.html': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>',
+                'Notes.html': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>',
+                'Insights.html': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>'
+            };
+            const DOCK_LABELS = {
+                'Dashboard.html': 'Today',
+                'Habits.html': 'Plan',
+                'Notes.html': 'Notes',
+                'Insights.html': 'Insights'
+            };
             document.querySelectorAll('body > nav.fixed').forEach(nav => {
                 // Normalize an older cached dock as well as fresh pages to
-                // the clean four-tab dock (Today, Plan, Notes, Insights).
+                // the clean four-tab dock (Today, Plan, Notes, Insights) with inline SVGs.
                 nav.classList.add('ha-bottom-nav');
                 nav.style.removeProperty('grid-template-columns');
                 nav.querySelector('a[href="Add_Habit.html"]')?.remove();
@@ -519,17 +531,18 @@
                 if (!nav.querySelector('a[href="Notes.html"]')) {
                     const link = document.createElement('a');
                     link.href = 'Notes.html';
-                    link.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg><span class="ha-bottom-nav-label">Notes</span>';
+                    link.innerHTML = DOCK_SVGS['Notes.html'] + '<span class="ha-bottom-nav-label">Notes</span>';
                     nav.insertBefore(link, nav.querySelector('a[href="Insights.html"]'));
                 }
-                const todayLabel = nav.querySelector('a[href="Dashboard.html"] .ha-bottom-nav-label');
-                if (todayLabel) todayLabel.textContent = 'Today';
-                const planLabel = nav.querySelector('a[href="Habits.html"] .ha-bottom-nav-label');
-                if (planLabel) planLabel.textContent = 'Plan';
                 nav.querySelectorAll('a').forEach(link => {
+                    const href = link.getAttribute('href') || '';
                     link.classList.add('ha-bottom-nav-link');
-                    const label = link.querySelector('span:last-child');
-                    if (label) label.classList.add('ha-bottom-nav-label');
+                    if (DOCK_SVGS[href]) {
+                        link.innerHTML = `${DOCK_SVGS[href]}<span class="ha-bottom-nav-label">${DOCK_LABELS[href]}</span>`;
+                    } else {
+                        const label = link.querySelector('span:last-child');
+                        if (label) label.classList.add('ha-bottom-nav-label');
+                    }
                 });
             });
             if (main) {
@@ -876,6 +889,125 @@
     });
 })();
 
+
+// Offline-safe SVG icon upgrader so slow/offline Google Fonts never flash clipped ligature letters.
+(() => {
+    const ICON_BODIES = {
+        self_improvement: '<circle cx="12" cy="5.5" r="2.2"/><path d="M12 9.5v4.5M7 19c1.5-2 3.2-3 5-3s3.5 1 5 3M6.5 14.5c1.8-.9 3.6-1.3 5.5-1.3s3.7.4 5.5 1.3"/>',
+        spa: '<path d="M12 3c2.8 3.2 4.2 6.4 4.2 9.5A4.2 4.2 0 0 1 12 16.7a4.2 4.2 0 0 1-4.2-4.2C7.8 9.4 9.2 6.2 12 3Z"/><path d="M5 13c2.5.4 4.8 1.7 7 3.8 2.2-2.1 4.5-3.4 7-3.8-.5 4.2-3.3 7-7 7s-6.5-2.8-7-7Z"/>',
+        directions_run: '<circle cx="14.5" cy="4.5" r="2"/><path d="m7 21 3-6 2.5 2v4M10 15l2.5-5.5L9.5 8 7 10.5M12.5 9.5l3 2.5 2.5-.8"/>',
+        directions_walk: '<circle cx="13" cy="4.5" r="2"/><path d="m9 21 2.5-6.5L14 17v4M11.5 14.5l1-5.5-3 1.5-1 3M12.5 9l3.5 3"/>',
+        hiking: '<circle cx="13" cy="4" r="2"/><path d="M18 9v12M7.5 9.5l2-1 1 3.5-2 .8zM10 21l2-6.5 2.5 2.5v4M12 14.5l1-5.5 3 2.5"/>',
+        pedal_bike: '<circle cx="6.5" cy="16.5" r="3.5"/><circle cx="17.5" cy="16.5" r="3.5"/><path d="M6.5 16.5 10 9h4l3.5 7.5M10 13h5.5M13 6.5h2.5"/>',
+        pool: '<path d="M3 17c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0M3 20.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><circle cx="15.5" cy="7.5" r="2"/><path d="m8 13.5 4.2-3.2 2.8 2.2"/>',
+        fitness_center: '<path d="m6.5 6.5 11 11M4 9l5-5M15 20l5-5M2.5 7.5l3-3M18.5 21.5l3-3"/>',
+        exercise: '<path d="m6.5 6.5 11 11M4 9l5-5M15 20l5-5M2.5 7.5l3-3M18.5 21.5l3-3"/>',
+        menu_book: '<path d="M2 5h6.5a3.5 3.5 0 0 1 3.5 3.5V20a3 3 0 0 0-3-2.5H2z"/><path d="M22 5h-6.5A3.5 3.5 0 0 0 12 8.5V20a3 3 0 0 1 3-2.5h7z"/>',
+        book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        auto_stories: '<path d="M2 5h6.5a3.5 3.5 0 0 1 3.5 3.5V20a3 3 0 0 0-3-2.5H2z"/><path d="M22 5h-6.5A3.5 3.5 0 0 0 12 8.5V20a3 3 0 0 1 3-2.5h7z"/>',
+        school: '<path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c2 1.8 4 2.7 6 2.7s4-.9 6-2.7v-5M22 10v6"/>',
+        local_drink: '<path d="m6 3 1.4 16.2A2 2 0 0 0 9.4 21h5.2a2 2 0 0 0 2-1.8L18 3Z"/><path d="M6.7 9h10.6"/>',
+        water_drop: '<path d="M12 2.8C8 7.6 6 11 6 14a6 6 0 0 0 12 0c0-3-2-6.4-6-11.2Z"/>',
+        bolt: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>',
+        bedtime: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>',
+        dark_mode: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>',
+        wb_sunny: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+        code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+        laptop_mac: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+        music_note: '<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+        headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+        edit_note: '<path d="M4 7h10M4 12h8M4 17h5M15.5 13.5l3-3a1.4 1.4 0 0 1 2 2l-3 3-2.5.5z"/>',
+        favorite: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+        psychology: '<path d="M12 4a6.5 6.5 0 0 0-6.5 6.5c0 2.1 1 3.9 2.5 5V20h7v-3h1.5a2 2 0 0 0 2-2v-2.2l1.2-.8-1.2-1.8A6.5 6.5 0 0 0 12 4Z"/>',
+        psychiatry: '<path d="M12 21v-8M12 13C7.5 13 5 9.8 5 5c4.8 0 7 2.5 7 8Zm0 0c4.5 0 7-3.2 7-8-4.8 0-7 2.5-7 8Z"/>',
+        timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/>',
+        restaurant: '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 3v18M16 3c2.5 0 4 2.5 4 6.5V13h-4"/>',
+        savings: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/>',
+        work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+        brush: '<path d="m18.5 3.5 2 2L11 15l-2-2zM7 15a3 3 0 0 0-3 3c0 1.2-.6 2-1.5 2.5 1.2.4 2.5.5 3.5 0a3 3 0 0 0 1-5.5Z"/>',
+        pets: '<circle cx="6.5" cy="9.5" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="9.5" r="1.8"/><path d="M12 12c-3 0-5.5 2.4-5.5 5 0 1.6 1.4 2.5 3 2.5 1 0 1.8-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3-.9 3-2.5 0-2.6-2.5-5-5.5-5Z"/>',
+        yard: '<path d="M12 21v-9M12 12C8 12 5.5 9 5.5 4.5 10 4.5 12 7 12 12Zm0 0c4 0 6.5-3 6.5-7.5-4.5 0-6.5 2.5-6.5 7.5Z"/>',
+        language: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+        check_circle: '<circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        chevron_right: '<path d="m9 18 6-6-6-6"/>',
+        chevron_left: '<path d="m15 18-6-6 6-6"/>',
+        expand_more: '<path d="m6 9 6 6 6-6"/>',
+        add: '<path d="M12 5v14M5 12h14"/>',
+        close: '<path d="M18 6 6 18M6 6l12 12"/>',
+        edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        flag: '<path d="M5 21V4h11l-1.5 4L16 12H5"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+        download: '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
+        export_notes: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 17v-6m0 0-2.5 2.5M12 11l2.5 2.5"/>',
+        install_mobile: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M10 18h4"/>',
+        logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+        workspace_premium: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+        auto_awesome: '<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>',
+        arrow_forward: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        checklist: '<path d="m4 7 2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 7h7M13 15h7"/>',
+        list_alt: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+        timeline: '<path d="M3 17l6-6 4 4 8-8"/><circle cx="9" cy="11" r="1.5"/><circle cx="13" cy="15" r="1.5"/>',
+        calendar_month: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/>',
+        calendar_today: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/>',
+        description: '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/>',
+        insights: '<path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/>',
+        grid_view: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        query_stats: '<path d="M3 17l5-5 4 3 6-7"/><circle cx="18" cy="17" r="3"/><path d="m20.2 19.2 1.8 1.8"/>',
+        refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>',
+        target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+        event_repeat: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/>',
+        info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+        smart_toy: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 16h5"/>',
+        person: '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        delete: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+        arrow_back: '<path d="M19 12H5m7 7-7-7 7-7"/>'
+    };
+
+    function svgFor(name, size = 20) {
+        const key = String(name || '').trim().toLowerCase();
+        if (key && !/^[a-z0-9_]+$/.test(key)) return key;
+        const body = ICON_BODIES[key] || ICON_BODIES.check_circle;
+        return `<svg class="ha-inline-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;">${body}</svg>`;
+    }
+
+    function upgradeIcons(root = document.body) {
+        if (!root?.querySelectorAll) return;
+        root.querySelectorAll('.material-symbols-outlined').forEach((el) => {
+            if (el.querySelector('svg')) return;
+            const raw = (el.textContent || '').trim().toLowerCase();
+            if (!raw || !ICON_BODIES[raw]) return;
+            el.dataset.iconName = raw;
+            el.innerHTML = svgFor(raw, 19);
+        });
+    }
+
+    window.HabitArcIcons = { svg: svgFor, upgrade: upgradeIcons, keys: () => Object.keys(ICON_BODIES) };
+
+    let raf = 0;
+    function scheduleUpgrade() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            raf = 0;
+            upgradeIcons(document.body);
+        });
+    }
+
+    function bootIcons() {
+        upgradeIcons(document.body);
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            new MutationObserver(scheduleUpgrade).observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true
+            });
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootIcons, { once: true });
+    else bootIcons();
+})();
 
 // Shared command center & Floating Ask ARC Sheet load once; SPA swaps re-sync triggers.
 (() => {

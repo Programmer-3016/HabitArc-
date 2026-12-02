@@ -139,138 +139,158 @@
     </div>
 </header>
 <!-- Main Content Canvas -->
-<main class="flex-1 w-full max-w-3xl mx-auto px-container-padding py-section-margin md:py-12 pb-32 md:pb-8">
-<!-- Header -->
-<div class="mb-section-margin">
-<h1 id="habit-form-title" class="font-headline-lg text-headline-lg text-on-surface mb-2">Create New Habit</h1>
-<p id="habit-form-description" class="font-body-md text-body-md text-on-surface-variant">Design a new mindful routine to anchor your day.</p>
+<main class="ha-add-habit-main flex-1 w-full max-w-2xl mx-auto px-container-padding pt-4 pb-36 md:py-10">
+<!-- Compact Header -->
+<div class="ha-add-habit-head">
+  <div>
+    <p class="ha-add-habit-kicker">ROUTINE BUILDER</p>
+    <h1 id="habit-form-title">New Habit</h1>
+    <p id="habit-form-description" class="sr-only">Design a new mindful routine to anchor your day.</p>
+  </div>
+  <button id="habit-form-cancel" class="ha-add-cancel-pill" type="button">Cancel</button>
 </div>
-<form id="add-habit-form" class="space-y-stack-gap">
-<!-- Bento Box 1: Core Info -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding shadow-sm space-y-6">
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="habit-name-input">Habit Name</label>
-<input class="input-elegant w-full font-headline-md text-headline-md text-on-surface placeholder-outline" id="habit-name-input" placeholder="e.g. Read 20 pages, Morning Run" required="" type="text"/>
+
+<!-- Live Habit Preview Strip -->
+<div id="habit-live-preview" class="ha-habit-live-preview" aria-hidden="true">
+  <span id="habit-preview-icon-box" class="ha-habit-preview-ico"></span>
+  <div class="min-w-0 flex-1">
+    <div id="habit-preview-title" class="ha-habit-preview-title">Morning Meditation</div>
+    <div id="habit-preview-meta" class="ha-habit-preview-meta">Daily · Focus</div>
+  </div>
+  <span class="ha-habit-preview-check">✓</span>
 </div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-gap">
-<!-- Icon Picker -->
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-3">Icon</label>
-<div id="habit-icon-row" class="flex gap-2 flex-wrap">
-<button class="icon-btn w-11 h-11 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center transition-transform active:scale-95" data-icon="self_improvement" type="button" aria-label="Choose meditation icon" aria-pressed="true">
-<span class="material-symbols-outlined">self_improvement</span>
+
+<form id="add-habit-form" class="space-y-3.5">
+<!-- Unified Habit Builder Sheet -->
+<div class="ha-habit-builder-card">
+  <div>
+    <label class="ha-builder-lbl" for="habit-name-input">Habit Name</label>
+    <input class="input-elegant w-full font-headline-md text-xl font-bold text-on-surface placeholder-outline" id="habit-name-input" placeholder="e.g. Read 20 pages, Morning Run" required="" type="text" autocomplete="off"/>
+  </div>
+
+  <!-- Quick 7 Icons + More -->
+  <div>
+    <label class="ha-builder-lbl">Icon</label>
+    <div id="habit-icon-row" class="flex gap-2 flex-wrap">
+      <button class="icon-btn w-10 h-10 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center transition-transform active:scale-95" data-icon="self_improvement" type="button" aria-label="Choose meditation icon" aria-pressed="true"><span class="material-symbols-outlined">self_improvement</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="directions_run" type="button" aria-label="Choose running icon" aria-pressed="false"><span class="material-symbols-outlined">directions_run</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="menu_book" type="button" aria-label="Choose reading icon" aria-pressed="false"><span class="material-symbols-outlined">menu_book</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="local_drink" type="button" aria-label="Choose water icon" aria-pressed="false"><span class="material-symbols-outlined">local_drink</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="fitness_center" type="button" aria-label="Choose workout icon" aria-pressed="false"><span class="material-symbols-outlined">fitness_center</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="code" type="button" aria-label="Choose coding icon" aria-pressed="false"><span class="material-symbols-outlined">code</span></button>
+      <button class="icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="bedtime" type="button" aria-label="Choose sleep icon" aria-pressed="false"><span class="material-symbols-outlined">bedtime</span></button>
+      <button id="more-icons-btn" class="w-10 h-10 rounded-lg border-2 border-dashed border-outline-variant text-on-surface-variant flex items-center justify-center hover:bg-surface-container transition-colors" type="button" aria-label="More icons" aria-expanded="false" aria-controls="habit-icon-drawer">
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
+      </button>
+    </div>
+    <div id="habit-icon-drawer" hidden class="mt-2.5 p-3 rounded-xl border border-outline-variant bg-surface-container-low space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <input id="habit-icon-search" type="search" placeholder="Search icons (gym, code…)" aria-label="Search habit icons" class="w-full rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs text-on-surface"/>
+        <button id="habit-icon-drawer-close" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container">Close</button>
+      </div>
+      <div id="habit-icon-grid" class="grid grid-cols-6 sm:grid-cols-7 gap-2 max-h-44 overflow-y-auto p-0.5" role="listbox" aria-label="All habit icons"></div>
+    </div>
+  </div>
+
+  <!-- Category & Accent Color Row -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="ha-builder-lbl">Category</label>
+      <div class="flex flex-wrap gap-1.5">
+        <button class="cat-pill px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-bold text-on-surface-variant cursor-pointer" data-cat="Wellness" type="button" aria-pressed="false">Wellness</button>
+        <button class="cat-pill px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold cursor-pointer border border-transparent" data-cat="Focus" type="button" aria-pressed="true">Focus</button>
+        <button class="cat-pill px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-bold text-on-surface-variant cursor-pointer" data-cat="Health" type="button" aria-pressed="false">Health</button>
+        <button class="cat-pill px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-bold text-on-surface-variant cursor-pointer" data-cat="Mindfulness" type="button" aria-pressed="false">Mindfulness</button>
+        <button class="cat-pill px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-bold text-on-surface-variant cursor-pointer" data-cat="Learning" type="button" aria-pressed="false">Learning</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between">
+        <label class="ha-builder-lbl">Accent Color</label>
+        <span class="text-xs text-outline font-semibold">Optional</span>
+      </div>
+      <div class="flex flex-wrap gap-2.5 pt-0.5" role="group" aria-label="Habit accent color">
+        <button class="accent-color-btn w-8 h-8 rounded-full ring-offset-2 transition-transform hover:scale-110 border-2 border-[#161518]" data-accent="#0e8f63" style="background-color: #0e8f63" type="button" aria-label="Choose green accent" aria-pressed="false"></button>
+        <button class="accent-color-btn w-8 h-8 rounded-full ring-offset-2 transition-transform hover:scale-110 border-2 border-[#161518]" data-accent="#7c5ce0" style="background-color: #7c5ce0" type="button" aria-label="Choose purple accent" aria-pressed="false"></button>
+        <button class="accent-color-btn w-8 h-8 rounded-full ring-offset-2 transition-transform hover:scale-110 border-2 border-[#161518]" data-accent="#3988d4" style="background-color: #3988d4" type="button" aria-label="Choose blue accent" aria-pressed="false"></button>
+        <button class="accent-color-btn w-8 h-8 rounded-full ring-offset-2 transition-transform hover:scale-110 border-2 border-[#161518]" data-accent="#d17b2a" style="background-color: #d17b2a" type="button" aria-label="Choose amber accent" aria-pressed="false"></button>
+        <button class="accent-color-btn w-8 h-8 rounded-full ring-offset-2 transition-transform hover:scale-110 border-2 border-[#161518]" data-accent="#d34f67" style="background-color: #d34f67" type="button" aria-label="Choose rose accent" aria-pressed="false"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Schedule Pills + Reminder -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-outline-variant/15">
+    <div>
+      <label for="repeat-select" class="ha-builder-lbl">Schedule</label>
+      <div id="repeat-pill-group" class="ha-repeat-seg" role="group" aria-label="Repeat frequency">
+        <button type="button" class="ha-repeat-pill is-active" data-repeat-val="daily">Daily</button>
+        <button type="button" class="ha-repeat-pill" data-repeat-val="weekdays">Weekdays</button>
+        <button type="button" class="ha-repeat-pill" data-repeat-val="weekends">Weekends</button>
+      </div>
+      <select id="repeat-select" class="sr-only">
+        <option value="daily">Daily</option>
+        <option value="weekdays">Weekdays</option>
+        <option value="weekends">Weekends</option>
+      </select>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2">
+          <label for="reminder-time-input" class="ha-builder-lbl !mb-0">Reminder</label>
+          <span id="reminder-ticket-preview" class="ha-time-ticket-mini" hidden></span>
+        </div>
+        <button id="reminder-clear-btn" type="button" class="text-xs font-bold text-on-surface-variant hover:text-primary cursor-pointer">Off</button>
+      </div>
+      <div class="relative">
+        <input id="reminder-time-input" class="input-boxed w-full py-2 px-3 text-sm text-on-surface pl-10 !min-h-[42px]" type="time" value="08:00"/>
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none">notifications</span>
+      </div>
+      <p id="reminder-status-hint" class="mt-1 text-[11px] text-on-surface-variant leading-snug" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Collapsible Optional Notes (Why & Motivation) -->
+  <details class="ha-habit-more-details">
+    <summary>Add personal motivation / why <span>(Optional)</span></summary>
+    <div class="pt-3 space-y-3">
+      <div>
+        <label class="ha-builder-lbl" for="why-input">Why this habit?</label>
+        <textarea id="why-input" class="input-boxed w-full p-2.5 text-sm text-on-surface placeholder-outline !min-h-[64px]" placeholder="e.g. Build mental clarity and strength" rows="2"></textarea>
+      </div>
+      <div>
+        <label class="ha-builder-lbl" for="motivation-input">Motivation Quote</label>
+        <textarea id="motivation-input" class="input-boxed w-full p-2.5 text-sm text-on-surface placeholder-outline !min-h-[64px]" placeholder="e.g. Action precedes motivation" rows="2"></textarea>
+      </div>
+    </div>
+  </details>
+</div>
+
+<!-- Crisp Neo-Brutalist Submit CTA -->
+<button id="habit-form-submit" class="ha-habit-submit-cta w-full" type="submit">
+  <span>Create Habit</span>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
 </button>
-<button class="icon-btn w-11 h-11 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="directions_run" type="button" aria-label="Choose running icon" aria-pressed="false">
-<span class="material-symbols-outlined">directions_run</span>
-</button>
-<button class="icon-btn w-11 h-11 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="menu_book" type="button" aria-label="Choose reading icon" aria-pressed="false">
-<span class="material-symbols-outlined">menu_book</span>
-</button>
-<button class="icon-btn w-11 h-11 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95" data-icon="local_drink" type="button" aria-label="Choose water icon" aria-pressed="false">
-<span class="material-symbols-outlined">local_drink</span>
-</button>
-<button id="more-icons-btn" class="w-11 h-11 rounded-full border border-dashed border-outline-variant text-outline flex items-center justify-center hover:bg-surface-container transition-colors" type="button" aria-label="More icons" aria-expanded="false" aria-controls="habit-icon-drawer">
-<span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
-</button>
-</div>
-<div id="habit-icon-drawer" hidden class="mt-3 p-3 rounded-xl border border-outline-variant bg-surface-container-low space-y-2.5">
-<div class="flex items-center justify-between gap-2">
-<input id="habit-icon-search" type="search" placeholder="Search icons (gym, code…)" aria-label="Search habit icons" class="w-full rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs text-on-surface"/>
-<button id="habit-icon-drawer-close" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container">Close</button>
-</div>
-<div id="habit-icon-grid" class="grid grid-cols-6 sm:grid-cols-7 gap-2 max-h-48 overflow-y-auto p-0.5" role="listbox" aria-label="All habit icons"></div>
-</div>
-</div>
-<!-- Category Selection -->
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-3">Category</label>
-<div class="flex flex-wrap gap-2">
-<button class="cat-pill px-4 py-2 rounded-full bg-surface border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors" data-cat="Wellness" type="button" aria-pressed="false">Wellness</button>
-<button class="cat-pill px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md cursor-pointer border border-transparent" data-cat="Focus" type="button" aria-pressed="true">Focus</button>
-<button class="cat-pill px-4 py-2 rounded-full bg-surface border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors" data-cat="Health" type="button" aria-pressed="false">Health</button>
-<button class="cat-pill px-4 py-2 rounded-full bg-surface border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors" data-cat="Mindfulness" type="button" aria-pressed="false">Mindfulness</button>
-<button class="cat-pill px-4 py-2 rounded-full bg-surface border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors" data-cat="Learning" type="button" aria-pressed="false">Learning</button>
-</div>
-</div>
-</div>
-<div>
-<div class="flex items-center justify-between mb-3">
-<label class="block font-label-md text-label-md text-on-surface-variant">Accent Color</label>
-<span class="font-label-sm text-xs text-outline">Optional</span>
-</div>
-<div class="flex flex-wrap gap-3" role="group" aria-label="Habit accent color">
-<button class="accent-color-btn w-9 h-9 rounded-full ring-offset-2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary" data-accent="#0e8f63" style="background-color: #0e8f63" type="button" aria-label="Choose green accent" aria-pressed="false"></button>
-<button class="accent-color-btn w-9 h-9 rounded-full ring-offset-2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary" data-accent="#7c5ce0" style="background-color: #7c5ce0" type="button" aria-label="Choose purple accent" aria-pressed="false"></button>
-<button class="accent-color-btn w-9 h-9 rounded-full ring-offset-2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary" data-accent="#3988d4" style="background-color: #3988d4" type="button" aria-label="Choose blue accent" aria-pressed="false"></button>
-<button class="accent-color-btn w-9 h-9 rounded-full ring-offset-2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary" data-accent="#d17b2a" style="background-color: #d17b2a" type="button" aria-label="Choose amber accent" aria-pressed="false"></button>
-<button class="accent-color-btn w-9 h-9 rounded-full ring-offset-2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary" data-accent="#d34f67" style="background-color: #d34f67" type="button" aria-label="Choose rose accent" aria-pressed="false"></button>
-</div>
-</div>
-</div>
-<!-- Bento Box 2: Scheduling -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding shadow-sm space-y-6">
-<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-gap">
-<!-- Repeat Schedule -->
-<div>
-<label for="repeat-select" class="block font-label-md text-label-md text-on-surface-variant mb-2">Repeat</label>
-<select id="repeat-select" class="input-boxed w-full p-3 font-body-md text-on-surface">
-<option value="daily">Daily</option>
-<option value="weekdays">Weekdays</option>
-<option value="weekends">Weekends</option>
-</select>
-</div>
-<!-- Reminder Time -->
-<div>
-<div class="flex items-center justify-between gap-2 mb-2">
-<div class="flex items-center gap-2">
-<label for="reminder-time-input" class="block font-label-md text-label-md text-on-surface-variant">Reminder</label>
-<span id="reminder-ticket-preview" class="ha-time-ticket-mini" hidden></span>
-</div>
-<button id="reminder-clear-btn" type="button" class="text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors cursor-pointer">No reminder</button>
-</div>
-<div class="relative">
-<input id="reminder-time-input" class="input-boxed w-full p-3 font-body-md text-on-surface pl-10" type="time" value="08:00"/>
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">notifications</span>
-</div>
-<p id="reminder-status-hint" class="mt-1.5 text-xs text-on-surface-variant leading-snug" role="status" aria-live="polite"></p>
-</div>
-</div>
-<!-- Motivation Text Area -->
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="why-input">Why are you building this habit? (Optional)</label>
-<textarea id="why-input" class="input-boxed w-full p-3 font-body-md text-on-surface placeholder-outline mb-4" placeholder="e.g. Build mental clarity and strength" rows="2"></textarea>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="motivation-input">Motivation Quote (Optional)</label>
-<textarea id="motivation-input" class="input-boxed w-full p-3 font-body-md text-on-surface placeholder-outline" placeholder="e.g. Action precedes motivation" rows="2"></textarea>
-</div>
-</div>
-<!-- Action Button -->
-<div class="pt-4 flex justify-end">
-<button id="habit-form-cancel" class="px-6 py-3 mr-4 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container rounded-full transition-colors active:scale-95" type="button">
-                    Cancel
-                </button>
-<button id="habit-form-submit" class="bg-primary text-on-primary font-headline-md text-headline-md px-8 py-3 rounded-full hover:opacity-90 transition-opacity active:scale-95 shadow-[0_4px_12px_rgba(1,45,29,0.2)] flex items-center gap-2" type="submit">
-                    Create Habit
-                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
-</div>
 </form>
 </main>
-<!-- Floating Glassmorphism Bottom Nav Bar (Mobile Only) -->
+<!-- Floating Bottom Nav Bar (Mobile Only) -->
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
   <a class="ha-bottom-nav-link" href="Dashboard.html">
-    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>
     <span class="ha-bottom-nav-label">Today</span>
   </a>
   <a class="ha-bottom-nav-link" href="Habits.html" aria-current="page">
-    <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>
     <span class="ha-bottom-nav-label">Plan</span>
   </a>
   <a class="ha-bottom-nav-link" href="Notes.html">
-    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>
     <span class="ha-bottom-nav-label">Notes</span>
   </a>
   <a class="ha-bottom-nav-link" href="Insights.html">
-    <span class="material-symbols-outlined" aria-hidden="true">insights</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
     <span class="ha-bottom-nav-label">Insights</span>
   </a>
 </nav>
@@ -363,14 +383,37 @@
         customBtn.querySelector('span').textContent = icon;
     }
 
+    function syncLivePreview() {
+        const nameVal = (document.getElementById('habit-name-input')?.value || '').trim() || 'Morning Meditation';
+        const titleEl = document.getElementById('habit-preview-title');
+        const metaEl = document.getElementById('habit-preview-meta');
+        const icoBox = document.getElementById('habit-preview-icon-box');
+        const repVal = document.getElementById('repeat-select')?.value || 'daily';
+        const repLabel = repVal === 'weekdays' ? 'Weekdays' : repVal === 'weekends' ? 'Weekends' : repVal === 'custom' ? 'Custom' : 'Daily';
+        const remVal = (document.getElementById('reminder-time-input')?.value || '').trim();
+        const col = selectedAccentColor || '#0e8f63';
+        if (titleEl) titleEl.textContent = nameVal;
+        if (metaEl) metaEl.textContent = `${repLabel} · ${selectedCategory}${remVal ? ' · ' + remVal : ''}`;
+        if (icoBox) {
+            icoBox.style.backgroundColor = col + '24';
+            icoBox.style.color = col;
+            icoBox.innerHTML = window.HabitArcIcons?.svg
+                ? window.HabitArcIcons.svg(selectedIcon, 20)
+                : `<span class="material-symbols-outlined">${selectedIcon}</span>`;
+        }
+        document.querySelectorAll('#repeat-pill-group .ha-repeat-pill').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.dataset.repeatVal === repVal);
+        });
+    }
+
     function setSelectedIcon(icon) {
         ensureIconButtonInRow(icon);
         selectedIcon = icon;
         document.querySelectorAll('.icon-btn').forEach((button) => {
             const isSelected = button.dataset.icon === icon;
             button.className = isSelected
-                ? 'icon-btn w-11 h-11 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center transition-transform active:scale-95'
-                : 'icon-btn w-11 h-11 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95';
+                ? 'icon-btn w-10 h-10 rounded-lg bg-primary-container text-on-primary-container border-2 border-[#161518] flex items-center justify-center transition-transform active:scale-95'
+                : 'icon-btn w-10 h-10 rounded-lg bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center transition-colors active:scale-95';
             button.setAttribute('aria-pressed', String(isSelected));
         });
         document.querySelectorAll('.drawer-icon-option').forEach((option) => {
@@ -381,6 +424,7 @@
             option.classList.toggle('bg-surface', !isSelected);
             option.classList.toggle('text-on-surface-variant', !isSelected);
         });
+        syncLivePreview();
     }
 
     function setSelectedCategory(category) {
@@ -388,10 +432,11 @@
         document.querySelectorAll('.cat-pill').forEach((pill) => {
             const isSelected = pill.dataset.cat === category;
             pill.className = isSelected
-                ? 'cat-pill px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md cursor-pointer border border-transparent'
-                : 'cat-pill px-4 py-2 rounded-full bg-surface border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors';
+                ? 'cat-pill px-3 py-1.5 rounded-full bg-[#161518] text-white text-xs font-bold cursor-pointer border border-[#161518]'
+                : 'cat-pill px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-bold text-on-surface-variant cursor-pointer hover:bg-surface-container transition-colors';
             pill.setAttribute('aria-pressed', String(isSelected));
         });
+        syncLivePreview();
     }
 
     function setSelectedAccentColor(color) {
@@ -402,7 +447,17 @@
             button.classList.toggle('ring-primary', isSelected);
             button.setAttribute('aria-pressed', String(isSelected));
         });
+        syncLivePreview();
     }
+
+    document.querySelectorAll('#repeat-pill-group .ha-repeat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const sel = document.getElementById('repeat-select');
+            if (sel) sel.value = btn.dataset.repeatVal;
+            syncLivePreview();
+        });
+    });
+    document.getElementById('habit-name-input')?.addEventListener('input', syncLivePreview);
 
     // Icon buttons click
     document.querySelectorAll('.icon-btn').forEach(btn => {
@@ -611,12 +666,14 @@
         }
     }
 
-    reminderInputEl?.addEventListener('input', syncReminderHintUI);
-    reminderInputEl?.addEventListener('change', syncReminderHintUI);
+    reminderInputEl?.addEventListener('input', () => { syncReminderHintUI(); syncLivePreview(); });
+    reminderInputEl?.addEventListener('change', () => { syncReminderHintUI(); syncLivePreview(); });
     reminderClearBtn?.addEventListener('click', () => {
         if (reminderInputEl) reminderInputEl.value = '';
         syncReminderHintUI();
+        syncLivePreview();
     });
+    syncLivePreview();
 
     document.getElementById('habit-form-cancel').addEventListener('click', function() {
         window.location.href = editingHabit

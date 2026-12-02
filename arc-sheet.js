@@ -32,7 +32,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
-const HIDDEN_FAB_PAGES = new Set(['Arc_AI.html', 'Add_Habit.html', 'Onboarding.html', 'offline.html', 'privacy.html']);
+const HIDDEN_FAB_PAGES = new Set(['Arc_AI.html', 'Add_Habit.html', 'Profile.html', 'Settings.html', 'Leaderboard.html', 'Onboarding.html', 'offline.html', 'privacy.html']);
 const SUPPORTED_ACTION_TYPES = new Set([
   'create_habit',
   'update_habit',
@@ -2099,6 +2099,10 @@ export function mountArcSheet() {
     fab.innerHTML = `${getBuddyAvatarImg(24, BUDDY_FAB_SVG)}<span class="ha-arc-fab-label">${esc(initFabText)}</span>`;
     fab.addEventListener('click', () => openArcSheet());
     document.body.append(fab);
+    window.addEventListener('scroll', () => {
+      if (!fab || fab.hidden) return;
+      fab.classList.toggle('is-compact', window.scrollY > 44);
+    }, { passive: true });
   }
 
   if (!dialog) {

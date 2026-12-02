@@ -6320,5 +6320,499 @@ dialog.ha-day-chest-modal[data-phase="opened"] .ha-day-chest-cta {
   }
 }
 
+/* ─── App-Wide Cohesive UI Polish (v161: Offline SVGs, Plan, Profile, Add Habit, Insights & FAB Clearance) ─── */
+.material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 1.28em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+body > nav.ha-bottom-nav > a.ha-bottom-nav-link > svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Safe scroll clearance when floating Ask ARC pill is visible on mobile */
+@media (max-width: 767px) {
+  body:has(#ha-arc-fab:not([hidden])) > main {
+    padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Plan Tab: Tactile Active Routines Surface & Clean Check/Chevron Spacing */
+.ha-plan-routines-surface {
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #161518);
+  background: rgb(var(--ha-surface-container-lowest));
+}
+.ha-plan-routines-head {
+  border-bottom: 1.5px solid rgb(var(--ha-on-surface) / 0.12);
+  padding: 10px 16px;
+}
+body main.ha-habits .ha-library-card {
+  padding: 14px 16px;
+}
+.ha-library-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px !important;
+  border: 1.6px solid rgb(var(--ha-on-surface) / 0.14);
+}
+.ha-library-row-actions {
+  gap: 8px;
+}
+.ha-library-card .habit-toggle {
+  width: 31px;
+  height: 31px;
+  min-width: 31px;
+  border-radius: 9px !important;
+  border: 2px solid rgb(var(--ha-on-surface) / 0.5) !important;
+}
+.ha-library-card .habit-toggle[aria-pressed="true"] {
+  background: var(--rpg-mint, #47e393) !important;
+  color: #102017 !important;
+  border-color: #161518 !important;
+}
+.ha-library-detail-link {
+  width: 24px;
+  height: 24px;
+  opacity: 0.5;
+}
+.ha-library-detail-link:hover {
+  opacity: 0.9;
+}
+
+/* Insights Page: Unified Neo-Brutalist Card Frames & Compact Zero-State Chart */
+.ha-insights-v1-head h1 {
+  font-size: clamp(2rem, 5.8vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.048em;
+}
+.ha-insights-v1-chart,
+.ha-insights-v1-28d {
+  padding: 15px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #161518);
+}
+.ha-insights-v1-bars:not(:has(.ha-insights-v1-bar-fill:not(.is-empty))) .ha-insights-v1-bar-track {
+  height: 24px;
+}
+.ha-insights-28d-grid {
+  gap: 5px;
+}
+.ha-insights-28d-cell {
+  height: 17px;
+  border-radius: 5px;
+  border: 1.2px solid rgb(var(--ha-on-surface) / 0.14);
+}
+.ha-insights-28d-cell.lv-1,
+.ha-insights-28d-cell.lv-2,
+.ha-insights-28d-cell.lv-3 {
+  border-color: #161518;
+}
+
+/* Profile Identity Pass + Clean Preferences Rows */
+.ha-profile-id-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--ha-hero-bg, #c5b6ff);
+  color: var(--ha-hero-fg, #161518);
+  border: 2.2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #161518);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ha-profile-id-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ha-profile-avatar-frame {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  border: 2.2px solid #161518;
+  box-shadow: 3px 3px 0 #161518;
+  background: #ffda4b;
+  color: #161518;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ha-profile-avatar-initial {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ha-profile-id-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ha-profile-kicker {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+.ha-profile-id-copy h2 {
+  margin: 1px 0 2px !important;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.15 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ha-profile-id-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.ha-profile-edit-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgb(var(--ha-surface-container-lowest, 255 255 255));
+  color: #161518;
+  border: 1.8px solid #161518;
+  box-shadow: 2px 2px 0 #161518;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+  flex-shrink: 0;
+}
+.ha-profile-edit-form {
+  padding: 13px;
+  border-radius: 14px;
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  border: 1.8px solid #161518;
+  display: grid;
+  gap: 10px;
+}
+.ha-profile-sec-btn,
+.ha-profile-pri-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+  border: 1.8px solid #161518;
+}
+.ha-profile-pri-btn {
+  background: #161518;
+  color: #ffffff;
+}
+.ha-profile-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1.5px solid rgba(22, 21, 24, 0.16);
+}
+.ha-profile-stat-cell {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(22, 21, 24, 0.22);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-stat-cell {
+  background: rgba(0, 0, 0, 0.24);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.ha-profile-stat-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+.ha-profile-stat-cell strong,
+.ha-profile-stat-cell .ha-goal-pill {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.ha-profile-surface-card {
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #161518);
+  overflow: hidden;
+}
+.ha-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+.ha-profile-row + .ha-profile-row {
+  border-top: 1px solid rgb(var(--ha-on-surface) / 0.12);
+}
+.ha-profile-row:hover {
+  background: rgb(var(--ha-on-surface) / 0.03);
+}
+.ha-profile-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.ha-profile-row-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.8px solid #161518;
+  display: grid;
+  place-items: center;
+  color: #161518;
+  flex-shrink: 0;
+}
+.ha-profile-row-ico.is-purple { background: #ddd6fe; }
+.ha-profile-row-ico.is-gold { background: #fde68a; }
+.ha-profile-row-ico.is-mint { background: #a7f3d0; }
+.ha-profile-row-title {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14.5px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.ha-profile-row-sub {
+  display: block;
+  font-size: 11.5px;
+  color: rgb(var(--ha-on-surface-variant));
+  margin-top: 1px;
+}
+.ha-profile-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-profile-val-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(var(--ha-surface-container));
+  color: rgb(var(--ha-on-surface));
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ha-profile-actions-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgb(var(--ha-on-surface) / 0.12);
+  background: rgb(var(--ha-surface-container-low) / 0.5);
+}
+.ha-profile-action-btn {
+  min-height: 41px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* Add Habit: Compact Live-Preview Builder */
+.ha-add-habit-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ha-add-habit-kicker {
+  margin: 0 0 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-add-habit-head h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.85rem, 5.5vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+.ha-add-cancel-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.8px solid rgb(var(--ha-on-surface) / 0.25);
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ha-habit-live-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: rgb(var(--ha-surface-container-lowest));
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #161518);
+}
+.ha-habit-preview-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1.6px solid rgb(var(--ha-on-surface) / 0.16);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ha-habit-preview-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 750;
+  color: rgb(var(--ha-on-surface));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ha-habit-preview-meta {
+  font-size: 12px;
+  color: rgb(var(--ha-on-surface-variant));
+  margin-top: 1px;
+}
+.ha-habit-preview-check {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--rpg-mint, #47e393);
+  color: #102017;
+  border: 2px solid #161518;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.ha-habit-builder-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgb(var(--ha-surface-container-lowest));
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #161518);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ha-builder-lbl {
+  display: block;
+  margin-bottom: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-repeat-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: rgb(var(--ha-surface-container));
+  border: 1.8px solid var(--rpg-shadow-ink, #161518);
+}
+.ha-repeat-pill {
+  min-height: 35px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: rgb(var(--ha-on-surface-variant));
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ha-repeat-pill.is-active {
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  border-color: #161518;
+  font-weight: 800;
+}
+.ha-habit-more-details {
+  border-top: 1px dashed rgb(var(--ha-on-surface) / 0.18);
+  padding-top: 12px;
+}
+.ha-habit-more-details > summary {
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgb(var(--ha-on-surface));
+}
+.ha-habit-more-details > summary span {
+  font-weight: 500;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-habit-submit-cta {
+  min-height: 48px;
+  border-radius: 13px;
+  background: #ffda4b;
+  color: #161518;
+  border: 2.2px solid #161518;
+  box-shadow: 3.5px 4px 0 #161518;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.ha-habit-submit-cta:active {
+  transform: translate(1.5px, 2px);
+  box-shadow: 1.5px 2px 0 #161518;
+}
+
 
 

@@ -3,7 +3,7 @@
 .ha-arc-fab {
   position: fixed;
   right: max(16px, calc(50vw - 216px));
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   z-index: 48;
   display: inline-flex;
   align-items: center;
@@ -21,7 +21,16 @@
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, opacity 140ms ease;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, padding 160ms ease, opacity 140ms ease;
+}
+
+.ha-arc-fab.is-compact {
+  padding: 8px;
+  border-radius: 14px;
+  gap: 0;
+}
+.ha-arc-fab.is-compact .ha-arc-fab-label {
+  display: none;
 }
 
 .ha-arc-fab:hover {
@@ -82,13 +91,13 @@ html.ha-arc-sheet-open body > main {
 /* ─── Groww-Style Inline Signal Card (Insights Page) ──────────────────────── */
 .ha-groww-signal-card {
   grid-column: 1 / -1;
-  padding: 13px 15px;
-  margin-bottom: 18px;
-  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 4px;
+  border-radius: 18px;
   background: rgb(var(--ha-surface-container-lowest, 255 255 255));
   color: rgb(var(--ha-on-surface, 18 18 21));
-  border: 1.6px solid rgb(var(--ha-primary, 124 58 237) / 0.26);
-  box-shadow: none;
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 3.5px 3.5px 0 var(--rpg-shadow-ink, #161518);
   display: flex;
   flex-direction: column;
   gap: 9px;

@@ -88,133 +88,154 @@
 </header>
 
 <!-- Main Content Canvas -->
-<main class="ha-profile flex-grow w-full max-w-7xl mx-auto px-container-padding pb-32 pt-4">
-    <!-- Profile Header Section -->
-    <section class="flex flex-col items-center justify-center text-center mb-section-margin pt-4">
-        <div class="w-24 h-24 rounded-full border-2 border-primary-container p-1 mb-4">
-            <img id="profile-avatar" alt="User Avatar" class="w-full h-full rounded-full object-cover" referrerpolicy="no-referrer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPdV2DhoEXerSgWa9vH2g01A_odNiCJJybvoUK0reYw00Bcx0T9u2Kl-lifgda2th8pf6krtStRODTA5_GZOzDiUHMOFs06qoy4Khvw-gRvrmx9E9RfNC6Y3Qf7_m2LAN8S65TIHwyuKJESEf1z91oxHhzP0ZWuiY3CbShfAZS-BGnZNekMTjmlbXUK34T_Bgfz21CrpLYIunvdB0Gi6cqk3jOTTQo7T7ozlPjYfv2XXhJ3CF3hXkR"/>
+<main class="ha-profile flex-grow w-full max-w-3xl mx-auto px-container-padding pb-36 pt-4 space-y-4">
+    <!-- HabitArc Member Identity Card -->
+    <section class="ha-profile-id-card" aria-label="Member identity card">
+        <div class="ha-profile-id-top">
+            <div class="ha-profile-avatar-frame">
+                <img id="profile-avatar" alt="User Avatar" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer"/>
+                <span id="profile-avatar-initial" class="ha-profile-avatar-initial" aria-hidden="true">H</span>
+            </div>
+            <div class="ha-profile-id-copy">
+                <span class="ha-profile-kicker">HABITARC PASS</span>
+                <h2 id="profile-display-name">HabitArc Member</h2>
+                <p id="profile-display-bio">Building stillness, one day at a time.</p>
+            </div>
+            <button id="profile-edit-btn" type="button" aria-expanded="false" aria-controls="profile-edit-panel" class="ha-profile-edit-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Edit</span>
+            </button>
         </div>
-        <h2 id="profile-display-name" class="font-headline-md text-2xl text-on-surface mb-1 font-bold">HabitArc Member</h2>
-        <p id="profile-display-bio" class="font-body-md text-sm text-on-surface-variant">Building stillness, one day at a time.</p>
-        <button id="profile-edit-btn" type="button" aria-expanded="false" aria-controls="profile-edit-panel" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low text-xs font-semibold text-on-surface transition-colors">
-            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
-            Edit Profile
-        </button>
-        <form id="profile-edit-panel" hidden class="mt-4 w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-4 text-left space-y-3 shadow-sm">
+
+        <form id="profile-edit-panel" hidden class="ha-profile-edit-form">
             <div>
-                <label for="profile-name-input" class="block text-xs font-semibold text-on-surface-variant mb-1">Display Name</label>
-                <input id="profile-name-input" type="text" maxlength="40" placeholder="Your name or handle" class="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface"/>
+                <label for="profile-name-input" class="block text-xs font-bold mb-1">Display Name</label>
+                <input id="profile-name-input" type="text" maxlength="40" placeholder="Your name or handle" class="input-boxed w-full px-3 py-2 text-sm"/>
             </div>
             <div>
-                <label for="profile-bio-input" class="block text-xs font-semibold text-on-surface-variant mb-1">Personal Bio / Mantra</label>
-                <input id="profile-bio-input" type="text" maxlength="140" placeholder="Building stillness, one day at a time." class="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface"/>
+                <label for="profile-bio-input" class="block text-xs font-bold mb-1">Personal Bio / Mantra</label>
+                <input id="profile-bio-input" type="text" maxlength="140" placeholder="Building stillness, one day at a time." class="input-boxed w-full px-3 py-2 text-sm"/>
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
-                <button id="profile-edit-cancel" type="button" class="px-3.5 py-1.5 rounded-lg border border-outline-variant/60 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low">Cancel</button>
-                <button id="profile-edit-save" type="submit" class="px-4 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:opacity-90">Save Profile</button>
+                <button id="profile-edit-cancel" type="button" class="ha-profile-sec-btn">Cancel</button>
+                <button id="profile-edit-save" type="submit" class="ha-profile-pri-btn">Save Profile</button>
             </div>
         </form>
-        <p id="profile-edit-status" class="mt-2 text-xs text-secondary" role="status" aria-live="polite" hidden></p>
+        <p id="profile-edit-status" class="mt-2 text-xs font-bold" role="status" aria-live="polite" hidden></p>
+
+        <div class="ha-profile-stats-strip">
+            <div class="ha-profile-stat-cell">
+                <span class="ha-profile-stat-lbl">DAILY TARGET</span>
+                <strong id="profile-goal-pill" class="ha-goal-pill">0 Habits</strong>
+            </div>
+            <div class="ha-profile-stat-cell">
+                <span class="ha-profile-stat-lbl">CURRENT STREAK</span>
+                <strong id="profile-streak-val">0 Days</strong>
+            </div>
+            <div class="ha-profile-stat-cell">
+                <span class="ha-profile-stat-lbl">BEST STREAK</span>
+                <strong id="profile-best-streak-val">0 Days</strong>
+            </div>
+        </div>
     </section>
 
-    <!-- Bento Grid for Profile Settings -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-gap">
-        <!-- Goals Card -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding flex flex-col">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="material-symbols-outlined text-primary-container">flag</span>
-                <h3 class="font-body-lg text-lg text-on-surface font-semibold">Goals</h3>
-            </div>
-            <div class="flex flex-col gap-4 flex-grow justify-center">
-                <div class="flex justify-between items-center">
-                    <span class="font-body-md text-sm text-on-surface-variant">Daily Habit Target</span>
-                    <span id="profile-goal-pill" class="ha-goal-pill font-label-md text-xs font-bold px-3 py-1 rounded-full">0 Habits</span>
-                </div>
-                <div class="w-full h-px bg-surface-variant"></div>
-                <div class="flex justify-between items-center">
-                    <span class="font-body-md text-sm text-on-surface-variant">Current Streak</span>
-                    <span id="profile-streak-val" class="font-label-md text-sm text-primary-container font-bold">0 Days</span>
+    <!-- Clean Compact Preferences & Account Menu -->
+    <section class="ha-profile-surface-card" aria-label="Preferences and data">
+        <a href="Settings.html" class="ha-profile-row">
+            <div class="ha-profile-row-left">
+                <span class="ha-profile-row-ico is-purple" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                </span>
+                <div>
+                    <span class="ha-profile-row-title">Themes &amp; Preferences</span>
+                    <span class="ha-profile-row-sub">8 themes, AI buddy, reminders &amp; backups</span>
                 </div>
             </div>
-        </div>
+            <div class="ha-profile-row-right">
+                <span id="profile-theme-name" class="ha-profile-val-chip">Paper Light</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+        </a>
 
-        <!-- Settings & Themes Card -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding flex flex-col">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="material-symbols-outlined text-primary-container">settings</span>
-                <h3 class="font-body-lg text-lg text-on-surface font-semibold">Settings &amp; Themes</h3>
+        <a href="Leaderboard.html" class="ha-profile-row">
+            <div class="ha-profile-row-left">
+                <span class="ha-profile-row-ico is-gold" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>
+                </span>
+                <div>
+                    <span class="ha-profile-row-title">League &amp; Treasure Room</span>
+                    <span class="ha-profile-row-sub">Weekly standings, squads &amp; unlocked chests</span>
+                </div>
             </div>
-            <div class="flex flex-col gap-3 flex-grow justify-center">
-                <a href="Settings.html" class="flex justify-between items-center cursor-pointer hover:bg-surface-container-low p-2 -mx-2 rounded-lg transition-colors">
-                    <span class="font-body-md text-sm text-on-surface">Themes &amp; Preferences</span>
-                    <div class="flex items-center gap-2 text-on-surface-variant">
-                        <span id="profile-theme-name" class="font-body-md text-sm capitalize">Light</span>
-                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-                    </div>
-                </a>
-                <div class="w-full h-px bg-surface-variant"></div>
-                <button id="profile-pwa-install-btn" type="button" class="flex justify-between items-center text-left hover:bg-surface-container-low p-2 -mx-2 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-default">
-                    <div>
-                        <span class="block font-body-md text-sm text-on-surface font-medium">Install HabitArc App</span>
-                        <span id="profile-pwa-status" class="block font-body-md text-xs text-on-surface-variant">Offline-ready PWA shell</span>
-                    </div>
-                    <span class="material-symbols-outlined text-[18px] text-primary">install_mobile</span>
-                </button>
+            <div class="ha-profile-row-right">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </div>
-        </div>
+        </a>
 
-        <!-- Data Export Card -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding flex flex-col">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="material-symbols-outlined text-primary-container">download</span>
-                <h3 class="font-body-lg text-lg text-on-surface font-semibold">Data</h3>
+        <button id="profile-pwa-install-btn" type="button" class="ha-profile-row w-full text-left disabled:opacity-65">
+            <div class="ha-profile-row-left">
+                <span class="ha-profile-row-ico is-mint" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M10 18h4"/></svg>
+                </span>
+                <div>
+                    <span class="ha-profile-row-title">Install HabitArc App</span>
+                    <span id="profile-pwa-status" class="ha-profile-row-sub">Offline-ready PWA shell</span>
+                </div>
             </div>
-            <p class="font-body-md text-sm text-on-surface-variant mb-4">Export your habit history as a CSV file for your own records.</p>
-            <button id="export-csv-btn" class="mt-auto w-full py-2 px-4 bg-primary text-on-primary rounded-lg font-label-md text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 font-semibold">
-                <span class="material-symbols-outlined text-[18px]">export_notes</span>
-                Export Data (CSV)
+            <div class="ha-profile-row-right">
+                <span class="ha-profile-val-chip">PWA</span>
+            </div>
+        </button>
+
+        <div class="ha-profile-actions-bar">
+            <button id="export-csv-btn" type="button" class="ha-profile-action-btn is-export">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                <span>Export CSV</span>
             </button>
-            <button id="profile-sign-out-btn" type="button" class="mt-2 w-full py-2 px-4 border border-outline-variant/50 text-on-surface-variant rounded-lg font-label-md text-sm hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-2 font-semibold">
-                <span class="material-symbols-outlined text-[18px]">logout</span>
-                Sign Out
+            <button id="profile-sign-out-btn" type="button" class="ha-profile-action-btn is-signout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                <span>Sign Out</span>
             </button>
-            <p id="profile-sign-out-status" class="hidden mt-2 text-xs text-error text-center" role="status" aria-live="polite"></p>
         </div>
+        <p id="profile-sign-out-status" class="hidden px-4 pb-3 text-xs text-error text-center" role="status" aria-live="polite"></p>
+    </section>
 
-        <!-- Trophies & Badges Card -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-card-padding md:col-span-2 lg:col-span-3 flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-primary-container">workspace_premium</span>
-                    <h3 class="font-body-lg text-lg text-on-surface font-semibold">Trophies & Badges</h3>
-                </div>
-                <a href="Insights.html" class="text-xs text-primary font-bold geist hover:underline flex items-center gap-1">
-                    View Insights <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                </a>
+    <!-- Trophies & Badges Card -->
+    <section class="ha-profile-surface-card p-4 sm:p-5" aria-label="Trophies and badges">
+        <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2.5">
+                <span class="ha-profile-row-ico is-gold" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.5 5 2.5-1.5-7"/></svg>
+                </span>
+                <h3 class="font-bold text-base">Trophies &amp; Badges</h3>
             </div>
-            <div id="profile-badges-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-                <!-- Dynamic Badges -->
-            </div>
+            <a href="Insights.html" class="text-xs font-extrabold hover:underline inline-flex items-center gap-1">
+                <span>Insights</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
         </div>
-    </div>
+        <div id="profile-badges-container" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <!-- Dynamic Badges -->
+        </div>
+    </section>
 </main>
 
-<!-- Floating Glassmorphism Bottom Nav Bar (Mobile Only) -->
+<!-- Floating Bottom Nav Bar (Mobile Only) -->
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
   <a class="ha-bottom-nav-link" href="Dashboard.html">
-    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>
     <span class="ha-bottom-nav-label">Today</span>
   </a>
   <a class="ha-bottom-nav-link" href="Habits.html">
-    <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>
     <span class="ha-bottom-nav-label">Plan</span>
   </a>
   <a class="ha-bottom-nav-link" href="Notes.html">
-    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>
     <span class="ha-bottom-nav-label">Notes</span>
   </a>
   <a class="ha-bottom-nav-link" href="Insights.html">
-    <span class="material-symbols-outlined" aria-hidden="true">insights</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
     <span class="ha-bottom-nav-label">Insights</span>
   </a>
 </nav>
@@ -235,14 +256,28 @@
     }
 
     function updateProfileAvatar() {
+        const displayName = getDisplayName();
+        const fallbackEl = document.getElementById('profile-avatar-initial');
+        if (fallbackEl) {
+            fallbackEl.textContent = (displayName.trim().charAt(0) || 'H').toUpperCase();
+        }
         if (!profileAvatar) return;
 
-        const displayName = getDisplayName();
         if (signedInUser?.photoURL) {
+            profileAvatar.onload = () => {
+                profileAvatar.classList.remove('hidden');
+                fallbackEl?.classList.add('hidden');
+            };
+            profileAvatar.onerror = () => {
+                profileAvatar.classList.add('hidden');
+                fallbackEl?.classList.remove('hidden');
+            };
             profileAvatar.src = signedInUser.photoURL;
             profileAvatar.alt = `${displayName}'s profile photo`;
         } else {
-            profileAvatar.alt = `${displayName}'s profile avatar`;
+            profileAvatar.removeAttribute('src');
+            profileAvatar.classList.add('hidden');
+            fallbackEl?.classList.remove('hidden');
         }
     }
 
@@ -263,6 +298,8 @@
 
         const streakVal = document.getElementById('profile-streak-val');
         if (streakVal) streakVal.textContent = (HabitArc.getOverallCurrentStreak() || 0) + ' Days';
+        const bestStreakVal = document.getElementById('profile-best-streak-val');
+        if (bestStreakVal) bestStreakVal.textContent = (HabitArc.getOverallLongestStreak?.() || 0) + ' Days';
 
         const themeName = document.getElementById('profile-theme-name');
         if (themeName) {
