@@ -15,6 +15,7 @@ const MIME = {
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json'
 };
 const ALL_THEMES = ['light', 'dark', 'sage', 'forest', 'midnight', 'ocean', 'purple', 'sunset'];
@@ -318,6 +319,7 @@ try {
   assert.equal(await ev(`document.getElementById('league-view').dataset.solo`), 'true');
   assert.equal(await ev(`getComputedStyle(document.querySelector('.lb-standings')).display`), 'none', 'Single-member standings are not shown as a competitive league');
   assert.equal(await ev(`document.querySelectorAll('#lb-solo-rules .lb-solo-rule-row').length`), 2, 'Solo XP rules appear on their own card');
+  assert.ok(await ev(`(async () => { const bot = document.querySelector('.lb-solo-buddy-img'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().width >= 64; })()`), 'Solo League draws the new full-body mascot');
   await saveShot('v171-league-390.png');
   await ev(`document.getElementById('lb-solo-chests').click()`);
   assert.equal(await ev(`document.getElementById('treasures').hidden`), false);
@@ -716,6 +718,7 @@ try {
   assert.equal(await ev(`getComputedStyle(document.getElementById('ob-ready-summary')).display`), 'grid', 'The recap keeps its two-column visual layout');
   assert.equal(await ev(`document.querySelectorAll('.ob-xp-pop,.ob-spark-px').length`), 0, 'Practice particles do not carry onto the sign-in step');
   await sleep(850);
+  assert.ok(await ev(`(async () => { const bot = document.getElementById('ob-s8-buddy'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().height >= 64; })()`), 'Onboarding recap uses the same full-body mascot, independent of the selected chat avatar');
   await saveShot('v171-onboarding-390.png');
 
   await go(`${base}/Settings.html`);

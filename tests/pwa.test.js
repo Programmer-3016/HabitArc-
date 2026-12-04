@@ -134,6 +134,7 @@ test('PWA precaches complete HabitArc app shell and square/maskable icons', asyn
     '/app.js',
     '/app-ui.css',
     '/manifest.webmanifest',
+    '/icons/habitarc-pixel-bot.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     '/icons/icon-maskable-512.png',

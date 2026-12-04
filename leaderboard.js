@@ -96,12 +96,6 @@ export function rankLeagueEntries(rawEntries = [], period = 'weekly', selfUid = 
 }
 
 const format = new Intl.NumberFormat('en');
-const VALID_BUDDIES = new Set(['beam', 'winky', 'shades', 'nova', 'locked', 'zen']);
-
-function resolveBuddyAvatar(appInstance) {
-  const raw = String(appInstance?.getSettings?.()?.aiAvatar || '').toLowerCase();
-  return VALID_BUDDIES.has(raw) ? raw : 'beam';
-}
 
 function el(tag, cls, txt) {
   const node = document.createElement(tag);
@@ -421,7 +415,7 @@ export async function mountLeaderboard(root) {
 
       const buddyBox = el('div', 'lb-solo-buddy-box');
       const buddyImg = el('img', 'lb-solo-buddy-img');
-      buddyImg.src = `icons/ai-buddies/${resolveBuddyAvatar(app())}.png`;
+      buddyImg.src = 'icons/habitarc-pixel-bot.svg';
       buddyImg.alt = '';
       buddyImg.setAttribute('aria-hidden', 'true');
       buddyBox.append(buddyImg);

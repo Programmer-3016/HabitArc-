@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 44" shape-rendering="crispEdges">
+  <!-- Shared full-body mascot for the onboarding recap and solo League card. -->
+  <path fill="#081812" d="M13 3h9v2h2v6h-2v2h-9v-2h-2V5h2zM15 12h5v7h-5zM10 27h15v2h3v2h2v11h-8v-4h-8v4H6V31h2v-2h2z"/>
+  <path fill="#2ba36b" d="M13 5h9v6h-9zM16 12h3v5h-3zM10 30h16v2h2v8h-4v-4H12v4H8v-8h2z"/>
+  <path fill="#51e798" d="M14 5h6v4h-6zM10 31h15v6h-3v-2h-8v2h-4z"/>
+  <path fill="#b5ffda" d="M14 5h4v2h-4zM11 31h12v3H11z"/>
+  <path fill="#081812" d="M10 13h15v2h4v2h3v3h2v7h-2v3h-3v2H6v-2H3v-3H1v-7h2v-3h3v-2h4z"/>
+  <path fill="#249461" d="M10 15h15v2h4v2h2v3h1v4h-2v3h-3v2H8v-2H5v-3H3v-5h2v-3h3v-2h2z"/>
+  <path fill="#65f2ad" d="M10 16h15v2h4v2h2v5h-2v3h-3v2H9v-2H6v-3H4v-4h2v-2h3v-2h1z"/>
+  <path fill="#adffcf" d="M12 18h13v2h3v2h1v4h-2v2h-3v1H11v-1H8v-2H6v-4h2v-2h4z"/>
+  <path fill="#d5ffe8" d="M11 18h12v2H11zM8 20h3v2H8zM5 22h2v3H5z"/>
+  <path fill="#081812" d="M11 22h3v3h-3zM22 22h3v3h-3zM16 26h5v2h-5z"/>
+  <path fill="#10271b" d="M27 1h4v6h-4zM33 6h4v5h-4zM33 12h5v4h-5z"/>
+  <path fill="#e5fff0" d="M28 2h2v4h-2zM34 7h2v3h-2zM34 13h3v2h-3z"/>
+</svg>
