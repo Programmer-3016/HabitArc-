@@ -186,12 +186,13 @@
 
   <div class="lb-grid" id="league-view">
     <div class="lb-feature">
-      <section class="lb-stage" aria-label="Top three members">
+      <section id="league-stage" class="lb-stage" aria-label="Top three members">
         <div class="lb-stage-head">
           <div>
-            <p class="lb-terminal">Podium</p>
-            <h2>Top leaders</h2>
+            <p id="lb-stage-kicker" class="lb-terminal">Podium</p>
+            <h2 id="lb-stage-title">Top leaders</h2>
           </div>
+          <span id="lb-solo-xp" class="lb-solo-xp-badge" hidden>0 XP</span>
           <svg class="lb-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm10 2h4v2a4 4 0 0 1-4 4M7 5H3v2a4 4 0 0 0 4 4m5 3v5m-4 2h8"/></svg>
         </div>
         <div class="lb-scene" aria-hidden="true">

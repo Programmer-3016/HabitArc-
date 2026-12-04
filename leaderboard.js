@@ -96,6 +96,12 @@ export function rankLeagueEntries(rawEntries = [], period = 'weekly', selfUid = 
 }
 
 const format = new Intl.NumberFormat('en');
+const VALID_BUDDIES = new Set(['beam', 'winky', 'shades', 'nova', 'locked', 'zen']);
+
+function resolveBuddyAvatar(appInstance) {
+  const raw = String(appInstance?.getSettings?.()?.aiAvatar || '').toLowerCase();
+  return VALID_BUDDIES.has(raw) ? raw : 'beam';
+}
 
 function el(tag, cls, txt) {
   const node = document.createElement(tag);
@@ -390,11 +396,71 @@ export async function mountLeaderboard(root) {
       lane.append(avatarBadge(entry, 'lb-podium-avatar'), step);
       return lane;
     };
-    find('podium').replaceChildren(
-      slot(list[1], 2),
-      slot(list[0], 1),
-      slot(list[2], 3),
-    );
+
+    const isDemo = activeScope === 'demo' || !app();
+    const podiumEl = find('podium');
+    const stageEl = find('league-stage');
+    const stageKickerEl = find('lb-stage-kicker');
+    const soloXpEl = find('lb-solo-xp');
+
+    if (!isDemo && list.length < 2 && mine) {
+      if (stageEl) {
+        stageEl.dataset.solo = 'true';
+        stageEl.setAttribute('aria-label', 'Weekly leader spotlight');
+      }
+      if (stageKickerEl) {
+        stageKickerEl.textContent = period === 'allTime'
+          ? 'Rank #1 · All-Time Leader'
+          : 'Rank #1 · Weekly Leader';
+      }
+      if (soloXpEl) {
+        soloXpEl.hidden = false;
+        soloXpEl.textContent = `${format.format(mine.points)} XP`;
+      }
+      podiumEl.className = 'lb-podium lb-podium-solo';
+
+      const buddyBox = el('div', 'lb-solo-buddy-box');
+      const buddyImg = el('img', 'lb-solo-buddy-img');
+      buddyImg.src = `icons/ai-buddies/${resolveBuddyAvatar(app())}.png`;
+      buddyImg.alt = '';
+      buddyImg.setAttribute('aria-hidden', 'true');
+      buddyBox.append(buddyImg);
+
+      const meta = el('div', 'lb-solo-meta');
+      meta.append(
+        el('strong', 'lb-solo-name', mine.name),
+        el('p', 'lb-solo-sub', `${mine.streak}d streak · ${mine.clearDays} clear ${mine.clearDays === 1 ? 'day' : 'days'} logged`)
+      );
+
+      const hero = el('div', 'lb-solo-hero');
+      hero.append(buddyBox, meta);
+
+      const makeRulePill = (k, v) => {
+        const pill = el('div', 'lb-solo-pill');
+        pill.append(el('span', 'lb-solo-pill-k', k), el('strong', 'lb-solo-pill-v', v));
+        return pill;
+      };
+      const pills = el('div', 'lb-solo-pills');
+      pills.append(
+        makeRulePill('Check-in', '+25 pts'),
+        makeRulePill('Clear day', period === 'allTime' ? '+50 pts' : '+40 pts'),
+        makeRulePill(period === 'allTime' ? 'Chests' : 'Streak', period === 'allTime' ? '+XP' : '+Bonus')
+      );
+      podiumEl.replaceChildren(hero, pills);
+    } else {
+      if (stageEl) {
+        delete stageEl.dataset.solo;
+        stageEl.setAttribute('aria-label', 'Top three members');
+      }
+      if (stageKickerEl) stageKickerEl.textContent = 'Podium';
+      if (soloXpEl) soloXpEl.hidden = true;
+      podiumEl.className = 'lb-podium';
+      podiumEl.replaceChildren(
+        slot(list[1], 2),
+        slot(list[0], 1),
+        slot(list[2], 3),
+      );
+    }
 
     find('entries').replaceChildren(...list.map(r => {
       const tr = el('tr');
@@ -418,7 +484,6 @@ export async function mountLeaderboard(root) {
       return tr;
     }));
 
-    const isDemo = activeScope === 'demo' || !app();
     const selfHeading = find('self-heading');
     if (selfHeading) selfHeading.textContent = isDemo ? 'Example rank' : 'Your rank';
     find('self-rank').textContent = mine ? '#' + mine.rank : '—';
