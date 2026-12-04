@@ -2268,26 +2268,47 @@ body > main:has(#theme-selector-grid) #restore-backup-file { max-width: 100%; ov
 .ha-profile #profile-avatar { border-radius: 9999px !important; }
 .ha-profile #export-csv-btn { border-radius: 12px !important; background: var(--rpg-cta) !important; color: var(--rpg-cta-fg) !important; border: 2px solid var(--rpg-shadow-ink); box-shadow: 2px 2px 0 var(--rpg-shadow-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
 .ha-profile #profile-sign-out-btn { border-radius: 12px !important; border: 2px solid rgba(var(--ha-outline-variant) / 0.35) !important; font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+#theme-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
 .theme-select-btn {
-    border-radius: 14px !important;
-    border: 2px solid rgba(var(--ha-outline-variant) / 0.35) !important;
+    border-radius: 12px !important;
+    border: 2px solid rgba(var(--ha-outline-variant) / 0.28) !important;
     background: rgb(var(--ha-surface-container-low)) !important;
     color: rgb(var(--ha-on-surface)) !important;
     box-shadow: none;
+    padding: 8px 4px 7px !important;
+    gap: 5px !important;
 }
 .theme-select-btn span {
     color: rgb(var(--ha-on-surface)) !important;
+    white-space: nowrap;
 }
 .theme-select-btn[aria-pressed="true"] {
     border: 2px solid var(--ha-hero-border, rgb(var(--ha-primary))) !important;
     background: var(--ha-hero-bg) !important;
     color: var(--ha-hero-fg) !important;
-    box-shadow: 3px 3px 0 var(--rpg-shadow-ink) !important;
+    box-shadow: 2.5px 2.5px 0 var(--rpg-shadow-ink) !important;
 }
 .theme-select-btn[aria-pressed="true"] span {
     color: var(--ha-hero-fg) !important;
 }
-.theme-select-btn > div { border-radius: 10px !important; }
+.theme-select-btn > div { border-radius: 7px !important; }
+#profile-badges-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+@media (min-width: 640px) {
+  #profile-badges-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+body main.ha-detail .ha-detail-stats > div {
+    height: 100%;
+}
 .toggle-checkbox {
     position: absolute !important;
     inset: 0 !important;

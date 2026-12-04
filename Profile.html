@@ -30,10 +30,10 @@
    data-pass-skin allows a future tier-specific skin without changing layout. */
 .ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
   --pass-accent:#c8b7ff; --pass-line:#746a9d;
-  --pass-cutout:rgb(var(--ha-background, 248 249 250));
+  --pass-cutout:rgb(var(--ha-background, 246 244 239));
   position:relative; isolation:isolate;
   display:grid; grid-template-columns:minmax(0,1fr) minmax(112px,22%);
-  gap:0; padding:0; overflow:visible;
+  gap:0; padding:0; margin-bottom:6px; overflow:visible;
   border:1.5px solid var(--pass-line) !important; border-radius:19px;
   color:#f5f2ff;
   background:linear-gradient(124deg,#25203c 0%,#1a182c 56%,#232039 100%);
@@ -339,7 +339,7 @@
                 </span>
                 <div>
                     <span class="ha-profile-row-title">League &amp; Treasure Room</span>
-                    <span class="ha-profile-row-sub">Weekly standings, squads &amp; unlocked chests</span>
+                    <span class="ha-profile-row-sub">Weekly XP standings &amp; unlocked chests</span>
                 </div>
             </div>
             <div class="ha-profile-row-right">
@@ -389,7 +389,7 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>
         </div>
-        <div id="profile-badges-container" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+        <div id="profile-badges-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <!-- Dynamic Badges -->
         </div>
     </section>
@@ -487,10 +487,12 @@
             goalPill.textContent = `${targetCount} ${targetCount === 1 ? 'Habit' : 'Habits'}`;
         }
 
+        const curStreak = HabitArc.getOverallCurrentStreak() || 0;
         const streakVal = document.getElementById('profile-streak-val');
-        if (streakVal) streakVal.textContent = (HabitArc.getOverallCurrentStreak() || 0) + ' Days';
+        if (streakVal) streakVal.textContent = `${curStreak} ${curStreak === 1 ? 'Day' : 'Days'}`;
+        const bestStreak = HabitArc.getOverallLongestStreak?.() || 0;
         const bestStreakVal = document.getElementById('profile-best-streak-val');
-        if (bestStreakVal) bestStreakVal.textContent = (HabitArc.getOverallLongestStreak?.() || 0) + ' Days';
+        if (bestStreakVal) bestStreakVal.textContent = `${bestStreak} ${bestStreak === 1 ? 'Day' : 'Days'}`;
 
         const themeName = document.getElementById('profile-theme-name');
         if (themeName) {
@@ -508,16 +510,19 @@
             themeName.textContent = labels[current] || current;
         }
 
-        // Render Badges Shelf
+        // Render Badges Shelf (2-column readable cards so long titles never clip)
         const profileBadges = document.getElementById('profile-badges-container');
         if (profileBadges) {
             const badges = HabitArc.getBadges();
             profileBadges.innerHTML = badges.map(b => `
-                <div class="p-3 rounded-xl border ${b.unlocked ? 'border-primary/30 bg-primary/[0.04]' : 'border-surface-container bg-surface-container-low opacity-60'} flex flex-col items-center text-center gap-1.5" title="${b.description}">
+                <div class="ha-profile-badge-card p-3 rounded-xl border ${b.unlocked ? 'border-primary/30 bg-primary/[0.06]' : 'border-surface-container bg-surface-container-low opacity-70'} flex items-center gap-2.5 text-left" title="${b.description}">
                     <div class="w-9 h-9 rounded-lg ${b.unlocked ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-outline'} flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-lg">${b.icon}</span>
                     </div>
-                    <span class="font-headline-md text-xs font-bold ${b.unlocked ? 'text-primary' : 'text-on-surface-variant'} truncate max-w-full">${b.title}</span>
+                    <div class="min-w-0">
+                        <span class="block font-headline-md text-xs font-bold leading-tight ${b.unlocked ? 'text-primary' : 'text-on-surface'}">${b.title}</span>
+                        <span class="block text-[10px] font-medium text-on-surface-variant mt-0.5">${b.unlocked ? 'Unlocked' : 'Locked'}</span>
+                    </div>
                 </div>
             `).join('');
         }
