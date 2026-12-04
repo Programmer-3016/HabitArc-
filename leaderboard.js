@@ -401,12 +401,13 @@ export async function mountLeaderboard(root) {
     const podiumEl = find('podium');
     const stageEl = find('league-stage');
     const stageKickerEl = find('lb-stage-kicker');
-    const soloXpEl = find('lb-solo-xp');
     const soloChestsEl = find('lb-solo-chests');
+    const soloRules = find('lb-solo-rules');
     const solo = !isDemo && list.length === 1 && Boolean(mine);
     const leagueView = find('league-view');
     if (leagueView) leagueView.dataset.solo = String(solo);
     if (soloChestsEl) soloChestsEl.hidden = !solo;
+    if (soloRules) soloRules.hidden = !solo;
 
     if (solo) {
       if (stageEl) {
@@ -415,10 +416,6 @@ export async function mountLeaderboard(root) {
       }
       if (stageKickerEl) {
         stageKickerEl.textContent = period === 'allTime' ? 'SOLO LEAGUE' : 'THIS WEEK';
-      }
-      if (soloXpEl) {
-        soloXpEl.hidden = false;
-        soloXpEl.textContent = `${format.format(mine.points)} XP`;
       }
       podiumEl.className = 'lb-podium lb-podium-solo';
 
@@ -430,33 +427,35 @@ export async function mountLeaderboard(root) {
       buddyBox.append(buddyImg);
 
       const meta = el('div', 'lb-solo-meta');
+      const xp = el('span', 'lb-solo-xp-badge', `${format.format(mine.points)} XP`);
+      xp.id = 'lb-solo-xp';
       meta.append(
         el('strong', 'lb-solo-name', 'Your week starts here'),
-        el('p', 'lb-solo-sub', 'Rankings begin once there’s another member to compare with.')
+        xp,
+        el('p', 'lb-solo-sub', 'Rankings begin once another member joins.')
       );
 
       const hero = el('div', 'lb-solo-hero');
       hero.append(buddyBox, meta);
 
-      const makeRulePill = (k, v) => {
-        const pill = el('div', 'lb-solo-pill');
-        pill.append(el('span', 'lb-solo-pill-k', k), el('strong', 'lb-solo-pill-v', v));
-        return pill;
+      const makeRuleRow = (icon, label, points) => {
+        const row = el('div', 'lb-solo-rule-row');
+        const badge = el('span', 'lb-solo-rule-icon', icon);
+        badge.setAttribute('aria-hidden', 'true');
+        row.append(badge, el('span', 'lb-solo-rule-label', label), el('strong', 'lb-solo-rule-points', points));
+        return row;
       };
-      const pills = el('div', 'lb-solo-pills');
-      pills.append(
-        makeRulePill('Check-in', '+25 pts'),
-        makeRulePill('Clear day', period === 'allTime' ? '+50 pts' : '+40 pts'),
-        makeRulePill(period === 'allTime' ? 'Chests' : 'Streak', period === 'allTime' ? '+XP' : '+Bonus')
+      find('lb-solo-rules-list')?.replaceChildren(
+        makeRuleRow('✓', 'Habit check-in', '+25 XP'),
+        makeRuleRow('▦', 'Clear day', period === 'allTime' ? '+50 XP' : '+40 XP')
       );
-      podiumEl.replaceChildren(hero, pills);
+      podiumEl.replaceChildren(hero);
     } else {
       if (stageEl) {
         delete stageEl.dataset.solo;
         stageEl.setAttribute('aria-label', 'Top three members');
       }
       if (stageKickerEl) stageKickerEl.textContent = 'Podium';
-      if (soloXpEl) soloXpEl.hidden = true;
       podiumEl.className = 'lb-podium';
       podiumEl.replaceChildren(
         slot(list[1], 2),

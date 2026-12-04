@@ -289,13 +289,20 @@ try {
   assert.equal(await ev(`document.getElementById('np-save-status').textContent`), 'New note');
   assert.equal(await ev(`document.getElementById('np-backup-status').textContent`), '', 'Blank unsaved note makes no save claim');
   assert.equal(await ev(`document.getElementById('np-backup-banner').hidden`), true);
+  assert.equal(await ev(`getComputedStyle(document.querySelector('.notes-accessory button')).flexDirection`), 'column', 'Note actions use the stacked icons from the reference');
+  await saveShot('v171-notes-390.png');
   await go(base + '/Insights.html');
   assert.equal(await ev(`document.getElementById('metric-progress').textContent`), 'Building history');
   assert.equal(await ev(`getComputedStyle(document.getElementById('metric-trend-pill')).display`), 'none', 'Unrecorded history does not show a delta');
   assert.equal(await ev(`document.getElementById('ha-insights-first-checkin').getAttribute('href')`), 'Dashboard.html');
+  assert.equal(await ev(`getComputedStyle(document.getElementById('ha-insights-28d-grid')).gridTemplateColumns.split(' ').length`), 7, 'Empty monthly history renders four rows of seven');
+  await saveShot('v171-insights-390.png');
   await go(base + '/Arc_AI.html');
   assert.equal(await ev(`document.getElementById('arc-card-priority').dataset.priorityMode`), 'today');
   assert.equal(await ev(`document.getElementById('arc-priority-title').textContent`), 'Make your first check-in');
+  assert.equal(await ev(`document.getElementById('arc-extra-actions').open`), false, 'Additional actions stay available without crowding the starter state');
+  assert.equal(await ev(`getComputedStyle(document.querySelector('#arc-card-priority .ha-arc-spot-body')).flexDirection`), 'column');
+  await saveShot('v171-arc-390.png');
   await go(base + '/Habits.html');
   await ev(`document.querySelector('[data-plan-mode="tasks"]').click()`);
   assert.equal(await ev(`document.getElementById('ha-plan-v1-add').textContent.trim()`), '+ Task');
@@ -304,9 +311,14 @@ try {
   await ev(`document.getElementById('ha-task-dialog').close(); document.querySelector('[data-plan-mode="day"]').click();`);
   assert.equal(await ev(`document.getElementById('ha-day-v1-focus-title').textContent`), 'Focus Mode');
   assert.ok(await ev(`document.getElementById('ha-day-unified-card').getBoundingClientRect().bottom <= document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().top`));
+  assert.ok(await ev(`document.querySelector('.ha-day-v1-row .ha-day-v1-item-icon').getBoundingClientRect().left < document.querySelector('.ha-day-v1-row .ha-day-v1-box').getBoundingClientRect().left`));
+  assert.ok(await ev(`document.getElementById('ha-arc-fab').getBoundingClientRect().right < document.getElementById('ha-day-v1-focus-btn').getBoundingClientRect().left`), 'ARC shortcut and Calendar completion controls sit on separate sides');
+  await saveShot('v171-calendar-390.png');
   await go(base + '/Leaderboard.html');
   assert.equal(await ev(`document.getElementById('league-view').dataset.solo`), 'true');
   assert.equal(await ev(`getComputedStyle(document.querySelector('.lb-standings')).display`), 'none', 'Single-member standings are not shown as a competitive league');
+  assert.equal(await ev(`document.querySelectorAll('#lb-solo-rules .lb-solo-rule-row').length`), 2, 'Solo XP rules appear on their own card');
+  await saveShot('v171-league-390.png');
   await ev(`document.getElementById('lb-solo-chests').click()`);
   assert.equal(await ev(`document.getElementById('treasures').hidden`), false);
 
@@ -701,6 +713,10 @@ try {
   await ev(`document.getElementById('next-step-btn').click()`);
   assert.equal(await ev(`document.getElementById('ob-s8-practice').hidden`), false, 'Step 8 labels the check-in as practice');
   assert.match(await ev(`document.getElementById('guest-note').textContent`), /Internet is needed to start/);
+  assert.equal(await ev(`getComputedStyle(document.getElementById('ob-ready-summary')).display`), 'grid', 'The recap keeps its two-column visual layout');
+  assert.equal(await ev(`document.querySelectorAll('.ob-xp-pop,.ob-spark-px').length`), 0, 'Practice particles do not carry onto the sign-in step');
+  await sleep(850);
+  await saveShot('v171-onboarding-390.png');
 
   await go(`${base}/Settings.html`);
   await ev(`(() => {

@@ -1769,7 +1769,7 @@
       const vPill = $('#np-quick-vault-pill');
       const vLbl = $('#np-quick-vault-label');
       if (vPill) vPill.classList.toggle('is-vault', Boolean(col?.locked));
-      if (vLbl) vLbl.textContent = col?.locked ? '🔒 Vault' : '🔓 Open';
+      if (vLbl) vLbl.textContent = col?.locked ? 'Vault' : 'Open';
     }
 
     function captureEditorSelection() {
@@ -2098,7 +2098,7 @@
         qPin.setAttribute('aria-pressed', String(notePinned));
         qPin.classList.toggle('is-gold', Boolean(notePinned));
       }
-      if (qLbl) qLbl.textContent = notePinned ? '★ Pinned' : '☆ Pin';
+      if (qLbl) qLbl.textContent = notePinned ? 'Pinned' : 'Pin';
     }
 
     async function flushNotepadIfDirty() {

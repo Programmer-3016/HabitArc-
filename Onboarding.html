@@ -547,6 +547,47 @@
     }
     #guest-divider > div { background-color: rgba(1, 45, 29, 0.25) !important; }
     #guest-divider span  { color: rgba(1, 45, 29, 0.82) !important; }
+    #step-8 { padding-top: clamp(16px, 3.5dvh, 32px); }
+    #step-8 .ob-ready-hero {
+        display: grid;
+        grid-template-columns: clamp(62px, 20vw, 85px) minmax(0, 1fr);
+        align-items: center;
+        gap: 14px;
+        padding: 19px 16px;
+        margin-bottom: 22px;
+        border: 2px solid #031e13;
+        border-radius: 23px;
+        background: #121215;
+        box-shadow: none;
+    }
+    #ob-s8-kicker {
+        color: #f0f5f2;
+        font: 700 10px/1.3 'JetBrains Mono', monospace;
+        letter-spacing: .1em;
+    }
+    #step-8 .ob-ready-name { margin-top: 5px; font-size: clamp(20px, 6vw, 26px); overflow-wrap: anywhere; }
+    #step-8 .ob-ready-caption { margin-top: 4px; color: #67eda3; font-size: 13px; font-weight: 700; }
+    #step-8 .ob-ready-practice {
+        grid-column: 1 / -1;
+        justify-self: center;
+        padding: 5px 12px;
+        color: #f3fbf7;
+        background: #294539;
+        border-radius: 999px;
+        font-size: 11.5px;
+        line-height: 1.3;
+    }
+    #ob-s8-practice[hidden] { display: none; }
+    #auth-mode-title { font-size: clamp(26px, 7vw, 35px); }
+    #step-8 #auth-tabs { gap: 0; padding: 0; overflow: hidden; background: #fff !important; box-shadow: none; }
+    #step-8 .auth-tab-btn { min-height: 42px; border-radius: 0; color: #121215 !important; }
+    #step-8 .auth-tab-btn + .auth-tab-btn { border-inline-start: 1.5px solid #031e13; }
+    #step-8 .auth-tab-btn.bg-primary { background: #c4b5fd !important; }
+    #step-8 .auth-btn { min-height: 46px; border-radius: 13px; box-shadow: none; }
+    #step-8 #guest-signin-btn { background: #c9f9e0 !important; box-shadow: none; }
+    @media (max-height: 720px) {
+        #step-8 .ob-ready-hero { padding-block: 12px; margin-bottom: 15px; gap: 9px; }
+    }
     #guest-signin-btn {
         background: rgba(255, 255, 255, 0.88) !important;
         border: 2px solid #031e13 !important;
@@ -1008,17 +1049,6 @@
         transform: scale(1.05);
     }
 
-    /* Step 8 Ready Summary Card */
-    .ready-summary-card {
-        background: #0d1612;
-        color: #ffffff;
-        border: 2px solid #031e13;
-        box-shadow: 0 4px 0 #031e13;
-        border-radius: 22px;
-        padding: 13px 15px;
-        margin-bottom: 14px;
-    }
-
     /* XP Burst & Pixel Sparks */
     .ob-xp-pop {
         position: fixed;
@@ -1031,6 +1061,7 @@
         font-family: 'JetBrains Mono', 'Geist', monospace;
         font-size: 10px;
         font-weight: 800;
+        white-space: nowrap;
         pointer-events: none;
         animation: obXpRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -1503,23 +1534,18 @@
 
     <!-- STEP 8: Save progress -->
     <div id="step-8" class="step-card animate-in pt-4 sm:pt-7 w-full">
-        <div id="ob-ready-summary" class="ready-summary-card">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[9.5px] font-extrabold text-[#47e393] geist tracking-wider">✓ YOUR HABITARC IS READY</span>
-                <span id="ob-s8-practice" class="px-2 py-0.5 rounded-full bg-[#47e393] text-[#012d1d] text-[9px] font-extrabold geist" hidden>PRACTICE ONLY</span>
+        <div id="ob-ready-summary" class="ob-ready-hero">
+            <span id="ob-s8-buddy" class="inline-flex items-center justify-center" aria-hidden="true"></span>
+            <div class="min-w-0">
+                <div id="ob-s8-kicker">YOUR HABITARC IS READY</div>
+                <div id="ob-s8-ns" class="ob-display ob-ready-name text-white">Read 20 pages</div>
+                <div id="ob-s8-sub" class="ob-ready-caption">Your first habit is ready.</div>
             </div>
-            <div class="flex items-center gap-2.5">
-                <span id="ob-s8-buddy" class="inline-flex items-center justify-center shrink-0"></span>
-                <div class="flex-1 min-w-0">
-                    <div id="ob-s8-ns" class="ob-display text-[16.5px] text-white truncate">★ Read 20 pages</div>
-                    <div id="ob-s8-sub" class="text-[11.5px] font-semibold text-white/75 truncate">Buddy: ARC · 07:30 AM Nudge</div>
-                </div>
-                <img src="icons/chests/layers/iron-open.png" alt="" class="w-[38px] h-[34px] object-contain shrink-0" style="image-rendering:pixelated;"/>
-            </div>
+            <span id="ob-s8-practice" class="ob-ready-practice" hidden>Practice only · No XP awarded</span>
         </div>
 
         <h2 id="auth-mode-title" class="ob-display text-[27px] leading-tight text-primary">Save Your Progress</h2>
-        <p id="auth-mode-sub" class="mt-1 text-[14.5px] text-outline">Sign in to sync across devices, or continue as guest.</p>
+        <p id="auth-mode-sub" class="mt-1 text-[14.5px] text-outline">Sign in to sync across devices.</p>
 
         <div class="mt-4 grid grid-cols-2 p-1 rounded-2xl bg-surface-container w-full" id="auth-tabs">
             <button id="tab-register" type="button" class="auth-tab-btn py-2 rounded-xl text-sm font-semibold transition-all bg-primary text-on-primary" data-mode="register">Create account</button>
@@ -1838,20 +1864,22 @@
     function syncStep8ReadySummary() {
         const summaryCard = document.getElementById('ob-ready-summary');
         if (summaryCard) {
-            summaryCard.style.display = (typeof authMode === 'string' && authMode === 'login') ? 'none' : 'block';
+            summaryCard.style.display = (typeof authMode === 'string' && authMode === 'login') ? 'none' : '';
         }
         const buddySlot = document.getElementById('ob-s8-buddy');
         const nsEl = document.getElementById('ob-s8-ns');
         const subEl = document.getElementById('ob-s8-sub');
-        const rem24 = HabitArc.deriveReminderFromWakeTime?.(selectedWakeTime) || '07:30';
-        if (buddySlot) HabitArc.mountLiveBuddy?.(buddySlot, selectedAiAvatar || 'beam', 42);
-        if (nsEl) nsEl.textContent = `★ ${getActiveNorthStarPreview()}`;
-        if (subEl) subEl.textContent = `Buddy: ${selectedAiName || 'ARC'} · ${format12HourTime(rem24)} Nudge`;
+        if (buddySlot) HabitArc.mountLiveBuddy?.(buddySlot, selectedAiAvatar || 'beam', 64);
+        if (nsEl) nsEl.textContent = getActiveNorthStarPreview();
+        if (subEl) subEl.textContent = 'Your first habit is ready.';
+        const kicker = document.getElementById('ob-s8-kicker');
+        if (kicker) kicker.textContent = day1RehearsalDone ? 'PRACTICE COMPLETE' : 'YOUR HABITARC IS READY';
         const practice = document.getElementById('ob-s8-practice');
         if (practice) practice.hidden = !day1RehearsalDone;
     }
 
     function updateStep() {
+        if (currentStep !== 7) document.querySelectorAll('.ob-xp-pop, .ob-spark-px').forEach(effect => effect.remove());
         document.querySelectorAll('.step-card').forEach((card, idx) => {
             card.classList.toggle('active', idx + 1 === currentStep);
         });
@@ -2402,7 +2430,7 @@
             passwordInput.placeholder = mode === 'register' ? 'Password (min 6 characters)' : 'Password';
         }
         const readySummaryEl = document.getElementById('ob-ready-summary');
-        if (readySummaryEl) readySummaryEl.style.display = mode === 'register' ? 'block' : 'none';
+        if (readySummaryEl) readySummaryEl.style.display = mode === 'register' ? '' : 'none';
         if (guestDivider) guestDivider.style.display = mode === 'register' ? 'flex' : 'none';
         if (guestSignInBtn) guestSignInBtn.style.display = mode === 'register' ? 'flex' : 'none';
         if (guestNote) guestNote.style.display = mode === 'register' ? 'block' : 'none';
@@ -2418,7 +2446,7 @@
 
             if (nameGroup) nameGroup.style.display = 'block';
             if (authTitle) authTitle.textContent = 'Save Your Progress';
-            if (authSub) authSub.textContent = 'Sign in to sync across devices, or continue as guest.';
+            if (authSub) authSub.textContent = 'Sign in to sync across devices.';
             if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
             if (emailSubmitText) emailSubmitText.textContent = 'Create Account & Continue';
         } else {

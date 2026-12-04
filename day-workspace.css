@@ -194,3 +194,36 @@
 .ha-month-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:10px;margin:9px 0 0;color:rgb(var(--ha-on-surface-variant,82 82 91))}
 @media(max-width:767px){.ha-month-calendar{padding:10px 11px}.ha-month-cell{min-height:36px}.ha-month-number{font-size:11px}}
 @media(max-width:380px){.ha-month-calendar{padding:9px}.ha-month-weekdays,.ha-month-days{gap:3px}.ha-month-cell{min-height:35px}.ha-month-number{font-size:10.5px}}
+
+/* Calendar and agenda use the same keycap corners and tokens as the Plan tab. */
+#ha-plan-overview #ha-plan-day-tab[aria-selected="true"] {
+  background: var(--ha-hero-bg); color: var(--ha-hero-fg);
+}
+#ha-plan-day :is(.ha-month-calendar,.ha-day-v1-card) {
+  border: 1.5px solid var(--ha-hero-border, currentColor); border-radius: 15px;
+}
+#ha-plan-day .ha-month-toolbar { gap: 6px; }
+#ha-plan-day .ha-month-toolbar h3 { font-family: 'Space Grotesk',sans-serif; font-size: clamp(14px, 4.3vw, 19px); }
+#ha-plan-day .ha-month-nav-group { gap: 5px; }
+#ha-plan-day .ha-month-nav-group button { width: 28px; max-width: none; height: 30px; background: transparent; border-radius: 7px; }
+#ha-plan-day .ha-month-nav-group .ha-month-today-pill { width: auto; padding-inline: 8px; background: var(--ha-hero-bg); color: var(--ha-hero-fg); }
+#ha-plan-day .ha-month-cell { border-color: transparent; background: transparent; border-radius: 8px; }
+#ha-plan-day .ha-month-cell.is-today { border-color: rgb(var(--ha-primary) / .42); }
+#ha-plan-day .ha-month-cell.is-selected { background: var(--ha-hero-bg); color: var(--ha-hero-fg); border-color: var(--ha-hero-border, currentColor); }
+#ha-plan-day .ha-month-spacer { display: grid; place-items: center; font-size: .7rem; color: rgb(var(--ha-on-surface-variant)); opacity: .65; }
+.ha-day-v1-card .ha-day-v1-card-head { background: transparent; }
+.ha-day-v1-left { color: var(--ha-hero-fg); background: var(--ha-hero-bg); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+#ha-plan-day .ha-day-v1-item-icon {
+  display: grid; place-items: center; width: 32px; max-width: 32px; height: 32px;
+  background: rgb(var(--ha-secondary-container, 167 243 208) / .6); color: rgb(var(--ha-on-secondary-container, 18 18 21));
+  border-radius: 8px; font-size: 18px; flex: none;
+}
+#ha-plan-day .ha-day-v1-item-icon.is-task { background: var(--ha-hero-bg); color: var(--ha-hero-fg); }
+#ha-plan-day .ha-day-v1-box { flex: 0 0 26px; position: relative; }
+#ha-plan-day button.ha-day-v1-box::after { content: ''; position: absolute; inset: -9px; }
+#ha-plan-day .ha-day-v1-focus { border-radius: 13px; box-shadow: none; border-color: transparent; padding: 9px 11px; }
+#ha-plan-day .ha-day-v1-focus-copy { display: flex; align-items: center; gap: 7px; }
+#ha-plan-day .ha-day-v1-focus-kicker { white-space: nowrap; font-size: .65rem; border-inline-start: 1px solid currentColor; padding-inline-start: 7px; }
+@media (max-width: 767px) {
+  body:has(#ha-plan-day:not([hidden])) #ha-arc-fab { left: 12px; right: auto; }
+}

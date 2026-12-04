@@ -126,7 +126,7 @@
   <a id="ha-insights-first-checkin" class="ha-insights-first-checkin" href="Dashboard.html" hidden>Open Today <span aria-hidden="true">→</span></a>
   <p class="sr-only">Grade <strong id="metric-consistency">--</strong> · Best streak <strong id="metric-streak">0d</strong></p>
 </section>
-<section class="ha-insights-v1-chart" aria-label="Last 7 days activity">
+<section id="ha-insights-7d-card" class="ha-insights-v1-chart" aria-label="Last 7 days activity">
   <div class="ha-insights-v1-chart-head">
     <h2>Last 7 Days</h2>
     <span id="ha-insights-7d-logged" class="ha-insights-v1-logged">0/0 logged</span>
@@ -135,10 +135,11 @@
 </section>
 <section id="ha-insights-28d-card" class="ha-insights-v1-28d" aria-label="Monthly 28-day activity grid">
   <div class="ha-insights-v1-chart-head">
-    <h2>Monthly Activity Grid</h2>
+    <h2>Monthly Activity</h2>
     <span id="ha-insights-28d-active" class="ha-insights-v1-active-days">0 ACTIVE DAYS</span>
   </div>
   <div id="ha-insights-28d-grid" class="ha-insights-28d-grid" role="group" aria-label="Last 28 days activity cells"></div>
+  <p id="ha-insights-28d-hint" class="ha-insights-28d-hint" hidden>Patterns appear as you check in.</p>
 </section>
 <section id="ha-shield" class="ha-shield-panel ha-shield-v1" aria-labelledby="ha-shield-title">
  <h2 id="ha-shield-title" class="sr-only">Consistency Shield</h2>
@@ -471,14 +472,17 @@ import { buildHabitCoachContext } from './habit-analytics.js';
             cols.push({ key, letter, dayDone, daySched, pct });
         }
         logged7dEl.textContent = `${sumDone}/${sumSched} logged`;
+        document.getElementById('ha-insights-7d-card').dataset.empty = String(sumDone === 0);
+        logged7dEl.hidden = sumDone === 0;
         const maxPct = Math.max(0, ...cols.map(c => c.pct));
         bars7dEl.innerHTML = cols.map(c => {
             const isPeak = c.pct > 0 && (c.pct === 100 || c.pct === maxPct);
             const cls = c.pct === 0 ? 'is-empty' : (isPeak ? 'is-peak' : 'is-active');
             const barH = c.pct === 0 ? 18 : Math.max(24, c.pct);
+            const dayLabel = new Date(c.key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' });
             return `<div class="ha-insights-v1-col" role="img" aria-label="${escape(c.key)}: ${c.dayDone} of ${c.daySched} completed (${c.pct}%)">
                 <div class="ha-insights-v1-bar-track"><div class="ha-insights-v1-bar-fill ${cls}" style="height:${barH}%"></div></div>
-                <span class="ha-insights-v1-bar-lbl" aria-hidden="true">${c.letter}</span>
+                <span class="ha-insights-v1-bar-lbl" aria-hidden="true">${escape(sumDone === 0 ? dayLabel : c.letter)}</span>
             </div>`;
         }).join('');
 
@@ -505,6 +509,9 @@ import { buildHabitCoachContext } from './habit-analytics.js';
                 cells28.push(`<span class="ha-insights-28d-cell lv-${lv}" role="img" aria-label="${escape(key)}: ${dDone} of ${dSched} completed" title="${escape(key)}: ${dDone}/${dSched}"></span>`);
             }
             active28El.textContent = `${activeDays} ACTIVE DAY${activeDays === 1 ? '' : 'S'}`;
+            document.getElementById('ha-insights-28d-card').dataset.empty = String(activeDays === 0);
+            document.getElementById('ha-insights-28d-hint').hidden = activeDays !== 0;
+            active28El.hidden = activeDays === 0;
             grid28El.innerHTML = cells28.join('');
         }
     }

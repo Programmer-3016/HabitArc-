@@ -95,11 +95,12 @@ function noteRow(n) {
  return '<a class="ha-day-item" href="Notes.html?note='+encodeURIComponent(n.id)+'"><span class="material-symbols-outlined ha-day-item-icon" aria-hidden="true">'+(n.type==='audio'?'mic':n.type==='photo'?'image':'description')+'</span><div class="ha-day-item-copy"><strong>'+esc(n.title)+'</strong><small>'+esc(n.type)+' note</small></div><span class="material-symbols-outlined">chevron_right</span></a>';
 }
 const checkSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+const agendaIcon=(symbol,task=false)=>'<span class="material-symbols-outlined ha-day-v1-item-icon'+(task?' is-task':'')+'" aria-hidden="true">'+esc(symbol)+'</span>';
 function unifiedChecklistCard(day,chosen) {
  const isToday=chosen===localDay();
  const dObj=new Date(chosen+'T12:00:00');
  const shortMD=dObj.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
- const headLeft=(isToday?'TODAY · ':'')+shortMD;
+ const headLeft=dObj.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase()+' · '+shortMD;
  const prioRank={high:0,medium:1,low:2,none:3};
  const items=[
    ...day.tasks.map(t=>({kind:'task',done:Boolean(t.completed),rank:prioRank[t.priority]??3,t})),
@@ -108,7 +109,7 @@ function unifiedChecklistCard(day,chosen) {
  const leftCount=items.filter(x=>!x.done).length;
  const headRight=items.length?(leftCount?leftCount+' LEFT':'ALL DONE ✓'):'0 SCHEDULED';
  if(!items.length){
-   return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span>0 LEFT</span></div>'+
+   return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span class="ha-day-v1-left">0 LEFT</span></div>'+
      '<div class="ha-day-v1-empty"><p>Nothing scheduled for this day yet.</p><div class="ha-day-v1-empty-links"><a href="Add_Habit.html">+ Add habit</a><a href="Habits.html?section=tasks&new=1&date='+encodeURIComponent(chosen)+'">+ Add task</a></div></div>';
  }
  const rows=items.map(entry=>{
@@ -118,8 +119,9 @@ function unifiedChecklistCard(day,chosen) {
      const sub=done?'Completed · Task'
        :(t.priority==='high'?'HIGH · ':(t.priority!=='none'?t.priority.toUpperCase()+' · ':''))+(isToday?'Task due today':'Scheduled task')+(t.subtasks.length?' · '+t.subtasks.filter(s=>s.completed).length+'/'+t.subtasks.length+' steps':'');
      return '<div class="ha-day-v1-row'+(done?' is-done':'')+'">'+
-       '<button type="button" class="ha-day-v1-box'+(done?' is-checked':'')+'" data-day-action="task" data-id="'+esc(t.id)+'" aria-label="'+(done?'Reopen ':'Complete ')+esc(t.title)+'" aria-pressed="'+done+'">'+(done?checkSvg:'')+'</button>'+
+       agendaIcon('checklist',true)+
        '<div class="ha-day-v1-copy"><strong'+(done?' class="ha-day-done"':'')+'>'+esc(t.title)+'</strong><small'+(isHigh?' class="is-urgent"':'')+'>'+esc(sub)+'</small></div>'+
+       '<button type="button" class="ha-day-v1-box'+(done?' is-checked':'')+'" data-day-action="task" data-id="'+esc(t.id)+'" aria-label="'+(done?'Reopen ':'Complete ')+esc(t.title)+'" aria-pressed="'+done+'">'+(done?checkSvg:'')+'</button>'+
      '</div>';
    }
    const h=entry.h,done=Boolean(h.done);
@@ -127,11 +129,11 @@ function unifiedChecklistCard(day,chosen) {
    const box=isToday
      ?'<button type="button" class="ha-day-v1-box'+(done?' is-checked':'')+'" data-day-action="habit" data-id="'+esc(h.id)+'" aria-label="'+(done?'Uncomplete ':'Complete ')+esc(h.title)+'" aria-pressed="'+done+'">'+(done?checkSvg:'')+'</button>'
      :'<span class="ha-day-v1-box'+(done?' is-checked':'')+'" aria-label="'+(done?'Completed':'Incomplete')+'">'+(done?checkSvg:'')+'</span>';
-   return '<div class="ha-day-v1-row'+(done?' is-done':'')+'">'+box+
-     '<a class="ha-day-v1-copy" href="Habit_Detail.html?id='+encodeURIComponent(String(h.id||''))+'"><strong'+(done?' class="ha-day-done"':'')+'>'+esc(h.title)+'</strong><small>'+sub+'</small></a>'+
+   return '<div class="ha-day-v1-row'+(done?' is-done':'')+'">'+agendaIcon(h.icon)+
+     '<a class="ha-day-v1-copy" href="Habit_Detail.html?id='+encodeURIComponent(String(h.id||''))+'"><strong'+(done?' class="ha-day-done"':'')+'>'+esc(h.title)+'</strong><small>'+sub+'</small></a>'+box+
    '</div>';
  }).join('');
- return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span>'+esc(headRight)+'</span></div><div class="ha-day-v1-rows">'+rows+'</div>';
+ return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span class="ha-day-v1-left">'+esc(headRight)+'</span></div><div class="ha-day-v1-rows">'+rows+'</div>';
 }
 function renderFocus(root) {
  const state=getFocusState(),a=state.active;
@@ -186,7 +188,10 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
     }
     const history=window.HabitArc?.getCompletionHistory?.()||[];
     const cells=buildMonthCells(calendarMonth,taskStore.getTasks(),window.HabitArc?.getHabits?.()||[],history,startWeekOn);
-    $('#ha-month-days',root).innerHTML=cells.map(cell=>!cell?'<span class="ha-month-spacer"></span>':
+    while(cells.length%7)cells.push(null);
+    const firstCell=cells.findIndex(Boolean);
+    $('#ha-month-days',root).innerHTML=cells.map((cell,index)=>!cell?
+      '<span class="ha-month-spacer" aria-hidden="true">'+new Date(monthDate.getFullYear(),monthDate.getMonth(),index-firstCell+1).getDate()+'</span>':
       '<button type="button" data-day-action="calendar-day" data-date="'+cell.date+'"'+
       ' aria-label="'+cell.date+', '+cell.taskCount+' tasks, '+cell.habitCount+' habits"'+
       ' aria-pressed="'+(cell.date===chosen)+'" class="ha-month-cell'+(cell.date===localDay()?' is-today':'')+

@@ -177,12 +177,12 @@
   <button id="ha-calendar-toggle" type="button" data-day-action="calendar-toggle" class="ha-month-toggle sr-only" aria-expanded="true" aria-controls="ha-month-calendar"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> Monthly Calendar <span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
   <section id="ha-month-calendar" class="ha-month-calendar" aria-label="Interactive monthly calendar">
     <div class="ha-month-toolbar">
+      <h3 id="ha-month-title">Month</h3>
       <div class="ha-month-nav-group">
         <button type="button" data-day-action="month-prev" aria-label="Previous month"><span class="material-symbols-outlined">chevron_left</span></button>
-        <h3 id="ha-month-title">Month</h3>
         <button type="button" data-day-action="month-next" aria-label="Next month"><span class="material-symbols-outlined">chevron_right</span></button>
+        <button type="button" data-day-action="today" class="ha-month-today-pill">Today</button>
       </div>
-      <button type="button" data-day-action="today" class="ha-month-today-pill">Today</button>
     </div>
     <div class="ha-month-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
     <div id="ha-month-days" class="ha-month-days"></div>

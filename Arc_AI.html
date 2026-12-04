@@ -183,6 +183,9 @@
                 </div>
             </button>
 
+            <details class="ha-arc-extra-actions" id="arc-extra-actions" open>
+            <summary>More actions</summary>
+            <div class="ha-arc-extra-actions-list">
             <!-- 4. 28-Day Momentum Action Card -->
             <button id="arc-card-momentum" type="button" class="ha-arc-wide-pill">
                 <span class="ha-arc-wide-pill-left">
@@ -210,6 +213,8 @@
                 </span>
                 <span class="ha-arc-wide-arrow" aria-hidden="true">→</span>
             </a>
+            </div>
+            </details>
         </div>
     </section>
 
@@ -551,6 +556,7 @@ import {
     const priorityTitle = document.getElementById('arc-priority-title');
     const prioritySub = document.getElementById('arc-priority-sub');
     const priorityCta = document.getElementById('arc-priority-cta');
+    const extraActions = document.getElementById('arc-extra-actions');
 
     const cardStreak = document.getElementById('arc-card-streak');
     const streakBadge = document.getElementById('arc-streak-badge');
@@ -797,6 +803,10 @@ import {
         const checkInLabel = !hasHistory ? 'No recent check-ins yet' : `${count} habit${count === 1 ? '' : 's'} · ${snapshot.total.completed}/${snapshot.total.scheduled} check-ins logged`;
         const firstCheckIn = count > 0 && !hasHistory;
         if (cardPriority) cardPriority.dataset.priorityMode = firstCheckIn ? 'today' : 'coach';
+        if (zenHome && zenHome.dataset.firstCheckIn !== String(firstCheckIn)) {
+            zenHome.dataset.firstCheckIn = String(firstCheckIn);
+            if (extraActions) extraActions.open = !firstCheckIn;
+        }
         if (priorityCta) priorityCta.textContent = firstCheckIn ? 'Open Today →' : 'Ask →';
         prioritySub.classList.toggle('sr-only', !firstCheckIn);
         if (telemetryText) {

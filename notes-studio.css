@@ -2554,18 +2554,19 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 17px;
 }
 .notes-ed-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 34px;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: 9px;
   border: 1.5px solid var(--rpg-shadow-ink, var(--line));
   background: var(--paper);
   color: var(--ink);
-  font: 750 0.72rem/1 var(--head);
+  font: 750 0.78rem/1 var(--head);
   cursor: pointer;
 }
 .notes-ed-pill-ico {
@@ -2665,6 +2666,20 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   grid-template-columns: repeat(3, 1fr);
   max-width: 44rem;
   margin-inline: auto;
+}
+#notes-pad-workspace .notes-writing-tools { border-top: 0; }
+#notes-pad-workspace .notes-accessory {
+  width: calc(100% - 24px);
+  margin-bottom: 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+}
+#notes-pad-workspace .notes-accessory button { flex-direction: column; gap: 3px; min-height: 52px; font-size: .78rem; }
+#notes-pad-workspace .notes-accessory :is(button:first-child, button:last-child) { border-radius: inherit; }
+@media (max-height: 500px) {
+  #notes-pad-workspace .notes-accessory { margin-bottom: 4px; }
+  #notes-pad-workspace .notes-accessory button { min-height: 43px; flex-direction: row; }
 }
 .notes-accessory button {
   position: relative;

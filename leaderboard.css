@@ -1427,11 +1427,18 @@ html.lb-reveal-active body::-webkit-scrollbar {
 .lb-grid[data-solo="true"] .lb-standings,
 .lb-grid[data-solo="true"] .lb-personal,
 .lb-grid[data-solo="true"] .lb-personal-card:has(#league-banner[hidden]) { display: none; }
-.lb-solo-chests { width: 100%; min-height: 44px; }
+.ha-leaderboard:has(#league-view[data-solo="true"]:not([hidden])) #lb-intro-text { display: none; }
+.ha-leaderboard .lb-solo-chests { width: 100%; min-height: 46px; background: var(--paper); border: 1.5px solid var(--edge); font-size: .95rem; border-radius: 13px; }
+.lb-solo-rules { padding: 13px 15px; background: var(--paper); border: 1.5px solid var(--edge); border-radius: 16px; box-shadow: var(--ha-card-shadow); }
+.lb-solo-rules h2 { font: 800 1.15rem/1.2 var(--head); margin: 0 0 6px; letter-spacing: -.03em; }
+.lb-solo-rule-row { display: flex; align-items: center; gap: 9px; padding-block: 7px; min-height: 42px; }
+.lb-solo-rule-row + .lb-solo-rule-row { border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.lb-solo-rule-icon { display: grid; place-items: center; width: 29px; aspect-ratio: 1; flex: none; border-radius: 7px; background: #b1f5d1; color: #123329; font-weight: 800; }
+.lb-solo-rule-label { flex: 1; font: 750 .87rem/1.2 var(--head); }
+.lb-solo-rule-points { padding: 4px 7px; border-radius: 6px; background: var(--ha-hero-bg); color: var(--ha-hero-fg); font: 800 .77rem/1.1 var(--head); white-space: nowrap; }
 .lb-stage[data-solo="true"] .lb-orbit,
 .lb-stage[data-solo="true"] .lb-hills,
-.lb-stage[data-solo="true"] .lb-stage-head h2,
-.lb-stage[data-solo="true"] .lb-stage-head > .lb-icon {
+.lb-stage[data-solo="true"] .lb-stage-head {
   display: none;
 }
 .lb-stage[data-solo="true"] .lb-scene {
@@ -1451,10 +1458,10 @@ html.lb-reveal-active body::-webkit-scrollbar {
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--rpg-gold, #facc15);
+  background: var(--paper);
   color: #121215;
   border: 1.8px solid #121215;
-  box-shadow: 2px 2px 0 var(--rpg-shadow-ink, #121215);
+  box-shadow: none;
   font: 800 .72rem/1 var(--mono);
   letter-spacing: .03em;
   white-space: nowrap;
@@ -1465,7 +1472,7 @@ html.lb-reveal-active body::-webkit-scrollbar {
   justify-content: initial;
   min-height: 0;
   gap: 13px;
-  padding: 12px 18px 18px;
+  padding: 24px 18px;
 }
 .lb-solo-hero {
   display: flex;
@@ -1475,19 +1482,15 @@ html.lb-reveal-active body::-webkit-scrollbar {
 }
 .lb-solo-buddy-box {
   flex: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 16px;
-  background: var(--paper);
-  border: 2px solid var(--edge);
-  box-shadow: 3px 3px 0 var(--rpg-shadow-ink, #121215);
+  width: clamp(65px, 23vw, 104px);
+  height: clamp(65px, 23vw, 104px);
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 .lb-solo-buddy-img {
-  width: 46px;
-  height: 46px;
+  width: 100%;
+  height: 100%;
   display: block;
   object-fit: contain;
   image-rendering: pixelated;
@@ -1496,10 +1499,13 @@ html.lb-reveal-active body::-webkit-scrollbar {
 .lb-solo-meta {
   min-width: 0;
   flex: 1 1 auto;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
 }
 .lb-solo-name {
   display: block;
-  font: 800 1.28rem/1.15 var(--head);
+  font: 800 clamp(1.23rem, 5.7vw, 1.95rem)/1.12 var(--head);
   letter-spacing: -.03em;
   color: var(--ha-hero-fg);
   overflow-wrap: anywhere;
@@ -1509,71 +1515,11 @@ html.lb-reveal-active body::-webkit-scrollbar {
   font: 600 .8rem/1.3 "Hanken Grotesk", sans-serif;
   color: var(--ha-hero-sub);
 }
-.lb-solo-pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.lb-solo-pill {
-  min-width: 0;
-  padding: 8px 10px;
-  border-radius: 11px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1.8px solid var(--edge);
-  box-shadow: 2px 2px 0 var(--rpg-shadow-ink, #121215);
-  display: grid;
-  gap: 2px;
-}
-.lb-solo-pill-k {
-  font: 800 .58rem/1.1 var(--mono);
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lb-solo-pill-v {
-  font: 800 .82rem/1.2 var(--head);
-  color: var(--ink);
-  white-space: nowrap;
-}
 @media (max-width: 767px) {
-  .lb-stage[data-solo="true"] .lb-stage-head {
-    padding: 13px 14px 0;
-  }
   .lb-podium.lb-podium-solo {
-    padding: 10px 14px 14px;
-    gap: 11px;
-  }
-  .lb-solo-buddy-box {
-    width: 56px;
-    height: 56px;
-    border-radius: 15px;
-  }
-  .lb-solo-buddy-img {
-    width: 42px;
-    height: 42px;
-  }
-  .lb-solo-name {
-    font-size: 1.18rem;
+    padding: 19px 15px;
   }
   .lb-solo-sub {
-    font-size: .76rem;
-  }
-  .lb-solo-pills {
-    gap: 6px;
-  }
-  .lb-solo-pill {
-    padding: 7px 8px;
-  }
-}
-@media (max-width: 345px) {
-  .lb-solo-pill {
-    padding: 6px 6px;
-  }
-  .lb-solo-pill-v {
-    font-size: .74rem;
+    font-size: .82rem;
   }
 }

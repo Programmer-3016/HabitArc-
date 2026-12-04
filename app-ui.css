@@ -6461,6 +6461,38 @@ body main.ha-habits .ha-library-card {
 .ha-insights-28d-cell.lv-3 {
   border-color: #161518;
 }
+.ha-insights-v1-hero:has([data-state="building"]) { gap: 7px; padding: 19px 17px; }
+.ha-insights-v1-score[data-state="building"] { font-size: clamp(25px, 7vw, 36px); }
+.ha-insights-v1-hero:has([data-state="building"]) .ha-insights-v1-summary { font-size: .9rem; }
+.ha-insights-v1-chart[data-empty="true"] .ha-insights-v1-bar-track { height: 29px; }
+.ha-insights-v1-chart[data-empty="true"] .ha-insights-v1-bar-fill.is-empty {
+  height: 100% !important; border: 0; opacity: 1;
+  background: rgb(var(--ha-on-surface) / .10);
+}
+.ha-insights-v1-28d[data-empty="true"] .ha-insights-28d-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.ha-insights-v1-28d[data-empty="true"] .ha-insights-28d-cell { height: clamp(16px, 6.3vw, 28px); border: 0; background: rgb(var(--ha-on-surface) / .10); }
+.ha-insights-v1-chart[data-empty="true"] h2, .ha-insights-v1-28d[data-empty="true"] h2 { font-size: 1.06rem; }
+.ha-insights-28d-hint { margin: 10px 0 0; color: rgb(var(--ha-on-surface-variant)); font-size: .8rem; }
+.ha-arc-extra-actions { grid-column: 1 / -1; min-width: 0; }
+.ha-arc-extra-actions-list { display: grid; gap: 9px; }
+.ha-arc-extra-actions summary { display: none; }
+.ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-extra-actions summary {
+  display: list-item; width: fit-content; padding: 7px 2px;
+  font: 700 .76rem 'Space Grotesk', sans-serif; cursor: pointer;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-spot-body {
+  align-items: flex-start; flex-direction: column; gap: 11px; padding: 16px;
+}
+.ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-spot-title { font-size: clamp(21px, 6vw, 29px); font-weight: 800; }
+.ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-ask-pill { min-height: 38px; display: inline-flex; align-items: center; font-size: 12px; padding-inline: 12px; }
+@media (max-width: 767px) {
+  .ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-zen-top { padding-block: 18px 10px; }
+  .ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-zen-q { font-size: clamp(23px, 6.4vw, 30px); font-weight: 800; line-height: 1.1; max-width: 18ch; margin-inline: auto; }
+  .ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-mascot-sq { box-shadow: none; border: 0; background: transparent; }
+  .ha-arc-zen-v3[data-first-check-in="true"] #arc-zen-mascot-img { width: 55px !important; height: 55px !important; }
+  .ha-arc-zen-v3[data-first-check-in="true"] .ha-arc-pill-card { justify-content: center; border-radius: 12px !important; min-height: 43px; padding-inline: 7px !important; }
+}
 
 /* Profile Identity Pass + Clean Preferences Rows */
 .ha-profile-id-card {
