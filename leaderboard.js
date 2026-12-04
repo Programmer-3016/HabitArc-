@@ -338,7 +338,6 @@ export async function mountLeaderboard(root) {
       if (squadCodeDisplay) squadCodeDisplay.textContent = profile.squadCode;
     }
 
-    const scopeEl = find('lb-scope');
     const titleEl = find('lb-page-title');
     const introEl = find('lb-intro-text');
     const footerEl = find('league-footer');
@@ -346,9 +345,6 @@ export async function mountLeaderboard(root) {
     const inLeagueView = treasuresEl ? treasuresEl.hidden : true;
 
     if (inLeagueView && hasApp) {
-      if (scopeEl) {
-        scopeEl.textContent = 'This week';
-      }
       if (titleEl && find('treasures')) {
         titleEl.textContent = 'Weekly League';
       }
@@ -1039,8 +1035,6 @@ function makeLockIcon() {
     if (soundBtn) soundBtn.hidden = !treasure;
     find('show-treasures').setAttribute('aria-pressed', String(treasure));
     find('show-league').setAttribute('aria-pressed', String(!treasure));
-    const scopeEl = find('lb-scope');
-    if (scopeEl) scopeEl.hidden = treasure;
     const titleEl = find('lb-page-title');
     if (titleEl && treasure) titleEl.textContent = 'Rewards';
     if (treasure) {

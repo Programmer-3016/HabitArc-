@@ -443,7 +443,7 @@
         font-weight: 600;
         cursor: pointer;
         touch-action: manipulation;
-        transition: background-color 0.14s ease, color 0.14s ease;
+        transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
         -webkit-tap-highlight-color: transparent;
     }
     /* Override @tailwindcss/forms focus ring/border injection on Step 8 email form inputs */
@@ -580,12 +580,8 @@
     }
     #ob-s8-practice[hidden] { display: none; }
     #auth-mode-title { font-size: clamp(26px, 7vw, 35px); }
-    #step-8 #auth-tabs { gap: 0; padding: 0; overflow: hidden; background: #fff !important; box-shadow: none; }
-    #step-8 .auth-tab-btn { min-height: 42px; border-radius: 0; color: #121215 !important; }
-    #step-8 .auth-tab-btn + .auth-tab-btn { border-inline-start: 1.5px solid #031e13; }
-    #step-8 .auth-tab-btn.bg-primary { background: #c4b5fd !important; }
-    #step-8 .auth-btn { min-height: 46px; border-radius: 13px; box-shadow: none; }
-    #step-8 #guest-signin-btn { background: #c9f9e0 !important; box-shadow: none; }
+    #step-8 .auth-tab-btn { min-height: 44px; }
+    #step-8 .auth-btn { min-height: 46px; }
     @media (max-height: 720px) {
         #step-8 .ob-ready-hero { padding-block: 12px; margin-bottom: 15px; gap: 9px; }
     }
@@ -594,6 +590,20 @@
         border: 2px solid #031e13 !important;
         box-shadow: 0 3px 0 #031e13;
         color: #012d1d !important;
+    }
+    #step-8 :is(.auth-btn, #email-submit-btn):active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #031e13;
+    }
+    #step-8 #email-submit-btn { min-height: 46px; border: 2px solid #031e13; box-shadow: 0 3px 0 #031e13; }
+    #step-8 :is(.auth-tab-btn, .auth-btn, #email-submit-btn):focus-visible {
+        outline: 2px solid #031e13;
+        outline-offset: 2px;
+    }
+    #step-8 .auth-tab-btn:focus-visible { outline-offset: -3px; outline-color: currentColor; }
+    @media (prefers-reduced-motion: reduce) {
+        #step-8 :is(.auth-tab-btn, .auth-btn, #email-submit-btn) { transition: none; }
+        #step-8 :is(.auth-btn, #email-submit-btn):active:not(:disabled) { transform: none; }
     }
     #auth-error:not(.hidden) {
         background: #fee2e2;

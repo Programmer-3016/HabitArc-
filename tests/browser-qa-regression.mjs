@@ -320,6 +320,8 @@ try {
   assert.equal(await ev(`getComputedStyle(document.querySelector('.lb-standings')).display`), 'none', 'Single-member standings are not shown as a competitive league');
   assert.equal(await ev(`document.querySelectorAll('#lb-solo-rules .lb-solo-rule-row').length`), 2, 'Solo XP rules appear on their own card');
   assert.ok(await ev(`(async () => { const bot = document.querySelector('.lb-solo-buddy-img'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().width >= 64; })()`), 'Solo League draws the new full-body mascot');
+  assert.ok(await ev(`['#lb-solo-chests', '.lb-view-switch'].every(selector => { const css = getComputedStyle(document.querySelector(selector)); return css.borderTopWidth === '2px' && css.boxShadow !== 'none'; })`), 'League controls use the existing outlined keycap style');
+  await saveShot('v173-league-buttons-390.png');
   await saveShot('v171-league-390.png');
   await ev(`document.getElementById('lb-solo-chests').click()`);
   assert.equal(await ev(`document.getElementById('treasures').hidden`), false);
@@ -719,6 +721,10 @@ try {
   assert.equal(await ev(`document.querySelectorAll('.ob-xp-pop,.ob-spark-px').length`), 0, 'Practice particles do not carry onto the sign-in step');
   await sleep(850);
   assert.ok(await ev(`(async () => { const bot = document.getElementById('ob-s8-buddy'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().height >= 64; })()`), 'Onboarding recap uses the same full-body mascot, independent of the selected chat avatar');
+  const authKeycaps = await ev(`['google-signin-btn','email-toggle-btn','guest-signin-btn'].every(id => { const css = getComputedStyle(document.getElementById(id)); return css.borderTopWidth === '2px' && css.borderTopLeftRadius === '18px' && css.boxShadow !== 'none'; })`);
+  assert.equal(authKeycaps, true, 'Onboarding auth buttons share the original border, radius, and shadow');
+  assert.ok(await ev(`parseFloat(getComputedStyle(document.getElementById('auth-tabs')).paddingLeft) > 0 && getComputedStyle(document.getElementById('tab-register')).borderTopLeftRadius !== '0px'`), 'Auth tabs keep their inset keycap styling');
+  await saveShot('v173-onboarding-buttons-390.png');
   await saveShot('v171-onboarding-390.png');
 
   await go(`${base}/Settings.html`);

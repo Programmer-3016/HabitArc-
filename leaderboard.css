@@ -1428,7 +1428,22 @@ html.lb-reveal-active body::-webkit-scrollbar {
 .lb-grid[data-solo="true"] .lb-personal,
 .lb-grid[data-solo="true"] .lb-personal-card:has(#league-banner[hidden]) { display: none; }
 .ha-leaderboard:has(#league-view[data-solo="true"]:not([hidden])) #lb-intro-text { display: none; }
-.ha-leaderboard .lb-solo-chests { width: 100%; min-height: 46px; background: var(--paper); border: 1.5px solid var(--edge); font-size: .95rem; border-radius: 13px; }
+.ha-leaderboard :is(.lb-solo-chests, .lb-view-switch) {
+  border: 2px solid var(--edge);
+  border-radius: var(--ha-ctrl-radius, 10px);
+  box-shadow: var(--ha-card-shadow);
+}
+.ha-leaderboard .lb-solo-chests {
+  width: 100%; min-height: 46px; font-size: .95rem;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.lb-solo-chests:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rpg-shadow-ink); }
+.lb-view-switch button:active { transform: translateY(1px); }
+.lb-solo-chests:focus-visible { outline: 3px solid rgb(var(--ha-primary)); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ha-leaderboard .lb-solo-chests { transition: none; }
+  .lb-solo-chests:active, .lb-view-switch button:active { transform: none; }
+}
 .lb-solo-rules { padding: 13px 15px; background: var(--paper); border: 1.5px solid var(--edge); border-radius: 16px; box-shadow: var(--ha-card-shadow); }
 .lb-solo-rules h2 { font: 800 1.15rem/1.2 var(--head); margin: 0 0 6px; letter-spacing: -.03em; }
 .lb-solo-rule-row { display: flex; align-items: center; gap: 9px; padding-block: 7px; min-height: 42px; }
