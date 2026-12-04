@@ -141,9 +141,8 @@ export async function mountLeaderboard(root) {
 
   let activePeriod = 'weekly';
   const initialProfile = getLeagueProfileSettings(app());
-  let activeScope = initialProfile.joined
-    ? (initialProfile.squadCode ? 'squad' : 'global')
-    : 'demo';
+  // Weekly preview only until live Global/Squad leagues are enabled.
+  let activeScope = 'demo';
   let liveGlobal = [];
   let liveSquad = [];
   let squadMeta = initialProfile.squadCode
@@ -307,6 +306,11 @@ export async function mountLeaderboard(root) {
     const squadActiveName = find('squad-active-name');
     const squadCodeDisplay = find('squad-code-display');
     const showLeagueBtn = find('show-league');
+    const hubEl = find('league-hub');
+    const bannerEl = find('league-banner');
+
+    if (hubEl && hasApp) hubEl.hidden = true;
+    if (bannerEl && hasApp) bannerEl.hidden = true;
 
     if (showLeagueBtn && hasApp) {
       showLeagueBtn.textContent = 'League';
@@ -347,25 +351,25 @@ export async function mountLeaderboard(root) {
           ? (profile.joined ? 'Live league' : 'Global preview')
           : activeScope === 'squad'
             ? (profile.squadCode ? `Squad · ${profile.squadCode}` : 'Friends squad')
-            : 'Sample preview';
+            : 'Weekly preview';
       }
       if (titleEl && find('treasures')) {
         titleEl.textContent = activeScope === 'global'
           ? 'Global League'
           : activeScope === 'squad'
             ? (squadMeta?.name || (profile.squadCode ? profile.squadName : 'Friends Squad'))
-            : 'Practice League';
+            : 'Weekly League';
       }
       if (introEl && find('treasures')) {
         introEl.textContent = activeScope === 'demo'
-          ? 'Sample weekly and all-time standings for reference.'
+          ? 'Sample weekly standings for reference.'
           : activeScope === 'squad'
             ? 'Compete privately with friends using a 6-character invite code.'
             : 'Ranked by habit completions, clear days, and streak XP.';
       }
       if (footerEl) {
         footerEl.textContent = activeScope === 'demo'
-          ? '● Sample preview leaderboard for reference only; your own streaks stay private.'
+          ? '● Sample weekly leaderboard for reference only; your own streaks stay private.'
           : '● +25 pts/check · +40–50 pts/clear day · +streak & chest XP. Habit names stay private.';
       }
     }
