@@ -524,8 +524,8 @@ try {
   await ev(`document.querySelector('[data-tier="ruby"] .lb-chest-action').click()`);
   await sleep(150);
   const previewDetail = await ev(`({ open: !!document.querySelector('dialog.lb-reveal[open]'), badge: document.querySelector('dialog.lb-reveal[open] .lb-reveal-badge')?.textContent, modalLapte: document.querySelectorAll('dialog.lb-reveal[open] .ha-chest-near-fx').length })`);
-  assert.equal(previewDetail.open, true, 'Tapping locked Dragon Quest Fill Pill opens safe preview modal');
-  assert.equal(previewDetail.badge, 'Opening preview', 'Locked pill opens preview only without claiming XP');
+  assert.equal(previewDetail.open, true, 'Tapping locked Dragon Quest Fill Pill opens safe animation modal');
+  assert.equal(previewDetail.badge, 'Locked chest', 'Locked chest modal stays locked without claiming XP');
   assert.equal(previewDetail.modalLapte, 0, 'Flame lapte FX is never added inside fullscreen Open/Preview modal');
   await ev(`document.querySelector('dialog.lb-reveal')?.close()`);
 

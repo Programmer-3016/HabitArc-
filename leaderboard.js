@@ -141,8 +141,8 @@ export async function mountLeaderboard(root) {
 
   let activePeriod = 'weekly';
   const initialProfile = getLeagueProfileSettings(app());
-  // Weekly preview only until live Global/Squad leagues are enabled.
-  let activeScope = 'demo';
+  // Use the user's real live weekly XP board in the app; fall back to demo roster only in DOM-less unit tests.
+  let activeScope = app() ? 'weekly' : 'demo';
   let liveGlobal = [];
   let liveSquad = [];
   let squadMeta = initialProfile.squadCode
@@ -347,30 +347,16 @@ export async function mountLeaderboard(root) {
 
     if (inLeagueView && hasApp) {
       if (scopeEl) {
-        scopeEl.textContent = activeScope === 'global'
-          ? (profile.joined ? 'Live league' : 'Global preview')
-          : activeScope === 'squad'
-            ? (profile.squadCode ? `Squad · ${profile.squadCode}` : 'Friends squad')
-            : 'Weekly preview';
+        scopeEl.textContent = 'This week';
       }
       if (titleEl && find('treasures')) {
-        titleEl.textContent = activeScope === 'global'
-          ? 'Global League'
-          : activeScope === 'squad'
-            ? (squadMeta?.name || (profile.squadCode ? profile.squadName : 'Friends Squad'))
-            : 'Weekly League';
+        titleEl.textContent = 'Weekly League';
       }
       if (introEl && find('treasures')) {
-        introEl.textContent = activeScope === 'demo'
-          ? 'Sample weekly standings for reference.'
-          : activeScope === 'squad'
-            ? 'Compete privately with friends using a 6-character invite code.'
-            : 'Ranked by habit completions, clear days, and streak XP.';
+        introEl.textContent = 'Live weekly XP from your check-ins, clear days, and streak bonus.';
       }
       if (footerEl) {
-        footerEl.textContent = activeScope === 'demo'
-          ? '● Sample weekly leaderboard for reference only; your own streaks stay private.'
-          : '● +25 pts/check · +40–50 pts/clear day · +streak & chest XP. Habit names stay private.';
+        footerEl.textContent = '● +25 pts/check · +40 pts/clear day · +streak bonus. Habit names stay private.';
       }
     }
   }
@@ -382,7 +368,9 @@ export async function mountLeaderboard(root) {
     const selfMember = buildSelfLeagueMember(app());
     const pool = activeScope === 'squad'
       ? (getLeagueProfileSettings(app()).squadCode ? [...liveSquad, selfMember] : [selfMember])
-      : [...liveGlobal, selfMember];
+      : activeScope === 'global'
+        ? [...liveGlobal, selfMember]
+        : [selfMember];
     return rankLeagueEntries(pool, period, selfMember.uid);
   }
 
@@ -394,7 +382,7 @@ export async function mountLeaderboard(root) {
     const gap = !mine || mine.rank === 1 ? 0 : list[mine.rank - 2].points - mine.points;
 
     const slot = (r, fallbackRank) => {
-      const entry = r || { rank: fallbackRank, name: 'Open slot', tone: fallbackRank, placeholder: true };
+      const entry = r || { rank: fallbackRank, name: '—', tone: fallbackRank, placeholder: true };
       const lane = el('div', entry.placeholder ? 'lb-lane lb-lane-empty' : 'lb-lane');
       lane.dataset.rank = String(entry.rank);
       const step = el('div', 'lb-plinth');
@@ -435,19 +423,19 @@ export async function mountLeaderboard(root) {
     if (selfHeading) selfHeading.textContent = isDemo ? 'Example rank' : 'Your rank';
     find('self-rank').textContent = mine ? '#' + mine.rank : '—';
     find('self-gap').textContent = !mine
-      ? 'Join to see your rank'
+      ? 'Complete a habit to earn weekly XP'
       : isDemo
         ? (gap > 0 ? `Sample standing · ${format.format(gap)} pts behind #${mine.rank - 1}` : 'Sample standing · Leading')
         : gap > 0
           ? `${format.format(mine.points)} pts · ${format.format(gap)} pts behind #${mine.rank - 1}`
-          : activeScope === 'squad' && list.length === 1
-            ? `${format.format(mine.points)} pts · Share your squad code to add friends`
-            : `${format.format(mine.points)} pts · Leading the league`;
+          : list.length === 1
+            ? `${format.format(mine.points)} pts · ${mine.streak}d streak · ${mine.clearDays} clear ${mine.clearDays === 1 ? 'day' : 'days'}`
+            : `${format.format(mine.points)} pts · Leading this week`;
     find('roster').textContent = isDemo
       ? `${list.length} demo members`
-      : activeScope === 'squad'
-        ? `${list.length} squad ${list.length === 1 ? 'member' : 'members'}`
-        : `${list.length} live ${list.length === 1 ? 'member' : 'members'}`;
+      : list.length === 1
+        ? 'Live score'
+        : `${list.length} members`;
 
     periodButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
     if (announce && mine) {
@@ -649,7 +637,7 @@ export async function mountLeaderboard(root) {
   });
 
   draw('weekly', false);
-  if (initialProfile.joined && app()) {
+  if (initialProfile.joined && app() && (activeScope === 'global' || activeScope === 'squad')) {
     void runLeagueSync('sync');
   }
   if (find('treasures')) mountTreasureRoom(root, find, () => draw(activePeriod, false));
@@ -691,11 +679,11 @@ function mountTreasureRoom(root, find, redrawLeague) {
     const stageCtrl = createRevealStage(chest, false);
     const art = stageCtrl.stage;
     const kicker = el('div', 'lb-reveal-kicker');
-    const stateLabel = el('span', 'lb-reveal-badge', sample ? 'Opening preview' : 'Chest unlocked');
+    const stateLabel = el('span', 'lb-reveal-badge', sample ? 'Locked chest' : 'Chest unlocked');
     const headline = el('strong', 'lb-reveal-chest-name', chest.name);
     kicker.append(stateLabel, headline);
     const title = el('h2', 'lb-reveal-title', `${chest.days}-day milestone`);
-    const detail = el('p', 'lb-reveal-detail', sample ? 'Preview only' : `+${chest.xp} XP · Milestone unlocked`);
+    const detail = el('p', 'lb-reveal-detail', sample ? 'Earn clear days to unlock XP' : `+${chest.xp} XP · Milestone unlocked`);
     const done = el('button', 'lb-reveal-done', 'Back to chests');
     done.type = 'button';
     const copy = el('div', 'lb-reveal-copy');
@@ -745,7 +733,7 @@ function mountTreasureRoom(root, find, redrawLeague) {
       }
       dialog.dataset.phase = 'opening';
       dialog.focus({ preventScroll: true });
-      typeHeadline(sample ? 'Preview chest' : 'Chest unlocked');
+      typeHeadline(sample ? 'Locked chest' : 'Chest unlocked');
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       stopSound();
       stopSound = playChestRevealAudio(chest.id, { reducedMotion: reduced });
