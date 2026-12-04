@@ -402,16 +402,19 @@ export async function mountLeaderboard(root) {
     const stageEl = find('league-stage');
     const stageKickerEl = find('lb-stage-kicker');
     const soloXpEl = find('lb-solo-xp');
+    const soloChestsEl = find('lb-solo-chests');
+    const solo = !isDemo && list.length === 1 && Boolean(mine);
+    const leagueView = find('league-view');
+    if (leagueView) leagueView.dataset.solo = String(solo);
+    if (soloChestsEl) soloChestsEl.hidden = !solo;
 
-    if (!isDemo && list.length < 2 && mine) {
+    if (solo) {
       if (stageEl) {
         stageEl.dataset.solo = 'true';
-        stageEl.setAttribute('aria-label', 'Weekly leader spotlight');
+        stageEl.setAttribute('aria-label', 'Your league progress');
       }
       if (stageKickerEl) {
-        stageKickerEl.textContent = period === 'allTime'
-          ? 'Rank #1 · All-Time Leader'
-          : 'Rank #1 · Weekly Leader';
+        stageKickerEl.textContent = period === 'allTime' ? 'SOLO LEAGUE' : 'THIS WEEK';
       }
       if (soloXpEl) {
         soloXpEl.hidden = false;
@@ -428,8 +431,8 @@ export async function mountLeaderboard(root) {
 
       const meta = el('div', 'lb-solo-meta');
       meta.append(
-        el('strong', 'lb-solo-name', mine.name),
-        el('p', 'lb-solo-sub', `${mine.streak}d streak · ${mine.clearDays} clear ${mine.clearDays === 1 ? 'day' : 'days'} logged`)
+        el('strong', 'lb-solo-name', 'Your week starts here'),
+        el('p', 'lb-solo-sub', 'Rankings begin once there’s another member to compare with.')
       );
 
       const hero = el('div', 'lb-solo-hero');
@@ -505,7 +508,7 @@ export async function mountLeaderboard(root) {
     periodButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
     if (announce && mine) {
       const label = period === 'weekly' ? 'Weekly' : 'All-time';
-      find('announcement').textContent = isDemo
+      find('announcement').textContent = solo ? `Your ${label.toLowerCase()} progress: ${format.format(mine.points)} XP. No other members in these standings yet.` : isDemo
         ? `${label} standings. Your demo rank is ${mine.rank} of ${list.length}.`
         : `${label} standings. Your rank is ${mine.rank} of ${list.length}.`;
     }
@@ -1056,6 +1059,10 @@ function makeLockIcon() {
     }
   }
   find('show-treasures').addEventListener('click', () => switchView(true));
+  find('lb-solo-chests')?.addEventListener('click', () => {
+    switchView(true);
+    find('show-treasures')?.focus();
+  });
   find('show-league').addEventListener('click', () => switchView(false));
   let queued = false;
   const refresh = () => {

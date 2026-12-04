@@ -283,6 +283,33 @@ try {
   })()`);
   assert.ok(notesToolbarGap.gap <= 32 && notesToolbarGap.gap >= 0, `Notes search fills desktop toolbar cleanly (gap ${notesToolbarGap.gap}px)`);
 
+  // Review fixes: avoid a false backup/score/rank and keep Plan controls contextual.
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await ev(`document.getElementById('new-note').click()`);
+  assert.equal(await ev(`document.getElementById('np-save-status').textContent`), 'New note');
+  assert.equal(await ev(`document.getElementById('np-backup-status').textContent`), '', 'Blank unsaved note makes no save claim');
+  assert.equal(await ev(`document.getElementById('np-backup-banner').hidden`), true);
+  await go(base + '/Insights.html');
+  assert.equal(await ev(`document.getElementById('metric-progress').textContent`), 'Building history');
+  assert.equal(await ev(`getComputedStyle(document.getElementById('metric-trend-pill')).display`), 'none', 'Unrecorded history does not show a delta');
+  assert.equal(await ev(`document.getElementById('ha-insights-first-checkin').getAttribute('href')`), 'Dashboard.html');
+  await go(base + '/Arc_AI.html');
+  assert.equal(await ev(`document.getElementById('arc-card-priority').dataset.priorityMode`), 'today');
+  assert.equal(await ev(`document.getElementById('arc-priority-title').textContent`), 'Make your first check-in');
+  await go(base + '/Habits.html');
+  await ev(`document.querySelector('[data-plan-mode="tasks"]').click()`);
+  assert.equal(await ev(`document.getElementById('ha-plan-v1-add').textContent.trim()`), '+ Task');
+  await ev(`document.getElementById('ha-plan-v1-add').click()`);
+  assert.equal(await ev(`document.getElementById('ha-task-dialog').open`), true);
+  await ev(`document.getElementById('ha-task-dialog').close(); document.querySelector('[data-plan-mode="day"]').click();`);
+  assert.equal(await ev(`document.getElementById('ha-day-v1-focus-title').textContent`), 'Focus Mode');
+  assert.ok(await ev(`document.getElementById('ha-day-unified-card').getBoundingClientRect().bottom <= document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().top`));
+  await go(base + '/Leaderboard.html');
+  assert.equal(await ev(`document.getElementById('league-view').dataset.solo`), 'true');
+  assert.equal(await ev(`getComputedStyle(document.querySelector('.lb-standings')).display`), 'none', 'Single-member standings are not shown as a competitive league');
+  await ev(`document.getElementById('lb-solo-chests').click()`);
+  assert.equal(await ev(`document.getElementById('treasures').hidden`), false);
+
   // 2) Cross-tab stale-button undo guard + focus + StorageEvent refresh across Habits, Dashboard, Habit_Detail
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
   for (const [pageName, sel] of [
@@ -668,6 +695,12 @@ try {
   assert.equal(obWake.wakeInputVal, '06:00', 'Wake-up time preset syncs custom time input');
   assert.equal(obWake.hasGentleReminders, false, 'Gentle reminders step is removed from Onboarding');
   assert.equal(obWake.overflow, false, 'Onboarding Step 6 fits 390px without horizontal overflow');
+
+  await ev(`document.getElementById('next-step-btn').click(); document.getElementById('ob-d1-check-btn').click();`);
+  assert.match(await ev(`document.getElementById('ob-d1-habit-sub').textContent`), /No XP awarded/);
+  await ev(`document.getElementById('next-step-btn').click()`);
+  assert.equal(await ev(`document.getElementById('ob-s8-practice').hidden`), false, 'Step 8 labels the check-in as practice');
+  assert.match(await ev(`document.getElementById('guest-note').textContent`), /Internet is needed to start/);
 
   await go(`${base}/Settings.html`);
   await ev(`(() => {

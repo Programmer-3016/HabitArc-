@@ -133,7 +133,7 @@ function unifiedChecklistCard(day,chosen) {
  }).join('');
  return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span>'+esc(headRight)+'</span></div><div class="ha-day-v1-rows">'+rows+'</div>';
 }
-function renderFocus(root,fallbackTitle='') {
+function renderFocus(root) {
  const state=getFocusState(),a=state.active;
  const select=$('#ha-focus-length',root),task=$('#ha-focus-task',root);
  const seconds=a?.remainingSeconds??Number(select.value)*60;
@@ -145,10 +145,11 @@ function renderFocus(root,fallbackTitle='') {
      fk.textContent=(a.status==='running'?'FOCUS RUNNING · ':'FOCUS PAUSED · ')+clockStr;
      fb.textContent=a.status==='running'?'Pause ❚❚':'Resume ▶';
    }else{
-     fk.textContent='FOCUS TIMER · '+(select?.value||'25')+'M';
+     fk.textContent=(select?.value||'25')+' MIN';
      fb.textContent='Start ▶';
    }
-   if(fallbackTitle)ft.textContent=fallbackTitle;
+   const selectedTaskId=a ? a.taskId : task.value;
+   ft.textContent=(selectedTaskId && taskStore.getTask(selectedTaskId)?.title) || 'Focus Mode';
  }
  for(const action of ['start-focus','pause-focus','resume-focus','reset-focus']) {
    const el=root.querySelector('[data-day-action="'+action+'"]');
@@ -222,9 +223,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
     if (focusTask.value === preferredTask) preferredTask='';
     lastTaskOpts=signature;
   }
-  const activeTaskTitle=focusTask.value?(all.find(t=>t.id===focusTask.value)?.title||''):'';
-  const nextFocusTitle=activeTaskTitle||day.tasks.find(t=>!t.completed)?.title||day.habits.find(h=>!h.done)?.title||'Deep Work Sprint';
-  renderFocus(root,nextFocusTitle);
+  renderFocus(root);
  }
  function setDay(next){
   if(!validDay(next))return;

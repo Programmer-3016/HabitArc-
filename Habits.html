@@ -171,13 +171,6 @@
   <div id="ha-task-feed" class="ha-task-feed" aria-live="polite"></div>
 </section>
 <section id="ha-plan-day" class="ha-day-workspace" role="tabpanel" aria-labelledby="ha-plan-day-tab" hidden>
-  <div id="ha-day-v1-focus-banner" class="ha-day-v1-focus" aria-label="Quick focus timer">
-    <div class="ha-day-v1-focus-copy">
-      <span id="ha-day-v1-focus-kicker" class="ha-day-v1-focus-kicker">FOCUS TIMER · 25M</span>
-      <strong id="ha-day-v1-focus-title" class="ha-day-v1-focus-title">Deep Work Sprint</strong>
-    </div>
-    <button type="button" data-day-action="quick-focus" id="ha-day-v1-focus-btn" class="ha-day-v1-focus-btn">Start ▶</button>
-  </div>
   <div class="ha-day-legacy-tools">
   <header class="ha-day-heading sr-only"><div><p class="ha-plan-kicker">YOUR DAILY WORKSPACE</p><h2>Day by day<span>.</span></h2><p>Habits, tasks, notes and focus — together.</p></div></header>
   <div class="ha-day-datebar"><button type="button" data-day-action="prev" aria-label="Previous day"><span class="material-symbols-outlined">chevron_left</span></button><input id="ha-day-date" type="date" aria-label="Choose day"><button type="button" data-day-action="next" aria-label="Next day"><span class="material-symbols-outlined">chevron_right</span></button><button type="button" data-day-action="today" class="ha-day-today">Today</button></div>
@@ -196,6 +189,13 @@
     <p class="ha-month-legend"><span class="ha-month-taskdot"></span> Scheduled task <span class="ha-month-habitdot"></span> Scheduled habit · Tap a day for details</p>
   </section>
   <section id="ha-day-unified-card" class="ha-day-v1-card" aria-label="Selected day schedule"></section>
+  <div id="ha-day-v1-focus-banner" class="ha-day-v1-focus" aria-label="Quick focus timer">
+    <div class="ha-day-v1-focus-copy">
+      <strong id="ha-day-v1-focus-title" class="ha-day-v1-focus-title">Focus Mode</strong>
+      <span id="ha-day-v1-focus-kicker" class="ha-day-v1-focus-kicker">25 MIN</span>
+    </div>
+    <button type="button" data-day-action="quick-focus" id="ha-day-v1-focus-btn" class="ha-day-v1-focus-btn">Start ▶</button>
+  </div>
   <div id="ha-day-metrics" class="ha-day-metrics sr-only" aria-live="polite"></div>
   <div id="ha-day-content" class="ha-day-content"></div>
   <div class="ha-day-bottom sr-only">

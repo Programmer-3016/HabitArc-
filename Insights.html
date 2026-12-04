@@ -119,10 +119,11 @@
 <section class="ha-insights-v1-hero" aria-label="Progress overview">
   <div class="ha-insights-v1-hero-top">
     <span class="ha-insights-v1-eyebrow">CONSISTENCY SCORE</span>
-    <span class="ha-insights-v1-trend-pill"><span id="metric-trend">—</span><span class="material-symbols-outlined sr-only" aria-hidden="true">trending_flat</span></span>
+    <span class="ha-insights-v1-trend-pill" id="metric-trend-pill" hidden><span id="metric-trend">—</span><span class="material-symbols-outlined sr-only" aria-hidden="true">trending_flat</span></span>
   </div>
-  <p id="metric-progress" class="ha-insights-v1-score">0%</p>
+  <p id="metric-progress" class="ha-insights-v1-score" data-state="building">Building history</p>
   <p id="ha-insights-v1-summary" class="ha-insights-v1-summary">Track daily routines to reveal your strongest patterns.</p>
+  <a id="ha-insights-first-checkin" class="ha-insights-first-checkin" href="Dashboard.html" hidden>Open Today <span aria-hidden="true">→</span></a>
   <p class="sr-only">Grade <strong id="metric-consistency">--</strong> · Best streak <strong id="metric-streak">0d</strong></p>
 </section>
 <section class="ha-insights-v1-chart" aria-label="Last 7 days activity">
@@ -323,7 +324,8 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         habits, completionHistory: HabitArc.getCompletionHistory(), settings,
         now: new Date(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
     });
-    const asSpotlight = stat => stat ? { habit: habits.find(habit => habit.id === stat.id), rate: stat.rate } : null;
+    const hasHistory = snapshot.total.completed > 0;
+    const asSpotlight = stat => hasHistory && stat ? { habit: habits.find(habit => habit.id === stat.id), rate: stat.rate } : null;
     const strongest = asSpotlight(snapshot.bestHabit);
     const opportunity = asSpotlight(snapshot.weakestHabit);
     const sync = HabitArc.getCloudSyncStatus();
@@ -336,14 +338,18 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     // Metrics Data
     const overallRate = snapshot.fourWeekRate;
     const grades = [[95, 'A+'], [90, 'A'], [85, 'A-'], [80, 'B+'], [75, 'B'], [70, 'B-'], [65, 'C+'], [60, 'C'], [55, 'C-'], [50, 'D'], [0, 'F']];
-    const consistencyScore = snapshot.insufficientData ? '—' : grades.find(([threshold]) => overallRate >= threshold)[1];
+    const consistencyScore = !hasHistory || snapshot.insufficientData || overallRate === null ? '—' : grades.find(([threshold]) => overallRate >= threshold)[1];
     const bestStreak = HabitArc.getOverallLongestStreak();
 
-    document.getElementById('metric-progress').textContent = overallRate === null ? '—' : overallRate + '%';
+    const metricProgress = document.getElementById('metric-progress');
+    metricProgress.dataset.state = hasHistory ? 'scored' : 'building';
+    metricProgress.textContent = !hasHistory ? 'Building history' : overallRate === null ? '—' : overallRate + '%';
+    document.getElementById('ha-insights-first-checkin').hidden = hasHistory;
     document.getElementById('metric-consistency').textContent = consistencyScore;
     document.getElementById('metric-streak').textContent = bestStreak + 'd';
     const { latestWeek, priorWeek, earlierWeek } = snapshot;
     const trend = latestWeek.rate - priorWeek.rate;
+    document.getElementById('metric-trend-pill').hidden = !hasHistory || !(latestWeek.completed || priorWeek.completed) || !latestWeek.scheduled || !priorWeek.scheduled;
     document.getElementById('metric-trend').textContent = latestWeek.scheduled && priorWeek.scheduled
         ? `${trend > 0 ? '+' : ''}${trend} pp`
         : 'Not enough data';
@@ -433,8 +439,9 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         const fullDays = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
         const dayPart = bestDay?.rate > 0 ? `${fullDays[bestDay.day] || bestDay.day} is your strongest day` : '';
         const leadPart = strongest?.habit ? `${strongest.habit.name} leads at ${strongest.rate}%` : '';
-        heroSummaryEl.textContent = [dayPart, leadPart].filter(Boolean).join(' · ')
-            || (!habits.length ? 'Add your first habit to begin tracking consistency.' : 'Complete daily check-ins to reveal your strongest patterns.');
+        heroSummaryEl.textContent = !hasHistory
+            ? (snapshot.today.completed ? 'Your check-in today is logged. Patterns use finished days.' : 'No check-ins logged in this period yet. Start with a habit on Today.')
+            : ([dayPart, leadPart].filter(Boolean).join(' · ') || 'Complete daily check-ins to reveal your strongest patterns.');
     }
     const bars7dEl = document.getElementById('ha-insights-7d-bars');
     const logged7dEl = document.getElementById('ha-insights-7d-logged');
@@ -517,7 +524,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         document.getElementById('opportunity-icon').textContent = opportunity.habit.icon || 'edit_note';
         document.getElementById('opportunity-streak').textContent = HabitArc.getCurrentStreak(opportunity.habit.id) + 'd';
     } else {
-        document.getElementById('opportunity-name').textContent = !habits.length ? 'No habits yet' : snapshot.insufficientData ? 'Building history' : 'No single focus area';
+        document.getElementById('opportunity-name').textContent = !habits.length ? 'No habits yet' : !hasHistory || snapshot.insufficientData ? 'Building history' : 'No single focus area';
         document.getElementById('opportunity-streak').textContent = '—';
     }
 

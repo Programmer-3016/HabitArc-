@@ -1747,6 +1747,16 @@ body > main.ha-insights > .ha-insights-aside { display: none !important; }
     font-size: 12.5px; font-weight: 500; line-height: 1.4;
     color: var(--ha-hero-fg, #121215); opacity: 0.88;
 }
+.ha-insights-v1-trend-pill[hidden],
+.ha-insights-first-checkin[hidden] { display: none; }
+.ha-insights-v1-score[data-state="building"] { font-size: clamp(24px, 6vw, 32px); }
+.ha-insights-first-checkin {
+    display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+    min-height: 44px; margin-top: 6px; padding: 6px 13px; border-radius: 11px;
+    background: #121215; color: #fff; text-decoration: none;
+    font-family: 'Space Grotesk', 'Hanken Grotesk', sans-serif; font-size: 13px; font-weight: 750;
+}
+.ha-insights-first-checkin:focus-visible { outline: 2px solid var(--ha-hero-fg, #121215); outline-offset: 3px; }
 .ha-insights-v1-chart,
 .ha-insights-v1-28d {
     padding: 14px 16px;
@@ -2464,6 +2474,13 @@ body.ha-arc-body > main.ha-arc-ai {
     border: 1.5px solid #121215;
     border-radius: 11px; padding: 7px 13px;
     font-family: 'Space Grotesk', 'Hanken Grotesk', sans-serif; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.ha-arc-spot[data-priority-mode="today"] #arc-priority-sub {
+    display: block; margin-top: 4px; white-space: normal;
+    font-size: 12px; line-height: 1.35; color: var(--ha-hero-sub, #3b3556);
+}
+@media (max-width: 767px) {
+    .ha-arc-spot[data-priority-mode="today"] .ha-arc-spot-body { flex-wrap: wrap; gap: 8px; }
 }
 
 .ha-arc-pill-card,

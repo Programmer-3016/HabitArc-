@@ -2017,12 +2017,14 @@
       let bannerTone = 'warn';
       let showRetry = false;
 
-      if (notepadDirty) {
+      if (!editing && !notepadDirty) {
+        footerText = '';
+      } else if (notepadDirty) {
         footerText = 'Saving on this device…';
         if (tooLong) {
-          bannerText = 'Note exceeds cloud backup limit — full text stays saved on this device.';
+          bannerText = 'Note exceeds the cloud backup limit. It can still be saved on this device.';
         } else if (approaching) {
-          bannerText = 'Approaching cloud backup limit — full note always stays saved on this device.';
+          bannerText = 'Approaching the cloud backup limit. The full note can still be saved on this device.';
         }
       } else if (tooLong) {
         footerText = 'Saved on this device · Too long for cloud backup';
@@ -2073,7 +2075,7 @@
       }
 
       if (statusEl) {
-        statusEl.textContent = footerText;
+        statusEl.textContent = bannerText && !notepadDirty ? '' : footerText;
         statusEl.dataset.tone = footerTone;
       }
       if (bannerEl && bannerTextEl) {

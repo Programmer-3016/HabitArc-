@@ -18,7 +18,7 @@ class Clock extends Date {
     static now() { return now; }
 }
 const dateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-function insights({ empty = false, signedIn = false } = {}) {
+function insights({ empty = false, unlogged = false, signedIn = false } = {}) {
     const elements = new Map();
     const events = new Map();
     const requests = [];
@@ -31,7 +31,7 @@ function insights({ empty = false, signedIn = false } = {}) {
             set textContent(v) { plainText = String(v ?? ''); },
             get innerHTML() { return htmlMarkup; },
             set innerHTML(v) { htmlMarkup = String(v ?? ''); plainText = htmlMarkup.replace(/<[^>]+>/g, ''); },
-            value: '', disabled: false, attrs: {}, handlers: {},
+            value: '', disabled: false, hidden: false, dataset: {}, attrs: {}, handlers: {},
             nextElementSibling: { textContent: '' }, style: { setProperty() {} },
             classList: { add: value => classes.add(value), remove: value => classes.delete(value), contains: value => classes.has(value), toggle: (value, on) => on ? classes.add(value) : classes.delete(value) },
             setAttribute(name, value) { this.attrs[name] = String(value); },
@@ -45,7 +45,7 @@ function insights({ empty = false, signedIn = false } = {}) {
         const completions = {};
         for (let i = 1; i <= 21; i++) {
             const date = new Clock(); date.setDate(date.getDate() - i);
-            if (i <= 5 || (i >= 8 && i <= 10)) completions[dateKey(date)] = true;
+            if (!unlogged && (i <= 5 || (i >= 8 && i <= 10))) completions[dateKey(date)] = true;
         }
         return { id: `habit-${index}`, name, icon: 'book', completions, createdAt: '2026-10-01' };
     });
@@ -87,6 +87,8 @@ test('Insights overview retains its real metric and percentage-point rendering c
     assert.equal(page.elements.get('metric-consistency').textContent, 'F');
     assert.equal(page.elements.get('metric-streak').textContent, '12d');
     assert.equal(page.elements.get('metric-trend').textContent, '+28 pp');
+    assert.equal(page.elements.get('metric-trend-pill').hidden, false);
+    assert.equal(page.elements.get('ha-insights-first-checkin').hidden, true);
     // Equal completion rates do not fabricate an arbitrary "strongest" habit.
     assert.match(page.elements.get('todays-story-list').innerHTML, /scheduled habits completed today/);
     page.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
@@ -114,4 +116,12 @@ test('Insights empty history retains honest insufficient-data and empty spotligh
     assert.equal(page.elements.get('metric-trend').classList.contains('ha-insights-metric-empty'), true);
     assert.equal(page.elements.get('strongest-name').textContent, 'No habits yet');
     assert.match(page.elements.get('coach-note-text').textContent, /Complete habits for a few days/);
+});
+
+test('Insights does not grade scheduled habits when no check-ins are logged', () => {
+    const { elements } = insights({ unlogged: true });
+    assert.equal(elements.get('metric-progress').textContent, 'Building history');
+    assert.equal(elements.get('metric-trend-pill').hidden, true);
+    assert.equal(elements.get('ha-insights-first-checkin').hidden, false);
+    assert.equal(elements.get('opportunity-name').textContent, 'Building history');
 });

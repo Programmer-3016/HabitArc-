@@ -120,7 +120,7 @@ function updateCloudStatus(state,message=''){
     message:message||(state==='synced'?'Focus history synced':
       state==='offline'?'Offline · Focus sessions queued':
       state==='syncing'?'Focus sessions backing up…':
-      state==='error'?'Focus saved locally · Cloud sync unavailable':
+      state==='error'?'Focus history saved on this device · Cloud backup unavailable':
       'Focus history saved on this device')};
   window.dispatchEvent?.(new CustomEvent('habitarc:focus-sync-status',{detail:focusCloudStatus}));
 }
@@ -148,9 +148,8 @@ async function flushFocus(){
       }
     }
     if(uid===focusCloudOwner)updateCloudStatus(Object.keys(focusPending).length?'syncing':'synced');
-  }catch(error){
-    if(uid===focusCloudOwner)updateCloudStatus('error',error?.code==='permission-denied'
-      ? 'Focus Firestore rules need deployment' : 'Focus saved locally · Cloud sync unavailable');
+  }catch{
+    if(uid===focusCloudOwner)updateCloudStatus('error');
   }finally{focusFlushing=false;}
 }
 async function activateFocus(uid){
@@ -181,8 +180,7 @@ async function activateFocus(uid){
     if(modified)write({...data,sessions:data.sessions.slice(-500)});
     updateCloudStatus(Object.keys(focusPending).length?'syncing':'synced');
     if(navigator.onLine!==false)void flushFocus();
-  },error=>{if(focusCloudOwner===target)updateCloudStatus('error',error?.code==='permission-denied'
-    ? 'Deploy Focus Firestore rules for backup' : 'Focus saved locally · Cloud unavailable');});
+  },()=>{if(focusCloudOwner===target)updateCloudStatus('error');});
   void flushFocus();
 }
 export function startFocusCloudSync(){

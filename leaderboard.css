@@ -1422,7 +1422,12 @@ html.lb-reveal-active body::-webkit-scrollbar {
   }
 }
 
-/* ─── Solo Weekly Leader Spotlight (when < 2 real members on board) ─────────── */
+/* A single member has progress, not a competitive ranking. */
+.lb-grid[data-solo="true"] { grid-template-columns: minmax(0, 1fr); }
+.lb-grid[data-solo="true"] .lb-standings,
+.lb-grid[data-solo="true"] .lb-personal,
+.lb-grid[data-solo="true"] .lb-personal-card:has(#league-banner[hidden]) { display: none; }
+.lb-solo-chests { width: 100%; min-height: 44px; }
 .lb-stage[data-solo="true"] .lb-orbit,
 .lb-stage[data-solo="true"] .lb-hills,
 .lb-stage[data-solo="true"] .lb-stage-head h2,
@@ -1497,9 +1502,7 @@ html.lb-reveal-active body::-webkit-scrollbar {
   font: 800 1.28rem/1.15 var(--head);
   letter-spacing: -.03em;
   color: var(--ha-hero-fg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .lb-solo-sub {
   margin: 3px 0 0;

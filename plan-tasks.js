@@ -188,7 +188,11 @@ export function mount() {
     if(mode === 'day') mountDay(panelDay);
     else unmountDay();
     const quickAdd = $('#ha-plan-v1-add');
-    if (quickAdd) quickAdd.setAttribute('href', mode === 'tasks' ? '#ha-plan-tasks' : 'Add_Habit.html');
+    if (quickAdd) {
+      quickAdd.setAttribute('href', mode === 'tasks' ? '#ha-plan-tasks' : 'Add_Habit.html');
+      quickAdd.textContent = mode === 'tasks' ? '+ Task' : '+ Habit';
+      quickAdd.setAttribute('aria-label', mode === 'tasks' ? 'Create a new task' : 'Create a new habit');
+    }
     root.querySelectorAll('[data-plan-mode]').forEach(button => {
       const chosen = button.dataset.planMode === mode;
       button.setAttribute('aria-selected', String(chosen));

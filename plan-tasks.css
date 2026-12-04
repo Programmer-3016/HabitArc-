@@ -330,7 +330,8 @@
   .ha-plan-badge {font-size:22px !important;width:46px;max-width:46px;height:46px;padding:0;}
   .ha-tasks-toolbar{align-items:center;gap:10px;margin-bottom:10px;}
   .ha-tasks-toolbar .ha-plan-kicker,
-  .ha-tasks-toolbar h2{display:none;}
+  .ha-tasks-toolbar h2,
+  .ha-tasks-toolbar #ha-task-new{display:none;}
   .ha-tasks-hero{padding:12px 15px;border-radius:16px;margin-bottom:10px;box-shadow:3px 3px 0 var(--rpg-shadow-ink,#121215);}
   #ha-task-focus-count{font-size:24px;margin:3px 0 1px;}
   #ha-task-focus-caption{font-size:12px;}

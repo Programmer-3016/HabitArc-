@@ -1506,20 +1506,20 @@
         <div id="ob-ready-summary" class="ready-summary-card">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-[9.5px] font-extrabold text-[#47e393] geist tracking-wider">✓ YOUR HABITARC IS READY</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#47e393] text-[#012d1d] text-[9px] font-extrabold geist">DAY 1 LIT</span>
+                <span id="ob-s8-practice" class="px-2 py-0.5 rounded-full bg-[#47e393] text-[#012d1d] text-[9px] font-extrabold geist" hidden>PRACTICE ONLY</span>
             </div>
             <div class="flex items-center gap-2.5">
                 <span id="ob-s8-buddy" class="inline-flex items-center justify-center shrink-0"></span>
                 <div class="flex-1 min-w-0">
                     <div id="ob-s8-ns" class="ob-display text-[16.5px] text-white truncate">★ Read 20 pages</div>
-                    <div id="ob-s8-sub" class="text-[11.5px] font-semibold text-white/75 truncate">Buddy: ARC · 07:30 AM Nudge · +25 XP</div>
+                    <div id="ob-s8-sub" class="text-[11.5px] font-semibold text-white/75 truncate">Buddy: ARC · 07:30 AM Nudge</div>
                 </div>
                 <img src="icons/chests/layers/iron-open.png" alt="" class="w-[38px] h-[34px] object-contain shrink-0" style="image-rendering:pixelated;"/>
             </div>
         </div>
 
         <h2 id="auth-mode-title" class="ob-display text-[27px] leading-tight text-primary">Save Your Progress</h2>
-        <p id="auth-mode-sub" class="mt-1 text-[14.5px] text-outline">Sync across your devices — or start locally in 1 tap.</p>
+        <p id="auth-mode-sub" class="mt-1 text-[14.5px] text-outline">Sign in to sync across devices, or continue as guest.</p>
 
         <div class="mt-4 grid grid-cols-2 p-1 rounded-2xl bg-surface-container w-full" id="auth-tabs">
             <button id="tab-register" type="button" class="auth-tab-btn py-2 rounded-xl text-sm font-semibold transition-all bg-primary text-on-primary" data-mode="register">Create account</button>
@@ -1562,7 +1562,7 @@
                 <span>Continue as guest</span>
             </button>
         </div>
-        <p id="guest-note" class="mt-3 text-center text-xs text-outline geist">Guest data stays privately on this device.</p>
+        <p id="guest-note" class="mt-3 text-center text-xs text-outline geist">Guest progress stays on this device. Internet is needed to start.</p>
     </div>
 
 </main>
@@ -1846,7 +1846,9 @@
         const rem24 = HabitArc.deriveReminderFromWakeTime?.(selectedWakeTime) || '07:30';
         if (buddySlot) HabitArc.mountLiveBuddy?.(buddySlot, selectedAiAvatar || 'beam', 42);
         if (nsEl) nsEl.textContent = `★ ${getActiveNorthStarPreview()}`;
-        if (subEl) subEl.textContent = `Buddy: ${selectedAiName || 'ARC'} · ${format12HourTime(rem24)} Nudge · +25 XP`;
+        if (subEl) subEl.textContent = `Buddy: ${selectedAiName || 'ARC'} · ${format12HourTime(rem24)} Nudge`;
+        const practice = document.getElementById('ob-s8-practice');
+        if (practice) practice.hidden = !day1RehearsalDone;
     }
 
     function updateStep() {
@@ -2284,7 +2286,7 @@
 
         const xp = document.createElement('div');
         xp.className = 'ob-xp-pop';
-        xp.textContent = '+25 XP!';
+        xp.textContent = 'Nice check-in!';
         xp.style.left = `${cx}px`;
         xp.style.top = `${cy - 8}px`;
         document.body.appendChild(xp);
@@ -2321,9 +2323,9 @@
             const imgEl = document.getElementById('ob-d1-chest-img');
             const lblEl = document.getElementById('ob-d1-chest-lbl');
             if (day1RehearsalDone) {
-                if (kickerEl) kickerEl.textContent = 'DAY 1 STREAK IGNITED!';
+                if (kickerEl) kickerEl.textContent = 'PRACTICE COMPLETE';
                 if (titleEl) titleEl.textContent = '3 of 3 completed!';
-                if (subEl) subEl.textContent = 'Completed · +25 XP earned!';
+                if (subEl) subEl.textContent = 'Practice only · No XP awarded';
                 spawnDay1RehearsalBurst(this);
                 window.setTimeout(() => {
                     if (podEl) {
@@ -2416,7 +2418,7 @@
 
             if (nameGroup) nameGroup.style.display = 'block';
             if (authTitle) authTitle.textContent = 'Save Your Progress';
-            if (authSub) authSub.textContent = 'Sync across your devices — or start locally in 1 tap.';
+            if (authSub) authSub.textContent = 'Sign in to sync across devices, or continue as guest.';
             if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
             if (emailSubmitText) emailSubmitText.textContent = 'Create Account & Continue';
         } else {
