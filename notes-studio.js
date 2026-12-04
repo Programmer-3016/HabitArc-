@@ -53,7 +53,7 @@
     },
     {
       id: 'learning',
-      title: 'Learning & Research',
+      title: 'Learning',
       short: 'Learning',
       tone: 'peach',
       hex: '#fcd34d',
@@ -1233,8 +1233,8 @@
 
     function createFolderWidget(slotEl, colDef, _colNotes, totalRawCount) {
       const w = Math.max(136, Math.min(290, Math.floor(slotEl.clientWidth || 176)));
-      const tabH = 11;
-      const bodyH = 54;
+      const tabH = 12;
+      const bodyH = 66;
       const totalH = tabH + bodyH;
       const r = 10;
       const tabW = Math.max(58, Math.min(98, Math.round(w * 0.41)));
@@ -1279,22 +1279,24 @@
 
       const rightBadge = colDef.locked
         ? (isSealed
-          ? `<span class="manila-lock-pill is-sealed">${PADLOCK_CLOSED_SVG}</span>`
-          : `<span class="manila-lock-pill is-open">${PADLOCK_OPEN_SVG}</span>`)
-        : (totalRawCount > 0 ? `<span class="manila-count-pill">${totalRawCount}</span>` : '');
+          ? `<span class="manila-lock-pill is-sealed">${PADLOCK_CLOSED_SVG}<span>VAULT</span></span>`
+          : `<span class="manila-lock-pill is-open">${PADLOCK_OPEN_SVG}<span>${totalRawCount}</span></span>`)
+        : `<span class="manila-count-pill">${totalRawCount}</span>`;
 
       const sizedIcon = String(colDef.iconSvg || ICON_SVGS.folder)
-        .replace('width="17" height="17"', 'width="20" height="20"');
+        .replace('width="17" height="17"', 'width="15" height="15"');
 
       stage.innerHTML = `
         <svg class="neo-manila-svg" width="100%" height="${totalH + 5}" viewBox="0 0 ${w + 4} ${totalH + 5}" style="display:block;overflow:visible;" aria-hidden="true">
-          <path d="${manilaPath}" transform="translate(2.8, 3.4)" fill="#161518"/>
-          <path d="${manilaPath}" fill="${fillCol}" stroke="#161518" stroke-width="2.15" stroke-linejoin="round"/>
+          <path d="${manilaPath}" transform="translate(2.8, 3.4)" fill="var(--rpg-shadow-ink, #161518)"/>
+          <path class="neo-manila-outline" d="${manilaPath}" fill="${fillCol}" stroke="#161518" stroke-width="2.15" stroke-linejoin="round"/>
         </svg>
         <div class="neo-manila-content" style="top:${tabH}px;height:${bodyH}px;color:${textCol};">
-          <span class="neo-manila-ico" style="color:${isSealed ? '#fde047' : '#161518'};" aria-hidden="true">${sizedIcon}</span>
+          <div class="neo-manila-top">
+            <span class="neo-manila-ico" aria-hidden="true">${sizedIcon}</span>
+            ${rightBadge}
+          </div>
           <span class="neo-manila-title">${escape(colDef.title)}</span>
-          ${rightBadge}
         </div>
       `;
 
@@ -1420,15 +1422,23 @@
       card.setAttribute('aria-label', 'Edit ' + n.title);
 
       const chk = parseChecklists(n.body);
+      const colLabel = (colObj?.title || colObj?.short || 'NOTE').toUpperCase();
+      const metaTagLabel = chk.total > 0
+        ? `LIST ${chk.done}/${chk.total}`
+        : n.audio
+          ? 'VOICE'
+          : n.photo
+            ? 'PHOTO'
+            : colLabel;
       const badgeLabel = n.pinned
-        ? 'PINNED'
-        : chk.total > 0
-          ? `LIST ${chk.done}/${chk.total}`
+        ? (chk.total > 0
+          ? `${colLabel} · CHECKLIST ${chk.done}/${chk.total}`
           : n.audio
-            ? 'VOICE'
+            ? `${colLabel} · VOICE`
             : n.photo
-              ? 'PHOTO'
-              : (colObj ? colObj.short.toUpperCase() : 'NOTE');
+              ? `${colLabel} · PHOTO`
+              : colLabel)
+        : metaTagLabel;
       const displayStamp = inWorkspace
         ? new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()
         : formatNoteTimestamp(n);
@@ -1438,6 +1448,9 @@
       if (!inWorkspace) {
         const excerpt = extractHomeExcerpt(n, chk);
         if (excerpt) inner += `<p>${escape(excerpt)}</p>`;
+        if (!n.pinned) {
+          inner += `<div class="note-card-col-meta"><span class="note-col-dot" style="background:${escape(colObj?.hex || '#94a3b8')}"></span><span class="note-mini-tag">${colObj?.locked ? '🔒 ' : ''}${escape(metaTagLabel)}</span></div>`;
+        }
         card.innerHTML = inner;
         if (n.pinned) {
           card.insertAdjacentHTML('beforeend', '<svg class="pinned-book" aria-hidden="true" viewBox="0 0 28 22" shape-rendering="crispEdges"><path fill="#211e28" d="M1 3h3V1h7v1h3v1h2V2h3V1h6v2h2v16h-3v1h-8v1h-4v-1H3v-2H1z"/><path fill="#f8c847" d="M3 5h21v12h2v1H15v1h-2v-1H3z"/><path fill="#fff9e8" d="M4 3h6v1h3v12h-3v-1H4zm12 1h3V3h5v12h-6v1h-3V5h1z"/><path fill="#a999e1" d="M6 6h5v1H6zm0 3h5v1H6zm11-2h5v1h-5zm0 3h5v1h-5z"/></svg>');
@@ -1622,9 +1635,26 @@
       $('.notes-recent-head').hidden = !!items.length && !grid.childElementCount && !folderFilter;
       if (!items.length) {
         const filtered = !!term || filter !== 'all' || !!folderFilter;
-        grid.innerHTML = filtered
-          ? '<div class="notes-empty"><h3>No matching notes</h3><p>Try a different search or filter.</p></div>'
-          : '<div class="notes-empty"><h3>Your first page is waiting.</h3><p>Tap + Note to write something you want to remember.</p></div>';
+        if (filtered) {
+          grid.innerHTML = '<div class="notes-empty"><h3>No matching notes</h3><p>Try a different search or filter.</p></div>';
+        } else {
+          grid.innerHTML = `
+            <div class="notes-empty notes-ruled-starter">
+              <div class="notes-ruled-top">
+                <div class="notes-ruled-copy">
+                  <h3>Your notebook is ready.</h3>
+                  <p>Jot a quick thought, reading note, or checklist anytime.</p>
+                </div>
+                <svg class="notes-ruled-book" aria-hidden="true" viewBox="0 0 28 22" shape-rendering="crispEdges"><path fill="#211e28" d="M1 3h3V1h7v1h3v1h2V2h3V1h6v2h2v16h-3v1h-8v1h-4v-1H3v-2H1z"/><path fill="#f8c847" d="M3 5h21v12h2v1H15v1h-2v-1H3z"/><path fill="#fff9e8" d="M4 3h6v1h3v12h-3v-1H4zm12 1h3V3h5v12h-6v1h-3V5h1z"/><path fill="#a999e1" d="M6 6h5v1H6zm0 3h5v1H6zm11-2h5v1h-5zm0 3h5v1h-5z"/></svg>
+              </div>
+              <div class="notes-ruled-pad">
+                <button type="button" class="notes-starter-chip" data-starter-title="Morning reflection" data-starter-col="sparks">+ Morning reflection</button>
+                <button type="button" class="notes-starter-chip" data-starter-title="Book takeaway" data-starter-col="learning">+ Book takeaway</button>
+                <button type="button" class="notes-starter-chip" data-starter-title="Daily gratitude" data-starter-col="unsorted">+ Daily gratitude</button>
+              </div>
+            </div>
+          `;
+        }
       }
 
       if (activeWorkspaceColId) {
@@ -1666,7 +1696,10 @@
         const countEl = $('#notes-count');
         if (countEl) countEl.textContent = String(all.length);
         const savedBadge = $('#notes-saved-badge');
-        if (savedBadge) savedBadge.textContent = `${all.length} SAVED`;
+        if (savedBadge) {
+          savedBadge.hidden = all.length === 0;
+          savedBadge.textContent = `${all.length} SAVED`;
+        }
         renderFolders(viewNotes);
         renderNotesListOnly();
       } catch (e) {
@@ -1727,6 +1760,16 @@
       const col = cols.find((c) => c.id === chosenId);
       const vaultInd = $('#np-vault-indicator');
       if (vaultInd) vaultInd.hidden = !col?.locked;
+
+      const fIco = $('#np-quick-folder-ico');
+      const fLbl = $('#np-quick-folder-label');
+      if (fIco) fIco.innerHTML = (col?.iconSvg || ICON_SVGS.folder).replace('width="17" height="17"', 'width="13" height="13"');
+      if (fLbl) fLbl.textContent = col?.title || 'Unsorted';
+
+      const vPill = $('#np-quick-vault-pill');
+      const vLbl = $('#np-quick-vault-label');
+      if (vPill) vPill.classList.toggle('is-vault', Boolean(col?.locked));
+      if (vLbl) vLbl.textContent = col?.locked ? '🔒 Vault' : '🔓 Open';
     }
 
     function captureEditorSelection() {
@@ -2046,6 +2089,14 @@
       const lbl = $('#np-pin-label');
       btn?.setAttribute('aria-pressed', String(notePinned));
       if (lbl) lbl.textContent = notePinned ? 'Pinned ✓' : 'Pin note';
+
+      const qPin = $('#np-quick-pin-pill');
+      const qLbl = $('#np-quick-pin-label');
+      if (qPin) {
+        qPin.setAttribute('aria-pressed', String(notePinned));
+        qPin.classList.toggle('is-gold', Boolean(notePinned));
+      }
+      if (qLbl) qLbl.textContent = notePinned ? '★ Pinned' : '☆ Pin';
     }
 
     async function flushNotepadIfDirty() {
@@ -2281,6 +2332,42 @@
       notePinned = !notePinned;
       syncPinButtonUi();
       markNotepadDirty();
+    }, { signal: sig });
+
+    $('#np-quick-pin-pill')?.addEventListener('click', () => {
+      notePinned = !notePinned;
+      syncPinButtonUi();
+      markNotepadDirty();
+    }, { signal: sig });
+
+    $('#np-quick-folder-pill')?.addEventListener('click', () => {
+      const opt = $('.notes-pad-options');
+      if (opt) {
+        opt.open = true;
+        $('#note-collection')?.focus();
+      }
+    }, { signal: sig });
+
+    $('#np-quick-vault-pill')?.addEventListener('click', () => {
+      const opt = $('.notes-pad-options');
+      if (opt) {
+        opt.open = true;
+        $('#note-collection')?.focus();
+      }
+    }, { signal: sig });
+
+    grid?.addEventListener('click', (e) => {
+      const starterBtn = e.target.closest?.('[data-starter-title]');
+      if (!starterBtn) return;
+      const starterTitle = starterBtn.dataset.starterTitle || '';
+      const targetColId = starterBtn.dataset.starterCol || 'unsorted';
+      const cols = getAllCollections();
+      const targetCol = cols.find((c) => c.id === targetColId) || cols[0] || BASE_COLLECTIONS[0];
+      if (targetCol?.locked && !sessionDek) {
+        void ensureVaultReadyAndUnlocked(() => open(null, targetCol.id, starterTitle));
+      } else {
+        open(null, targetCol.id, starterTitle);
+      }
     }, { signal: sig });
 
     $('#np-remove-photo')?.addEventListener('click', () => {

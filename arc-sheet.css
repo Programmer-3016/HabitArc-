@@ -73,16 +73,19 @@ body:has(dialog[open]) .ha-arc-fab {
     gap: 0;
     border-radius: 14px;
   }
-  body:has(#ha-plan-day:not([hidden])) .ha-arc-fab {
-    right: 16px;
+  body:has(#ha-plan-day:not([hidden])) .ha-arc-fab,
+  body:has(main.notes-shell #notes-home-view:not([hidden])) .ha-arc-fab {
+    right: 12px;
     left: auto;
-    padding: 8px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 7px;
     gap: 0;
-    border-radius: 14px;
+    border-radius: 13px;
   }
   body:has(.ha-dashboard-habit) .ha-arc-fab .ha-arc-fab-label,
   body:has(#ha-plan-habits:not([hidden]) .habit-toggle) .ha-arc-fab .ha-arc-fab-label,
   body:has(#ha-plan-day:not([hidden])) .ha-arc-fab .ha-arc-fab-label,
+  body:has(main.notes-shell #notes-home-view:not([hidden])) .ha-arc-fab .ha-arc-fab-label,
   body:has(main.ha-detail) .ha-arc-fab .ha-arc-fab-label {
     display: none;
   }

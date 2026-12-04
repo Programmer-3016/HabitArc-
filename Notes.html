@@ -132,7 +132,7 @@
         <h2 id="notes-list-heading">Recent</h2>
         <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
       </div>
-      <span id="notes-saved-badge" class="notes-subhint sr-only">0 SAVED</span>
+      <span id="notes-saved-badge" class="notes-subhint">0 SAVED</span>
     </div>
     <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
     <!-- Pixel Manila Folders (Collections) -->
@@ -259,6 +259,18 @@
       <!-- Blank Seamless Notepad Canvas -->
       <div class="notes-pad-body-wrap">
         <time id="np-display-date" class="notes-writing-date"></time>
+        <div class="notes-ed-quickpills" aria-label="Note quick metadata">
+          <button type="button" id="np-quick-folder-pill" class="notes-ed-pill" title="Change collection folder">
+            <span id="np-quick-folder-ico" class="notes-ed-pill-ico" aria-hidden="true"></span>
+            <span id="np-quick-folder-label">Unsorted</span>
+          </button>
+          <button type="button" id="np-quick-pin-pill" class="notes-ed-pill" aria-pressed="false" title="Pin note to top">
+            <span id="np-quick-pin-label">☆ Pin</span>
+          </button>
+          <button type="button" id="np-quick-vault-pill" class="notes-ed-pill" title="Vault encryption status">
+            <span id="np-quick-vault-label">Open</span>
+          </button>
+        </div>
         <input id="note-title" class="notes-pad-title-input" type="text" maxlength="100" placeholder="Untitled note" autocomplete="off" aria-label="Note title"/>
         <div id="np-editor" class="notes-pad-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Start writing…"></div>
 
