@@ -206,17 +206,19 @@ test('Treasure scope, all-tier previews, and PWA refresh stay isolated', () => {
   }
   const rev = worker.match(/const CACHE_NAME = 'habitarc-shell-v(\d+)'/);
   assert.ok(Number(rev?.[1]) >= 40, 'PWA shell cache bumped to v40 or newer');
-  for (const id of ['treasures', 'treasure-cards', 'treasure-sound-toggle', 'show-treasures', 'show-league']) {
+  for (const id of ['treasures', 'treasure-spotlight', 'treasure-cards', 'treasure-sound-toggle', 'show-treasures', 'show-league']) {
     assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
   }
   assert.doesNotMatch(html, /Pixel loot|runner powers|Equip power|Relic room|lb-vault-head|lb-vault-stat/);
   assert.doesNotMatch(js, /opened \|\| c\.id === 'wood'/);
-  assert.match(js, /lb-chest-stage-btn/);
-  assert.match(js, /lb-chest-action-locked/);
-  assert.match(js, /\? 'Open' :/);
-  assert.doesNotMatch(js, /'Open now'|'✓ Unlocked'|'Opened'|'Ready'/);
+  assert.match(js, /canOpen \? 'button' : 'div', 'lb-spot-stage'/);
+  assert.match(js, /lb-milestone/);
+  assert.match(js, /aria-valuenow/);
   assert.match(js, /chestCycle\(/);
-  assert.match(js, /reveal\(c, !canOpen, button\)/);
+  assert.match(js, /reveal\(chest, false, stage\)/);
+  assert.match(js, /reveal\(chest, true, preview\)/);
+  assert.match(css, /lbChamberCharge/);
+  assert.match(css, /lbChamberTreasure/);
   assert.match(js, /playChestRevealAudio\(/);
   assert.match(js, /stopSound\(\)/);
   assert.match(html, /lb-sound-toggle/);

@@ -1,4 +1,4 @@
-import { CHESTS, changeTreasure, chestCycle, clearedDays, inventory } from './runner-treasures.js';
+import { CHESTS, changeTreasure, chestCycle, clearedDays } from './runner-treasures.js';
 import {
   buildSelfLeagueMember,
   getLeagueProfileSettings,
@@ -10,12 +10,10 @@ import {
   syncLiveLeague,
 } from './league-store.js';
 import {
-  chestArt,
   createRevealStage,
   getTreasureSoundEnabled,
   playChestRevealAudio,
   setTreasureSoundEnabled,
-  wakeCardChestAnimations,
 } from './treasure-art.js';
 // Public preview roster only. Never fetch or compare private habit documents here.
 const members = [
@@ -703,6 +701,8 @@ export async function mountLeaderboard(root) {
 
 function mountTreasureRoom(root, find, redrawLeague) {
   let active = false, lastRenderKey = '';
+  let selectedTier = null, lastScope = null;
+  const shortNames = { wood: 'Spark', iron: 'Pulse', gold: 'Nova', ruby: 'Apex' };
   let showing = null;
   const soundBtn = find('treasure-sound-toggle');
   if (soundBtn) {
@@ -727,7 +727,7 @@ function mountTreasureRoom(root, find, redrawLeague) {
       showing.dialog?.remove?.();
       showing = null;
     }
-    const {scope, ready} = read();
+    const {scope, ready, settings, count} = read();
     const dialog = el('dialog', 'lb-reveal');
     dialog.tabIndex = -1;
     dialog.dataset.tier = chest.id;
@@ -736,18 +736,21 @@ function mountTreasureRoom(root, find, redrawLeague) {
     const stageCtrl = createRevealStage(chest, false);
     const art = stageCtrl.stage;
     const kicker = el('div', 'lb-reveal-kicker');
-    const stateLabel = el('span', 'lb-reveal-badge', sample ? 'Locked chest' : 'Chest unlocked');
+    const cycle = chestCycle(settings.treasureRoom, chest.id, count);
+    const previewStatus = cycle.ready || cycle.opens ? 'Chest preview' : 'Locked chest';
+    const stateLabel = el('span', 'lb-reveal-badge', sample ? previewStatus : 'Chest unlocked');
     const headline = el('strong', 'lb-reveal-chest-name', chest.name);
     kicker.append(stateLabel, headline);
     const title = el('h2', 'lb-reveal-title', `${chest.days}-day milestone`);
-    const detail = el('p', 'lb-reveal-detail', sample ? 'Earn clear days to unlock XP' : `+${chest.xp} XP · Milestone unlocked`);
+    const detail = el('p', 'lb-reveal-detail', sample ? 'Preview only · No XP awarded' : `+${chest.xp} XP · Milestone unlocked`);
+    const hint = el('p', 'lb-reveal-hint', 'Tap anywhere to open');
     const done = el('button', 'lb-reveal-done', 'Back to chests');
     done.type = 'button';
     const copy = el('div', 'lb-reveal-copy');
     copy.append(title, detail);
     copy.hidden = done.hidden = true;
     const slot = el('div', 'lb-reveal-slot');
-    slot.append(copy, done);
+    slot.append(hint, copy, done);
     const announce = el('div', 'lb-sr'); announce.setAttribute('role', 'status');
     dialog.append(art, kicker, slot, announce);
     showing = { dialog, scope, ready };
@@ -789,8 +792,9 @@ function mountTreasureRoom(root, find, redrawLeague) {
         return;
       }
       dialog.dataset.phase = 'opening';
+      hint.hidden = true;
       dialog.focus({ preventScroll: true });
-      typeHeadline(sample ? 'Locked chest' : 'Chest unlocked');
+      typeHeadline(chest.name);
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       stopSound();
       stopSound = playChestRevealAudio(chest.id, { reducedMotion: reduced });
@@ -818,10 +822,8 @@ function mountTreasureRoom(root, find, redrawLeague) {
       if (showing?.dialog === dialog) showing = null;
       dialog.remove();
       if (!root.isConnected || !active) return;
-      const card = find('treasure-cards').querySelector('[data-tier="' + chest.id + '"]');
-      const fallback = card?.querySelector('[data-chest]:enabled, .lb-chest-preview') || card;
-      if (fallback === card && card) card.tabIndex = -1;
-      (trigger?.isConnected && !trigger.disabled ? trigger : fallback)?.focus({preventScroll:true});
+      const tile = find('treasure-cards').querySelector('[data-tier="' + chest.id + '"]');
+      (trigger?.isConnected && !trigger.disabled ? trigger : tile)?.focus({preventScroll:true});
     }, {once:true});
     done.addEventListener('click', event => {
       event.stopPropagation();
@@ -851,177 +853,120 @@ function mountTreasureRoom(root, find, redrawLeague) {
     const writable = ready;
     const settings = ready ? app.getSettings() : {};
     const count = ready ? clearedDays(app.getHabits(), app.getCompletionHistory(), app.today()).length : 0;
-    return { ready, writable, scope, settings, count, bag: inventory(settings.treasureRoom) };
+    return { ready, writable, scope, settings, count };
   }
   function render() {
-    const { ready, writable, scope, settings, count, bag } = read();
+    const { ready, writable, scope, settings, count } = read();
     if (showing && (scope !== showing.scope || (showing.ready && !ready))) showing.dialog.close();
-    const cycles = CHESTS.map(c => ({ chest: c, cycle: chestCycle(settings.treasureRoom, c.id, count) }));
-    const key = JSON.stringify([ready, writable, scope, count, bag, cycles.map(x => [x.cycle.progress, x.cycle.ready, x.cycle.opens])]);
+    if (scope !== lastScope) selectedTier = null;
+    lastScope = scope;
+    const cycles = CHESTS.map(chest => ({ chest, cycle: chestCycle(settings.treasureRoom, chest.id, count) }));
+    // Completing a first-time milestone advances the default spotlight; repeat cycles remain selectable.
+    const next = cycles.find(x => !x.cycle.opens)
+      || [...cycles].sort((a, b) => a.cycle.daysLeft - b.cycle.daysLeft)[0];
+    const current = cycles.find(x => x.chest.id === selectedTier) || next;
+    const { chest, cycle } = current;
+    const canOpen = writable && cycle.ready;
+    const today = ready ? (store().getTodayHabits?.() || []) : [];
+    const remaining = today.filter(habit => !store().isCompletedToday?.(habit.id)).length;
+    const key = JSON.stringify([ready, writable, scope, count, today.length, remaining, selectedTier, cycles]);
     if (key === lastRenderKey) return;
     lastRenderKey = key;
-    const focusNode = root.contains(document.activeElement) && document.activeElement;
-    const focused = focusNode?.dataset?.chest, focusedCard = focusNode?.dataset?.tier;
+    const focused = root.contains(document.activeElement) ? document.activeElement : null;
+    const focusTier = focused?.dataset.tier;
+    const focusAction = focused?.dataset.chestControl;
+    const clearUnit = n => n === 1 ? 'clear day' : 'clear days';
 
-    const clearsEl = find('treasure-clears');
-    if (clearsEl) clearsEl.textContent = String(count);
-    const openedCountEl = find('treasure-opened-count');
-    if (openedCountEl) {
-      const totalOpens = cycles.reduce((sum, x) => sum + x.cycle.opens, 0);
-      openedCountEl.textContent = String(totalOpens);
+    find('treasure-clears').textContent = `${count} ${clearUnit(count)}`;
+    find('treasure-opened-count').textContent = `${cycles.filter(x => x.cycle.opens > 0).length} of ${cycles.length} collected`;
+
+    const sprite = (entry, cls) => {
+      const image = el('img', cls);
+      image.src = `icons/chests/layers/${entry.id}-closed.png`;
+      image.alt = '';
+      image.decoding = 'async';
+      return image;
+    };
+    const card = el('article', 'lb-chest-spotlight');
+    card.dataset.tier = chest.id;
+    card.dataset.state = canOpen ? 'ready' : 'locked';
+    const status = !ready ? 'Milestone' : canOpen ? 'Ready to open'
+      : current === next ? 'Next to unlock' : cycle.opens ? 'Collected' : 'Milestone';
+    const head = el('div', 'lb-spot-head');
+    head.append(el('span', 'lb-spot-status', status), el('span', 'lb-spot-index',
+      `${String(cycles.indexOf(current) + 1).padStart(2, '0')} / ${String(cycles.length).padStart(2, '0')}`));
+    const stage = el(canOpen ? 'button' : 'div', 'lb-spot-stage');
+    if (canOpen) {
+      stage.type = 'button';
+      stage.dataset.chestControl = 'open';
+      stage.setAttribute('aria-label', `Open ${chest.name}`);
+      stage.addEventListener('click', () => reveal(chest, false, stage));
     }
-
-    const summaryEl = find('treasure-summary');
-    if (summaryEl) {
-      const readyEntry = cycles.find(x => x.cycle.ready);
-      const soonest = [...cycles].sort((a, b) => a.cycle.daysLeft - b.cycle.daysLeft)[0];
-      summaryEl.textContent = !ready
-        ? 'Finish setup to track clear days and unlock milestone chests.'
-        : readyEntry
-          ? `${readyEntry.chest.name} is ready to open.`
-          : `${soonest.cycle.daysLeft} more clear ${soonest.cycle.daysLeft === 1 ? 'day' : 'days'} until ${soonest.chest.name}.`;
+    stage.append(el('span', 'lb-spot-frames'), sprite(chest, 'lb-spot-sprite'));
+    for (const [cls,text] of [['lb-spot-star-a','✦'],['lb-spot-star-b','+']]) {
+      const twinkle = el('span', `lb-spot-star ${cls}`, text);
+      twinkle.setAttribute('aria-hidden', 'true');
+      stage.append(twinkle);
     }
+    if (canOpen) stage.append(el('span', 'lb-spot-tap', 'Tap chest to open'));
+    const body = el('div', 'lb-spot-body');
+    const daysLabel = `${cycle.progress} / ${chest.days} ${clearUnit(chest.days)}`;
+    const description = !ready ? 'Finish setup to start collecting clear days.'
+      : canOpen ? `Milestone complete · +${chest.xp} XP`
+      : `${cycle.daysLeft} more ${clearUnit(cycle.daysLeft)} to unlock`;
+    body.append(el('h2', null, chest.name), el('p', null, description));
+    const steps = Math.min(7, chest.days);
+    const meter = el('div', 'lb-spot-meter');
+    meter.style.setProperty('--lb-segments', steps);
+    meter.setAttribute('role', 'progressbar');
+    meter.setAttribute('aria-label', `${chest.name} clear days`);
+    meter.setAttribute('aria-valuemin', '0');
+    meter.setAttribute('aria-valuemax', String(chest.days));
+    meter.setAttribute('aria-valuenow', String(cycle.progress));
+    for (let i = 0; i < steps; i++) {
+      const part = el('span');
+      const fill = Math.max(0, Math.min(1, (cycle.progress / chest.days) * steps - i));
+      part.style.setProperty('--lb-fill', `${fill * 100}%`);
+      meter.append(part);
+    }
+    body.append(meter, el('p', 'lb-spot-days', daysLabel));
+    const preview = el('button', 'lb-spot-preview', cycle.opens ? 'Replay' : 'Preview');
+    preview.type = 'button';
+    preview.dataset.chestControl = 'preview';
+    preview.setAttribute('aria-label', `Preview ${chest.name} animation without claiming XP`);
+    preview.addEventListener('click', () => reveal(chest, true, preview));
+    body.append(preview);
+    card.append(head, stage, body);
+    find('treasure-spotlight').replaceChildren(card);
 
-function makeReplayIcon(opened) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  if (opened) {
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2.2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', 'M3 12a9 9 0 1 0 3-6.7L3 8');
-    const arrow = document.createElementNS(ns, 'polyline');
-    arrow.setAttribute('points', '3 3 3 8 8 8');
-    svg.append(path, arrow);
-  } else {
-    svg.setAttribute('fill', 'currentColor');
-    const poly = document.createElementNS(ns, 'polygon');
-    poly.setAttribute('points', '7 5 19 12 7 19 7 5');
-    svg.append(poly);
-  }
-  return svg;
-}
-
-function makeLockIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2.3');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  const body = document.createElementNS(ns, 'rect');
-  body.setAttribute('x', '4');
-  body.setAttribute('y', '11');
-  body.setAttribute('width', '16');
-  body.setAttribute('height', '10');
-  body.setAttribute('rx', '2');
-  const shackle = document.createElementNS(ns, 'path');
-  shackle.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
-  svg.append(body, shackle);
-  return svg;
-}
-
-    const shortNames = { wood: 'Spark', iron: 'Pulse', gold: 'Nova', ruby: 'Apex' };
-    const cards = cycles.map(({ chest: c, cycle }) => {
-      const canOpen = Boolean(writable && cycle.ready);
-      const state = canOpen ? 'ready' : 'locked';
-      const isLocked = !canOpen;
-
-      const card = el('article', 'lb-chest');
-      card.dataset.tier = c.id;
-      card.dataset.state = state;
-
-      const media = el('div', 'lb-chest-media');
-      const shownDays = cycle.progress;
-
-      const stageBtn = el('button', 'lb-chest-stage-btn');
-      stageBtn.type = 'button';
-      stageBtn.setAttribute(
-        'aria-label',
-        canOpen
-          ? `Open ${c.name}`
-          : `Preview ${c.name} opening`
-      );
-      stageBtn.append(chestArt(c, false, { state, progress: shownDays, target: c.days }));
-      stageBtn.addEventListener('click', () => reveal(c, !canOpen, stageBtn));
-
-      const preview = el('button', 'lb-chest-preview');
-      preview.type = 'button';
-      const previewLabel = 'Preview chest';
-      preview.title = previewLabel;
-      preview.setAttribute('aria-label', `${previewLabel}: ${c.name}`);
-      preview.append(makeReplayIcon(false));
-      preview.addEventListener('click', () => reveal(c, true, preview));
-
-      media.append(stageBtn, preview);
-
-      const body = el('div', 'lb-chest-body');
-      const heading = el('div', 'lb-chest-kicker');
-      heading.append(el('h3', null, shortNames[c.id] || c.name));
-
-      const daysLabel = c.days === 1 ? '1 clear day' : `${c.days} clear days`;
-      const pct = Math.max(0, Math.min(100, Math.round((shownDays / Math.max(1, c.days)) * 100)));
-      const daysLeft = cycle.daysLeft;
-      const buttonLabel = canOpen ? 'Open' : `${shownDays}/${c.days} clear ${c.days === 1 ? 'day' : 'days'}`;
-
-      const button = el('button', isLocked ? 'lb-chest-action lb-chest-action-locked' : 'lb-chest-action lb-chest-action-ready');
-      button.type = 'button';
-      button.dataset.chest = c.id;
-      if (isLocked) {
-        button.style.setProperty('--quest-fill', `${pct}%`);
-        if (pct === 0) button.dataset.zero = 'true';
-        const fill = el('span', 'lb-quest-fill');
-        fill.setAttribute('aria-hidden', 'true');
-        const labelWrap = el('span', 'lb-quest-label');
-        labelWrap.append(el('span', null, buttonLabel));
-        button.append(fill, labelWrap);
-      } else {
-        button.textContent = buttonLabel;
-      }
-      button.setAttribute(
-        'aria-label',
-        isLocked
-          ? `${c.name}: Locked, ${daysLeft} clear ${daysLeft === 1 ? 'day' : 'days'} left to unlock at ${daysLabel}. Tap to preview.`
-          : `${c.name}: ${buttonLabel}`
-      );
-      button.addEventListener('click', () => {
-        reveal(c, !canOpen, button);
-      });
-
-      const milestoneLine = el(
-        'p',
-        'lb-power-name',
-        `${c.days}-day milestone`
-      );
-
-      body.append(
-        heading,
-        milestoneLine,
-        button
-      );
-
-      card.append(media, body);
-      return card;
+    const cards = cycles.map(({ chest: c, cycle: entry }) => {
+      const tile = el('button', 'lb-milestone');
+      tile.type = 'button';
+      tile.dataset.tier = c.id;
+      tile.dataset.state = writable && entry.ready ? 'ready' : entry.opens ? 'collected' : 'locked';
+      tile.setAttribute('aria-pressed', String(chest.id === c.id));
+      tile.setAttribute('aria-label', `${c.name}, ${c.days}-day milestone${entry.opens ? ', collected' : ''}${writable && entry.ready ? ', ready to open' : ''}`);
+      const art = el('span', 'lb-milestone-art');
+      art.append(sprite(c));
+      tile.append(art, el('strong', null, shortNames[c.id]),
+        el('small', null, entry.opens ? 'Opened' : `${c.days} ${c.days === 1 ? 'day' : 'days'}`));
+      tile.addEventListener('click', () => { selectedTier = c.id; render(); });
+      return tile;
     });
-
     find('treasure-cards').replaceChildren(...cards);
-    wakeCardChestAnimations();
-    if (focused) find('treasure-cards').querySelector('[data-chest="' + focused + '"]:not(:disabled)')?.focus({ preventScroll: true });
-    if (focusedCard) {
-      const card = find('treasure-cards').querySelector('[data-tier="' + focusedCard + '"]');
-      if (card) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
-    }
+
+    const todayLink = find('treasure-today');
+    const todayText = ready && today.length
+      ? remaining === 0 ? 'Today’s habits are complete.' : `${remaining === 1 ? 'One habit' : remaining + ' habits'} left to clear today.`
+      : 'Check today’s habits to start a clear day.';
+    todayLink.replaceChildren(el('span', 'lb-treasure-today-icon', '✓'), el('span', null, todayText), el('span', 'lb-treasure-today-arrow', '→'));
+    const refocus = focusTier ? cards.find(tile => tile.dataset.tier === focusTier)
+      : focusAction ? (focusAction === 'open' && canOpen ? stage : preview) : null;
+    refocus?.focus({ preventScroll: true });
   }
   function switchView(treasure) {
     active = treasure;
+    root.toggleAttribute('data-rewards-view', treasure);
     if (!treasure && showing) showing.dialog.close();
     if (treasure) {
       const sheet = find('league-sheet');
@@ -1032,15 +977,16 @@ function makeLockIcon() {
       if (node) node.hidden = treasure;
     }
     find('treasures').hidden = !treasure;
+    find('treasure-clears').hidden = !treasure;
+    find('treasure-eyebrow').hidden = !treasure;
     if (soundBtn) soundBtn.hidden = !treasure;
     find('show-treasures').setAttribute('aria-pressed', String(treasure));
     find('show-league').setAttribute('aria-pressed', String(!treasure));
     const titleEl = find('lb-page-title');
     if (titleEl && treasure) titleEl.textContent = 'Rewards';
     if (treasure) {
-      find('lb-intro-text').textContent = 'Complete every scheduled habit on a day to count a clear day.';
+      find('lb-intro-text').textContent = 'Finish your scheduled habits to earn clear days.';
       render();
-      wakeCardChestAnimations();
     } else {
       redrawLeague();
     }

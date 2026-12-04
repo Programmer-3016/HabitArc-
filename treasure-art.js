@@ -1309,6 +1309,8 @@ function buildLiveRevealHero(tier, opened) {
   const rays = mk('span', 'ha-reveal-rays');
   const glow = mk('span', 'ha-reveal-glow');
   const ring = mk('span', 'ha-reveal-ring');
+  const chamber = mk('span', 'ha-reveal-chamber');
+  const orbit = mk('span', 'ha-reveal-orbit');
 
   const chestWrap = mk('span', 'ha-reveal-chest');
   chestWrap.append(img(`${tier}-closed.png`, 'is-closed'));
@@ -1318,7 +1320,7 @@ function buildLiveRevealHero(tier, opened) {
   chestWrap.append(img(`${tier}-sparks-a.png`, 'is-sparks-a'));
   chestWrap.append(img(`${tier}-sparks-b.png`, 'is-sparks-b'));
 
-  hero.append(rays);
+  hero.append(chamber, orbit, rays);
   hero.append(glow);
   hero.append(ring);
   hero.append(chestWrap);

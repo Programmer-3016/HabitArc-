@@ -499,78 +499,82 @@ try {
 
   await ev(`document.querySelector('#show-treasures')?.click()`);
   await sleep(120);
-  const vaultCheck = await ev(`({
-    overflow: document.documentElement.scrollWidth > innerWidth,
-    fitsOneScreen: document.documentElement.scrollHeight <= innerHeight,
-    scrollHeight: document.documentElement.scrollHeight,
-    innerHeight,
-    defaultTabPressed: document.querySelector('#show-treasures')?.getAttribute('aria-pressed'),
-    leagueHidden: document.querySelector('#league-view')?.hidden,
-    wood: document.querySelector('[data-tier="wood"] .lb-chest-action')?.textContent.trim(),
-    iron: document.querySelector('[data-tier="iron"] .lb-chest-action')?.textContent.trim(),
-    gold: document.querySelector('[data-tier="gold"] .lb-chest-action')?.textContent.trim(),
-    goldReadyStamp: document.querySelector('[data-tier="gold"] .lb-chest-stamp'),
-    ironNear: document.querySelector('[data-tier="iron"] .lb-chest-art')?.dataset.near,
-    rubyNear: document.querySelector('[data-tier="ruby"] .lb-chest-art')?.dataset.near,
-    goldNear: document.querySelector('[data-tier="gold"] .lb-chest-art')?.dataset.near,
-    goldDrops: document.querySelectorAll('[data-tier="gold"] .ha-chest-back-rays').length,
-    rubyDrops: document.querySelectorAll('[data-tier="ruby"] .ha-chest-back-rays, [data-tier="ruby"] .ha-chest-wisp').length,
-    ironDrops: document.querySelectorAll('[data-tier="iron"] .ha-chest-back-rays, [data-tier="iron"] .ha-chest-wisp').length,
-    ruby: document.querySelector('[data-tier="ruby"] .lb-chest-action')?.textContent.trim(),
-    rubyLockedClass: document.querySelector('[data-tier="ruby"] .lb-chest-action')?.classList.contains('lb-chest-action-locked'),
-    liveChests: Array.from(document.querySelectorAll('.lb-chest .ha-live-chest')).map(el => {
-      const img = el.querySelector('.ha-live-chest-layer');
-      return {
-        tier: el.dataset.tier,
-        state: el.dataset.state,
-        w: Math.round(el.getBoundingClientRect().width),
-        nw: img?.naturalWidth || 0
-      };
-    })
-  })`);
-  await saveShot('rewards-clean-390.png');
-  assert.equal(vaultCheck.overflow, false, 'Rewards renders cleanly at 390px without overflow');
-  assert.equal(vaultCheck.fitsOneScreen, true, `Rewards Chests view fits cleanly without trailing blank scroll: ${vaultCheck.scrollHeight} vs ${vaultCheck.innerHeight}`);
-  assert.equal(vaultCheck.defaultTabPressed, 'true', 'Chests tab activates cleanly on click');
-  assert.equal(vaultCheck.leagueHidden, true, 'League hides when Chests tab is active');
-  assert.equal(vaultCheck.wood, '0/1 clear day');
-  assert.equal(vaultCheck.iron, '0/7 clear days');
-  assert.equal(vaultCheck.gold, 'Open');
-  assert.equal(vaultCheck.goldReadyStamp, null, 'Ready chest omits redundant READY tag');
-  assert.equal(vaultCheck.ironNear, 'none', '0/7d reset chest has calm stage');
-  assert.equal(vaultCheck.rubyNear, 'none', 'Locked chest has clean stage without wisps or clutter');
-  assert.equal(vaultCheck.goldNear, 'max', '14/14d ready chest shows clean simple rays behind chest');
-  assert.ok(vaultCheck.goldDrops === 1 && vaultCheck.rubyDrops === 0 && vaultCheck.ironDrops === 0, 'Only ready chest renders simple back-rays (sirf rays)');
-  assert.equal(vaultCheck.rubyLockedClass, true);
-  assert.equal(vaultCheck.liveChests.length, 4, 'All 4 Rewards cards mount 60fps .ha-live-chest rigs');
-  assert.equal(vaultCheck.liveChests.every(c => (c.state === 'ready' || c.state === 'locked') && c.w >= 80 && c.nw === 256), true, 'All 4 live chests use only ready/locked states backed by 256px crisp textures');
-  assert.ok(/\d+\/\d+ clear days?$/.test(vaultCheck.ruby), `Expected earned-days progress pill on Apex card, got: ${vaultCheck.ruby}`);
-  // Open READY Nova chest and verify it immediately closes back up and resets to 0/14 clear days!
-  await ev(`document.querySelector('[data-tier="gold"] .lb-chest-action').click()`);
-  await sleep(120);
-  await ev(`document.querySelector('dialog.lb-reveal')?.click()`);
-  await sleep(120);
-  await ev(`document.querySelector('dialog.lb-reveal')?.close()`);
-  await sleep(120);
-  const afterOpenReset = await ev(`({
-    goldState: document.querySelector('[data-tier="gold"]')?.dataset.state,
-    anyStamp: document.querySelectorAll('.lb-chest-stamp').length,
-    anyDaysFraction: document.querySelectorAll('.lb-chest-days').length,
-    goldBtn: document.querySelector('[data-tier="gold"] .lb-chest-action')?.textContent.trim(),
-    anyLockSvg: document.querySelectorAll('.lb-quest-label svg').length
-  })`);
-  assert.equal(afterOpenReset.goldState, 'locked', 'Opened Nova chest immediately closes back to locked state');
-  assert.equal(afterOpenReset.anyStamp, 0, 'All chest cards omit top-left READY/LOCKED stamps');
-  assert.equal(afterOpenReset.anyLockSvg, 0, 'Locked buttons omit padlock icon');
-  assert.equal(afterOpenReset.anyDaysFraction, 0, 'Chest cards omit 0/7 fraction counter');
-  assert.equal(afterOpenReset.goldBtn, '0/14 clear days', 'Opened Nova chest button resets to 0/14 clear days');
-  await ev(`document.querySelector('[data-tier="ruby"] .lb-chest-action').click()`);
-  await sleep(150);
-  const previewDetail = await ev(`({ open: !!document.querySelector('dialog.lb-reveal[open]'), badge: document.querySelector('dialog.lb-reveal[open] .lb-reveal-badge')?.textContent, modalLapte: document.querySelectorAll('dialog.lb-reveal[open] .ha-chest-near-fx').length })`);
-  assert.equal(previewDetail.open, true, 'Tapping locked Dragon Quest Fill Pill opens safe animation modal');
-  assert.equal(previewDetail.badge, 'Locked chest', 'Locked chest modal stays locked without claiming XP');
-  assert.equal(previewDetail.modalLapte, 0, 'Flame lapte FX is never added inside fullscreen Open/Preview modal');
-  await ev(`document.querySelector('dialog.lb-reveal')?.close()`);
+  const vaultCheck = await ev(`(() => {
+    const tiles = [...document.querySelectorAll('.lb-milestone')];
+    const spot = document.querySelector('.lb-chest-spotlight');
+    const link = document.getElementById('treasure-today');
+    const dock = document.querySelector('nav.ha-bottom-nav');
+    return {
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      clearsAboveDock: link.getBoundingClientRect().bottom < dock.getBoundingClientRect().top,
+      active: document.getElementById('show-treasures').getAttribute('aria-pressed'),
+      leagueHidden: document.getElementById('league-view').hidden,
+      tier: spot.dataset.tier,
+      dayCount: document.getElementById('treasure-clears').textContent.trim(),
+      collected: document.getElementById('treasure-opened-count').textContent.trim(),
+      tiles: tiles.map(tile => tile.dataset.tier),
+      spriteWidths: tiles.map(tile => tile.querySelector('img').naturalWidth),
+      selected: tiles.find(tile => tile.getAttribute('aria-pressed') === 'true')?.dataset.tier,
+      progress: spot.querySelector('[role=progressbar]').getAttribute('aria-valuenow'),
+      opens: spot.querySelector('button.lb-spot-stage') !== null
+    };
+  })()`);
+  await saveShot('rewards-trail-ready-390.png');
+  assert.equal(vaultCheck.overflow, false);
+  assert.equal(vaultCheck.clearsAboveDock, true, 'Milestone trail and Today CTA clear the mobile dock');
+  assert.equal(vaultCheck.active, 'true');
+  assert.equal(vaultCheck.leagueHidden, true);
+  assert.equal(vaultCheck.dayCount, '14 clear days');
+  assert.equal(vaultCheck.collected, '2 of 4 collected');
+  assert.deepEqual(vaultCheck.tiles, ['wood','iron','gold','ruby']);
+  assert.ok(vaultCheck.spriteWidths.every(width => width === 256), 'Each milestone shows the original pixel sprite');
+  assert.equal(vaultCheck.tier, 'gold');
+  assert.equal(vaultCheck.selected, 'gold');
+  assert.equal(vaultCheck.progress, '14');
+  assert.equal(vaultCheck.opens, true);
+
+  // A locked milestone exposes progress and a separate, non-claiming preview.
+  await ev(`document.querySelector('.lb-milestone[data-tier="iron"]').click()`);
+  const pulse = await ev(`(() => {
+    const spot = document.querySelector('.lb-chest-spotlight');
+    return { tier: spot.dataset.tier, state:spot.dataset.state,
+      days:spot.querySelector('[role=progressbar]').getAttribute('aria-valuenow'),
+      claim: Boolean(spot.querySelector('button.lb-spot-stage')) };
+  })()`);
+  assert.deepEqual(pulse, { tier:'iron',state:'locked',days:'0',claim:false });
+  await saveShot('rewards-trail-locked-390.png');
+  const saved = await ev(`JSON.stringify(HabitArc.getSettings().treasureRoom)`);
+  await ev(`document.querySelector('.lb-spot-preview').click()`);
+  assert.equal(await ev(`document.querySelector('dialog.lb-reveal .lb-reveal-badge').textContent`), 'Chest preview');
+  await ev(`document.querySelector('dialog.lb-reveal .lb-reveal-stage').click()`);
+  await sleep(680);
+  assert.equal(await ev(`document.querySelector('.ha-reveal-hero').dataset.phase`), 'burst', 'Pulse Chamber expands after charging');
+  await saveShot('pulse-chamber-open-390.png');
+  await sleep(860);
+  assert.match(await ev(`document.querySelector('.lb-reveal-detail').textContent`), /No XP awarded/);
+  assert.equal(await ev(`JSON.stringify(HabitArc.getSettings().treasureRoom)`), saved, 'Replay cannot claim a reward');
+  await ev(`document.querySelector('.lb-reveal-done').click()`);
+  await sleep(100);
+  assert.equal(await ev(`document.activeElement?.classList.contains('lb-spot-preview')`), true, 'Preview returns keyboard focus');
+
+  // Claim a ready chest. A second tap while it opens must not claim again.
+  await ev(`document.querySelector('.lb-milestone[data-tier="gold"]').click(); document.querySelector('button.lb-spot-stage').click()`);
+  assert.equal(await ev(`document.querySelector('dialog.lb-reveal').dataset.phase`), 'sealed');
+  assert.equal(await ev(`JSON.stringify(HabitArc.getSettings().treasureRoom)`), saved, 'Simply entering the chamber cannot claim XP');
+  await ev(`(() => { const dialog = document.querySelector('dialog.lb-reveal'); dialog.click(); dialog.click(); })()`);
+  await sleep(1500);
+  assert.equal(await ev(`HabitArc.getSettings().treasureRoom.opens.gold`), 1);
+  assert.equal(await ev(`document.querySelector('dialog.lb-reveal').dataset.phase`), 'revealed');
+  await ev(`document.querySelector('.lb-reveal-done').click()`);
+  await sleep(130);
+  assert.equal(await ev(`document.querySelector('.lb-chest-spotlight').dataset.state`), 'locked');
+  assert.equal(await ev(`document.querySelector('.lb-spot-days').textContent.trim()`), '0 / 14 clear days');
+  assert.equal(await ev(`document.getElementById('treasure-opened-count').textContent.trim()`), '3 of 4 collected');
+
+  // Narrow and short layouts may scroll vertically; never horizontally.
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+  assert.ok(await ev(`document.documentElement.scrollWidth <= innerWidth`));
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
   // 8) Dashboard unified progress+day strip above the fold + bottom dock fade scrim at 390px
   await go(`${base}/Dashboard.html`);

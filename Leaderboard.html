@@ -89,9 +89,11 @@
 <main id="board" class="ha-leaderboard lb-main w-full mx-auto">
   <div class="lb-intro">
     <div class="lb-intro-copy">
+      <p id="treasure-eyebrow" class="lb-treasure-eyebrow" hidden>Reward trail</p>
       <h1 id="lb-page-title">Weekly League</h1>
       <p class="ha-insights-intro" id="lb-intro-text">Live weekly XP from your check-ins, clear days, and streak bonus.</p>
     </div>
+    <p id="treasure-clears" class="lb-treasure-clears" hidden></p>
   </div>
 
   <div class="lb-view-row">
@@ -252,8 +254,13 @@
   </div>
 
   <section id="treasures" class="lb-treasures" aria-label="Milestone chests" hidden>
-    <div id="treasure-cards" class="lb-vault-grid"></div>
-    <p class="lb-foot">One clear day counts once all scheduled habits for that date are finished.</p>
+    <div id="treasure-spotlight" aria-live="polite"></div>
+    <div class="lb-milestones-head">
+      <h2 id="treasure-milestones-title">Milestones</h2>
+      <p id="treasure-opened-count"></p>
+    </div>
+    <div id="treasure-cards" class="lb-milestone-trail" role="group" aria-labelledby="treasure-milestones-title"></div>
+    <a id="treasure-today" class="lb-treasure-today" href="Dashboard.html"></a>
   </section>
   <footer class="lb-foot" id="league-footer">
     <span>●</span> +25 pts/check · +40 pts/clear day · +streak bonus. Habit names stay private.
