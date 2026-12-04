@@ -2014,7 +2014,17 @@ function syncInlineContextualPrompts() {
       let chip1 = { label: '7-day recap ↗', prompt: 'Give me a concise 7-day consistency recap and one focus for next week.' };
       let chip2 = { label: 'Optimize schedule ↗', prompt: 'Review my current habit schedule and suggest one timing adjustment to improve consistency.' };
 
-      if (weakestDay && strongestDay && weakestDay.day !== strongestDay.day) {
+      // Only talk about dips and drop-offs when there is real check-in history to compare.
+      // "No check-in yet" is not the same as "the user stopped".
+      const completed28 = snapshot.total?.completed || 0;
+      const hasPattern = completed28 >= 5;
+      if (completed28 === 0) {
+        summaryHtml = 'No check-ins logged in the last 28 days yet, so there is nothing to compare. Check off a habit on Today to start your pattern.';
+        chip1 = { label: 'Plan my first week ↗', prompt: 'Help me plan a realistic first week of check-ins for my habits.' };
+        chip2 = { label: 'Pick an easy start ↗', prompt: 'Which of my habits is the easiest one to check in on first, and how do I make it effortless?' };
+      } else if (!hasPattern) {
+        summaryHtml = `Early days: <strong>${completed28}</strong> check-in${completed28 === 1 ? '' : 's'} logged so far. Patterns appear after about a week of data.`;
+      } else if (weakestDay && strongestDay && weakestDay.day !== strongestDay.day) {
         const wLabel = dayNames[weakestDay.day] || weakestDay.day;
         const sLabel = dayNames[strongestDay.day] || strongestDay.day;
         summaryHtml = `${esc(wLabel)} check-ins sit at <strong>${weakestDay.rate}%</strong>, while ${esc(sLabel)} leads at <strong>${strongestDay.rate}%</strong>.`;
@@ -2028,9 +2038,9 @@ function syncInlineContextualPrompts() {
         summaryHtml = `Logged <strong>${snapshot.total.completed}/${snapshot.total.scheduled}</strong> scheduled check-ins across your 28-day window.`;
       }
 
-      if (weakHabitObj) {
+      if (weakHabitObj && hasPattern) {
         chip2 = {
-          label: `Fix ${clipWords(weakHabitObj.name, 18)} drop-off ↗`,
+          label: `Make ${clipWords(weakHabitObj.name, 18)} easier ↗`,
           prompt: `Give me a friction-free 2-minute version or better cue for "${weakHabitObj.name}" to boost consistency.`,
         };
       }

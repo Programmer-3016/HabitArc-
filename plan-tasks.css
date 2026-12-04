@@ -381,3 +381,6 @@
   .ha-task-view-switch button {font-size:12px;gap:4px}
   .ha-task-view-switch button .material-symbols-outlined {font-size:16px}
 }
+
+/* Zero-task Plan keeps one primary action; hidden controls must stay hidden. */
+.ha-plan-tasks [hidden] { display: none !important; }

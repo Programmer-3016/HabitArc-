@@ -14,20 +14,21 @@ const validScope=(uid)=>typeof uid==='string'&&uid.length>0&&uid!=='local';
 export function createNotesSync({ list, get, save, remove, owner, onUpdate, onStatus }) {
   let alive=true,cloud=null,scope='local',pending={},unsubscribeAuth=null,unsubscribeCloud=null,flushing=false;
   let remoteSerial=0,started=false,mediaWarning=false,cloudError='';
+  const deviceOnly=new Set();
   const current=()=>owner();
   function tell(state,detail='') {
     if(!alive)return;
     const queued=Object.keys(pending).length;
     const labels={
-      local:'Private to this device · Sign in to sync',
+      local:'Saved on this device · Sign in to back up',
       connecting:'Connecting Notes backup…',
-      offline:'Offline · Changes saved here',
-      pending:queued+' note change'+(queued===1?'':'s')+' waiting to sync',
-      synced:'Notes backed up to your account',
+      offline:'Saved on this device · Cloud backup pending (offline)',
+      pending:'Saved on this device · Cloud backup pending ('+queued+')',
+      synced:deviceOnly.size?deviceOnly.size+' note'+(deviceOnly.size===1?'':'s')+' too long for cloud backup · Saved on this device':'Saved · Backed up to your account',
       media:'Text backed up · Media storage unavailable',
-      error:detail||'Notes saved here · Cloud backup unavailable'
+      error:detail||'Saved on this device · Cloud backup pending'
     };
-    onStatus({state,message:labels[state]||labels.error,pending:queued});
+    onStatus({state,message:labels[state]||labels.error,pending:queued,deviceOnly:deviceOnly.size});
   }
   function readPending(uid){
     const value=parse(readKey(PREFIX+uid),{});
@@ -121,7 +122,7 @@ export function createNotesSync({ list, get, save, remove, owner, onUpdate, onSt
       for(const [id,op] of Object.entries(pending)){
         if(!alive||scope!==uid||cloud.getCurrentUser?.()?.uid!==uid||!online())break;
         try{
-          if(op.type==='delete')await cloud.deleteNoteCloud(id,op.updatedAt);
+          if(op.type==='delete'){deviceOnly.delete(id);await cloud.deleteNoteCloud(id,op.updatedAt);}
           else{
             const note=await get(id);
             if(!note||note.owner!==uid) {
@@ -129,6 +130,7 @@ export function createNotesSync({ list, get, save, remove, owner, onUpdate, onSt
               await cloud.deleteNoteCloud(id,op.updatedAt);
             } else {
               await cloud.saveNoteCloud(note);
+              deviceOnly.delete(id);
             }
           }
           if(scope===uid&&pending[id]?.revision===op.revision){
@@ -136,13 +138,19 @@ export function createNotesSync({ list, get, save, remove, owner, onUpdate, onSt
             persist();
           }
         }catch(error){
+          if(error?.code==='notes/too-large'){
+            // Full text stays on this device; do not retry forever or block other notes.
+            deviceOnly.add(id);
+            if(scope===uid&&pending[id]?.revision===op.revision){delete pending[id];persist();}
+            continue;
+          }
           failed=true;
           hasMediaError=error?.code?.startsWith('storage/')||/Storage|bucket|media|CORS|blaze/i.test(error?.message||'');
           cloudError=hasMediaError
             ? 'Text notes saved when possible · Media backup needs Storage setup'
             : error?.code==='permission-denied'
-              ? 'Notes cloud rules need deployment'
-              : 'Cloud sync unavailable · Notes safe on this device';
+              ? 'Saved on this device · Cloud backup pending'
+              : 'Saved on this device · Cloud backup pending';
           break; // Do not hammer an unavailable backend.
         }
       }
@@ -176,8 +184,8 @@ export function createNotesSync({ list, get, save, remove, owner, onUpdate, onSt
     },error=>{
       if(!alive||scope!==target)return;
       cloudError=error?.code==='permission-denied'
-        ? 'Deploy Notes Firestore rules to enable backup'
-        : 'Notes sync temporarily offline · Local copy safe';
+        ? 'Saved on this device · Cloud backup pending'
+        : 'Saved on this device · Cloud backup pending';
       tell('error',cloudError);
     });
     // First reconcile remote versions before uploading migrated local notes.
@@ -217,6 +225,7 @@ export function createNotesSync({ list, get, save, remove, owner, onUpdate, onSt
       void flush();
     },
     status(){return {scope,pending:Object.keys(pending).length};},
+    isDeviceOnly(noteId){return deviceOnly.has(noteId);},
     stop(){alive=false;listener.abort();unsubscribeAuth?.();unsubscribeCloud?.();remoteSerial++;}
   };
 }

@@ -6779,6 +6779,9 @@ body main.ha-habits .ha-library-card {
   font-size: 12px;
   font-weight: 700;
 }
+.ha-repeat-pill-custom {
+  grid-column: 1 / -1;
+}
 .ha-repeat-pill.is-active {
   background: rgb(var(--ha-surface-container-lowest));
   color: rgb(var(--ha-on-surface));

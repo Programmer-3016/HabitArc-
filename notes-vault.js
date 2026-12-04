@@ -287,9 +287,9 @@ export async function decryptMediaBlob(blob, dekKey) {
 export async function encryptNoteRecord(note, folderId, dekKey) {
   if (!note || !dekKey) throw new Error('Vault is locked.');
   const safeColId = String(folderId || 'unsorted').slice(0, 64);
-  let bodyText = String(note.body || '');
-  // Reserve headroom so base64 AES-GCM payload stays strictly <= 10,000 chars in Firestore
-  if (bodyText.length > 6800) bodyText = bodyText.slice(0, 6800);
+  // Never truncate user text. The device copy always holds the full note; the cloud layer
+  // decides (and tells the user) whether a note is too long to back up.
+  const bodyText = String(note.body || '');
   const payload = JSON.stringify({
     t: String(note.title || 'Untitled').slice(0, 100),
     b: bodyText,

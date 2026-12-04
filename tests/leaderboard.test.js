@@ -99,7 +99,7 @@ test('mountLeaderboard drives period switch and classic position/standings contr
   const prevWin = globalThis.window;
   const prevDoc = globalThis.document;
   const prevMatch = globalThis.matchMedia;
-  const ids = ['podium', 'self-rank', 'self-gap', 'find-me', 'roster', 'entries', 'announcement'];
+  const ids = ['podium', 'self-heading', 'self-rank', 'self-gap', 'find-me', 'roster', 'entries', 'announcement'];
   const root = createNode('main', 'board');
   const byId = new Map();
   for (const id of ids) {
@@ -121,14 +121,15 @@ test('mountLeaderboard drives period switch and classic position/standings contr
     await mountLeaderboard(root);
     assert.equal(byId.get('podium').children.length, 3);
     assert.equal(byId.get('entries').children.length, 8);
+    assert.equal(byId.get('self-heading').textContent, 'Example rank');
     assert.equal(byId.get('self-rank').textContent, '#4');
-    assert.match(byId.get('self-gap').textContent, /350 pts · 22 pts behind #3/);
+    assert.match(byId.get('self-gap').textContent, /Sample standing · 22 pts behind #3/);
     assert.equal(byId.get('roster').textContent, '8 demo members');
     assert.ok(collectText(byId.get('podium')).includes('MI'), 'podium renders monogram initials instead of character sprites');
 
     allTimeBtn.click();
     assert.equal(byId.get('self-rank').textContent, '#5');
-    assert.match(byId.get('self-gap').textContent, /1,580 pts · 70 pts behind #4/);
+    assert.match(byId.get('self-gap').textContent, /Sample standing · 70 pts behind #4/);
     assert.match(byId.get('announcement').textContent, /All-time standings\. Your demo rank is 5 of 8\./);
 
     byId.get('find-me').click();

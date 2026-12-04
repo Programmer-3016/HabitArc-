@@ -222,6 +222,7 @@ window.HabitArcAuthReady = (async () => {
                 hasAudio: Boolean(note.hasAudio)
             };
         }
+        const NOTE_CLOUD_BODY_MAX = 150000; // keep in sync with firestore.rules (users/{uid}/notes body)
         async function saveNoteCloud(note, user = currentUser) {
             if (!user) throw new Error('Sign in to sync notes.');
             if (!note?.id || typeof note.title !== 'string') throw new Error('Invalid note.');
@@ -247,6 +248,10 @@ window.HabitArcAuthReady = (async () => {
             const data = plainNote({
                 ...note, deleted: false, hasPhoto, hasAudio
             }, note.id);
+            if (new TextEncoder().encode(data.body).length > NOTE_CLOUD_BODY_MAX) {
+                // Never upload a silently truncated copy: the full note stays on this device.
+                throw Object.assign(new Error('Note is too long for cloud backup.'), { code: 'notes/too-large' });
+            }
             const batch = writeBatch(firestore);
             batch.set(doc(notesCollection(user), note.id), {
                 ...data, _updatedAt: serverTimestamp()

@@ -2699,9 +2699,6 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   padding-top: 14px;
   padding-bottom: 14px;
 }
-#notes-pad-workspace.is-kb-open .notes-pad-footer {
-  display: none;
-}
 
 /* Dark Themes Contrast for Notes Controls */
 :root:not([data-theme="light"]):not([data-theme="sage"]) #notes-home-view #toggle-search-btn,
@@ -2722,3 +2719,23 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
     transition-duration: 0s;
   }
 }
+
+/* Device save vs cloud backup: always say which one is true */
+.notes-backup-status { font: 650 0.68rem/1.3 var(--mono); letter-spacing: 0.02em; color: var(--muted); }
+.notes-backup-status[data-tone="synced"] { color: #047857; }
+.notes-backup-status[data-tone="warn"] { color: #b45309; }
+:root:not([data-theme="light"]):not([data-theme="sage"]) .notes-backup-status[data-tone="synced"] { color: #5ce69b; }
+:root:not([data-theme="light"]):not([data-theme="sage"]) .notes-backup-status[data-tone="warn"] { color: #fcd34d; }
+.notes-backup-banner {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 var(--document-gutter, 16px) 6px; padding: 8px 12px;
+  border-radius: 10px; border: 1.5px solid #161518; background: #fef3c7; color: #161518;
+  font: 650 0.78rem/1.35 var(--head);
+}
+.notes-backup-banner[data-tone="error"] { background: #fee2e2; }
+.notes-backup-banner[hidden] { display: none !important; }
+.notes-backup-retry {
+  flex-shrink: 0; padding: 5px 10px; border-radius: 8px; border: 1.5px solid #161518;
+  background: #161518; color: #fff; font: 700 0.74rem/1 var(--head);
+}
+.notes-backup-retry[hidden] { display: none !important; }

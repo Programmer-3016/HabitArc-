@@ -54,7 +54,7 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 100
         && request.resource.data.body is string
-        && request.resource.data.body.size() <= 10000
+        && request.resource.data.body.size() <= 150000
         && request.resource.data.date is string
         && request.resource.data.date.size() <= 10
         && request.resource.data.createdAt is string

@@ -490,8 +490,8 @@ try {
   assert.equal(vaultCheck.fitsOneScreen, true, `Rewards Chests view fits cleanly without trailing blank scroll: ${vaultCheck.scrollHeight} vs ${vaultCheck.innerHeight}`);
   assert.equal(vaultCheck.defaultTabPressed, 'true', 'Chests tab activates cleanly on click');
   assert.equal(vaultCheck.leagueHidden, true, 'League hides when Chests tab is active');
-  assert.equal(vaultCheck.wood, '1d left');
-  assert.equal(vaultCheck.iron, '7d left');
+  assert.equal(vaultCheck.wood, '0/1 clear day');
+  assert.equal(vaultCheck.iron, '0/7 clear days');
   assert.equal(vaultCheck.gold, 'Open');
   assert.equal(vaultCheck.goldReadyStamp, null, 'Ready chest omits redundant READY tag');
   assert.equal(vaultCheck.ironNear, 'none', '0/7d reset chest has calm stage');
@@ -501,8 +501,8 @@ try {
   assert.equal(vaultCheck.rubyLockedClass, true);
   assert.equal(vaultCheck.liveChests.length, 4, 'All 4 Rewards cards mount 60fps .ha-live-chest rigs');
   assert.equal(vaultCheck.liveChests.every(c => (c.state === 'ready' || c.state === 'locked') && c.w >= 80 && c.nw === 256), true, 'All 4 live chests use only ready/locked states backed by 256px crisp textures');
-  assert.ok(/d left$/.test(vaultCheck.ruby), `Expected countdown pill label on Apex card, got: ${vaultCheck.ruby}`);
-  // Open READY Nova chest and verify it immediately closes back up and resets to 0/14d (14d left)!
+  assert.ok(/\d+\/\d+ clear days?$/.test(vaultCheck.ruby), `Expected earned-days progress pill on Apex card, got: ${vaultCheck.ruby}`);
+  // Open READY Nova chest and verify it immediately closes back up and resets to 0/14 clear days!
   await ev(`document.querySelector('[data-tier="gold"] .lb-chest-action').click()`);
   await sleep(120);
   await ev(`document.querySelector('dialog.lb-reveal')?.click()`);
@@ -520,7 +520,7 @@ try {
   assert.equal(afterOpenReset.anyStamp, 0, 'All chest cards omit top-left READY/LOCKED stamps');
   assert.equal(afterOpenReset.anyLockSvg, 0, 'Locked buttons omit padlock icon');
   assert.equal(afterOpenReset.anyDaysFraction, 0, 'Chest cards omit 0/7 fraction counter');
-  assert.equal(afterOpenReset.goldBtn, '14d left', 'Opened Nova chest button resets to 14d left');
+  assert.equal(afterOpenReset.goldBtn, '0/14 clear days', 'Opened Nova chest button resets to 0/14 clear days');
   await ev(`document.querySelector('[data-tier="ruby"] .lb-chest-action').click()`);
   await sleep(150);
   const previewDetail = await ev(`({ open: !!document.querySelector('dialog.lb-reveal[open]'), badge: document.querySelector('dialog.lb-reveal[open] .lb-reveal-badge')?.textContent, modalLapte: document.querySelectorAll('dialog.lb-reveal[open] .ha-chest-near-fx').length })`);
@@ -564,7 +564,12 @@ try {
   await go(`${base}/Dashboard.html`);
   await sleep(160);
   await ev(`document.querySelector('.habit-toggle[data-id="h1"]')?.click()`);
-  await sleep(420);
+  // Normal motion waits ~1.25s before the earned chest rises; wait for it instead of guessing.
+  for (let waited = 0; waited < 4000; waited += 100) {
+    if (await ev(`Boolean(document.querySelector('dialog.ha-day-chest-modal[open]'))`)) break;
+    await sleep(100);
+  }
+  await sleep(150);
   const riseModalCheck = await ev(`(() => {
     const dlg = document.querySelector('dialog.ha-day-chest-modal[open]');
     const scrim = dlg?.querySelector('.ha-day-chest-scrim')?.getBoundingClientRect();
@@ -587,7 +592,10 @@ try {
   assert.equal(riseModalCheck.scrimCoversFullHeight, true, 'Rising chest scrim covers 100% of phone viewport including bottom dock');
   assert.equal(riseModalCheck.kickerInsideViewport, true, 'Day complete badge and chest title stay inside top viewport');
   await ev(`document.querySelector('dialog.ha-day-chest-modal .ha-day-chest-cta')?.click()`);
-  await sleep(120);
+  for (let waited = 0; waited < 3000; waited += 100) {
+    if (await ev(`document.querySelector('dialog.ha-day-chest-modal')?.dataset.phase === 'opened'`)) break;
+    await sleep(100);
+  }
   const riseOpenedCheck = await ev(`({
     phase: document.querySelector('dialog.ha-day-chest-modal')?.dataset.phase,
     rewardText: document.querySelector('dialog.ha-day-chest-modal .ha-day-chest-reward')?.textContent.trim()

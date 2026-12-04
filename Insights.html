@@ -378,7 +378,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         }
         if (!storyContainer.innerHTML) storyContainer.innerHTML = '<li>No habits scheduled today. Your next check-ins will build your progress story.</li>';
 
-        if (weakestHabit && weakestHabit.habit && weakestHabit.rate < 80) {
+        if (weakestHabit && weakestHabit.habit && weakestHabit.rate < 80 && (snapshot.total?.completed || 0) > 0) {
             storyContainer.innerHTML += `
                 <li class="flex gap-3 items-start p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/30">
                     <span class="material-symbols-outlined text-outline mt-0.5">info</span>

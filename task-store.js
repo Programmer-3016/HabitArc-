@@ -239,9 +239,7 @@ function makeStore() {
       }, (error) => {
         if (captured !== owner) return;
         state = 'error';
-        lastError = error?.code === 'permission-denied'
-          ? 'Deploy Firestore rules to enable Tasks cloud sync.'
-          : 'Cloud connection interrupted; device copy available.';
+        lastError = 'Saved on this device · Cloud backup is paused, your tasks are safe here';
         notify();
       });
       if (Object.keys(pending).length) void flush();

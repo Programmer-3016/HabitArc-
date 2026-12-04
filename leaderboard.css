@@ -901,7 +901,7 @@ html.lb-reveal-active body::-webkit-scrollbar {
   .lb-chest-body { padding: 8px 10px 9px; gap: 4px; }
   .lb-chest-days { font-size: .66rem; }
   .lb-power-name { font-size: clamp(.64rem, 2.75vw, .75rem); }
-  .lb-chest-action { min-height: 34px; font-size: clamp(.72rem, 3vw, .82rem); }
+  .lb-chest-action { min-height: 34px; padding-inline: 6px; white-space: nowrap; font-size: clamp(.67rem, 2.7vw, .8rem); }
   #treasures .lb-foot { margin-top: 10px; font-size: 12px; line-height: 1.35; }
 }
 @media (max-width:359px) {

@@ -84,7 +84,7 @@ function renderAll(tasks) {
       '<div class="ha-task-card-stack">' + list.map(taskCard).join('') + '</div>' +
     '</section>'
   ).join('');
-  return cards || '<div class="ha-task-empty"><span class="material-symbols-outlined">checklist</span><h3>Make room for what matters.</h3><p>Add your first task, break it into steps and plan when to finish.</p><button type="button" data-task-action="new"><span class="material-symbols-outlined">add</span> Create a task</button></div>';
+  return cards || '<div class="ha-task-empty"><span class="material-symbols-outlined">checklist</span><h3>Make room for what matters.</h3><p>Break it into steps and pick when to finish.</p><button type="button" data-task-action="new"><span class="material-symbols-outlined">add</span> Add your first task</button></div>';
 }
 
 function renderTimeline(tasks) {
@@ -107,9 +107,10 @@ function onStatus(statusEl, state) {
   const messages = {
     local: 'Saved locally · Sign in to sync across devices',
     offline: 'Offline · Changes queued on this device',
-    syncing: count ? count + ' change' + (count === 1 ? '' : 's') + ' waiting to sync' : 'Connecting to tasks…',
-    synced: 'Synced with your account',
-    error: state.lastError || 'Saved locally · Sync unavailable'
+    syncing: count ? 'Saved on this device · ' + count + ' change' + (count === 1 ? '' : 's') + ' waiting to back up' : 'Saved on this device · Connecting backup…',
+    synced: 'Saved · Backed up to your account',
+    // Say where the tasks are, not how the backend is configured.
+    error: 'Saved on this device · Cloud backup is paused, your tasks are safe here'
   };
   statusEl.textContent = messages[state.state] || messages.local;
   statusEl.dataset.syncState = state.state;
@@ -160,6 +161,14 @@ export function mount() {
     const tasks = taskStore.getTasks();
     onStatus(statusEl, taskStore.getStatus());
     feed.innerHTML = view === 'timeline' ? renderTimeline(tasks) : renderAll(tasks);
+    const today0 = localDay();
+    const overdueCount = tasks.filter(task => !task.completed && task.dueDate && task.dueDate < today0).length;
+    const hasTasks = tasks.length > 0;
+    const setHidden = (selector, hidden) => { const el = $(selector); if (el) el.hidden = hidden; };
+    setHidden('.ha-rescue-launch', overdueCount === 0);
+    setHidden('#ha-task-new', !hasTasks);
+    setHidden('.ha-tasks-hero', !hasTasks);
+    setHidden('.ha-task-view-switch', !hasTasks);
     const today = tasks.filter(task => task.dueDate === localDay());
     const done = today.filter(task => task.completed).length;
     const percent = today.length ? Math.round(done * 100 / today.length) : 0;

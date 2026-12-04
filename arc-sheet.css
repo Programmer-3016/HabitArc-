@@ -61,6 +61,23 @@ body:has(dialog[open]) .ha-arc-fab {
   }
 }
 
+/* Tap safety: rows on Today and Plan keep their check-off box in the right column.
+   Ask ARC docks to the left as an icon so it can never cover a check-off target. */
+@media (max-width: 767px) {
+  body:has(.ha-dashboard-habit) .ha-arc-fab,
+  body:has(#ha-plan-habits:not([hidden]) .habit-toggle) .ha-arc-fab {
+    right: auto;
+    left: max(16px, calc(50vw - 216px));
+    padding: 8px;
+    gap: 0;
+    border-radius: 14px;
+  }
+  body:has(.ha-dashboard-habit) .ha-arc-fab .ha-arc-fab-label,
+  body:has(#ha-plan-habits:not([hidden]) .habit-toggle) .ha-arc-fab .ha-arc-fab-label {
+    display: none;
+  }
+}
+
 @media (max-width: 359px) {
   .ha-arc-fab {
     right: 12px;

@@ -567,13 +567,31 @@
       if (fwSealPill) fwSealPill.hidden = !showSeal;
     }
 
-    function sealVaultSession(reasonText = '') {
+    // Capture any open dirty encrypted note synchronously BEFORE dropping the key, so the
+    // UI locks immediately with zero plaintext left in DOM/RAM while the AES-GCM write finishes.
+    function sealVaultSession(reasonText = '', { flush = true } = {}) {
       const wasUnlocked = Boolean(sessionDek);
+      const flushDek = sessionDek;
+      const cols = getAllCollections();
+      let sealedSavePromise = null;
+      if (flush && wasUnlocked && !disposed && !padWs.hidden && notepadDirty && recorder?.state !== 'recording') {
+        const padColId = $('#note-collection')?.value || 'unsorted';
+        const padCol = cols.find((c) => c.id === padColId) || cols[0] || BASE_COLLECTIONS[0];
+        if (padCol?.locked || editing?._wasEncrypted) {
+          const snap = captureNotepadSnapshot();
+          if (snap) {
+            sealedSavePromise = queueNoteSave(snap, padCol, {
+              dekOverride: flushDek,
+              skipUiSync: true
+            }).catch((error) => console.warn('HabitArc: could not encrypt open note before lock.', error));
+          }
+        }
+      }
+
       sessionDek = null;
       transientSetupPin = '';
       clearTimeout(vaultIdleTimer);
       decryptedCache.clear();
-      const cols = getAllCollections();
       if (!padWs.hidden) {
         const padColId = $('#note-collection')?.value;
         const padCol = cols.find((c) => c.id === padColId);
@@ -595,7 +613,11 @@
       if (wasUnlocked) {
         const hint = $('#notes-collections-hint');
         if (hint && reasonText) hint.textContent = reasonText.toUpperCase();
-        void render();
+        if (sealedSavePromise) {
+          void sealedSavePromise.finally(() => { if (!disposed) void render(); });
+        } else {
+          void render();
+        }
       }
     }
 
@@ -636,7 +658,7 @@
       });
     }
 
-    async function savePlainOrEncryptedNote(plainNote, targetCol) {
+    async function savePlainOrEncryptedNote(plainNote, targetCol, dekOverride = null) {
       const cleanPlain = {
         id: plainNote.id,
         owner: plainNote.owner || owner(),
@@ -656,8 +678,9 @@
 
       if (targetCol.locked) {
         const vault = await getVaultModule();
-        if (!sessionDek) throw new Error('Unlock folder first.');
-        const encrypted = await vault.encryptNoteRecord(cleanPlain, targetCol.id, sessionDek);
+        const activeDek = dekOverride || sessionDek;
+        if (!activeDek) throw new Error('Unlock folder first.');
+        const encrypted = await vault.encryptNoteRecord(cleanPlain, targetCol.id, activeDek);
         decryptedCache.set(`${encrypted.id}:${encrypted.updatedAt}`, { ...cleanPlain, collectionId: targetCol.id, _wasEncrypted: true });
         await query('save', encrypted);
         recordMutation(encrypted.id, 'upsert');
@@ -1858,8 +1881,165 @@
       syncNotepadStatsAndVaultBadge();
     }
 
+    const CLOUD_BODY_SOFT_WARN_BYTES = 120000;
+    const CLOUD_BODY_HARD_LIMIT_BYTES = 148000;
+    const textEncoder = new TextEncoder();
+    const utf8Bytes = (value) => textEncoder.encode(String(value ?? '')).length;
+    function estimateCloudBytesForCurrentNote(plain, isLocked) {
+      const titleBytes = utf8Bytes(plain?.title || '');
+      const bodyBytes = utf8Bytes(plain?.body || '');
+      if (!isLocked) return { titleBytes, bodyBytes, effectiveBodyBytes: bodyBytes };
+      const jsonBytes = utf8Bytes(JSON.stringify({ t: String(plain?.title || '').slice(0, 100), b: String(plain?.body || ''), c: 'folder' }));
+      const encChars = 8 + 16 + 1 + Math.ceil((jsonBytes + 16) / 3) * 4;
+      return { titleBytes, bodyBytes, effectiveBodyBytes: encChars };
+    }
+
     let autoSaveTimer = 0;
     let notepadDirty = false;
+    let saveGeneration = 0;
+    let saveChain = Promise.resolve();
+    const cloudBackup = { state: 'local', pending: 0, message: '' };
+
+    function captureNotepadSnapshot() {
+      const cleanRichBody = sanitizeRichHtml(npEditor.innerHTML);
+      const plainCheck = htmlToPlainText(cleanRichBody);
+      const derivedTitle = extractDerivedTitle();
+      if (!editing && !derivedTitle && !plainCheck && !photo && !audioBlob) return null;
+      const cols = getAllCollections();
+      const chosenColId = $('#note-collection')?.value || 'unsorted';
+      const chosenCol = cols.find((c) => c.id === chosenColId) || cols[0] || BASE_COLLECTIONS[0];
+      const now = new Date().toISOString();
+      const id = editing?.id || crypto.randomUUID();
+      return {
+        col: chosenCol,
+        gen: saveGeneration,
+        plain: {
+          id,
+          owner: owner(),
+          title: derivedTitle || 'Untitled note',
+          body: cleanRichBody,
+          date: $('#note-date')?.value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+          photo,
+          audio: audioBlob,
+          cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo && !chosenCol.locked,
+          cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio && !chosenCol.locked,
+          pinned: notePinned,
+          color: chosenCol.tone,
+          createdAt: editing?.createdAt || now,
+          updatedAt: now
+        }
+      };
+    }
+
+    function queueNoteSave(snap, targetCol, { dekOverride = null, skipUiSync = false } = {}) {
+      const run = async () => {
+        if (!editing && !skipUiSync) pendingDropCollectionId = targetCol.id;
+        await savePlainOrEncryptedNote(snap.plain, targetCol, dekOverride);
+        if (skipUiSync || disposed) return;
+        editing = snap.plain;
+        const delBtn = $('#delete-note');
+        if (delBtn) delBtn.hidden = false;
+        if (saveGeneration === snap.gen) {
+          notepadDirty = false;
+          const st = $('#np-save-status');
+          if (st) st.textContent = '✓ Saved';
+        }
+        refreshBackupUi();
+        await render();
+      };
+      const next = saveChain.then(run, run);
+      saveChain = next.catch(() => {});
+      return next;
+    }
+
+    function refreshBackupUi() {
+      if (padWs.hidden) return;
+      const statusEl = $('#np-backup-status');
+      const bannerEl = $('#np-backup-banner');
+      const bannerTextEl = $('#np-backup-banner-text');
+      const retryBtn = $('#np-backup-retry-btn');
+
+      const cols = getAllCollections();
+      const colId = $('#note-collection')?.value || 'unsorted';
+      const col = cols.find((c) => c.id === colId) || BASE_COLLECTIONS[0];
+      const currentBody = npEditor.innerHTML || '';
+      const currentTitle = $('#note-title')?.value || '';
+      const est = estimateCloudBytesForCurrentNote({ title: currentTitle, body: currentBody }, Boolean(col?.locked));
+      const tooLong = est.effectiveBodyBytes > CLOUD_BODY_HARD_LIMIT_BYTES || Boolean(editing?.id && sync?.isDeviceOnly?.(editing.id));
+      const approaching = !tooLong && est.effectiveBodyBytes >= CLOUD_BODY_SOFT_WARN_BYTES;
+
+      let footerText = 'Saved on this device · Sign in to back up';
+      let footerTone = 'muted';
+      let bannerText = '';
+      let bannerTone = 'warn';
+      let showRetry = false;
+
+      if (notepadDirty) {
+        footerText = 'Saving on this device…';
+        if (tooLong) {
+          bannerText = 'Note exceeds cloud backup limit — full text stays saved on this device.';
+        } else if (approaching) {
+          bannerText = 'Approaching cloud backup limit — full note always stays saved on this device.';
+        }
+      } else if (tooLong) {
+        footerText = 'Saved on this device · Too long for cloud backup';
+        footerTone = 'warn';
+        bannerText = 'Saved on this device · Exceeds cloud backup limit (kept complete locally).';
+      } else if (approaching) {
+        footerTone = cloudBackup.state === 'synced' ? 'synced' : 'muted';
+        footerText = cloudBackup.state === 'synced' ? 'Saved · Backed up to your account' : 'Saved on this device';
+        bannerText = 'Approaching cloud backup limit — full note stays preserved on this device.';
+      } else {
+        switch (cloudBackup.state) {
+          case 'synced':
+            footerText = 'Saved · Backed up to your account';
+            footerTone = 'synced';
+            break;
+          case 'connecting':
+            footerText = 'Saved on this device · Connecting backup…';
+            break;
+          case 'pending':
+          case 'offline':
+            footerText = 'Saved on this device · Cloud backup pending';
+            footerTone = 'warn';
+            if (editing) {
+              bannerText = cloudBackup.state === 'offline'
+                ? 'Saved on this device · Cloud backup pending (offline)'
+                : 'Saved on this device · Cloud backup pending';
+              showRetry = cloudBackup.state === 'pending';
+            }
+            break;
+          case 'media':
+            footerText = 'Saved · Text backed up · Media on this device';
+            footerTone = 'warn';
+            break;
+          case 'error':
+            footerText = 'Saved on this device · Cloud backup pending';
+            footerTone = 'warn';
+            bannerTone = 'error';
+            bannerText = 'Saved on this device · Cloud backup pending';
+            showRetry = true;
+            break;
+          case 'device-only':
+            footerText = 'Saved on this device · Too long for cloud backup';
+            footerTone = 'warn';
+            break;
+          default:
+            footerText = 'Saved on this device · Sign in to back up';
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent = footerText;
+        statusEl.dataset.tone = footerTone;
+      }
+      if (bannerEl && bannerTextEl) {
+        bannerEl.hidden = !bannerText;
+        bannerEl.dataset.tone = bannerTone;
+        bannerTextEl.textContent = bannerText;
+        if (retryBtn) retryBtn.hidden = !showRetry;
+      }
+    }
 
     function syncPinButtonUi() {
       const btn = $('#np-pin-btn');
@@ -1868,25 +2048,29 @@
       if (lbl) lbl.textContent = notePinned ? 'Pinned ✓' : 'Pin note';
     }
 
+    async function flushNotepadIfDirty() {
+      if (disposed || padWs.hidden || !notepadDirty || recorder?.state === 'recording') return;
+      const cols = getAllCollections();
+      const chosenColId = $('#note-collection')?.value || 'unsorted';
+      const chosenCol = cols.find((c) => c.id === chosenColId);
+      if (chosenCol?.locked && !sessionDek) return;
+      if (!extractDerivedTitle() && !htmlToPlainText(sanitizeRichHtml(npEditor.innerHTML)) && !photo && !audioBlob) return;
+      await commitNotepadSave({ closeAfter: false });
+    }
+
     function scheduleAutoSave() {
       clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        if (disposed || padWs.hidden || !notepadDirty || recorder?.state === 'recording') return;
-        const cols = getAllCollections();
-        const chosenColId = $('#note-collection')?.value || 'unsorted';
-        const chosenCol = cols.find((c) => c.id === chosenColId);
-        if (chosenCol?.locked && !sessionDek) return;
-        const cleanBody = sanitizeRichHtml(npEditor.innerHTML);
-        if (!extractDerivedTitle() && !htmlToPlainText(cleanBody) && !photo && !audioBlob) return;
-        void commitNotepadSave({ closeAfter: false });
-      }, 950);
+      autoSaveTimer = setTimeout(() => { void flushNotepadIfDirty(); }, 550);
     }
 
     function markNotepadDirty() {
       notepadDirty = true;
+      saveGeneration += 1;
       const st = $('#np-save-status');
       if (st) st.textContent = '● Save';
+      resetVaultIdleTimer();
       syncNotepadStatsAndVaultBadge();
+      refreshBackupUi();
       scheduleAutoSave();
     }
 
@@ -2181,6 +2365,7 @@
       if (homeView) homeView.hidden = true;
       if (wsView) wsView.hidden = true;
       padWs.hidden = false;
+      refreshBackupUi();
       toggleFormat(false);
       $('.notes-pad-options').open = false;
       refreshDateLabel();
@@ -2245,56 +2430,27 @@
         if (closeAfter) closeNotepad(true);
         return;
       }
-      const cleanRichBody = sanitizeRichHtml(npEditor.innerHTML);
-      const plainCheck = htmlToPlainText(cleanRichBody);
-      const derivedTitle = extractDerivedTitle();
-
+      const snap = captureNotepadSnapshot();
       // If closing a brand-new completely blank note via Back, discard cleanly
-      if (!editing && !derivedTitle && !plainCheck && !photo && !audioBlob) {
+      if (!snap) {
         if (closeAfter) closeNotepad(true);
         return;
       }
 
-      const finalTitle = derivedTitle || 'Untitled note';
-      const cols = getAllCollections();
-      const chosenColId = $('#note-collection')?.value || 'unsorted';
-      const chosenCol = cols.find((c) => c.id === chosenColId) || cols[0] || BASE_COLLECTIONS[0];
-      const now = new Date().toISOString();
-
-      const plain = {
-        id: editing?.id || crypto.randomUUID(),
-        owner: owner(),
-        title: finalTitle,
-        body: cleanRichBody.slice(0, 9500),
-        date: $('#note-date')?.value || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
-        photo,
-        audio: audioBlob,
-        cloudHasPhoto: Boolean(editing?.cloudHasPhoto) && photo === editing?.photo && !chosenCol.locked,
-        cloudHasAudio: Boolean(editing?.cloudHasAudio) && audioBlob === editing?.audio && !chosenCol.locked,
-        pinned: notePinned,
-        color: chosenCol.tone,
-        createdAt: editing?.createdAt || now,
-        updatedAt: now
-      };
-
       const doSave = async () => {
-        if (!editing) pendingDropCollectionId = chosenCol.id;
         try {
-          await savePlainOrEncryptedNote(plain, chosenCol);
-          editing = plain;
-          notepadDirty = false;
-          $('#delete-note').hidden = false;
-          $('#np-save-status').textContent = '✓ Saved';
-          await render();
+          await queueNoteSave(snap, snap.col);
           if (closeAfter) {
             closeNotepad(true);
           }
         } catch (err) {
           $('#attachment-status').textContent = 'Save failed: ' + err.message;
+          $('#np-save-status').textContent = '! Retry';
+          refreshBackupUi();
         }
       };
 
-      if (chosenCol.locked && !sessionDek) {
+      if (snap.col.locked && !sessionDek) {
         await ensureVaultReadyAndUnlocked(doSave);
       } else {
         await doSave();
@@ -2303,6 +2459,7 @@
 
     $('#new-note')?.addEventListener('click', () => open(null, activeWorkspaceColId || folderFilter || 'unsorted'), { signal: sig });
     $('#np-save-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: false }), { signal: sig });
+    $('#np-backup-retry-btn')?.addEventListener('click', () => { sync?.retry?.(); }, { signal: sig });
     $('#np-back-btn')?.addEventListener('click', () => void commitNotepadSave({ closeAfter: true }), { signal: sig });
 
     padWs.addEventListener('keydown', (e) => {
@@ -2592,7 +2749,14 @@
 
     document.addEventListener('keydown', () => resetVaultIdleTimer(), { signal: sig });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) sealVaultSession();
+      if (!document.hidden) return;
+      // Flush plain edits too, and let sealVaultSession encrypt-then-lock any open Vault note.
+      sealVaultSession('', { flush: true });
+      void flushNotepadIfDirty();
+    }, { signal: sig });
+    window.addEventListener('pagehide', () => {
+      sealVaultSession('', { flush: true });
+      void flushNotepadIfDirty();
     }, { signal: sig });
 
     // Photo & Voice Attachments in Rich Notepad
@@ -2669,7 +2833,8 @@
       }, { signal: sig });
     });
     window.addEventListener('habitarc-auth-state-changed', () => {
-      sealVaultSession();
+      const signedOutOrChanged = !editing?.owner || editing.owner !== owner();
+      sealVaultSession('', { flush: !signedOutOrChanged });
       void render();
     }, { signal: sig });
     window.addEventListener('habitarc:data-changed', () => void render(), { signal: sig });
@@ -2711,6 +2876,10 @@
         owner,
         onUpdate: () => void render(),
         onStatus: ({ message, state, pending }) => {
+          cloudBackup.state = state;
+          cloudBackup.pending = pending || 0;
+          cloudBackup.message = message || '';
+          refreshBackupUi();
           const target = $('#notes-storage-label');
           if (target) {
             target.textContent = message;

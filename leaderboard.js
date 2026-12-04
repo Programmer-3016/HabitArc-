@@ -426,18 +426,19 @@ export async function mountLeaderboard(root) {
       return tr;
     }));
 
+    const isDemo = activeScope === 'demo' || !app();
+    const selfHeading = find('self-heading');
+    if (selfHeading) selfHeading.textContent = isDemo ? 'Example rank' : 'Your rank';
     find('self-rank').textContent = mine ? '#' + mine.rank : '—';
     find('self-gap').textContent = !mine
       ? 'Join to see your rank'
-      : gap > 0
-        ? `${format.format(mine.points)} pts · ${format.format(gap)} pts behind #${mine.rank - 1}`
-        : activeScope === 'squad' && list.length === 1
-          ? `${format.format(mine.points)} pts · Share your squad code to add friends`
-          : activeScope === 'demo'
-            ? 'Leading the league'
+      : isDemo
+        ? (gap > 0 ? `Sample standing · ${format.format(gap)} pts behind #${mine.rank - 1}` : 'Sample standing · Leading')
+        : gap > 0
+          ? `${format.format(mine.points)} pts · ${format.format(gap)} pts behind #${mine.rank - 1}`
+          : activeScope === 'squad' && list.length === 1
+            ? `${format.format(mine.points)} pts · Share your squad code to add friends`
             : `${format.format(mine.points)} pts · Leading the league`;
-
-    const isDemo = activeScope === 'demo' || !app();
     find('roster').textContent = isDemo
       ? `${list.length} demo members`
       : activeScope === 'squad'
@@ -920,7 +921,7 @@ function makeLockIcon() {
       const daysLabel = c.days === 1 ? '1 clear day' : `${c.days} clear days`;
       const pct = Math.max(0, Math.min(100, Math.round((shownDays / Math.max(1, c.days)) * 100)));
       const daysLeft = cycle.daysLeft;
-      const buttonLabel = canOpen ? 'Open' : `${daysLeft}d left`;
+      const buttonLabel = canOpen ? 'Open' : `${shownDays}/${c.days} clear ${c.days === 1 ? 'day' : 'days'}`;
 
       const button = el('button', isLocked ? 'lb-chest-action lb-chest-action-locked' : 'lb-chest-action lb-chest-action-ready');
       button.type = 'button';
