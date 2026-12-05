@@ -132,7 +132,7 @@
     </div>
 </header>
 <!-- Main Content -->
-<main class="ha-settings max-w-3xl mx-auto px-container-padding py-stack-gap md:py-section-margin pb-32 md:pb-8">
+<main class="ha-settings max-w-3xl mx-auto px-container-padding py-stack-gap md:py-section-margin md:pb-8">
 <header class="hs-intro">
     <p class="hs-eyebrow">Preferences</p>
     <h1>Settings</h1>
@@ -223,7 +223,6 @@
 <div>
 <div class="font-body-lg text-body-lg text-on-surface font-semibold">Scheduled Reminders</div>
 <div id="daily-reminder-desc" class="font-body-md text-body-md text-on-surface-variant">Notify me at each habit's time while HabitArc is open (3h wake catch-up)</div>
-<div id="daily-reminder-times" class="mt-1 font-mono text-[11px] font-bold text-primary"></div>
 </div>
 </div>
 <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
@@ -267,10 +266,10 @@
 </label>
 </div>
 </div>
-</div>
-<div class="px-card-padding pb-4 pt-1 flex flex-wrap items-center justify-between gap-2.5">
-<p id="notification-status" class="text-xs text-on-surface-variant flex-1 min-w-[180px]" role="status" aria-live="polite"></p>
-<button id="test-notification-btn" type="button" class="btn-press px-3.5 py-1.5 rounded-xl border border-outline-variant/60 bg-surface-container-low text-xs font-semibold text-on-surface hover:border-primary/40 transition-colors shrink-0 cursor-pointer">Send Test Notification</button>
+<footer class="hs-notification-footer">
+<p id="notification-status" class="text-on-surface-variant" role="status" aria-live="polite"></p>
+<button id="test-notification-btn" type="button" class="btn-press">Send Test Notification</button>
+</footer>
 </div>
 </section>
 <!-- HabitArc AI Buddy Section -->
@@ -732,16 +731,6 @@
             dailyDesc.textContent = preferences.nativeSupported
                 ? 'Exact local alarms at each habit’s scheduled time (works offline)'
                 : "Notify me at each habit's time while HabitArc is open (3h wake catch-up)";
-        }
-        const dailyTimesEl = document.getElementById('daily-reminder-times');
-        if (dailyTimesEl) {
-            const times = [...new Set((HabitArc.getHabits?.() || [])
-                .map((h) => String(h?.reminder || '').trim())
-                .filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))
-                .sort())];
-            dailyTimesEl.textContent = times.length
-                ? times.slice(0, 4).join(' · ') + (times.length > 4 ? ` +${times.length - 4} more` : '')
-                : 'No habit times set yet';
         }
         if (testNotificationBtn) {
             testNotificationBtn.disabled = !preferences.supported || preferences.permission === 'denied';

@@ -647,6 +647,43 @@ try {
     assert.equal(await ev("document.querySelectorAll('nav.ha-bottom-nav use').length"), 0, 'Profile-only art does not leak into the standard dock');
     assert.ok(settings.headingSize >= 32 && settings.panelBorder === '2px' && settings.panelShadow !== 'none' && settings.fits,
       `Settings keeps its design via Profile at ${width}px: ${JSON.stringify(settings)}`);
+    assert.ok(await ev(`(async () => {
+      const status = document.getElementById('notification-status');
+      for (let i = 0; i < 60 && !status.textContent; i++) await new Promise(r => setTimeout(r, 25));
+      const footer = document.querySelector('.hs-notifications > .hs-notification-footer');
+      const test = document.getElementById('test-notification-btn');
+      const box = footer.getBoundingClientRect();
+      const action = test.getBoundingClientRect();
+      return !document.getElementById('daily-reminder-times') && document.querySelector('#toggle-daily') &&
+        footer.contains(status) && footer.contains(test) && status.textContent.length > 0 &&
+        action.height >= 44 && action.left >= box.left && action.right <= box.right &&
+        (innerWidth >= 360 || action.top >= status.getBoundingClientRect().bottom);
+    })()`), `Settings reminders keep a readable status and test action inside the card at ${width}px`);
+    if (!alreadyRevealed && width === 390) {
+      assert.deepEqual(await ev(`(async () => {
+        const test = document.getElementById('test-notification-btn');
+        const status = document.getElementById('notification-status');
+        const send = HabitArc.sendTestReminder;
+        let sent = 0;
+        try {
+          HabitArc.sendTestReminder = async () => { sent++; return { sent: true, message: 'QA: test sent' }; };
+          test.disabled = false;
+          test.click();
+          for (let i = 0; i < 30 && status.textContent !== 'QA: test sent'; i++) await new Promise(r => setTimeout(r, 20));
+          return [sent, status.textContent, test.textContent.trim()];
+        } finally { HabitArc.sendTestReminder = send; }
+      })()`), [1, 'QA: test sent', 'Send Test Notification'], 'The relocated test action reports its result without sending a real notification in QA');
+    }
+    assert.ok(await ev(`(async () => {
+      const dock = document.querySelector('body > nav.ha-bottom-nav').getBoundingClientRect();
+      if (!dock.height) return true;
+      const tail = document.getElementById('settings-sign-out-btn');
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const rect = tail.getBoundingClientRect();
+      return rect.bottom <= dock.top - 16 &&
+        tail.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+    })()`), `Last Settings control scrolls clear of the dock at ${width}px`);
   }
 
   for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [600, 390, true], [768, 1024, true], [1366, 900, false]]) {
