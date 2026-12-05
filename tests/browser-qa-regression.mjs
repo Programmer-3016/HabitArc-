@@ -293,7 +293,8 @@ try {
   assert.equal(await ev(`getComputedStyle(document.querySelector('.notes-accessory button')).flexDirection`), 'column', 'Note actions use the stacked icons from the reference');
   await saveShot('v171-notes-390.png');
   await go(base + '/Insights.html');
-  assert.equal(await ev(`document.getElementById('metric-progress').textContent`), 'Building history');
+  assert.match(await ev(`document.getElementById('metric-progress').textContent`), /^(?:0%|—)$/);
+  assert.match(await ev(`document.getElementById('ha-insights-v1-summary').textContent`), /No check-ins logged/);
   assert.equal(await ev(`getComputedStyle(document.getElementById('metric-trend-pill')).display`), 'none', 'Unrecorded history does not show a delta');
   assert.equal(await ev(`document.getElementById('ha-insights-first-checkin').getAttribute('href')`), 'Dashboard.html');
   assert.equal(await ev(`getComputedStyle(document.getElementById('ha-insights-28d-grid')).gridTemplateColumns.split(' ').length`), 7, 'Empty monthly history renders four rows of seven');
@@ -513,6 +514,7 @@ try {
         tierAnimating: pass.querySelector('#profile-pass-tier').hasAttribute('data-animate'),
         faceMeta: [...pass.querySelectorAll('.ha-pass-face .ha-pass-meta > span')].map(el => el.textContent.trim()),
         readOnly: !pass.querySelector('#profile-display-bio, #profile-edit-btn, #profile-edit-panel'),
+        passQuote: pass.querySelector('.ha-pass-quote').textContent.trim(),
         pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
         badgeStatuses: badges.map(el => el.querySelector('.ha-profile-badge-status')?.textContent || ''),
         insightsShortcut: Boolean(document.querySelector('.ha-profile-badges-header a[href="Insights.html"]')),
@@ -529,7 +531,7 @@ try {
       passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
       heading: 'H1', gaps: true,
       scratchOnStub: true, scratchAvailable: !alreadyRevealed, tier: alreadyRevealed ? 'Basic' : '', tierAnimating: false,
-      faceMeta: ['Status: Free', 'Ref: HA-FREE'], readOnly: true,
+      faceMeta: ['Status: Free', 'Ref: HA-FREE'], readOnly: true, passQuote: 'Small steps still move you forward.',
       pixelBadges: badges, badgeStatuses: badges.map(([, earned]) => earned ? '' : 'Locked'), insightsShortcut: false, insightsInDock: true,
       columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
@@ -659,6 +661,36 @@ try {
   } finally {
     await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   }
+
+  // Approved Privacy and Insights screens: actual collapsible policy and live range control.
+  for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [1366, 900, false]]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await go(`${base}/privacy.html`);
+    assert.deepEqual(await ev(`[document.querySelector('h1').textContent.trim(),
+      document.querySelector('.privacy-details').open,
+      document.querySelector('.privacy-delete').getAttribute('href')]`), ['Privacy Policy', false, 'Settings.html#delete-account-btn']);
+    await ev(`document.querySelector('.privacy-details summary').click()`);
+    assert.ok(await ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelector('.privacy-details').open
+      && document.querySelectorAll('.privacy-details tbody tr').length === 6`), `Privacy expands without overflow at ${width}px`);
+    await ev(`document.querySelector('.privacy-details summary').click()`);
+    await saveShot(`approved-privacy-${width}.png`);
+
+    await go(`${base}/Insights.html`);
+    await ev(`(async () => {
+      for (let i = 0; i < 60 && !document.querySelector('#ha-insights-7d-bars .ha-insights-v1-col'); i++) await new Promise(r => setTimeout(r, 25));
+    })()`);
+    const plotState = `[document.querySelectorAll('#ha-insights-7d-bars .ha-insights-v1-col').length,
+      document.getElementById('insights-chart-title').textContent,
+      document.getElementById('insights-range-30').getAttribute('aria-pressed'),
+      document.documentElement.scrollWidth <= innerWidth]`;
+    assert.deepEqual(await ev(plotState), [7, 'Weekly activity', 'false', true]);
+    await ev(`document.getElementById('insights-range-30').click()`);
+    assert.deepEqual(await ev(plotState), [30, '30-day activity', 'true', true]);
+    await ev(`document.getElementById('insights-range-7').click()`);
+    assert.deepEqual(await ev(plotState), [7, 'Weekly activity', 'false', true]);
+    await saveShot(`approved-insights-${width}.png`);
+  }
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);

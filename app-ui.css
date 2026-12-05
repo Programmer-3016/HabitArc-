@@ -6462,6 +6462,94 @@ body main.ha-habits .ha-library-card {
 .ha-insights-v1-28d[data-empty="true"] .ha-insights-28d-cell { height: clamp(16px, 6.3vw, 28px); border: 0; background: rgb(var(--ha-on-surface) / .10); }
 .ha-insights-v1-chart[data-empty="true"] h2, .ha-insights-v1-28d[data-empty="true"] h2 { font-size: 1.06rem; }
 .ha-insights-28d-hint { margin: 10px 0 0; color: rgb(var(--ha-on-surface-variant)); font-size: .8rem; }
+.ha-insights-title-row {
+  width: 100%; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.ha-insights-range {
+  display: flex; align-items: center;
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  border-radius: 11px;
+  box-shadow: 2px 2px 0 var(--rpg-shadow-ink, #161518);
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  padding: 2px;
+}
+.ha-insights-range button {
+  min-height: 42px; padding-inline: clamp(8px, 2.8vw, 18px);
+  border-radius: 8px; white-space: nowrap;
+  font: 750 clamp(.76rem, 3.1vw, .9rem)/1.1 'Space Grotesk', sans-serif;
+}
+.ha-insights-range button[aria-pressed="true"] {
+  background: var(--ha-hero-bg, #c5b6ff); color: var(--ha-hero-fg, #161518);
+  box-shadow: inset 0 0 0 1px var(--ha-hero-border, #161518);
+}
+.ha-insights-range button:focus-visible { outline: 2px solid rgb(var(--ha-primary)); outline-offset: -3px; }
+.ha-insights-v1-hero { gap: 6px; padding: clamp(14px, 3.8vw, 22px); }
+.ha-insights-v1-hero h2 {
+  margin: 0;
+  font: 800 clamp(1.2rem, 5vw, 1.85rem)/1.12 'Space Grotesk', sans-serif;
+  letter-spacing: -.04em;
+}
+.ha-insights-v1-eyebrow { text-transform: uppercase; }
+.ha-insights-period-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 6px 0 0;
+}
+.ha-insights-period-stats > div {
+  display: flex; flex-direction: column-reverse; justify-content: start;
+  padding: 0 clamp(6px, 2.5vw, 16px);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.ha-insights-period-stats > div:first-child { padding-inline-start: 0; border: 0; }
+.ha-insights-period-stats dt { font-size: clamp(.63rem, 2.65vw, .85rem); line-height: 1.25; }
+.ha-insights-period-stats dd {
+  margin: 0;
+  font: 800 clamp(1.16rem, 5.1vw, 2.05rem)/1.18 'Space Grotesk', sans-serif;
+  letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+}
+.ha-insights-period-chart h2, .ha-insights-breakdown h2 {
+  font-size: clamp(1.03rem, 4.4vw, 1.4rem); letter-spacing: -.035em;
+}
+.ha-insights-period-chart { --insight-plot-height: clamp(83px, 26vw, 134px); }
+.ha-insights-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 7px; }
+.ha-insights-chart-axis {
+  height: var(--insight-plot-height); display: flex; flex-direction: column; justify-content: space-between;
+  color: rgb(var(--ha-on-surface-variant)); font: 700 .63rem/1 'JetBrains Mono', monospace;
+}
+.ha-insights-period-chart .ha-insights-v1-bars {
+  position: relative; isolation: isolate;
+  grid-template-columns: repeat(var(--insight-days, 7), minmax(0, 1fr));
+}
+.ha-insights-period-chart .ha-insights-v1-bars::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto;
+  height: var(--insight-plot-height); border-bottom: 1px solid rgb(var(--ha-on-surface) / .24);
+  background: repeating-linear-gradient(to bottom, rgb(var(--ha-on-surface) / .19) 0 1px, transparent 1px 25%);
+}
+.ha-insights-period-chart .ha-insights-v1-bar-track { height: var(--insight-plot-height); }
+.ha-insights-period-chart .ha-insights-v1-bar-fill {
+  border: 0; border-radius: 4px 4px 0 0; background: var(--ha-hero-bg, #b5a1fd);
+}
+.ha-insights-period-chart .ha-insights-v1-bar-lbl { min-height: 14px; line-height: 14px; }
+.ha-insights-period-chart .ha-insights-v1-bars[data-range="30"] { gap: 2px; }
+.ha-insights-period-chart [data-range="30"] .ha-insights-v1-bar-fill { border-radius: 2px 2px 0 0; }
+.ha-insights-breakdown ul { display: grid; padding: 0; margin: 0; list-style: none; }
+.ha-insights-breakdown li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  min-height: 43px; padding: 6px 0; border-top: 1px solid rgb(var(--ha-on-surface) / .15);
+  overflow-wrap: anywhere; font-size: clamp(.74rem, 3.2vw, .94rem);
+}
+.ha-insights-breakdown-icon {
+  display: grid; place-items: center; width: 29px; height: 29px;
+  border: 1px solid var(--ha-hero-border, #151518);
+  border-radius: 7px; color: var(--ha-hero-fg, #151518); background: var(--ha-hero-bg, #c5b6ff);
+  font-weight: 800;
+}
+.ha-insights-breakdown-icon .material-symbols-outlined { font-size: 18px; }
+.ha-insights-breakdown li:nth-child(2n + 1) .ha-insights-breakdown-icon { background: #abf2cf; color: #133326; }
+.ha-insights-breakdown-rate { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ha-insights-breakdown-empty { margin: 0; color: rgb(var(--ha-on-surface-variant)); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .ha-insights-period-chart .ha-insights-v1-bar-fill { transition: none; } }
 .ha-arc-extra-actions { grid-column: 1 / -1; min-width: 0; }
 .ha-arc-extra-actions-list { display: grid; gap: 9px; }
 .ha-arc-extra-actions summary { display: none; }
@@ -6936,10 +7024,11 @@ body > main.ha-profile {
 .ha-pass-ticket .ha-profile-id-top {
   display: grid;
   grid-template-columns: clamp(52px, 18vw, 112px) minmax(0, 1fr);
-  gap: clamp(8px, 2.6vw, 20px);
+  grid-template-areas: "avatar copy" "avatar meta";
+  gap: 7px clamp(8px, 2.6vw, 20px);
   align-items: center;
 }
-.ha-pass-avatar { position: relative; isolation: isolate; display: grid; justify-items: center; align-self: start; }
+.ha-pass-avatar { grid-area: avatar; position: relative; isolation: isolate; display: grid; justify-items: center; align-self: start; }
 .ha-pass-avatar-stamp {
   position: absolute;
   top: -6%;
@@ -6956,7 +7045,7 @@ body > main.ha-profile {
   height: auto;
   image-rendering: pixelated;
 }
-.ha-pass-ticket .ha-profile-id-copy { min-width: 0; }
+.ha-pass-ticket .ha-profile-id-copy { grid-area: copy; min-width: 0; }
 .ha-pass-ticket .ha-profile-id-copy h1 {
   min-width: 0;
   margin: 0 !important;
@@ -6966,20 +7055,31 @@ body > main.ha-profile {
   overflow-wrap: anywhere;
   white-space: normal;
 }
+.ha-pass-quote {
+  margin: 5px 0 0;
+  font-size: clamp(11px, 3.1vw, 15px);
+  line-height: 1.35;
+  color: inherit;
+  opacity: .9;
+}
 .ha-pass-meta {
+  grid-area: meta;
   display: flex;
   align-items: center;
   gap: 5px;
-  font: 800 clamp(9px, 2.5vw, 11px)/1.2 'JetBrains Mono', monospace;
+  font: 800 clamp(8px, 2.25vw, 11px)/1.2 'JetBrains Mono', monospace;
   text-transform: uppercase;
 }
 .ha-pass-meta > span {
   min-width: 0;
   max-width: 100%;
-  padding: 3px 5px;
+  padding: 3px 4px;
   border: 1px solid var(--ha-hero-sub, currentColor);
   border-radius: 6px;
   white-space: nowrap;
+}
+@media (max-width: 374px) {
+  .ha-pass-ticket .ha-profile-id-top { grid-template-areas: "avatar copy" "meta meta"; }
 }
 .ha-pass-ticket .ha-profile-stats-strip {
   grid-template-columns: repeat(3, minmax(0, 1fr));

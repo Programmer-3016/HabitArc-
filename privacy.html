@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="theme-color" content="#47e393"/>
+<meta name="theme-color" content="#40da87"/>
 <title>Privacy &amp; Data Deletion Policy — HabitArc</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"/>
 <style>
@@ -11,27 +11,38 @@
 ::view-transition-old(root){animation-duration:150ms}
 ::view-transition-new(root){animation-duration:200ms}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-group(*){animation:none!important}}
-:root{color-scheme:light;--ink:#151519;--bg:#f4f1ea;--card:#fffefa;--muted:#555060;--accent:#16613b;--danger:#8b202b;--green:#47e393;--lavender:#e6dcfb;--line:#d9cfc8;}
+:root{color-scheme:light;--ink:#151519;--bg:#f4f1ea;--card:#fffefa;--muted:#555060;--accent:#16613b;--danger:#9e1e2c;--green:#40da87;--lavender:#e6dcfb;--line:#d9cfc8;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .privacy-top{border-bottom:2px solid var(--ink);background:var(--green)}
-.privacy-top-inner{max-width:810px;margin:auto;min-height:56px;padding:8px clamp(16px,4vw,24px);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.privacy-brand{display:inline-flex;align-items:center;gap:7px;font-size:19px;font-weight:800;letter-spacing:-.06em;color:var(--ink);text-decoration:none}
-.privacy-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;background:var(--ink);color:var(--green)}
-.privacy-mark svg{width:16px;height:16px}
-.privacy-back{display:inline-flex;align-items:center;min-height:36px;padding:4px 9px;border:2px solid var(--ink);border-radius:9px;background:var(--card);box-shadow:2px 2px 0 var(--ink);color:var(--ink);font-size:12px;text-decoration:none;white-space:nowrap}
-main{max-width:810px;margin:auto;padding:clamp(18px,4vw,32px) clamp(16px,4vw,24px) 44px}
+.privacy-top-inner{max-width:780px;margin:auto;min-height:60px;padding:8px clamp(14px,4vw,24px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.privacy-brand{display:inline-flex;align-items:center;gap:7px;font-size:clamp(17px,5vw,23px);font-weight:800;letter-spacing:-.055em;color:var(--ink);text-decoration:none}
+.privacy-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:7px;background:var(--ink);color:var(--green);flex:none}
+.privacy-mark svg{width:18px;height:18px}
+.privacy-back{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 9px;border:2px solid var(--ink);border-radius:10px;background:var(--card);box-shadow:2px 2px 0 var(--ink);color:var(--ink);font-size:clamp(11px,3.4vw,14px);text-decoration:none;white-space:nowrap}
+main{max-width:780px;margin:auto;padding:clamp(22px,5vw,38px) clamp(16px,4vw,24px) 44px}
 .privacy-intro{margin-bottom:16px}
 .privacy-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 6px;color:var(--muted);font:700 .65rem/1.25 ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase}
 .privacy-eyebrow::before{content:"";width:7px;height:7px;background:#a889f0;box-shadow:1px 1px 0 var(--ink)}
-h1{font-size:clamp(1.95rem,6.7vw,2.6rem);line-height:1.04;letter-spacing:-.06em;margin:0 0 7px;text-wrap:balance}
-h2{font-size:clamp(1.02rem,3.7vw,1.22rem);line-height:1.25;letter-spacing:-.032em;margin:0 0 10px}
+h1{font-size:clamp(2rem,8vw,3.1rem);font-weight:850;line-height:1.04;letter-spacing:-.055em;margin:0 0 7px}
+h2{font-size:clamp(1.1rem,4.5vw,1.5rem);line-height:1.18;letter-spacing:-.035em;margin:0 0 8px}
 p,li{color:#352d3e}
 ul,ol{padding-left:20px}
 .meta{font-size:12px;color:var(--muted);margin:0}
-.privacy-section,.callout{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:clamp(12px,3.8vw,18px);margin:0 0 14px;background:var(--card)}
+.privacy-section,.callout{border:2px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:clamp(13px,3.8vw,20px);margin:0 0 16px;background:var(--card)}
+.privacy-section{display:grid;grid-template-columns:clamp(28px,9vw,40px) minmax(0,1fr);align-items:start;gap:clamp(9px,3vw,17px)}
+.privacy-section > div{min-width:0}
+.privacy-icon{width:100%;height:auto;color:var(--ink);fill:#d9c7f8;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.privacy-section ul{margin:0;font-size:14px}
+.privacy-section li + li{margin-top:4px}
 .privacy-section :is(p,ul,ol):last-child{margin-bottom:0}
-.callout{background:var(--lavender);font-size:13.5px;color:#271d38}
+.callout{background:var(--lavender);font-size:14px;color:#271d38}
+.privacy-details{margin-top:10px}
+.privacy-details summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;padding:8px 0}
+.privacy-details summary:focus-visible{outline:2px solid #6a459f;outline-offset:2px}
+.privacy-delete{display:flex;align-items:center;gap:9px;min-height:48px;border:2px solid var(--danger);border-radius:13px;padding:8px 13px;margin:0 0 16px;background:#fff3f2;color:var(--danger);font-weight:800;text-decoration:none}
+.privacy-delete .privacy-icon{width:23px;fill:none;color:inherit;flex:none}
+.privacy-delete .privacy-next{margin-left:auto}
 .danger-box{background:#fff3f2;border:1.5px solid var(--danger);border-radius:10px;padding:10px 11px;margin:12px 0;font-size:13.5px}
 table{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:13px}
 th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
@@ -57,22 +68,30 @@ a:focus-visible{outline:2px solid #6a459f;outline-offset:3px;border-radius:3px}
       <span class="privacy-mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 14 5-5 3 3 6-7m-4 0h4v4"/></svg></span>
       HabitArc
     </a>
-    <a class="privacy-back" href="Settings.html">← Settings</a>
+    <a class="privacy-back" href="Settings.html"><span aria-hidden="true">←</span> Back to Settings</a>
   </div>
 </header>
 <main>
 <header class="privacy-intro">
 <p class="privacy-eyebrow">Privacy</p>
-<h1>HabitArc Privacy &amp; Data Deletion Policy</h1>
+<h1>Privacy Policy</h1>
 <p class="meta">Effective Date: November 24, 2026 · Applies to HabitArc Web App &amp; Installable PWA</p>
 </header>
 
 <div class="callout">
-  <strong>Privacy at a glance:</strong> HabitArc never sells personal data, never shows third-party ad trackers, and keeps your habits, planner tasks, focus timers, notes, and ARC AI chats private to your account. You can export or permanently delete your account and cloud data at any time from <a href="Settings.html">Settings</a>.
+  <strong>At a glance:</strong> HabitArc never sells personal data, never shows third-party ad trackers, and keeps your habits, planner tasks, focus timers, notes, and saved ARC AI chats private to your account.
 </div>
 
 <section class="privacy-section" aria-labelledby="privacy-data-heading">
-<h2 id="privacy-data-heading">1. Data We Collect &amp; How It Is Stored</h2>
+<svg class="privacy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6v12c0 2 4 4 9 4s9-2 9-4V6"/><ellipse cx="12" cy="6" rx="9" ry="4"/><path fill="none" d="M3 12c0 2 4 4 9 4s9-2 9-4"/></svg>
+<div>
+<h2 id="privacy-data-heading">Data we collect</h2>
+<ul>
+  <li><strong>Account identity:</strong> Email address, display name, and profile avatar URL when you sign in.</li>
+  <li><strong>Your app data:</strong> Habits, schedules, tasks, focus sessions, notes, and preferences.</li>
+</ul>
+<details class="privacy-details">
+<summary>See all data and where it’s stored</summary>
 <table role="table" aria-labelledby="privacy-data-heading">
   <thead>
     <tr>
@@ -114,28 +133,56 @@ a:focus-visible{outline:2px solid #6a459f;outline-offset:3px;border-radius:3px}
     </tr>
   </tbody>
 </table>
+</details>
+</div>
 </section>
 
 <section class="privacy-section" aria-labelledby="privacy-protection-heading">
-<h2 id="privacy-protection-heading">2. How Your Data Is Protected</h2>
+<svg class="privacy-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="none" d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v3"/></svg>
+<div>
+<h2 id="privacy-protection-heading">How we use it</h2>
+<ul>
+  <li>To provide HabitArc features and sync your account across devices.</li>
+  <li>To keep sign-in and account recovery working.</li>
+</ul>
+<details class="privacy-details">
+<summary>How your data is protected</summary>
 <ul>
   <li><strong>Account isolation:</strong> Firestore and Firebase Storage security rules restrict every personal collection under <code>/users/{uid}</code> exclusively to your verified Firebase Authentication UID.</li>
   <li><strong>Explicit context control:</strong> Planner tasks, focus sessions, and notes are never sent to ARC AI unless you explicitly attach them or submit a prompt.</li>
   <li><strong>No ad networks or data brokers:</strong> HabitArc does not sell, rent, or share personal data for cross-app advertising.</li>
 </ul>
+</details>
+</div>
 </section>
 
 <section class="privacy-section" aria-labelledby="privacy-controls-heading">
-<h2 id="privacy-controls-heading">3. Your Data Controls: Export, Backup &amp; Opt-Out</h2>
+<svg class="privacy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/><circle cx="7" cy="5" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="9" cy="19" r="2.5"/></svg>
+<div>
+<h2 id="privacy-controls-heading">Your choices</h2>
+<ul>
+  <li>Export data or delete your account in <a href="Settings.html">Settings</a>.</li>
+  <li>Manage reminders and leave Live League whenever you want.</li>
+</ul>
+<details class="privacy-details">
+<summary>Export and opt-out instructions</summary>
 <ul>
   <li><strong>CSV &amp; Full JSON Backup:</strong> Open <a href="Settings.html">Settings</a> → <em>Export Data (CSV)</em> or <em>Download Full Backup</em> to download a portable copy of your habits, completions, tasks, notes, media, and focus history.</li>
   <li><strong>Leave Live League:</strong> Open <a href="Leaderboard.html">Rewards → League</a> → <em>Manage</em> → <em>Leave Live League</em> at any time to remove your public nickname and points from the leaderboard.</li>
   <li><strong>Disable Push Notifications:</strong> Turn off reminders or click <em>Disable on This Device</em> in <a href="Settings.html">Settings</a> to revoke Web Push delivery immediately.</li>
 </ul>
+</details>
+</div>
 </section>
 
+<a class="privacy-delete" href="Settings.html#delete-account-btn" aria-label="Delete account in Settings">
+  <svg class="privacy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg>
+  Delete account <span class="privacy-next" aria-hidden="true">›</span>
+</a>
 <section class="privacy-section" aria-labelledby="privacy-deletion-heading">
-<h2 id="privacy-deletion-heading">4. Self-Service Account &amp; Cloud Data Deletion</h2>
+<svg class="privacy-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 21h20L12 2Z"/><path d="M12 9v5m0 3v1"/></svg>
+<div>
+<h2 id="privacy-deletion-heading">Self-Service Account &amp; Cloud Data Deletion</h2>
 <div class="danger-box">
   <strong>Permanent Deletion Inside the App:</strong> You can delete your HabitArc account and all associated cloud and local data at any time without emailing support:
   <ol>
@@ -153,6 +200,7 @@ a:focus-visible{outline:2px solid #6a459f;outline-offset:3px;border-radius:3px}
   <li>All HabitArc local caches (<code>localStorage</code>, <code>sessionStorage</code>, and <code>IndexedDB</code>) on the active device.</li>
 </ul>
 <p>If you only want to clear starter habits without deleting your login, use <strong>Reset App Data</strong> in <a href="Settings.html">Settings</a> instead.</p>
+</div>
 </section>
 
 <div class="nav-links">

@@ -81,9 +81,13 @@ function insights({ empty = false, unlogged = false, signedIn = false } = {}) {
     return { elements, events, requests };
 }
 
-test('Insights overview retains its real metric and percentage-point rendering contract', () => {
+test('Insights switches between real 7 and 30 day metrics and shows the applicable comparison', () => {
     const page = insights();
-    assert.equal(page.elements.get('metric-progress').textContent, '29%');
+    assert.equal(page.elements.get('metric-progress').textContent, '71%');
+    assert.equal(page.elements.get('insights-active-count').textContent, '5 / 7');
+    assert.equal(page.elements.get('insights-habit-count').textContent, '2');
+    assert.match(page.elements.get('insights-habit-results').innerHTML, /Read &lt;20&gt; pages/);
+    assert.equal((page.elements.get('ha-insights-7d-bars').innerHTML.match(/role="img"/g) || []).length, 7);
     assert.equal(page.elements.get('metric-consistency').textContent, 'F');
     assert.equal(page.elements.get('metric-streak').textContent, '12d');
     assert.equal(page.elements.get('metric-trend').textContent, '+28 pp');
@@ -91,8 +95,16 @@ test('Insights overview retains its real metric and percentage-point rendering c
     assert.equal(page.elements.get('ha-insights-first-checkin').hidden, true);
     // Equal completion rates do not fabricate an arbitrary "strongest" habit.
     assert.match(page.elements.get('todays-story-list').innerHTML, /scheduled habits completed today/);
+    page.elements.get('insights-range-30').handlers.click();
+    assert.equal(page.elements.get('metric-progress').textContent, '27%');
+    assert.equal(page.elements.get('insights-active-count').textContent, '8 / 30');
+    assert.equal(page.elements.get('insights-range-30').attrs['aria-pressed'], 'true');
+    assert.equal(page.elements.get('metric-trend-pill').hidden, true);
+    assert.equal((page.elements.get('ha-insights-7d-bars').innerHTML.match(/role="img"/g) || []).length, 30);
     page.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
-    assert.equal(page.elements.get('metric-progress').textContent, '29%');
+    assert.equal(page.elements.get('metric-progress').textContent, '27%');
+    page.elements.get('insights-range-7').handlers.click();
+    assert.equal(page.elements.get('metric-progress').textContent, '71%');
 });
 
 test('Insights calendar preserves all 365 dates and exposes month and date labels', () => {
@@ -120,8 +132,32 @@ test('Insights empty history retains honest insufficient-data and empty spotligh
 
 test('Insights does not grade scheduled habits when no check-ins are logged', () => {
     const { elements } = insights({ unlogged: true });
-    assert.equal(elements.get('metric-progress').textContent, 'Building history');
+    assert.equal(elements.get('metric-progress').textContent, '0%');
+    assert.match(elements.get('ha-insights-v1-summary').textContent, /No check-ins logged/);
     assert.equal(elements.get('metric-trend-pill').hidden, true);
     assert.equal(elements.get('ha-insights-first-checkin').hidden, false);
     assert.equal(elements.get('opportunity-name').textContent, 'Building history');
+});
+
+test('30-day Insights respects schedule changes and undo without changing the Coach snapshot', () => {
+    const data = {
+        now: new Date('2026-11-15T12:00:00Z'),
+        timeZone: 'UTC',
+        habits: [{
+            id: 'reading', name: 'Read', createdAt: '2026-10-01', repeat: ['mon'],
+            scheduleHistory: [{ from: '2026-10-01', days: ['fri', 'sat'] }, { from: '2026-10-18', days: ['mon'] }],
+            completions: { '2026-10-16': true, '2026-10-17': true, '2026-11-09': true, '2026-11-15': true },
+        }],
+        completionHistory: [{ habitId: 'reading', date: '2026-10-17', status: 'not_completed', updatedAt: '2026-10-17T14:00:00Z' }],
+    };
+    const baseline = buildHabitCoachContext(data);
+    const overview = buildHabitCoachContext({ ...data, includeInsights: true });
+    assert.equal(overview.contextText, baseline.contextText);
+    assert.equal(overview.insightPeriods[30].days[0].date, '2026-10-16');
+    assert.equal(overview.insightPeriods[30].days.at(-1).date, '2026-11-14');
+    assert.equal(overview.insightPeriods[30].completed, 2);
+    assert.equal(overview.insightPeriods[30].scheduled, 6);
+    assert.equal(overview.insightPeriods[30].activeDays, 2);
+    assert.equal(overview.insightPeriods[7].completed, 1);
+    assert.deepEqual(overview.insightPeriods[30].habits[0], { id: 'reading', name: 'Read', completed: 2, scheduled: 6, rate: 33 });
 });

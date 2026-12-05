@@ -112,26 +112,47 @@
 <!-- Main Content Canvas -->
 <main class="ha-insights flex-grow w-full max-w-7xl mx-auto px-container-padding py-4 md:py-section-margin grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-section-margin">
 <header class="ha-insights-heading ha-insights-v1-head">
-  <span class="ha-insights-v1-kicker">ANALYTICS · 28 DAYS</span>
-  <h1>Insights</h1>
+  <span class="ha-insights-v1-kicker">ANALYTICS · YOUR HABITS</span>
+  <div class="ha-insights-title-row">
+    <h1>Insights</h1>
+    <div class="ha-insights-range" role="group" aria-label="Insights date range">
+      <button id="insights-range-7" type="button" aria-pressed="true">7 days</button>
+      <button id="insights-range-30" type="button" aria-pressed="false">30 days</button>
+    </div>
+  </div>
   <p id="hero-title" class="sr-only">Your Journey</p>
 </header>
 <section class="ha-insights-v1-hero" aria-label="Progress overview">
   <div class="ha-insights-v1-hero-top">
-    <span class="ha-insights-v1-eyebrow">CONSISTENCY SCORE</span>
+    <span id="insights-period-label" class="ha-insights-v1-eyebrow">CONSISTENCY OVER 7 DAYS</span>
     <span class="ha-insights-v1-trend-pill" id="metric-trend-pill" hidden><span id="metric-trend">—</span><span class="material-symbols-outlined sr-only" aria-hidden="true">trending_flat</span></span>
   </div>
-  <p id="metric-progress" class="ha-insights-v1-score" data-state="building">Building history</p>
+  <h2>Your progress at a glance</h2>
+  <dl class="ha-insights-period-stats" aria-live="polite">
+    <div><dt>Overall rate</dt><dd id="metric-progress">—</dd></div>
+    <div><dt>Active days</dt><dd id="insights-active-count">0 / 7</dd></div>
+    <div><dt>Habits tracked</dt><dd id="insights-habit-count">0</dd></div>
+  </dl>
   <p id="ha-insights-v1-summary" class="ha-insights-v1-summary">Track daily routines to reveal your strongest patterns.</p>
   <a id="ha-insights-first-checkin" class="ha-insights-first-checkin" href="Dashboard.html" hidden>Open Today <span aria-hidden="true">→</span></a>
   <p class="sr-only">Grade <strong id="metric-consistency">--</strong> · Best streak <strong id="metric-streak">0d</strong></p>
 </section>
-<section id="ha-insights-7d-card" class="ha-insights-v1-chart" aria-label="Last 7 days activity">
+<section id="ha-insights-7d-card" class="ha-insights-v1-chart ha-insights-period-chart" aria-labelledby="insights-chart-title">
   <div class="ha-insights-v1-chart-head">
-    <h2>Last 7 Days</h2>
+    <h2 id="insights-chart-title">Weekly activity</h2>
     <span id="ha-insights-7d-logged" class="ha-insights-v1-logged">0/0 logged</span>
   </div>
-  <div id="ha-insights-7d-bars" class="ha-insights-v1-bars" role="group" aria-label="Last 7 days completion bars"></div>
+  <div class="ha-insights-plot">
+    <div id="insights-chart-axis" class="ha-insights-chart-axis" aria-hidden="true"></div>
+    <div id="ha-insights-7d-bars" class="ha-insights-v1-bars" role="group" aria-label="Recorded check-ins by day"></div>
+  </div>
+</section>
+<section id="insights-breakdown" class="ha-insights-v1-chart ha-insights-breakdown" aria-labelledby="insights-breakdown-title">
+  <div class="ha-insights-v1-chart-head">
+    <h2 id="insights-breakdown-title">Habit breakdown</h2>
+  </div>
+  <ul id="insights-habit-results"></ul>
+  <p id="insights-breakdown-empty" class="ha-insights-breakdown-empty" hidden>No habits were scheduled in this period.</p>
 </section>
 <section id="ha-insights-28d-card" class="ha-insights-v1-28d" aria-label="Monthly 28-day activity grid">
   <div class="ha-insights-v1-chart-head">
@@ -314,6 +335,50 @@
 import { buildHabitCoachContext } from './habit-analytics.js';
 (function initDashboardJourney() {
     if (typeof HabitArc === 'undefined') return;
+    let range = 7;
+    const rangeButtons = [7, 30].map(days => [days, document.getElementById('insights-range-' + days)]);
+
+    function renderPeriod(period, habits, escape) {
+        const rate = document.getElementById('metric-progress');
+        rate.textContent = period.rate === null ? '—' : period.rate + '%';
+        document.getElementById('insights-active-count').textContent = period.activeDays + ' / ' + range;
+        document.getElementById('insights-habit-count').textContent = period.habits.length;
+        document.getElementById('insights-period-label').textContent = 'Consistency over ' + range + ' days';
+        document.getElementById('insights-chart-title').textContent = range === 7 ? 'Weekly activity' : '30-day activity';
+        for (const [days, button] of rangeButtons) button.setAttribute('aria-pressed', String(range === days));
+
+        const bars = document.getElementById('ha-insights-7d-bars');
+        const axis = document.getElementById('insights-chart-axis');
+        const step = Math.max(1, Math.ceil(Math.max(...period.days.map(d => d.completed)) / 4));
+        const ceiling = step * 4;
+        axis.innerHTML = [4, 3, 2, 1, 0].map(tick => '<span>' + tick * step + '</span>').join('');
+        bars.style.setProperty('--insight-days', range);
+        bars.dataset.range = String(range);
+        bars.setAttribute('aria-label', `Recorded check-ins for the last ${range} finished days`);
+        bars.innerHTML = period.days.map(({ date, completed, scheduled }, i) => {
+            const day = new Date(date + 'T12:00:00');
+            const label = range === 7
+                ? day.toLocaleDateString(undefined, { weekday: 'narrow' })
+                : (i % 7 === 2 ? day.toLocaleDateString(undefined, { day: 'numeric' }) : '');
+            return `<div class="ha-insights-v1-col" role="img" title="${date}: ${completed}/${scheduled} logged"
+                aria-label="${date}: ${completed} out of ${scheduled} scheduled check-ins logged">
+                <div class="ha-insights-v1-bar-track"><div class="ha-insights-v1-bar-fill" style="height:${completed / ceiling * 100}%"></div></div>
+                <span class="ha-insights-v1-bar-lbl" aria-hidden="true">${escape(label)}</span>
+            </div>`;
+        }).join('');
+        const logged = document.getElementById('ha-insights-7d-logged');
+        logged.textContent = period.completed + '/' + period.scheduled + ' logged';
+        logged.hidden = period.scheduled === 0;
+
+        const icons = new Map(habits.map(habit => [habit.id, habit.icon]));
+        document.getElementById('insights-habit-results').innerHTML = period.habits.map(habit => `
+            <li>
+                <span class="ha-insights-breakdown-icon" aria-hidden="true"><span class="material-symbols-outlined">${escape(icons.get(habit.id) || 'track_changes')}</span></span>
+                <strong>${escape(habit.name)}</strong>
+                <span class="ha-insights-breakdown-rate">${habit.completed}/${habit.scheduled} <strong>(${habit.rate}%)</strong></span>
+            </li>`).join('');
+        document.getElementById('insights-breakdown-empty').hidden = period.habits.length > 0;
+    }
 
     function renderInsights() {
     // Load Settings & User Name
@@ -321,10 +386,13 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     const firstName = settings.userName?.trim().split(' ')[0];
     document.getElementById('hero-title').textContent = firstName ? `${firstName}'s Journey` : 'Your Journey';
     const habits = HabitArc.getHabits();
-    const { snapshot } = buildHabitCoachContext({
+    const { snapshot, insightPeriods } = buildHabitCoachContext({
         habits, completionHistory: HabitArc.getCompletionHistory(), settings,
-        now: new Date(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        now: new Date(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, includeInsights: true
     });
+    const period = insightPeriods[range];
+    const escape = HabitArc.escapeHTML;
+    renderPeriod(period, habits, escape);
     const hasHistory = snapshot.total.completed > 0;
     const asSpotlight = stat => hasHistory && stat ? { habit: habits.find(habit => habit.id === stat.id), rate: stat.rate } : null;
     const strongest = asSpotlight(snapshot.bestHabit);
@@ -342,15 +410,12 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     const consistencyScore = !hasHistory || snapshot.insufficientData || overallRate === null ? '—' : grades.find(([threshold]) => overallRate >= threshold)[1];
     const bestStreak = HabitArc.getOverallLongestStreak();
 
-    const metricProgress = document.getElementById('metric-progress');
-    metricProgress.dataset.state = hasHistory ? 'scored' : 'building';
-    metricProgress.textContent = !hasHistory ? 'Building history' : overallRate === null ? '—' : overallRate + '%';
-    document.getElementById('ha-insights-first-checkin').hidden = hasHistory;
+    document.getElementById('ha-insights-first-checkin').hidden = (period.completed > 0 || snapshot.today.completed > 0);
     document.getElementById('metric-consistency').textContent = consistencyScore;
     document.getElementById('metric-streak').textContent = bestStreak + 'd';
     const { latestWeek, priorWeek, earlierWeek } = snapshot;
     const trend = latestWeek.rate - priorWeek.rate;
-    document.getElementById('metric-trend-pill').hidden = !hasHistory || !(latestWeek.completed || priorWeek.completed) || !latestWeek.scheduled || !priorWeek.scheduled;
+    document.getElementById('metric-trend-pill').hidden = range !== 7 || !hasHistory || !(latestWeek.completed || priorWeek.completed) || !latestWeek.scheduled || !priorWeek.scheduled;
     document.getElementById('metric-trend').textContent = latestWeek.scheduled && priorWeek.scheduled
         ? `${trend > 0 ? '+' : ''}${trend} pp`
         : 'Not enough data';
@@ -362,7 +427,6 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     const storyContainer = document.getElementById('todays-story-list');
     storyContainer.innerHTML = '';
 
-    const escape = HabitArc.escapeHTML;
     if (habits.length > 0) {
         const bestHabit = strongest;
         const weakestHabit = opportunity;
@@ -409,112 +473,23 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     document.getElementById('timeline-node-3').textContent = earlierWeek.scheduled
         ? `${earlierWeek.completed} of ${earlierWeek.scheduled} scheduled check-ins completed.` : 'No scheduled history for this period.';
 
-    // Render Dynamic Weekly Chart Bars
-    const chartContainer = document.getElementById('weekly-chart-bars');
-    if (chartContainer) {
-    chartContainer.innerHTML = '';
-    const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-
-    dayKeys.forEach((key, idx) => {
-        const stat = snapshot.weekdays.find(day => day.day === key);
-        const { scheduled: totalScheduled, completed: totalCompleted } = stat;
-
-        const pct = totalScheduled > 0 ? Math.round((totalCompleted / totalScheduled) * 100) : 0;
-        
-        const barBg = pct >= 80 ? 'bg-secondary' : (pct >= 60 ? 'bg-primary-container' : 'bg-primary-fixed-dim');
-        const dayLabel = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][idx];
-
-        chartContainer.innerHTML += `
-            <div role="img" aria-label="${dayLabel}: ${totalCompleted} of ${totalScheduled} completed (${pct}%)" class="w-full ${barBg} rounded-t-sm hover:opacity-90 transition-opacity relative group" style="height: ${pct}%; min-height: 2px">
-                <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20">
-                    ${dayLabel}: ${pct}%
-                </div>
-            </div>`;
-    });
-
-    }
-
-    // Populate Version A Lavender Summary + Last 7 Days Bar Chart
     const heroSummaryEl = document.getElementById('ha-insights-v1-summary');
-    if (heroSummaryEl) {
-        const fullDays = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
-        const dayPart = bestDay?.rate > 0 ? `${fullDays[bestDay.day] || bestDay.day} is your strongest day` : '';
-        const leadPart = strongest?.habit ? `${strongest.habit.name} leads at ${strongest.rate}%` : '';
-        heroSummaryEl.textContent = !hasHistory
-            ? (snapshot.today.completed ? 'Your check-in today is logged. Patterns use finished days.' : 'No check-ins logged in this period yet. Start with a habit on Today.')
-            : ([dayPart, leadPart].filter(Boolean).join(' · ') || 'Complete daily check-ins to reveal your strongest patterns.');
-    }
-    const bars7dEl = document.getElementById('ha-insights-7d-bars');
-    const logged7dEl = document.getElementById('ha-insights-7d-logged');
-    if (bars7dEl && logged7dEl) {
-        const histRecords = HabitArc.getCompletionHistory?.() || [];
-        const histDoneSet = new Set(histRecords.filter(r => r.status === 'completed').map(r => `${r.habitId}|${r.date}`));
-        const dayCodes = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-        const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-        const cols = [];
-        let sumDone = 0, sumSched = 0;
-        for (let offset = 6; offset >= 0; offset--) {
-            const d = new Date();
-            d.setDate(d.getDate() - offset);
-            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            const code = dayCodes[d.getDay()];
-            const letter = dayLetters[d.getDay()];
-            let daySched = 0, dayDone = 0;
-            for (const h of habits) {
-                if (h.createdAt && h.createdAt > key) continue;
-                if (Array.isArray(h.repeat) && h.repeat.length && !h.repeat.includes(code)) continue;
-                daySched++;
-                if (h.completions?.[key] || histDoneSet.has(`${h.id}|${key}`)) dayDone++;
-            }
-            sumDone += dayDone;
-            sumSched += daySched;
-            const pct = daySched > 0 ? Math.round((dayDone / daySched) * 100) : 0;
-            cols.push({ key, letter, dayDone, daySched, pct });
-        }
-        logged7dEl.textContent = `${sumDone}/${sumSched} logged`;
-        document.getElementById('ha-insights-7d-card').dataset.empty = String(sumDone === 0);
-        logged7dEl.hidden = sumDone === 0;
-        const maxPct = Math.max(0, ...cols.map(c => c.pct));
-        bars7dEl.innerHTML = cols.map(c => {
-            const isPeak = c.pct > 0 && (c.pct === 100 || c.pct === maxPct);
-            const cls = c.pct === 0 ? 'is-empty' : (isPeak ? 'is-peak' : 'is-active');
-            const barH = c.pct === 0 ? 18 : Math.max(24, c.pct);
-            const dayLabel = new Date(c.key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' });
-            return `<div class="ha-insights-v1-col" role="img" aria-label="${escape(c.key)}: ${c.dayDone} of ${c.daySched} completed (${c.pct}%)">
-                <div class="ha-insights-v1-bar-track"><div class="ha-insights-v1-bar-fill ${cls}" style="height:${barH}%"></div></div>
-                <span class="ha-insights-v1-bar-lbl" aria-hidden="true">${escape(sumDone === 0 ? dayLabel : c.letter)}</span>
-            </div>`;
-        }).join('');
+    heroSummaryEl.textContent = period.completed
+        ? 'Based on scheduled check-ins from finished days.'
+        : (snapshot.today.completed ? 'Your check-in today is logged. Insights use finished days.' : 'No check-ins logged in this period yet.');
 
-        const grid28El = document.getElementById('ha-insights-28d-grid');
-        const active28El = document.getElementById('ha-insights-28d-active');
-        if (grid28El && active28El) {
-            let activeDays = 0;
-            const cells28 = [];
-            for (let offset = 27; offset >= 0; offset--) {
-                const d = new Date();
-                d.setDate(d.getDate() - offset);
-                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const code = dayCodes[d.getDay()];
-                let dSched = 0, dDone = 0;
-                for (const h of habits) {
-                    if (h.createdAt && h.createdAt > key) continue;
-                    if (Array.isArray(h.repeat) && h.repeat.length && !h.repeat.includes(code)) continue;
-                    dSched++;
-                    if (h.completions?.[key] || histDoneSet.has(`${h.id}|${key}`)) dDone++;
-                }
-                if (dDone > 0) activeDays++;
-                const ratio = dSched > 0 ? dDone / dSched : 0;
-                const lv = dDone === 0 ? 0 : (ratio >= 0.85 ? 3 : ratio >= 0.5 ? 2 : 1);
-                cells28.push(`<span class="ha-insights-28d-cell lv-${lv}" role="img" aria-label="${escape(key)}: ${dDone} of ${dSched} completed" title="${escape(key)}: ${dDone}/${dSched}"></span>`);
-            }
-            active28El.textContent = `${activeDays} ACTIVE DAY${activeDays === 1 ? '' : 'S'}`;
-            document.getElementById('ha-insights-28d-card').dataset.empty = String(activeDays === 0);
-            document.getElementById('ha-insights-28d-hint').hidden = activeDays !== 0;
-            active28El.hidden = activeDays === 0;
-            grid28El.innerHTML = cells28.join('');
-        }
-    }
+    const activeDays = snapshot.daily.filter(day => day.completed > 0).length;
+    const active28El = document.getElementById('ha-insights-28d-active');
+    active28El.textContent = `${activeDays} ACTIVE DAY${activeDays === 1 ? '' : 'S'}`;
+    document.getElementById('ha-insights-28d-card').dataset.empty = String(activeDays === 0);
+    document.getElementById('ha-insights-28d-hint').hidden = activeDays !== 0;
+    active28El.hidden = activeDays === 0;
+    document.getElementById('ha-insights-28d-grid').innerHTML = snapshot.daily.map(({ date, scheduled, completed }) => {
+        const ratio = scheduled ? completed / scheduled : 0;
+        const level = completed === 0 ? 0 : (ratio >= .85 ? 3 : ratio >= .5 ? 2 : 1);
+        return `<span class="ha-insights-28d-cell lv-${level}" role="img" aria-label="${date}: ${completed} of ${scheduled} completed"
+            title="${date}: ${completed}/${scheduled}"></span>`;
+    }).join('');
 
     // Populate Habit Spotlights
     if (strongest && strongest.habit) {
@@ -597,6 +572,13 @@ import { buildHabitCoachContext } from './habit-analytics.js';
 
     }
 
+    for (const [days, button] of rangeButtons) {
+        button.addEventListener('click', () => {
+            if (range === days) return;
+            range = days;
+            renderInsights();
+        });
+    }
     renderInsights();
     window.addEventListener('habitarc:data-changed', (event) => {
         renderInsights();

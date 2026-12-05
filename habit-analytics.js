@@ -150,10 +150,11 @@ function totalForDays(days) {
  * Saved schedule revisions take precedence over the current repeat days;
  * records do not establish real-world causality, duration, or optimum timing.
  */
-export function buildHabitCoachContext({ habits = [], completionHistory = [], settings = {}, now = new Date(), timeZone, truncated = false } = {}) {
+export function buildHabitCoachContext({ habits = [], completionHistory = [], settings = {}, now = new Date(), timeZone, truncated = false, includeInsights = false } = {}) {
     const zone = normaliseCoachTimeZone(timeZone);
     const today = dateKeyInTimeZone(now, zone);
     const last28Days = Array.from({ length: 28 }, (_, index) => addDays(today, index - 28));
+    const overviewDates = includeInsights ? [addDays(today, -30), addDays(today, -29), ...last28Days] : last28Days;
     const seen = new Set();
     const safeHabits = [];
     for (const raw of (Array.isArray(habits) ? habits : []).slice(0, 100)) {
@@ -163,8 +164,8 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
         safeHabits.push(habit);
         if (safeHabits.length === MAX_HABITS) break;
     }
-    const completionIndex = normaliseCompletionHistory(completionHistory, safeHabits, [...last28Days, today]);
-    const dayStats = last28Days.map((date) => {
+    const completionIndex = normaliseCompletionHistory(completionHistory, safeHabits, [...overviewDates, today]);
+    const overviewDays = overviewDates.map((date) => {
         const scheduled = safeHabits.filter((habit) => isScheduled(habit, date));
         return {
             date,
@@ -172,6 +173,7 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
             completed: scheduled.filter((habit) => completionIndex.has(habit.id + '_' + date)).length
         };
     });
+    const dayStats = overviewDays.slice(-28);
     const habitStats = safeHabits.map((habit) => {
         const scheduled = last28Days.filter((date) => isScheduled(habit, date));
         const completed = scheduled.filter((date) => completionIndex.has(habit.id + '_' + date)).length;
@@ -258,7 +260,25 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
         },
         habits: habitStats
     };
-    return { contextText: JSON.stringify(snapshot), metrics, snapshot };
+    const result = { contextText: JSON.stringify(snapshot), metrics, snapshot };
+    if (includeInsights) {
+        result.insightPeriods = Object.fromEntries([7, 30].map(length => {
+            const dates = overviewDates.slice(-length);
+            const days = overviewDays.slice(-length);
+            const habits = safeHabits.flatMap(habit => {
+                const scheduled = dates.filter(date => isScheduled(habit, date));
+                if (!scheduled.length) return [];
+                const completed = scheduled.filter(date => completionIndex.has(habit.id + '_' + date)).length;
+                return [{ id: habit.id, name: habit.name, completed, scheduled: scheduled.length, rate: percentage(completed, scheduled.length) }];
+            });
+            return [length, {
+                ...totalForDays(days),
+                activeDays: days.filter(day => day.completed > 0).length,
+                days, habits
+            }];
+        }));
+    }
+    return result;
 }
 
 export function normaliseCoachQuestion(value) {
