@@ -6542,7 +6542,7 @@ body main.ha-habits .ha-library-card {
   letter-spacing: 0.08em;
   opacity: 0.72;
 }
-.ha-profile-id-copy h2 {
+.ha-profile-id-copy :is(h1, h2) {
   margin: 1px 0 2px !important;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 22px !important;
@@ -6933,6 +6933,289 @@ body main.ha-habits .ha-library-card {
 }
 :root:not([data-theme="light"]):not([data-theme="sage"]) .ha-repeat-pill.is-active {
   border-color: rgb(var(--ha-primary) / 0.55);
+}
+
+/* Route styles belong in the shell CSS: in-place navigation replaces the body, not the document head. */
+/* HabitArc Member Pass — Look B (Cozy Polka-Lavender Face + Crisp Dashed Paper Stub).
+   Adapts cleanly across all 8 themes via --ha-hero-* & --ha-surface tokens with zero cutout bleed. */
+.ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 24%);
+  gap: 0;
+  padding: 0;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border: 2.2px solid var(--rpg-shadow-ink, #121215) !important;
+  border-radius: 20px;
+  background: rgb(var(--ha-surface-container-lowest, 255 255 255));
+  color: var(--ha-hero-fg, #121215);
+  box-shadow: 4px 4px 0 var(--rpg-shadow-ink, #121215);
+}
+.ha-pass-ticket .ha-pass-face {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 13px 13px 15px;
+  background-color: var(--ha-hero-bg, #c4b5fd);
+  background-image: radial-gradient(var(--ha-hero-ring-track, rgba(18, 18, 21, 0.14)) 1.6px, transparent 1.6px);
+  background-size: 12px 12px;
+  color: var(--ha-hero-fg, #121215);
+}
+.ha-pass-ticket .ha-pass-face-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ha-pass-ticket .ha-profile-id-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.ha-pass-ticket .ha-profile-avatar-frame {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  background: rgb(var(--ha-surface-container-lowest, 255 255 255));
+  color: rgb(var(--ha-on-surface, 18 18 21));
+  border: 2px solid var(--rpg-shadow-ink, #121215);
+  box-shadow: 2.5px 2.5px 0 var(--rpg-shadow-ink, #121215);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ha-pass-ticket .ha-profile-avatar-buddy {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.ha-pass-ticket .ha-profile-avatar-initial { font-size: 21px; }
+.ha-pass-ticket .ha-profile-id-copy { min-width: 0; flex: 1; }
+.ha-pass-ticket .ha-profile-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ha-hero-sub, #3b3556);
+  font: 800 9.5px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  opacity: 1;
+}
+.ha-pass-ticket .ha-profile-kicker svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.ha-pass-ticket .ha-profile-id-copy h1 {
+  color: var(--ha-hero-fg, #121215);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(17px, 2.5vw, 21px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.15 !important;
+  margin: 0 0 2px !important;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ha-pass-ticket .ha-profile-id-copy p {
+  color: var(--ha-hero-sub, #3b3556);
+  opacity: 1;
+  font-size: 11.5px;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ha-pass-ticket .ha-profile-edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.8px solid #121215;
+  border-radius: 999px;
+  background: #ffda4b;
+  color: #121215;
+  box-shadow: 2px 2px 0 #121215;
+  padding: 5px 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ha-pass-ticket .ha-profile-edit-chip:hover { transform: translate(-0.5px, -0.5px); }
+.ha-pass-ticket .ha-profile-edit-form { position: relative; z-index: 2; }
+.ha-pass-ticket .ha-profile-edit-form[hidden],
+.ha-pass-ticket #profile-edit-status[hidden] { display: none !important; }
+.ha-pass-ticket .ha-profile-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2px;
+  padding-top: 0;
+  gap: 7px;
+  border-top: 0;
+}
+.ha-pass-ticket .ha-profile-stat-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 11px;
+  padding: 7px 8px;
+  border: 1.8px solid var(--rpg-shadow-ink, #121215) !important;
+  background: rgb(var(--ha-surface-container-lowest, 255 255 255)) !important;
+  color: rgb(var(--ha-on-surface, 18 18 21)) !important;
+}
+.ha-pass-ticket .ha-profile-stat-lbl {
+  color: rgb(var(--ha-on-surface-variant, 82 82 91));
+  opacity: 1;
+  letter-spacing: 0.04em;
+  font: 800 8px/1.2 'JetBrains Mono', monospace;
+}
+.ha-pass-ticket .ha-profile-stat-cell strong,
+.ha-pass-ticket .ha-profile-stat-cell .ha-goal-pill {
+  color: rgb(var(--ha-on-surface, 18 18 21)) !important;
+  font-size: 13px !important;
+  line-height: 1.25;
+}
+.ha-pass-ticket .ha-pass-stub {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+  padding: 13px 8px;
+  border-left: 2px dashed var(--rpg-shadow-ink, #121215);
+  background: rgb(var(--ha-surface-container-lowest, 255 255 255));
+  color: rgb(var(--ha-on-surface, 18 18 21));
+}
+.ha-pass-ticket .ha-pass-stub-eyebrow,
+.ha-pass-ticket .ha-pass-stub-foot {
+  color: rgb(var(--ha-on-surface-variant, 82 82 91));
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  font: 800 8.5px/1.3 'JetBrains Mono', monospace;
+}
+.ha-pass-ticket .ha-pass-stub-code {
+  font: 800 11.5px/1.25 'JetBrains Mono', monospace;
+  color: rgb(var(--ha-on-surface, 18 18 21));
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.ha-pass-ticket .ha-pass-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1.8px solid #121215;
+  padding: 5px 10px;
+  color: #121215;
+  background: #47e393;
+  font: 800 11px/1 'Space Grotesk', sans-serif;
+  white-space: nowrap;
+}
+.ha-pass-ticket .ha-pass-tier svg { width: 12px; height: 12px; }
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
+  border-color: var(--ha-hero-border, rgba(255, 255, 255, 0.24)) !important;
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-pass-ticket .ha-pass-stub {
+  border-left-color: rgba(255, 255, 255, 0.24);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-pass-ticket .ha-profile-stat-cell,
+:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-pass-ticket .ha-profile-avatar-frame {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+@media (max-width: 600px) {
+  .ha-profile-id-card.ha-pass-ticket[data-pass-skin="free"] {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    border-radius: 18px;
+  }
+  .ha-pass-ticket .ha-pass-face { padding: 12px 10px 11px 12px; gap: 9px; }
+  .ha-pass-ticket .ha-profile-id-top { gap: 9px; }
+  .ha-pass-ticket .ha-profile-avatar-frame { width: 46px; height: 46px; border-radius: 12px; }
+  .ha-pass-ticket .ha-profile-avatar-buddy { width: 34px; height: 34px; }
+  .ha-pass-ticket .ha-profile-stats-strip { gap: 5px; }
+  .ha-pass-ticket .ha-profile-stat-cell { padding: 6px 5px; border-radius: 9px; }
+  .ha-pass-ticket .ha-profile-stat-lbl { font-size: 7px; }
+  .ha-pass-ticket .ha-profile-stat-cell strong,
+  .ha-pass-ticket .ha-profile-stat-cell .ha-goal-pill { font-size: 11px !important; }
+  .ha-pass-ticket .ha-pass-stub { padding: 11px 5px; }
+  .ha-pass-ticket .ha-pass-stub-eyebrow,
+  .ha-pass-ticket .ha-pass-stub-foot { font-size: 7.5px; }
+  .ha-pass-ticket .ha-pass-stub-code { font-size: 10px; }
+  .ha-pass-ticket .ha-pass-tier { padding: 4px 8px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ha-pass-ticket *, .ha-pass-ticket *::before, .ha-pass-ticket *::after {
+    animation: none !important; transition: none !important;
+  }
+}
+
+main.ha-settings {
+    --settings-edge: var(--rpg-shadow-ink, rgb(var(--ha-outline-variant)));
+    --settings-head: "Space Grotesk", "Hanken Grotesk", system-ui, sans-serif;
+    --settings-mono: "JetBrains Mono", ui-monospace, monospace;
+    width: min(100%, 660px);
+    padding-inline: clamp(16px, 4vw, 24px);
+}
+.ha-settings .hs-intro { margin: 0 0 21px; }
+.ha-settings .hs-eyebrow, .ha-settings .hs-current {
+    margin: 0; color: rgb(var(--ha-on-surface-variant));
+    font: 700 .63rem/1.25 var(--settings-mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.ha-settings .hs-eyebrow { display: flex; align-items: center; gap: 7px; }
+.ha-settings .hs-eyebrow::before {
+    content: ""; width: 7px; height: 7px; background: var(--ha-hero-bg, #c4b5fd);
+    box-shadow: 1px 1px 0 var(--settings-edge);
+}
+.ha-settings .hs-intro h1 {
+    margin: 5px 0; color: rgb(var(--ha-on-surface));
+    font: 800 clamp(2rem, 8vw, 2.65rem)/1 var(--settings-head); letter-spacing: -.065em;
+}
+.ha-settings .hs-intro p:last-child {
+    margin: 0; color: rgb(var(--ha-on-surface-variant)); font-size: .88rem; line-height: 1.35;
+}
+.ha-settings .hs-section { margin-bottom: 20px; }
+.ha-settings .hs-heading {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+    gap: 4px 10px; margin: 0 0 9px;
+}
+.ha-settings .hs-heading h2 {
+    margin: 0; color: rgb(var(--ha-on-surface)); font: 750 1.05rem/1.1 var(--settings-head);
+    letter-spacing: -.035em;
+}
+.ha-settings .hs-current { font-size: .57rem; letter-spacing: .06em; }
+.ha-settings .hs-panel {
+    background: rgb(var(--ha-surface-container-lowest));
+    border: 2px solid var(--settings-edge) !important; border-radius: 14px !important;
+    box-shadow: 3px 3px 0 var(--settings-edge);
+}
+.ha-settings .hs-theme-panel { padding: 9px; }
+.ha-settings #theme-selector-grid { gap: 6px; }
+.ha-settings .hs-theme-panel .theme-select-btn { min-height: 52px; justify-content: center; }
+.ha-settings .hs-theme-panel .theme-select-btn[aria-pressed="true"] {
+    border-color: var(--settings-edge) !important;
+}
+.ha-settings .hs-notifications > div {
+    padding: 10px 11px; min-height: 59px;
+}
+.ha-settings .hs-notifications > div + div { border-top: 1px dashed rgb(var(--ha-outline-variant) / .6); }
+.ha-settings .hs-notifications > div:not(:last-child) { border-bottom: 0; }
+.ha-settings .hs-notifications > div > div:first-child { gap: 8px; }
+.ha-settings .hs-notifications .text-body-lg { font: 730 .84rem/1.2 var(--settings-head); }
+.ha-settings .hs-notifications .text-body-md { font-size: .72rem; line-height: 1.3; margin-top: 2px; }
+.ha-settings .hs-notifications :has(> input.toggle-checkbox) { margin-right: 0; }
+.ha-settings .toggle-checkbox:focus-visible + .toggle-label {
+    outline: 2px solid rgb(var(--ha-primary)); outline-offset: 3px;
+}
+.ha-settings .hs-ai-panel { padding: 11px; }
+.ha-settings .hs-ai-panel label { font: 750 .88rem/1.2 var(--settings-head); }
+@media (max-width: 359px) {
+    .ha-settings #theme-selector-grid { gap: 4px; }
+    .ha-settings .hs-theme-panel .theme-select-btn span.font-headline-md { font-size: 10px; }
 }
 
 

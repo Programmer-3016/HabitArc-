@@ -482,6 +482,68 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await saveShot('privacy-refresh-mobile.png');
 
+  // Test the actual avatar route: direct page loads alone miss head-only CSS.
+  async function expectProfileSettingsStyles(width) {
+    await go(`${base}/Dashboard.html`);
+    const dashboardDocument = await ev('performance.timeOrigin');
+    await ev(`[...document.querySelectorAll('body > header a[href="Profile.html"]')].find(link => link.getBoundingClientRect().width > 0).click()`);
+    await ev(`(async () => {
+      for (let i = 0; i < 60 && !document.querySelector('.ha-pass-ticket'); i++) await new Promise(r => setTimeout(r, 25));
+    })()`);
+    const profile = await ev(`(() => {
+      const pass = document.querySelector('.ha-pass-ticket');
+      return {
+        page: location.pathname,
+        document: performance.timeOrigin,
+        display: getComputedStyle(pass).display,
+        icons: [...pass.querySelectorAll('.ha-profile-kicker svg, .ha-pass-tier svg')].map(svg => svg.getBoundingClientRect().width),
+        heading: pass.querySelector('#profile-display-name').tagName,
+        fits: document.documentElement.scrollWidth <= innerWidth
+      };
+    })()`);
+    assert.deepEqual(profile, {
+      page: '/Profile.html', document: dashboardDocument, display: 'grid', icons: [13, 12], heading: 'H1', fits: true
+    }, `Profile keeps its pass layout via avatar at ${width}px`);
+    assert.equal(await ev(`(() => {
+      document.getElementById('profile-edit-btn').click();
+      document.getElementById('profile-edit-cancel').click();
+      return document.activeElement.id;
+    })()`), 'profile-edit-btn', 'Edit cancel restores focus to the trigger');
+
+    await ev(`document.querySelector('main a[href="Settings.html"]').click()`);
+    await ev(`(async () => {
+      for (let i = 0; i < 60 && !document.querySelector('.hs-theme-panel'); i++) await new Promise(r => setTimeout(r, 25));
+    })()`);
+    const settings = await ev(`(() => {
+      const panel = document.querySelector('.hs-theme-panel');
+      return {
+        page: location.pathname,
+        sameDocument: performance.timeOrigin === ${dashboardDocument},
+        headingSize: parseFloat(getComputedStyle(document.querySelector('main h1')).fontSize),
+        panelBorder: getComputedStyle(panel).borderTopWidth,
+        panelShadow: getComputedStyle(panel).boxShadow,
+        fits: document.documentElement.scrollWidth <= innerWidth
+      };
+    })()`);
+    assert.equal(settings.page, '/Settings.html');
+    assert.equal(settings.sameDocument, true);
+    assert.ok(settings.headingSize >= 32 && settings.panelBorder === '2px' && settings.panelShadow !== 'none' && settings.fits,
+      `Settings keeps its design via Profile at ${width}px: ${JSON.stringify(settings)}`);
+  }
+
+  for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [1366, 900, false]]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await expectProfileSettingsStyles(width);
+  }
+  assert.ok(await ev('Boolean(navigator.serviceWorker.controller)'), 'PWA worker controls the pre-cached app shell');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  try {
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await expectProfileSettingsStyles(390);
+  } finally {
+    await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);
   await ev(`(() => {
