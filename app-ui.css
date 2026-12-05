@@ -6968,9 +6968,8 @@ body > main.ha-profile {
 }
 .ha-pass-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 5px;
-  margin-top: 8px;
+  align-items: center;
+  gap: 5px;
   font: 800 clamp(9px, 2.5vw, 11px)/1.2 'JetBrains Mono', monospace;
   text-transform: uppercase;
 }
@@ -6980,7 +6979,7 @@ body > main.ha-profile {
   padding: 3px 5px;
   border: 1px solid var(--ha-hero-sub, currentColor);
   border-radius: 6px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .ha-pass-ticket .ha-profile-stats-strip {
   grid-template-columns: repeat(3, minmax(0, 1fr));

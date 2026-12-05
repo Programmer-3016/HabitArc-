@@ -604,11 +604,14 @@ try {
         setUser({ uid: 'pass-qa-other' });
         const otherFresh = !pad.hidden && tier.hidden;
         const ownRef = ref.textContent !== firstRef && /^HA-[0-9A-Z]{7}$/.test(firstRef);
+        const [statusBox, refBox] = [...document.querySelector('.ha-pass-meta').children].map(el => el.getBoundingClientRect());
+        const sameRow = Math.abs(statusBox.top - refBox.top) < 1 &&
+          statusBox.right < refBox.left && refBox.right <= document.querySelector('.ha-pass-face').getBoundingClientRect().right;
         setUser({ uid: 'pass-qa-account' });
         const accountRestored = pad.hidden && tier.textContent === 'Basic' && !tier.hasAttribute('data-animate') && ref.textContent === firstRef;
         setUser(null);
-        return [fresh, userRevealed, otherFresh, ownRef, accountRestored, pad.hidden];
-      })()`), [true, true, true, true, true, true], 'Reference and scratch state are isolated by profile and restored without replay');
+        return [fresh, userRevealed, otherFresh, ownRef, sameRow, accountRestored, pad.hidden];
+      })()`), [true, true, true, true, true, true, true], 'Reference stays beside Status at 320px and scratch state stays isolated by profile');
     }
     assert.ok(await ev(`(async () => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
