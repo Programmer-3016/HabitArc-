@@ -492,23 +492,56 @@ try {
     })()`);
     const profile = await ev(`(() => {
       const pass = document.querySelector('.ha-pass-ticket');
+      const sections = [...document.querySelectorAll('main.ha-profile > section')].filter(el => !el.matches('.ha-pwa-banner'));
+      const badges = [...document.querySelectorAll('#profile-badges-container > li')];
+      const actions = document.querySelector('.ha-profile-account');
       return {
         page: location.pathname,
         document: performance.timeOrigin,
         display: getComputedStyle(pass).display,
-        icons: [...pass.querySelectorAll('.ha-profile-kicker svg, .ha-pass-tier svg')].map(svg => svg.getBoundingClientRect().width),
+        icon: pass.querySelector('.ha-profile-kicker svg').getBoundingClientRect().width,
         heading: pass.querySelector('#profile-display-name').tagName,
+        gaps: sections.slice(1).every((el, i) => el.getBoundingClientRect().top - sections[i].getBoundingClientRect().bottom >= 18),
+        refMatches: document.getElementById('profile-pass-ref').textContent === document.getElementById('profile-pass-code').textContent,
+        pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
+        columns: getComputedStyle(document.getElementById('profile-badges-container')).gridTemplateColumns.split(' ').length,
+        badgeBeforeActions: document.querySelector('.ha-profile-badges').getBoundingClientRect().bottom < actions.getBoundingClientRect().top,
         fits: document.documentElement.scrollWidth <= innerWidth
       };
     })()`);
+    const badges = await ev('HabitArc.getBadges().map(b => [b.id, b.unlocked, true])');
     assert.deepEqual(profile, {
-      page: '/Profile.html', document: dashboardDocument, display: 'grid', icons: [13, 12], heading: 'H1', fits: true
-    }, `Profile keeps its pass layout via avatar at ${width}px`);
+      page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13, heading: 'H1', gaps: true,
+      refMatches: true, pixelBadges: badges, columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
+    }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
+    const original = await ev('({userName:HabitArc.getSettings().userName,userBio:HabitArc.getSettings().userBio})');
+    await ev(`HabitArc.updateSettings({userName:'W'.repeat(40),userBio:'LongerBio'.repeat(15)})`);
+    assert.ok(await ev(`(() => {
+      const copy = document.querySelector('.ha-profile-id-copy');
+      const pass = document.querySelector('.ha-pass-ticket');
+      return copy.scrollWidth <= copy.clientWidth + 1 && pass.scrollWidth <= pass.clientWidth + 1;
+    })()`), `Long profile values stay in the ticket at ${width}px`);
     assert.equal(await ev(`(() => {
       document.getElementById('profile-edit-btn').click();
+      const editor = document.getElementById('profile-edit-panel').getBoundingClientRect();
+      const pass = document.querySelector('.ha-pass-ticket').getBoundingClientRect();
+      if (editor.width < pass.width * .8 || editor.right > pass.right) return 'editor did not fit';
       document.getElementById('profile-edit-cancel').click();
       return document.activeElement.id;
     })()`), 'profile-edit-btn', 'Edit cancel restores focus to the trigger');
+    await ev(`HabitArc.updateSettings(${JSON.stringify(original)})`);
+    await saveShot(`arcade-profile-${width}.png`);
+    assert.ok(await ev(`(async () => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const dock = document.querySelector('body > nav.ha-bottom-nav').getBoundingClientRect();
+      if (!dock.height) return true;
+      return ['export-csv-btn', 'profile-sign-out-btn'].every(id => {
+        const button = document.getElementById(id);
+        const rect = button.getBoundingClientRect();
+        return rect.bottom <= dock.top && button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      });
+    })()`), `Profile actions are scrollable above the bottom dock at ${width}px`);
 
     await ev(`document.querySelector('main a[href="Settings.html"]').click()`);
     await ev(`(async () => {
@@ -531,7 +564,7 @@ try {
       `Settings keeps its design via Profile at ${width}px: ${JSON.stringify(settings)}`);
   }
 
-  for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [1366, 900, false]]) {
+  for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [600, 390, true], [768, 1024, true], [1366, 900, false]]) {
     await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     await expectProfileSettingsStyles(width);
   }

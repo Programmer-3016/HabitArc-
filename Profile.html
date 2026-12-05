@@ -88,44 +88,35 @@
 </header>
 
 <!-- Main Content Canvas -->
-<main class="ha-profile flex-grow w-full max-w-3xl mx-auto px-container-padding pb-36 pt-4 space-y-4">
-    <!-- HabitArc Member Identity Card (Look B · Polka Lavender Face + Crisp Cream Stub) -->
+<main class="ha-profile flex-grow w-full max-w-3xl mx-auto px-container-padding pb-36 pt-4">
+    <!-- Arcade Ticket · member data and display-only reference -->
     <section class="ha-profile-id-card ha-pass-ticket" data-pass-skin="free" aria-label="Free HabitArc member pass">
         <div class="ha-pass-face">
         <div class="ha-pass-face-bar">
-            <span class="ha-profile-kicker"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6.5h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4v-4Z"/><path d="M15 7v10" stroke-dasharray="2 2"/></svg> HABITARC PASS</span>
-            <button id="profile-edit-btn" type="button" aria-expanded="false" aria-controls="profile-edit-panel" class="ha-profile-edit-chip">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                <span>Edit</span>
-            </button>
+            <span class="ha-profile-kicker"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6.5h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4v-4Z"/><path d="M15 7v10" stroke-dasharray="2 2"/></svg> Member Pass</span>
         </div>
         <div class="ha-profile-id-top">
-            <div class="ha-profile-avatar-frame">
-                <img id="profile-avatar" alt="User Avatar" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer"/>
-                <img id="profile-avatar-buddy" src="icons/ai-buddies/beam.png" alt="" class="ha-profile-avatar-buddy" aria-hidden="true"/>
-                <span id="profile-avatar-initial" class="ha-profile-avatar-initial hidden" aria-hidden="true">H</span>
+            <div class="ha-pass-avatar">
+                <svg class="ha-pass-avatar-stamp" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#stamp"/></svg>
+                <div class="ha-profile-avatar-frame">
+                    <img id="profile-avatar" alt="User Avatar" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer"/>
+                    <img id="profile-avatar-buddy" src="icons/ai-buddies/beam.png" alt="" class="ha-profile-avatar-buddy" aria-hidden="true"/>
+                    <span id="profile-avatar-initial" class="ha-profile-avatar-initial hidden" aria-hidden="true">H</span>
+                </div>
+                <span class="ha-pass-avatar-base" aria-hidden="true"></span>
             </div>
             <div class="ha-profile-id-copy">
-                <h1 id="profile-display-name">HabitArc Member</h1>
+                <div class="ha-pass-name-row">
+                    <h1 id="profile-display-name">HabitArc Member</h1>
+                    <button id="profile-edit-btn" type="button" aria-expanded="false" aria-controls="profile-edit-panel" class="ha-profile-edit-chip">Edit</button>
+                </div>
                 <p id="profile-display-bio">Building stillness, one day at a time.</p>
+                <div class="ha-pass-meta">
+                    <span>Status: Free</span>
+                    <span>Ref: <span id="profile-pass-ref">HA-FREE</span></span>
+                </div>
             </div>
         </div>
-
-        <form id="profile-edit-panel" hidden class="ha-profile-edit-form">
-            <div>
-                <label for="profile-name-input" class="block text-xs font-bold mb-1">Display Name</label>
-                <input id="profile-name-input" type="text" maxlength="40" placeholder="Your name or handle" class="input-boxed w-full px-3 py-2 text-sm"/>
-            </div>
-            <div>
-                <label for="profile-bio-input" class="block text-xs font-bold mb-1">Personal Bio / Mantra</label>
-                <input id="profile-bio-input" type="text" maxlength="140" placeholder="Building stillness, one day at a time." class="input-boxed w-full px-3 py-2 text-sm"/>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-                <button id="profile-edit-cancel" type="button" class="ha-profile-sec-btn">Cancel</button>
-                <button id="profile-edit-save" type="submit" class="ha-profile-pri-btn">Save Profile</button>
-            </div>
-        </form>
-        <p id="profile-edit-status" class="mt-2 text-xs font-bold" role="status" aria-live="polite" hidden></p>
 
         <div class="ha-profile-stats-strip">
             <div class="ha-profile-stat-cell">
@@ -142,12 +133,27 @@
             </div>
         </div>
         </div>
-        <aside class="ha-pass-stub" aria-label="Free membership ticket stub">
-            <span class="ha-pass-stub-eyebrow">PASS REF</span>
+        <aside class="ha-pass-stub" aria-hidden="true">
+            <i class="ha-pass-stub-mark"></i>
             <strong id="profile-pass-code" class="ha-pass-stub-code">HA-FREE</strong>
-            <span class="ha-pass-tier"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 4c-9 0-15 3-15 11a5 5 0 0 0 5 5c8 0 11-6 10-16Z"/><path d="M7 17c3-4 6-6 10-8"/></svg> Free</span>
-            <small class="ha-pass-stub-foot">MEMBER</small>
+            <i class="ha-pass-stub-mark"></i>
         </aside>
+
+        <form id="profile-edit-panel" hidden class="ha-profile-edit-form">
+            <div>
+                <label for="profile-name-input" class="block text-xs font-bold mb-1">Display Name</label>
+                <input id="profile-name-input" type="text" maxlength="40" placeholder="Your name or handle" class="input-boxed w-full px-3 py-2 text-sm"/>
+            </div>
+            <div>
+                <label for="profile-bio-input" class="block text-xs font-bold mb-1">Personal Bio / Mantra</label>
+                <input id="profile-bio-input" type="text" maxlength="140" placeholder="Building stillness, one day at a time." class="input-boxed w-full px-3 py-2 text-sm"/>
+            </div>
+            <div class="ha-pass-edit-actions">
+                <button id="profile-edit-cancel" type="button" class="ha-profile-sec-btn">Cancel</button>
+                <button id="profile-edit-save" type="submit" class="ha-profile-pri-btn">Save Profile</button>
+            </div>
+        </form>
+        <p id="profile-edit-status" role="status" aria-live="polite" hidden></p>
     </section>
 
     <!-- Clean Compact Preferences & Account Menu -->
@@ -171,7 +177,7 @@
         <a href="Leaderboard.html" class="ha-profile-row">
             <div class="ha-profile-row-left">
                 <span class="ha-profile-row-ico is-gold" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/><path d="M17 5h3.5a2.5 2.5 0 0 1 0 5H17M7 5H3.5a2.5 2.5 0 0 0 0 5H7m5 4v5m-4 2h8"/></svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24"><use href="icons/profile-badges.svg#chest"/></svg>
                 </span>
                 <div>
                     <span class="ha-profile-row-title">League &amp; Treasure Room</span>
@@ -186,7 +192,7 @@
         <button id="profile-pwa-install-btn" type="button" class="ha-profile-row w-full text-left disabled:opacity-65">
             <div class="ha-profile-row-left">
                 <span class="ha-profile-row-ico is-mint" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M10 18h4"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24"><use href="icons/profile-badges.svg#phone"/></svg>
                 </span>
                 <div>
                     <span class="ha-profile-row-title">Install HabitArc App</span>
@@ -195,9 +201,32 @@
             </div>
             <div class="ha-profile-row-right">
                 <span class="ha-profile-val-chip">PWA</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </div>
         </button>
+    </section>
 
+    <!-- Collectible shelf displays all of the existing earned/locked badge states. -->
+    <section class="ha-profile-surface-card ha-profile-badges" aria-labelledby="profile-badges-heading">
+        <div class="ha-profile-badges-header">
+            <h2 id="profile-badges-heading">Trophies &amp; Badges</h2>
+            <a href="Insights.html">
+                <span>Insights</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+        </div>
+        <ul id="profile-badges-container"></ul>
+        <template id="profile-badge-template">
+            <li class="ha-profile-badge-card">
+                <svg class="ha-profile-badge-art" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+                <svg class="ha-profile-badge-lock" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.25"/><path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2M8 9.5v2"/></svg>
+                <span class="ha-profile-badge-title"></span>
+                <span class="ha-profile-badge-status"></span>
+            </li>
+        </template>
+    </section>
+
+    <section class="ha-profile-account" aria-label="Account actions">
         <div class="ha-profile-actions-bar">
             <button id="export-csv-btn" type="button" class="ha-profile-action-btn is-export">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
@@ -211,24 +240,6 @@
         <p id="profile-sign-out-status" class="hidden px-4 pb-3 text-xs text-error text-center" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Trophies & Badges Card -->
-    <section class="ha-profile-surface-card p-4 sm:p-5" aria-label="Trophies and badges">
-        <div class="flex items-center justify-between mb-3.5">
-            <div class="flex items-center gap-2.5">
-                <span class="ha-profile-row-ico is-gold" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.5 5 2.5-1.5-7"/></svg>
-                </span>
-                <h3 class="font-bold text-base">Trophies &amp; Badges</h3>
-            </div>
-            <a href="Insights.html" class="text-xs font-extrabold hover:underline inline-flex items-center gap-1">
-                <span>Insights</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-            </a>
-        </div>
-        <div id="profile-badges-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <!-- Dynamic Badges -->
-        </div>
-    </section>
 </main>
 
 <!-- Floating Bottom Nav Bar (Mobile Only) -->
@@ -258,6 +269,14 @@
     const profileName = document.getElementById('profile-display-name');
     const profileBio = document.getElementById('profile-display-bio');
     const profileAvatar = document.getElementById('profile-avatar');
+    const badgeArt = {
+        first_arc: 'medal',
+        streak_7: 'flame',
+        streak_30: 'trophy',
+        century_club: 'crown',
+        mindful_soul: 'sprout',
+        consistency_king: 'gem'
+    };
 
     function getDisplayName() {
         const settings = HabitArc.getSettings();
@@ -333,6 +352,7 @@
                 code = 'HA-' + (hash >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(-7);
             }
             passCodeEl.textContent = code;
+            document.getElementById('profile-pass-ref').textContent = code;
         }
 
         const goalPill = document.getElementById('profile-goal-pill');
@@ -366,21 +386,20 @@
             themeName.textContent = labels[current] || current;
         }
 
-        // Render Badges Shelf (2-column readable cards so long titles never clip)
         const profileBadges = document.getElementById('profile-badges-container');
-        if (profileBadges) {
-            const badges = HabitArc.getBadges();
-            profileBadges.innerHTML = badges.map(b => `
-                <div class="ha-profile-badge-card p-3 rounded-xl border ${b.unlocked ? 'border-primary/30 bg-primary/[0.06]' : 'border-surface-container bg-surface-container-low opacity-70'} flex items-center gap-2.5 text-left" title="${b.description}">
-                    <div class="w-9 h-9 rounded-lg ${b.unlocked ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-outline'} flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-lg">${b.icon}</span>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="block font-headline-md text-xs font-bold leading-tight ${b.unlocked ? 'text-primary' : 'text-on-surface'}">${b.title}</span>
-                        <span class="block text-[10px] font-medium text-on-surface-variant mt-0.5">${b.unlocked ? 'Unlocked' : 'Locked'}</span>
-                    </div>
-                </div>
-            `).join('');
+        const badgeTemplate = document.getElementById('profile-badge-template');
+        if (profileBadges && badgeTemplate) {
+            profileBadges.replaceChildren(...HabitArc.getBadges().map(badge => {
+                const card = badgeTemplate.content.firstElementChild.cloneNode(true);
+                card.dataset.badgeId = badge.id;
+                card.dataset.unlocked = String(badge.unlocked);
+                card.title = badge.description;
+                card.querySelector('use').setAttribute('href', 'icons/profile-badges.svg#' + (badgeArt[badge.id] || 'medal'));
+                card.querySelector('.ha-profile-badge-lock').toggleAttribute('hidden', badge.unlocked);
+                card.querySelector('.ha-profile-badge-title').textContent = badge.title;
+                card.querySelector('.ha-profile-badge-status').textContent = badge.unlocked ? 'Unlocked' : 'Locked';
+                return card;
+            }));
         }
     }
 
