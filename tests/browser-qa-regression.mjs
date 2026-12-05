@@ -507,6 +507,8 @@ try {
         gaps: sections.slice(1).every((el, i) => el.getBoundingClientRect().top - sections[i].getBoundingClientRect().bottom >= 18),
         refMatches: document.getElementById('profile-pass-ref').textContent === document.getElementById('profile-pass-code').textContent,
         pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
+        insightsShortcut: Boolean(document.querySelector('.ha-profile-badges-header a[href="Insights.html"]')),
+        insightsInDock: Boolean(document.querySelector('nav.ha-bottom-nav a[href="Insights.html"]')),
         columns: getComputedStyle(document.getElementById('profile-badges-container')).gridTemplateColumns.split(' ').length,
         badgeBeforeActions: document.querySelector('.ha-profile-badges').getBoundingClientRect().bottom < actions.getBoundingClientRect().top,
         fits: document.documentElement.scrollWidth <= innerWidth
@@ -517,7 +519,8 @@ try {
       page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13,
       passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
       heading: 'H1', gaps: true,
-      refMatches: true, pixelBadges: badges, columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
+      refMatches: true, pixelBadges: badges, insightsShortcut: false, insightsInDock: true,
+      columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
     const original = await ev('({userName:HabitArc.getSettings().userName,userBio:HabitArc.getSettings().userBio})');
     await ev(`HabitArc.updateSettings({userName:'W'.repeat(40),userBio:'LongerBio'.repeat(15)})`);

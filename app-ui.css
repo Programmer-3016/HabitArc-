@@ -7162,17 +7162,11 @@ body > main.ha-profile {
 .ha-profile-row .ha-profile-row-right { gap: 5px; }
 .ha-profile-row .ha-profile-val-chip { background: var(--ha-pass-chip); font-size: clamp(9px, 2.7vw, 12px); padding: 3px 7px; white-space: nowrap; }
 .ha-profile-badges-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px 8px;
-  flex-wrap: wrap;
-  padding: 9px clamp(10px, 3.5vw, 20px);
+  padding: 13px clamp(10px, 3.5vw, 20px);
   background: var(--ha-pass-pop);
   color: var(--ha-hero-fg, #121215);
 }
 .ha-profile-badges-header h2 { margin: 0; font: 800 clamp(17px, 4.5vw, 25px)/1.15 'Space Grotesk', sans-serif; letter-spacing: -.025em; }
-.ha-profile-badges-header a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: clamp(11px, 3vw, 14px); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .ha-profile #profile-badges-container {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
