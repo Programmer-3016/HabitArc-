@@ -505,7 +505,10 @@ try {
         profileDock: [...document.querySelectorAll('nav.ha-bottom-nav use')].map(el => el.getAttribute('href').split('#')[1]),
         heading: pass.querySelector('#profile-display-name').tagName,
         gaps: sections.slice(1).every((el, i) => el.getBoundingClientRect().top - sections[i].getBoundingClientRect().bottom >= 18),
-        refMatches: document.getElementById('profile-pass-ref').textContent === document.getElementById('profile-pass-code').textContent,
+        scratchOnStub: Boolean(pass.querySelector('.ha-pass-stub #profile-pass-scratch')) &&
+          pass.querySelector('#profile-pass-scratch').getBoundingClientRect().width >= 44,
+        codeCovered: pass.querySelector('#profile-pass-code').hidden && !pass.querySelector('#profile-pass-code').textContent,
+        oldMetaRemoved: !pass.querySelector('.ha-pass-meta, #profile-pass-ref'),
         pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
         insightsShortcut: Boolean(document.querySelector('.ha-profile-badges-header a[href="Insights.html"]')),
         insightsInDock: Boolean(document.querySelector('nav.ha-bottom-nav a[href="Insights.html"]')),
@@ -519,7 +522,8 @@ try {
       page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13,
       passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
       heading: 'H1', gaps: true,
-      refMatches: true, pixelBadges: badges, insightsShortcut: false, insightsInDock: true,
+      scratchOnStub: true, codeCovered: true, oldMetaRemoved: true,
+      pixelBadges: badges, insightsShortcut: false, insightsInDock: true,
       columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
     const original = await ev('({userName:HabitArc.getSettings().userName,userBio:HabitArc.getSettings().userBio})');
@@ -539,6 +543,52 @@ try {
     })()`), 'profile-edit-btn', 'Edit cancel restores focus to the trigger');
     await ev(`HabitArc.updateSettings(${JSON.stringify(original)})`);
     await saveShot(`arcade-profile-${width}.png`);
+    if (width === 390 || width === 1366) {
+      const pad = await ev(`(() => {
+        const el = document.getElementById('profile-pass-scratch');
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const r = el.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      })()`);
+      const [left, right, top, middle, bottom] = [
+        pad.x + pad.w * .18, pad.x + pad.w * .82, pad.y + pad.h * .22,
+        pad.y + pad.h * .50, pad.y + pad.h * .78
+      ];
+      const points = [[left, top], [right, top], [right, middle], [left, middle], [left, bottom], [right, bottom]];
+      if (width === 390) {
+        await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+        try {
+          await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
+          await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          assert.ok(await ev("document.getElementById('profile-pass-code').hidden"), 'A single tap does not unlock Pixel Dust');
+          await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
+          for (const [x,y] of points.slice(1)) {
+            await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x,y }] });
+          }
+          await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        } finally {
+          await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+        }
+      } else {
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: left, y: top, button: 'left', buttons: 1, clickCount: 1 });
+        for (const [x,y] of points.slice(1)) {
+          await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x,y, button: 'left', buttons: 1 });
+        }
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: right, y: bottom, button: 'left', buttons: 0, clickCount: 1 });
+      }
+      assert.deepEqual(await ev(`[document.getElementById('profile-pass-scratch').hidden,
+        document.getElementById('profile-pass-code').hidden, document.getElementById('profile-pass-code').textContent]`),
+        [true, false, 'HA-FREE'], `Pixel Dust reveals the reference on the side at ${width}px`);
+      await sleep(250);
+      await saveShot(`arcade-profile-scratched-${width}.png`);
+    } else if (width === 320) {
+      assert.deepEqual(await ev(`(() => {
+        const el=document.getElementById('profile-pass-scratch');
+        el.focus();
+        el.click();
+        return [document.activeElement.id, document.getElementById('profile-pass-code').textContent];
+      })()`), ['profile-pass-code', 'HA-FREE'], 'Keyboard alternative reveals the pass code and transfers focus');
+    }
     assert.ok(await ev(`(async () => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
       await new Promise(requestAnimationFrame);
