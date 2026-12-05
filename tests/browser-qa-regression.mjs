@@ -511,7 +511,8 @@ try {
         scratchAvailable: pass.querySelector('#profile-pass-scratch').getBoundingClientRect().width >= 44,
         tier: pass.querySelector('#profile-pass-tier').textContent,
         tierAnimating: pass.querySelector('#profile-pass-tier').hasAttribute('data-animate'),
-        oldMetaRemoved: !pass.querySelector('.ha-pass-meta, #profile-pass-ref, #profile-display-bio, #profile-edit-btn, #profile-edit-panel'),
+        faceMeta: [...pass.querySelectorAll('.ha-pass-face .ha-pass-meta > span')].map(el => el.textContent.trim()),
+        readOnly: !pass.querySelector('#profile-display-bio, #profile-edit-btn, #profile-edit-panel'),
         pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
         badgeStatuses: badges.map(el => el.querySelector('.ha-profile-badge-status')?.textContent || ''),
         insightsShortcut: Boolean(document.querySelector('.ha-profile-badges-header a[href="Insights.html"]')),
@@ -527,7 +528,8 @@ try {
       page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13,
       passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
       heading: 'H1', gaps: true,
-      scratchOnStub: true, scratchAvailable: !alreadyRevealed, tier: alreadyRevealed ? 'Basic' : '', tierAnimating: false, oldMetaRemoved: true,
+      scratchOnStub: true, scratchAvailable: !alreadyRevealed, tier: alreadyRevealed ? 'Basic' : '', tierAnimating: false,
+      faceMeta: ['Status: Free', 'Ref: HA-FREE'], readOnly: true,
       pixelBadges: badges, badgeStatuses: badges.map(([, earned]) => earned ? '' : 'Locked'), insightsShortcut: false, insightsInDock: true,
       columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
@@ -593,17 +595,20 @@ try {
         const setUser = user => window.dispatchEvent(new CustomEvent('habitarc-auth-state-changed', { detail: { user } }));
         const pad = document.getElementById('profile-pass-scratch');
         const tier = document.getElementById('profile-pass-tier');
+        const ref = document.getElementById('profile-pass-ref');
         setUser({ uid: 'pass-qa-account' });
+        const firstRef = ref.textContent;
         const fresh = !pad.hidden && tier.hidden;
         pad.click();
         const userRevealed = localStorage.getItem('habitarc_pass_basic_revealed:user:pass-qa-account') === '1';
         setUser({ uid: 'pass-qa-other' });
         const otherFresh = !pad.hidden && tier.hidden;
+        const ownRef = ref.textContent !== firstRef && /^HA-[0-9A-Z]{7}$/.test(firstRef);
         setUser({ uid: 'pass-qa-account' });
-        const accountRestored = pad.hidden && tier.textContent === 'Basic' && !tier.hasAttribute('data-animate');
+        const accountRestored = pad.hidden && tier.textContent === 'Basic' && !tier.hasAttribute('data-animate') && ref.textContent === firstRef;
         setUser(null);
-        return [fresh, userRevealed, otherFresh, accountRestored, pad.hidden];
-      })()`), [true, true, true, true, true], 'Scratch state is isolated by profile and restored without replay');
+        return [fresh, userRevealed, otherFresh, ownRef, accountRestored, pad.hidden];
+      })()`), [true, true, true, true, true, true], 'Reference and scratch state are isolated by profile and restored without replay');
     }
     assert.ok(await ev(`(async () => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });

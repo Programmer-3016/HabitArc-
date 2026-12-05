@@ -102,6 +102,10 @@
             </div>
             <div class="ha-profile-id-copy">
                 <h1 id="profile-display-name">HabitArc Member</h1>
+                <div class="ha-pass-meta">
+                    <span>Status: Free</span>
+                    <span>Ref: <span id="profile-pass-ref">HA-FREE</span></span>
+                </div>
             </div>
         </div>
 
@@ -242,6 +246,7 @@
 (function() {
     let signedInUser = HabitArc.getAuthUser();
     const profileName = document.getElementById('profile-display-name');
+    const passReference = document.getElementById('profile-pass-ref');
     const setPassProfile = mountPassScratch();
     const badgeArt = {
         first_arc: 'medal',
@@ -380,7 +385,16 @@
 
     function renderProfile() {
         if (profileName) profileName.textContent = getDisplayName();
-        setPassProfile(signedInUser?.uid);
+        const uid = signedInUser?.uid;
+        // Restore the original display reference, not an access token or entitlement.
+        let hash = 2166136261;
+        for (let i = 0; uid && i < uid.length; i++) {
+            hash = Math.imul(hash ^ uid.charCodeAt(i), 16777619);
+        }
+        passReference.textContent = uid
+            ? 'HA-' + (hash >>> 0).toString(36).toUpperCase().padStart(7, '0')
+            : 'HA-FREE';
+        setPassProfile(uid);
 
         const goalPill = document.getElementById('profile-goal-pill');
         if (goalPill) {
