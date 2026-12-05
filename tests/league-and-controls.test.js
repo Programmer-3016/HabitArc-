@@ -34,8 +34,9 @@ test('Settings, Profile, and Add Habit wire interactive controls without dead pl
   assert.doesNotMatch(settings, /Automatic restore is not available yet/);
 
   const profile = read('Profile.html');
-  assert.match(profile, /id="profile-edit-btn"/);
-  assert.match(profile, /id="profile-edit-panel"/);
+  assert.match(profile, /id="profile-pass-scratch"/);
+  assert.match(profile, /id="profile-pass-tier"/);
+  assert.doesNotMatch(profile, /id="profile-(?:edit-btn|edit-panel|display-bio)"/);
   assert.match(profile, /id="profile-goal-pill"/);
   assert.doesNotMatch(profile, />Alex Thorne</);
 

@@ -89,8 +89,8 @@
 
 <!-- Main Content Canvas -->
 <main class="ha-profile flex-grow w-full max-w-3xl mx-auto px-container-padding pb-36 pt-4">
-    <!-- Arcade Ticket · member data and display-only reference -->
-    <section class="ha-profile-id-card ha-pass-ticket" data-pass-skin="free" aria-label="Free HabitArc member pass">
+    <!-- Arcade Ticket · read-only profile details and display-only tier -->
+    <section class="ha-profile-id-card ha-pass-ticket" data-pass-skin="free" aria-label="HabitArc member pass">
         <div class="ha-pass-face">
         <div class="ha-pass-face-bar">
             <span class="ha-profile-kicker"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6.5h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4v-4Z"/><path d="M15 7v10" stroke-dasharray="2 2"/></svg> Member Pass</span>
@@ -101,11 +101,7 @@
                 <img class="ha-pass-avatar-art" src="icons/profile-arcade-pass.svg" width="72" height="76" alt=""/>
             </div>
             <div class="ha-profile-id-copy">
-                <div class="ha-pass-name-row">
-                    <h1 id="profile-display-name">HabitArc Member</h1>
-                    <button id="profile-edit-btn" type="button" aria-expanded="false" aria-controls="profile-edit-panel" class="ha-profile-edit-chip">Edit</button>
-                </div>
-                <p id="profile-display-bio">Building stillness, one day at a time.</p>
+                <h1 id="profile-display-name">HabitArc Member</h1>
             </div>
         </div>
 
@@ -124,34 +120,19 @@
             </div>
         </div>
         </div>
-        <aside class="ha-pass-stub" aria-label="Member pass code">
+        <aside class="ha-pass-stub" aria-label="Member pass tier">
             <i class="ha-pass-stub-mark" aria-hidden="true"></i>
             <div class="ha-pass-scratch">
-                <button id="profile-pass-scratch" type="button" aria-label="Scratch to reveal the pass code. Press Enter or Space to reveal without dragging.">
+                <button id="profile-pass-scratch" type="button" aria-label="Scratch to reveal your pass tier. Press Enter or Space to reveal without dragging.">
                     <canvas width="96" height="120" aria-hidden="true"></canvas>
                     <span aria-hidden="true">Scratch</span>
                 </button>
-                <strong id="profile-pass-code" class="ha-pass-stub-code" hidden tabindex="-1"></strong>
+                <strong id="profile-pass-tier" class="ha-pass-stub-tier" hidden tabindex="-1"></strong>
             </div>
             <i class="ha-pass-stub-mark" aria-hidden="true"></i>
             <span id="profile-pass-reveal-message" class="sr-only" role="status"></span>
         </aside>
 
-        <form id="profile-edit-panel" hidden class="ha-profile-edit-form">
-            <div>
-                <label for="profile-name-input" class="block text-xs font-bold mb-1">Display Name</label>
-                <input id="profile-name-input" type="text" maxlength="40" placeholder="Your name or handle" class="input-boxed w-full px-3 py-2 text-sm"/>
-            </div>
-            <div>
-                <label for="profile-bio-input" class="block text-xs font-bold mb-1">Personal Bio / Mantra</label>
-                <input id="profile-bio-input" type="text" maxlength="140" placeholder="Building stillness, one day at a time." class="input-boxed w-full px-3 py-2 text-sm"/>
-            </div>
-            <div class="ha-pass-edit-actions">
-                <button id="profile-edit-cancel" type="button" class="ha-profile-sec-btn">Cancel</button>
-                <button id="profile-edit-save" type="submit" class="ha-profile-pri-btn">Save Profile</button>
-            </div>
-        </form>
-        <p id="profile-edit-status" role="status" aria-live="polite" hidden></p>
     </section>
 
     <!-- Clean Compact Preferences & Account Menu -->
@@ -215,7 +196,7 @@
                 <svg class="ha-profile-badge-art" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
                 <svg class="ha-profile-badge-lock" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm2 0h4V5a2 2 0 1 0-4 0zm2 2a1 1 0 0 0-.5 1.87V13h1v-2.13A1 1 0 0 0 8 9z"/></svg>
                 <span class="ha-profile-badge-title"></span>
-                <span class="ha-profile-badge-status"></span>
+                <span class="ha-profile-badge-status">Locked</span>
             </li>
         </template>
     </section>
@@ -261,8 +242,7 @@
 (function() {
     let signedInUser = HabitArc.getAuthUser();
     const profileName = document.getElementById('profile-display-name');
-    const profileBio = document.getElementById('profile-display-bio');
-    const setPassReference = mountPassScratch();
+    const setPassProfile = mountPassScratch();
     const badgeArt = {
         first_arc: 'medal',
         streak_7: 'flame',
@@ -281,7 +261,7 @@
 
     function mountPassScratch() {
         const button = document.getElementById('profile-pass-scratch');
-        const result = document.getElementById('profile-pass-code');
+        const result = document.getElementById('profile-pass-tier');
         const message = document.getElementById('profile-pass-reveal-message');
         const canvas = button.querySelector('canvas');
         const ctx = canvas.getContext('2d');
@@ -289,7 +269,8 @@
         const tile = 8, cols = canvas.width / tile, rows = canvas.height / tile;
         const removed = new Uint8Array(cols * rows);
         const colors = ['#347c62', '#55a689', '#79cbaa', '#a4e6bd'];
-        let reference = '', count = 0, pointer = null, last = null;
+        const revealedHere = new Set();
+        let storageKey = '', count = 0, pointer = null, last = null;
 
         function paint() {
             if (!canScratch) return;
@@ -305,17 +286,21 @@
             }
         }
 
-        function reveal() {
-            if (button.hidden || !reference) return;
+        function reveal(animate = true) {
+            if (button.hidden || !storageKey) return;
             const focused = document.activeElement === button;
-            const split = reference.indexOf('-') + 1;
-            result.replaceChildren(reference.slice(0, split), document.createElement('wbr'), reference.slice(split));
+            revealedHere.add(storageKey);
+            if (animate) {
+                try { localStorage.setItem(storageKey, '1'); } catch {}
+            }
+            result.toggleAttribute('data-animate', animate);
+            result.textContent = 'Basic';
             result.hidden = false;
             pointer = null;
             last = null;
             button.hidden = true;
             if (focused) result.focus({ preventScroll: true });
-            else message.textContent = 'Pass code revealed: ' + reference;
+            else if (animate) message.textContent = 'Pass tier revealed: Basic';
         }
 
         function erase(x, y) {
@@ -362,12 +347,18 @@
         } else {
             canvas.hidden = true;
             button.querySelector('span').textContent = 'Reveal';
-            button.setAttribute('aria-label', 'Reveal pass code');
+            button.setAttribute('aria-label', 'Reveal your pass tier');
         }
         button.addEventListener('click', event => { if (event.detail === 0 || !canScratch) reveal(); });
-        return next => {
-            if (reference === next) return;
-            reference = next;
+        window.addEventListener('storage', event => {
+            if (event.key === storageKey && event.newValue === '1') reveal(false);
+        });
+        return uid => {
+            // This cosmetic reveal is local to this browser and scoped to the profile.
+            // Guests do not inherit a signed-in member's reveal (or vice versa).
+            const nextKey = 'habitarc_pass_basic_revealed:' + (uid ? 'user:' + uid : 'guest');
+            if (storageKey === nextKey) return;
+            storageKey = nextKey;
             pointer = null;
             last = null;
             count = 0;
@@ -377,28 +368,19 @@
             message.textContent = '';
             delete button.dataset.scratching;
             button.hidden = false;
+            let saved = false;
+            try { saved = localStorage.getItem(storageKey) === '1'; } catch {}
+            if (saved || revealedHere.has(storageKey)) {
+                reveal(false);
+                return;
+            }
             paint();
         };
     }
 
     function renderProfile() {
-        const settings = HabitArc.getSettings();
-
         if (profileName) profileName.textContent = getDisplayName();
-        if (profileBio) profileBio.textContent = settings.userBio?.trim() || 'Building stillness, one day at a time.';
-
-        // Display-only, stable pass reference; it is never an access token,
-        // account permission, subscription status or payment entitlement.
-        const uid = signedInUser?.uid || '';
-        let code = 'HA-FREE';
-        if (uid) {
-            let hash = 2166136261;
-            for (let i = 0; i < uid.length; i++) {
-                hash = Math.imul(hash ^ uid.charCodeAt(i), 16777619);
-            }
-            code = 'HA-' + (hash >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(-7);
-        }
-        setPassReference(code);
+        setPassProfile(signedInUser?.uid);
 
         const goalPill = document.getElementById('profile-goal-pill');
         if (goalPill) {
@@ -442,7 +424,7 @@
                 card.querySelector('use').setAttribute('href', 'icons/profile-badges.svg#' + (badgeArt[badge.id] || 'medal'));
                 card.querySelector('.ha-profile-badge-lock').toggleAttribute('hidden', badge.unlocked);
                 card.querySelector('.ha-profile-badge-title').textContent = badge.title;
-                card.querySelector('.ha-profile-badge-status').textContent = badge.unlocked ? 'Unlocked' : 'Locked';
+                if (badge.unlocked) card.querySelector('.ha-profile-badge-status').remove();
                 return card;
             }));
         }
@@ -486,47 +468,6 @@
 
     renderProfile();
     window.addEventListener('habitarc:data-changed', renderProfile);
-
-    const profileEditBtn = document.getElementById('profile-edit-btn');
-    const profileEditPanel = document.getElementById('profile-edit-panel');
-    const profileNameInput = document.getElementById('profile-name-input');
-    const profileBioInput = document.getElementById('profile-bio-input');
-    const profileEditCancel = document.getElementById('profile-edit-cancel');
-    const profileEditStatus = document.getElementById('profile-edit-status');
-
-    function setProfileEditOpen(open) {
-        if (!profileEditPanel || !profileEditBtn) return;
-        profileEditPanel.hidden = !open;
-        profileEditBtn.setAttribute('aria-expanded', String(open));
-        if (open) {
-            const settings = HabitArc.getSettings();
-            if (profileNameInput) profileNameInput.value = getDisplayName();
-            if (profileBioInput) profileBioInput.value = settings.userBio?.trim() || 'Building stillness, one day at a time.';
-            profileNameInput?.focus();
-        } else {
-            profileEditBtn.focus({ preventScroll: true });
-        }
-    }
-
-    profileEditBtn?.addEventListener('click', () => {
-        setProfileEditOpen(Boolean(profileEditPanel?.hidden));
-    });
-    profileEditCancel?.addEventListener('click', () => {
-        setProfileEditOpen(false);
-    });
-    profileEditPanel?.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const nextName = profileNameInput?.value.trim().slice(0, 40) || 'HabitArc Member';
-        const nextBio = profileBioInput?.value.trim().slice(0, 140) || 'Building stillness, one day at a time.';
-        HabitArc.updateSettings({ userName: nextName, userBio: nextBio });
-        renderProfile();
-        setProfileEditOpen(false);
-        if (profileEditStatus) {
-            profileEditStatus.hidden = false;
-            profileEditStatus.textContent = 'Profile saved.';
-        }
-        window.HabitArcUI?.announce?.('Profile updated.');
-    });
 
     const profileInstallBtn = document.getElementById('profile-pwa-install-btn');
     const profileInstallStatus = document.getElementById('profile-pwa-status');

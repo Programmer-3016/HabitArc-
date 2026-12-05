@@ -6542,50 +6542,6 @@ body main.ha-habits .ha-library-card {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ha-profile-id-copy p {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.35;
-  opacity: 0.85;
-}
-.ha-profile-edit-chip {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgb(var(--ha-surface-container-lowest, 255 255 255));
-  color: #161518;
-  border: 1.8px solid #161518;
-  box-shadow: 2px 2px 0 #161518;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 12px;
-  font-weight: 750;
-  flex-shrink: 0;
-}
-.ha-profile-edit-form {
-  padding: 13px;
-  border-radius: 14px;
-  background: rgb(var(--ha-surface-container-lowest));
-  color: rgb(var(--ha-on-surface));
-  border: 1.8px solid #161518;
-  display: grid;
-  gap: 10px;
-}
-.ha-profile-sec-btn,
-.ha-profile-pri-btn {
-  padding: 7px 14px;
-  border-radius: 10px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 12px;
-  font-weight: 750;
-  border: 1.8px solid #161518;
-}
-.ha-profile-pri-btn {
-  background: #161518;
-  color: #ffffff;
-}
 .ha-profile-stats-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6888,24 +6844,6 @@ body main.ha-habits .ha-library-card {
 :root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-id-card {
   border-color: var(--ha-hero-border, rgb(var(--ha-primary) / 0.42));
 }
-:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-edit-chip {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.34);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
-}
-:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-edit-form {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-sec-btn {
-  border-color: rgba(255, 255, 255, 0.26);
-  color: rgb(var(--ha-on-surface));
-}
-:root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-pri-btn {
-  background: var(--rpg-cta, #ffda4b);
-  color: var(--rpg-cta-fg, #161518);
-  border-color: #161518;
-}
 :root:not([data-theme="light"]):not([data-theme="sage"]) .ha-profile-stats-strip {
   border-top-color: rgba(255, 255, 255, 0.16);
 }
@@ -7018,14 +6956,8 @@ body > main.ha-profile {
   height: auto;
   image-rendering: pixelated;
 }
-.ha-pass-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .ha-pass-ticket .ha-profile-id-copy { min-width: 0; }
 .ha-pass-ticket .ha-profile-id-copy h1 {
-  flex: 1 1 0;
   min-width: 0;
   margin: 0 !important;
   font: 800 clamp(16px, 4.6vw, 28px)/1.08 'Space Grotesk', sans-serif !important;
@@ -7033,24 +6965,6 @@ body > main.ha-profile {
   color: inherit;
   overflow-wrap: anywhere;
   white-space: normal;
-}
-.ha-pass-ticket .ha-profile-id-copy p {
-  margin: 3px 0 0;
-  font-size: clamp(11px, 3.2vw, 15px);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  opacity: .9;
-}
-.ha-pass-ticket .ha-profile-edit-chip {
-  flex: 0 0 auto;
-  min-height: 32px;
-  border: 2px solid #151518;
-  border-radius: 8px;
-  padding: 3px clamp(9px, 2.4vw, 16px);
-  color: #151518;
-  background: #ffe581;
-  box-shadow: 1px 2px 0 #151518;
-  font: 800 clamp(12px, 3.3vw, 15px)/1 'Space Grotesk', sans-serif;
 }
 .ha-pass-ticket .ha-profile-stats-strip {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -7105,11 +7019,13 @@ body > main.ha-profile {
 }
 .ha-pass-stub::before { top: -8px; }
 .ha-pass-stub::after { bottom: -8px; }
-.ha-pass-stub-code {
+.ha-pass-stub-tier {
   max-width: 100%;
   color: #133326;
-  font: 800 clamp(10px, 2.7vw, 16px)/1.25 'JetBrains Mono', monospace;
+  font: 800 clamp(12px, 3.5vw, 20px)/1.25 'Space Grotesk', sans-serif;
   overflow-wrap: anywhere;
+}
+.ha-pass-stub-tier[data-animate] {
   animation: ha-pass-pixel-reveal 240ms steps(5, end) both;
 }
 .ha-pass-scratch {
@@ -7168,29 +7084,6 @@ body > main.ha-profile {
   height: 10px;
   background: conic-gradient(var(--ha-pass-pattern) 0 25%, transparent 25% 50%, var(--ha-pass-pattern) 50% 75%, transparent 75%) left top / 10px 10px;
 }
-.ha-pass-ticket .ha-profile-edit-form {
-  min-width: 0;
-  grid-column: 1 / -1;
-  margin: 10px;
-  background: rgb(var(--ha-surface-container-lowest));
-  border-color: var(--ha-pass-border);
-}
-.ha-pass-ticket .ha-profile-edit-form input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  font-size: 16px;
-  scroll-margin-block: 74px 100px;
-}
-.ha-pass-ticket #profile-edit-status {
-  grid-column: 1 / -1;
-  padding: 8px 12px;
-  color: rgb(var(--ha-on-surface));
-  font-size: 12px;
-  font-weight: 700;
-}
-.ha-pass-edit-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.ha-pass-edit-actions button { min-height: 44px; }
 .ha-profile .ha-profile-row { gap: 10px; padding: 12px clamp(10px, 3.5vw, 20px); }
 .ha-profile-row .ha-profile-row-left { gap: 11px; }
 .ha-profile-row-left > div { min-width: 0; }
@@ -7242,11 +7135,6 @@ body > main.ha-profile {
   font: 800 clamp(8px, 2.15vw, 11px)/1.15 'JetBrains Mono', monospace;
   text-transform: uppercase;
 }
-.ha-profile-badge-card[data-unlocked="true"] .ha-profile-badge-status {
-  background: #ffe581;
-  color: #151518;
-  border: 1px solid #151518;
-}
 :root[data-theme="light"] .ha-profile-badge-card[data-unlocked="false"] .ha-profile-badge-status { background: #dedbd6; }
 .ha-profile-account .ha-profile-actions-bar {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7266,7 +7154,6 @@ body > main.ha-profile {
 }
 @media (max-width: 480px) {
   .ha-pass-ticket .ha-profile-id-copy h1 { font-size: clamp(14px, 3.9vw, 19px) !important; }
-  .ha-pass-ticket .ha-profile-edit-chip { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ha-profile .ha-pass-ticket *, .ha-profile .ha-profile-badges * { animation: none !important; transition: none !important; }

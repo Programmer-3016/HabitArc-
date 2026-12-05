@@ -483,8 +483,10 @@ try {
   await saveShot('privacy-refresh-mobile.png');
 
   // Test the actual avatar route: direct page loads alone miss head-only CSS.
-  async function expectProfileSettingsStyles(width) {
+  async function expectProfileSettingsStyles(width, alreadyRevealed = false) {
     await go(`${base}/Dashboard.html`);
+    if (!alreadyRevealed) await ev("localStorage.removeItem('habitarc_pass_basic_revealed:guest')");
+    await ev(`if (!HabitArc.getBadges().find(b => b.id === 'first_arc')?.unlocked) HabitArc.completeHabit('h1', '2026-11-23')`);
     const dashboardDocument = await ev('performance.timeOrigin');
     await ev(`[...document.querySelectorAll('body > header a[href="Profile.html"]')].find(link => link.getBoundingClientRect().width > 0).click()`);
     await ev(`(async () => {
@@ -505,11 +507,13 @@ try {
         profileDock: [...document.querySelectorAll('nav.ha-bottom-nav use')].map(el => el.getAttribute('href').split('#')[1]),
         heading: pass.querySelector('#profile-display-name').tagName,
         gaps: sections.slice(1).every((el, i) => el.getBoundingClientRect().top - sections[i].getBoundingClientRect().bottom >= 18),
-        scratchOnStub: Boolean(pass.querySelector('.ha-pass-stub #profile-pass-scratch')) &&
-          pass.querySelector('#profile-pass-scratch').getBoundingClientRect().width >= 44,
-        codeCovered: pass.querySelector('#profile-pass-code').hidden && !pass.querySelector('#profile-pass-code').textContent,
-        oldMetaRemoved: !pass.querySelector('.ha-pass-meta, #profile-pass-ref'),
+        scratchOnStub: Boolean(pass.querySelector('.ha-pass-stub #profile-pass-scratch')),
+        scratchAvailable: pass.querySelector('#profile-pass-scratch').getBoundingClientRect().width >= 44,
+        tier: pass.querySelector('#profile-pass-tier').textContent,
+        tierAnimating: pass.querySelector('#profile-pass-tier').hasAttribute('data-animate'),
+        oldMetaRemoved: !pass.querySelector('.ha-pass-meta, #profile-pass-ref, #profile-display-bio, #profile-edit-btn, #profile-edit-panel'),
         pixelBadges: badges.map(el => [el.dataset.badgeId, el.dataset.unlocked === 'true', el.querySelector('use').getAttribute('href').startsWith('icons/profile-badges.svg#')]),
+        badgeStatuses: badges.map(el => el.querySelector('.ha-profile-badge-status')?.textContent || ''),
         insightsShortcut: Boolean(document.querySelector('.ha-profile-badges-header a[href="Insights.html"]')),
         insightsInDock: Boolean(document.querySelector('nav.ha-bottom-nav a[href="Insights.html"]')),
         columns: getComputedStyle(document.getElementById('profile-badges-container')).gridTemplateColumns.split(' ').length,
@@ -518,32 +522,28 @@ try {
       };
     })()`);
     const badges = await ev('HabitArc.getBadges().map(b => [b.id, b.unlocked, true])');
+    assert.ok(badges.some(([, earned]) => earned) && badges.some(([, earned]) => !earned), 'Verify both earned and locked trophy cards');
     assert.deepEqual(profile, {
       page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13,
       passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
       heading: 'H1', gaps: true,
-      scratchOnStub: true, codeCovered: true, oldMetaRemoved: true,
-      pixelBadges: badges, insightsShortcut: false, insightsInDock: true,
+      scratchOnStub: true, scratchAvailable: !alreadyRevealed, tier: alreadyRevealed ? 'Basic' : '', tierAnimating: false, oldMetaRemoved: true,
+      pixelBadges: badges, badgeStatuses: badges.map(([, earned]) => earned ? '' : 'Locked'), insightsShortcut: false, insightsInDock: true,
       columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
     const original = await ev('({userName:HabitArc.getSettings().userName,userBio:HabitArc.getSettings().userBio})');
-    await ev(`HabitArc.updateSettings({userName:'W'.repeat(40),userBio:'LongerBio'.repeat(15)})`);
+    await ev(`HabitArc.updateSettings({userName:'W'.repeat(40),userBio:'North Star: Daily meditation'})`);
     assert.ok(await ev(`(() => {
       const copy = document.querySelector('.ha-profile-id-copy');
       const pass = document.querySelector('.ha-pass-ticket');
       return copy.scrollWidth <= copy.clientWidth + 1 && pass.scrollWidth <= pass.clientWidth + 1;
     })()`), `Long profile values stay in the ticket at ${width}px`);
-    assert.equal(await ev(`(() => {
-      document.getElementById('profile-edit-btn').click();
-      const editor = document.getElementById('profile-edit-panel').getBoundingClientRect();
-      const pass = document.querySelector('.ha-pass-ticket').getBoundingClientRect();
-      if (editor.width < pass.width * .8 || editor.right > pass.right) return 'editor did not fit';
-      document.getElementById('profile-edit-cancel').click();
-      return document.activeElement.id;
-    })()`), 'profile-edit-btn', 'Edit cancel restores focus to the trigger');
+    assert.deepEqual(await ev(`[document.querySelector('.ha-pass-ticket').textContent.includes('North Star:'),
+      document.getElementById('profile-display-name').textContent, HabitArc.getSettings().userBio]`),
+    [false, 'W'.repeat(40), 'North Star: Daily meditation'], 'Pass reads the saved name without displaying or deleting the North Star');
     await ev(`HabitArc.updateSettings(${JSON.stringify(original)})`);
     await saveShot(`arcade-profile-${width}.png`);
-    if (width === 390 || width === 1366) {
+    if (!alreadyRevealed && (width === 390 || width === 1366)) {
       const pad = await ev(`(() => {
         const el = document.getElementById('profile-pass-scratch');
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -560,7 +560,7 @@ try {
         try {
           await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
           await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-          assert.ok(await ev("document.getElementById('profile-pass-code').hidden"), 'A single tap does not unlock Pixel Dust');
+          assert.ok(await ev("document.getElementById('profile-pass-tier').hidden"), 'A single tap does not unlock Pixel Dust');
           await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
           for (const [x,y] of points.slice(1)) {
             await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x,y }] });
@@ -577,8 +577,9 @@ try {
         await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: right, y: bottom, button: 'left', buttons: 0, clickCount: 1 });
       }
       assert.deepEqual(await ev(`[document.getElementById('profile-pass-scratch').hidden,
-        document.getElementById('profile-pass-code').hidden, document.getElementById('profile-pass-code').textContent]`),
-        [true, false, 'HA-FREE'], `Pixel Dust reveals the reference on the side at ${width}px`);
+        document.getElementById('profile-pass-tier').hidden, document.getElementById('profile-pass-tier').textContent,
+        localStorage.getItem('habitarc_pass_basic_revealed:guest')]`),
+        [true, false, 'Basic', '1'], `Pixel Dust reveals and remembers Basic on the side at ${width}px`);
       await sleep(250);
       await saveShot(`arcade-profile-scratched-${width}.png`);
     } else if (width === 320) {
@@ -586,8 +587,23 @@ try {
         const el=document.getElementById('profile-pass-scratch');
         el.focus();
         el.click();
-        return [document.activeElement.id, document.getElementById('profile-pass-code').textContent];
-      })()`), ['profile-pass-code', 'HA-FREE'], 'Keyboard alternative reveals the pass code and transfers focus');
+        return [document.activeElement.id, document.getElementById('profile-pass-tier').textContent];
+      })()`), ['profile-pass-tier', 'Basic'], 'Keyboard alternative reveals the pass tier and transfers focus');
+      assert.deepEqual(await ev(`(() => {
+        const setUser = user => window.dispatchEvent(new CustomEvent('habitarc-auth-state-changed', { detail: { user } }));
+        const pad = document.getElementById('profile-pass-scratch');
+        const tier = document.getElementById('profile-pass-tier');
+        setUser({ uid: 'pass-qa-account' });
+        const fresh = !pad.hidden && tier.hidden;
+        pad.click();
+        const userRevealed = localStorage.getItem('habitarc_pass_basic_revealed:user:pass-qa-account') === '1';
+        setUser({ uid: 'pass-qa-other' });
+        const otherFresh = !pad.hidden && tier.hidden;
+        setUser({ uid: 'pass-qa-account' });
+        const accountRestored = pad.hidden && tier.textContent === 'Basic' && !tier.hasAttribute('data-animate');
+        setUser(null);
+        return [fresh, userRevealed, otherFresh, accountRestored, pad.hidden];
+      })()`), [true, true, true, true, true], 'Scratch state is isolated by profile and restored without replay');
     }
     assert.ok(await ev(`(async () => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
@@ -631,7 +647,7 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   try {
     await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-    await expectProfileSettingsStyles(390);
+    await expectProfileSettingsStyles(390, true);
   } finally {
     await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   }
