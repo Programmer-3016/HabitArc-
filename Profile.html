@@ -98,12 +98,7 @@
         <div class="ha-profile-id-top">
             <div class="ha-pass-avatar">
                 <svg class="ha-pass-avatar-stamp" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#stamp"/></svg>
-                <div class="ha-profile-avatar-frame">
-                    <img id="profile-avatar" alt="User Avatar" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer"/>
-                    <img id="profile-avatar-buddy" src="icons/ai-buddies/beam.png" alt="" class="ha-profile-avatar-buddy" aria-hidden="true"/>
-                    <span id="profile-avatar-initial" class="ha-profile-avatar-initial hidden" aria-hidden="true">H</span>
-                </div>
-                <span class="ha-pass-avatar-base" aria-hidden="true"></span>
+                <img class="ha-pass-avatar-art" src="icons/profile-arcade-pass.svg" width="72" height="76" alt=""/>
             </div>
             <div class="ha-profile-id-copy">
                 <div class="ha-pass-name-row">
@@ -161,7 +156,7 @@
         <a href="Settings.html" class="ha-profile-row">
             <div class="ha-profile-row-left">
                 <span class="ha-profile-row-ico is-purple" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24"><use href="icons/profile-badges.svg#gear"/></svg>
                 </span>
                 <div>
                     <span class="ha-profile-row-title">Themes &amp; Preferences</span>
@@ -219,7 +214,7 @@
         <template id="profile-badge-template">
             <li class="ha-profile-badge-card">
                 <svg class="ha-profile-badge-art" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
-                <svg class="ha-profile-badge-lock" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.25"/><path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2M8 9.5v2"/></svg>
+                <svg class="ha-profile-badge-lock" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm2 0h4V5a2 2 0 1 0-4 0zm2 2a1 1 0 0 0-.5 1.87V13h1v-2.13A1 1 0 0 0 8 9z"/></svg>
                 <span class="ha-profile-badge-title"></span>
                 <span class="ha-profile-badge-status"></span>
             </li>
@@ -245,19 +240,19 @@
 <!-- Floating Bottom Nav Bar (Mobile Only) -->
 <nav class="ha-bottom-nav md:hidden fixed" aria-label="Mobile navigation">
   <a class="ha-bottom-nav-link" href="Dashboard.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#dock-today"/></svg>
     <span class="ha-bottom-nav-label">Today</span>
   </a>
   <a class="ha-bottom-nav-link" href="Habits.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#dock-plan"/></svg>
     <span class="ha-bottom-nav-label">Plan</span>
   </a>
   <a class="ha-bottom-nav-link" href="Notes.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#dock-notes"/></svg>
     <span class="ha-bottom-nav-label">Notes</span>
   </a>
   <a class="ha-bottom-nav-link" href="Insights.html">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#dock-insights"/></svg>
     <span class="ha-bottom-nav-label">Insights</span>
   </a>
 </nav>
@@ -268,7 +263,6 @@
     let signedInUser = HabitArc.getAuthUser();
     const profileName = document.getElementById('profile-display-name');
     const profileBio = document.getElementById('profile-display-bio');
-    const profileAvatar = document.getElementById('profile-avatar');
     const badgeArt = {
         first_arc: 'medal',
         streak_7: 'flame',
@@ -285,58 +279,11 @@
         return signedInUser?.displayName?.trim() || signedInUser?.email?.split('@')[0] || 'HabitArc Member';
     }
 
-    function updateProfileAvatar() {
-        const displayName = getDisplayName();
-        const settings = HabitArc.getSettings?.() || {};
-        const validBuddies = new Set(['beam', 'winky', 'shades', 'nova', 'locked', 'zen']);
-        const buddyId = validBuddies.has(String(settings.aiAvatar || '').toLowerCase())
-            ? String(settings.aiAvatar).toLowerCase()
-            : 'beam';
-        const buddyEl = document.getElementById('profile-avatar-buddy');
-        const fallbackEl = document.getElementById('profile-avatar-initial');
-        if (fallbackEl) {
-            fallbackEl.textContent = (displayName.trim().charAt(0) || 'H').toUpperCase();
-        }
-        if (buddyEl) {
-            buddyEl.src = `icons/ai-buddies/${buddyId}.png`;
-            buddyEl.onerror = () => {
-                buddyEl.classList.add('hidden');
-                if (profileAvatar?.classList.contains('hidden')) fallbackEl?.classList.remove('hidden');
-            };
-        }
-        if (!profileAvatar) return;
-
-        if (signedInUser?.photoURL) {
-            profileAvatar.onload = () => {
-                profileAvatar.classList.remove('hidden');
-                buddyEl?.classList.add('hidden');
-                fallbackEl?.classList.add('hidden');
-            };
-            profileAvatar.onerror = () => {
-                profileAvatar.classList.add('hidden');
-                if (buddyEl) buddyEl.classList.remove('hidden');
-                else fallbackEl?.classList.remove('hidden');
-            };
-            profileAvatar.src = signedInUser.photoURL;
-            profileAvatar.alt = `${displayName}'s profile photo`;
-        } else {
-            profileAvatar.removeAttribute('src');
-            profileAvatar.classList.add('hidden');
-            if (buddyEl) {
-                buddyEl.classList.remove('hidden');
-                fallbackEl?.classList.add('hidden');
-            } else {
-                fallbackEl?.classList.remove('hidden');
-            }
-        }
-    }
-
     function renderProfile() {
         const settings = HabitArc.getSettings();
 
         if (profileName) profileName.textContent = getDisplayName();
         if (profileBio) profileBio.textContent = settings.userBio?.trim() || 'Building stillness, one day at a time.';
-        updateProfileAvatar();
 
         // Display-only, stable pass reference; it is never an access token,
         // account permission, subscription status or payment entitlement.

@@ -538,7 +538,11 @@
                     const href = link.getAttribute('href') || '';
                     link.classList.add('ha-bottom-nav-link');
                     if (DOCK_SVGS[href]) {
-                        link.innerHTML = `${DOCK_SVGS[href]}<span class="ha-bottom-nav-label">${DOCK_LABELS[href]}</span>`;
+                        const label = DOCK_LABELS[href];
+                        const icon = page === 'Profile.html'
+                            ? `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/profile-badges.svg#dock-${label.toLowerCase()}"/></svg>`
+                            : DOCK_SVGS[href];
+                        link.innerHTML = `${icon}<span class="ha-bottom-nav-label">${label}</span>`;
                     } else {
                         const label = link.querySelector('span:last-child');
                         if (label) label.classList.add('ha-bottom-nav-label');

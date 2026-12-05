@@ -489,6 +489,7 @@ try {
     await ev(`[...document.querySelectorAll('body > header a[href="Profile.html"]')].find(link => link.getBoundingClientRect().width > 0).click()`);
     await ev(`(async () => {
       for (let i = 0; i < 60 && !document.querySelector('.ha-pass-ticket'); i++) await new Promise(r => setTimeout(r, 25));
+      await document.querySelector('.ha-pass-avatar-art').decode();
     })()`);
     const profile = await ev(`(() => {
       const pass = document.querySelector('.ha-pass-ticket');
@@ -500,6 +501,8 @@ try {
         document: performance.timeOrigin,
         display: getComputedStyle(pass).display,
         icon: pass.querySelector('.ha-profile-kicker svg').getBoundingClientRect().width,
+        passMascot: pass.querySelector('.ha-pass-avatar-art').getAttribute('src'),
+        profileDock: [...document.querySelectorAll('nav.ha-bottom-nav use')].map(el => el.getAttribute('href').split('#')[1]),
         heading: pass.querySelector('#profile-display-name').tagName,
         gaps: sections.slice(1).every((el, i) => el.getBoundingClientRect().top - sections[i].getBoundingClientRect().bottom >= 18),
         refMatches: document.getElementById('profile-pass-ref').textContent === document.getElementById('profile-pass-code').textContent,
@@ -511,7 +514,9 @@ try {
     })()`);
     const badges = await ev('HabitArc.getBadges().map(b => [b.id, b.unlocked, true])');
     assert.deepEqual(profile, {
-      page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13, heading: 'H1', gaps: true,
+      page: '/Profile.html', document: dashboardDocument, display: 'grid', icon: 13,
+      passMascot: 'icons/profile-arcade-pass.svg', profileDock: ['dock-today', 'dock-plan', 'dock-notes', 'dock-insights'],
+      heading: 'H1', gaps: true,
       refMatches: true, pixelBadges: badges, columns: width < 360 ? 2 : 3, badgeBeforeActions: true, fits: true
     }, `Arcade Profile keeps its pass, card gutters and badge states via avatar at ${width}px`);
     const original = await ev('({userName:HabitArc.getSettings().userName,userBio:HabitArc.getSettings().userBio})');
@@ -560,6 +565,7 @@ try {
     })()`);
     assert.equal(settings.page, '/Settings.html');
     assert.equal(settings.sameDocument, true);
+    assert.equal(await ev("document.querySelectorAll('nav.ha-bottom-nav use').length"), 0, 'Profile-only art does not leak into the standard dock');
     assert.ok(settings.headingSize >= 32 && settings.panelBorder === '2px' && settings.panelShadow !== 'none' && settings.fits,
       `Settings keeps its design via Profile at ${width}px: ${JSON.stringify(settings)}`);
   }
