@@ -445,6 +445,8 @@ try {
   assert.ok(badgeRect.w >= 44 && badgeRect.h >= 28, `Expected crisp Plan CTA pill, got ${JSON.stringify(badgeRect)}`);
 
   await go(`${base}/Settings.html`);
+  assert.deepEqual(await ev(`[...document.querySelectorAll('.hs-section h2')].map(el => el.textContent.trim())`),
+    ['Theme & Appearance', 'Notifications', 'HabitArc AI'], 'Settings presents its original controls in the reviewed visual order');
   const themeColors = {};
   for (const theme of ALL_THEMES) {
     const settled = await ev(`(async () => {
@@ -454,16 +456,31 @@ try {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       return {
         dataTheme: document.documentElement.dataset.theme,
-        bg: getComputedStyle(document.body).backgroundColor
+        bg: getComputedStyle(document.body).backgroundColor,
+        chosen: btn.getAttribute('aria-pressed'),
+        label: document.getElementById('settings-current-theme').textContent.trim(),
+        expected: btn.innerText.trim() + ' selected'
       };
     })()`);
     assert.equal(settled.dataTheme, theme, `${theme}: data-theme updated`);
+    assert.equal(settled.chosen, 'true');
+    assert.equal(settled.label, settled.expected);
+    if (theme === 'light') await saveShot('settings-refresh-paper.png');
     themeColors[theme] = settled.bg;
     await go(`${base}/Dashboard.html`);
     assert.equal(await ev(`document.documentElement.dataset.theme`), theme, `${theme}: persisted across navigation`);
     await go(`${base}/Settings.html`);
   }
   assert.equal(new Set(Object.values(themeColors)).size, ALL_THEMES.length, `Expected 8 distinct theme backgrounds: ${JSON.stringify(themeColors)}`);
+  assert.equal(await ev(`document.getElementById('settings-privacy-link').getAttribute('href')`), 'privacy.html');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 700, deviceScaleFactor: 1, mobile: true });
+  await go(`${base}/privacy.html`);
+  assert.ok(await ev(`document.documentElement.scrollWidth <= innerWidth`), 'Privacy policy stays readable at 320px');
+  assert.deepEqual(await ev(`[document.querySelectorAll('.privacy-section').length,
+    document.querySelectorAll('table tbody tr').length, document.querySelector('.privacy-back').getAttribute('href'),
+    document.querySelector('.danger-box ol').children.length]`), [4, 6, 'Settings.html', 3]);
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await saveShot('privacy-refresh-mobile.png');
 
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);
