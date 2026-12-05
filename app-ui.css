@@ -6421,6 +6421,91 @@ body main.ha-habits .ha-library-card {
   opacity: 0.9;
 }
 
+/* Plan → Habits: Clean Rail. The time column, icon rail and check action
+   stay aligned even when the name wraps on a narrow phone. */
+.ha-plan-clean-rail {
+  --ha-rail-edge: var(--rpg-shadow-ink, #161518);
+  --ha-rail-divider: rgb(var(--ha-on-surface) / .12);
+  --ha-rail-time: clamp(37px, 10.8vw, 54px);
+  --ha-rail-tile: clamp(29px, 8.5vw, 36px);
+  --ha-rail-gap: clamp(6px, 2vw, 10px);
+}
+.ha-plan-clean-rail .ha-plan-routines-head {
+  background: none; border: 0; padding: 11px 13px 7px; letter-spacing: normal;
+}
+.ha-plan-clean-rail .ha-plan-routines-head h2 {
+  margin: 0; color: rgb(var(--ha-on-surface));
+  font: 800 clamp(.9rem, 3.9vw, 1.15rem)/1.15 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+#ha-plan-routine-count {
+  flex: none; padding: 3px 6px; border: 1px solid var(--ha-rail-divider);
+  border-radius: 6px; background: rgb(var(--ha-surface-container-low));
+}
+.ha-plan-rail-group {
+  position: relative; margin: 0 clamp(9px, 3vw, 16px);
+}
+.ha-plan-rail-group:last-child { padding-bottom: 6px; }
+.ha-plan-rail-group h3 {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 6px;
+  margin: 0; padding: 8px 0 4px; background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface-variant));
+  font: 750 .76rem/1.2 'Space Grotesk', system-ui, sans-serif;
+}
+.ha-plan-rail-group h3 svg { flex: none; color: rgb(var(--ha-primary)); }
+.ha-plan-rail-group h3::after { content: ''; flex: 1; height: 1px; background: var(--ha-rail-divider); }
+.ha-plan-rail-group::before {
+  content: ''; position: absolute; inset: 45px auto 28px;
+  left: calc(var(--ha-rail-time) + var(--ha-rail-gap) + var(--ha-rail-tile) / 2);
+  width: 1px; background: color-mix(in srgb, rgb(var(--ha-primary)) 35%, transparent);
+  pointer-events: none;
+}
+.ha-plan-rail-group:has(.ha-plan-rail-row:only-of-type)::before { display: none; }
+.ha-plan-rail-row {
+  display: grid; grid-template-columns: var(--ha-rail-time) minmax(0, 1fr) 44px;
+  align-items: center; gap: var(--ha-rail-gap); min-height: 53px; padding: 4px 0;
+}
+.ha-plan-rail-row + .ha-plan-rail-row { border-top: 1px solid var(--ha-rail-divider); }
+.ha-plan-rail-time {
+  color: rgb(var(--ha-on-surface));
+  font: 800 clamp(10px, 2.8vw, 12px)/1.15 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ha-plan-rail-link {
+  min-width: 0; min-height: 44px; display: flex; align-items: center; gap: var(--ha-rail-gap);
+  border-radius: 9px; text-decoration: none;
+}
+.ha-plan-rail-link:focus-visible, .ha-plan-rail-check:focus-visible {
+  outline: 2px solid rgb(var(--ha-primary)); outline-offset: -1px;
+}
+.ha-plan-rail-icon {
+  position: relative; z-index: 1; display: grid; place-items: center; flex: none;
+  width: var(--ha-rail-tile); height: var(--ha-rail-tile);
+  border: 1.4px solid #181421; border-radius: 8px; box-shadow: 1px 1px 0 #181421;
+  color: #181421; background: color-mix(in srgb, var(--habit-accent, #c5b6ff) 10%, #fff8e7);
+}
+.ha-plan-rail-icon svg { display: block; width: min(23px, 75%); height: auto; }
+.ha-plan-rail-copy { min-width: 0; }
+.ha-plan-rail-copy h4 {
+  margin: 0; color: rgb(var(--ha-on-surface)); overflow-wrap: anywhere;
+  font: 780 clamp(13px, 3.6vw, 16px)/1.16 'Space Grotesk', system-ui, sans-serif;
+}
+.ha-plan-rail-copy p {
+  margin: 2px 0 0; color: rgb(var(--ha-on-surface-variant));
+  font-size: clamp(10px, 2.7vw, 12px); line-height: 1.22;
+}
+.ha-plan-rail-check {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 9px; border: 0; background: transparent; box-shadow: none; cursor: pointer;
+}
+.ha-plan-rail-check > span {
+  width: 35px; height: 35px; display: grid; place-items: center;
+  border: 1.8px solid rgb(var(--ha-on-surface) / .55); border-radius: 9px;
+}
+.ha-plan-rail-check[aria-pressed="true"] > span {
+  color: #101b15; background: var(--rpg-mint, #47e393); border-color: #151518;
+}
+
 /* Insights Page: Unified Neo-Brutalist Card Frames & Compact Zero-State Chart */
 .ha-insights-v1-head h1 {
   font-size: clamp(2rem, 5.8vw, 2.7rem);

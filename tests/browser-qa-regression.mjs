@@ -729,6 +729,74 @@ try {
   }
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
+  // Clean Rail: real Habits renderer, controls and offline icon sprite.
+  const railSource = await ev("localStorage.getItem('habitarc_data')");
+  await ev(`(() => {
+    const source = JSON.parse(localStorage.getItem('habitarc_data'));
+    const today = HabitArc.today();
+    source.habits = [
+      ['journal', 'Journal', '22:00', 'edit_note', 'Mindfulness'],
+      ['hydrate', 'Hydrate', '08:00', 'water_drop', 'Health'],
+      ['reflection', 'Daily Meditation & Mindful Reflection', '07:30', 'stars', 'Mindfulness'],
+      ['workout', 'Workout', '06:30', 'fitness_center', 'Health'],
+      ['meditation', 'Meditation', '07:00', 'self_improvement', 'Mindfulness'],
+      ['reading', 'Reading', '21:00', 'menu_book', 'Learning'],
+      ['social', 'No Social Media', '09:00', 'phone_disabled', 'Focus'],
+      ['untimed', 'No set time', '', 'book', 'Learning']
+    ].map(([id, name, reminder, icon, category]) => ({
+      id, name, reminder, icon, category, createdAt: today, completions: id === 'workout' ? {} : { [today]: true },
+      repeat: ['mon','tue','wed','thu','fri','sat','sun']
+    }));
+    source.completionHistory = {};
+    localStorage.setItem('habitarc_data', JSON.stringify(source));
+  })()`);
+  try {
+    for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [1366, 900, false]]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      await go(`${base}/Habits.html`);
+      await ev(`(async () => {
+        for (let i = 0; i < 60 && !document.querySelector('.ha-plan-rail-icon use')?.getBBox().width; i++) await new Promise(r => setTimeout(r, 25));
+      })()`);
+      assert.deepEqual(await ev(`[...document.querySelectorAll('.ha-plan-rail-group')].map(g => [g.dataset.railGroup, [...g.querySelectorAll('time')].map(t => t.dateTime)])`),
+        [['morning', ['06:30', '07:00', '07:30', '08:00', '09:00']], ['evening', ['21:00', '22:00']], ['unscheduled', []]]);
+      assert.ok(await ev(`(() => {
+        const root = document.querySelector('.ha-plan-clean-rail');
+        return root.querySelectorAll('.ha-plan-rail-row').length === 8 &&
+          root.querySelector('.ha-plan-rail-icon use').getBBox().width > 0 &&
+          !/streak|🔥/i.test(root.textContent) && document.documentElement.scrollWidth <= innerWidth &&
+          [...root.querySelectorAll('.habit-toggle')].every(button => button.getBoundingClientRect().width >= 44);
+      })()`), `Clean Rail fits with matched icons, no streak and usable check buttons at ${width}px`);
+      assert.equal(await ev(`document.querySelector('.ha-plan-rail-link[href$="id=reflection"] h4').textContent`), 'Daily Meditation & Mindful Reflection');
+      if (width === 390) {
+        await saveShot('clean-rail-390-live-layout.png');
+        assert.deepEqual(await ev(`(() => {
+          const select = () => document.querySelector('.habit-toggle[data-id=workout]');
+          select().click();
+          const complete = select().getAttribute('aria-pressed');
+          const focusKept = document.activeElement === select();
+          select().click();
+          return [complete, focusKept, select().getAttribute('aria-pressed')];
+        })()`), ['true', true, 'false'], 'Check-off and undo keep the same keyboard target after grouping');
+        await ev(`document.querySelector('#haSrCtaBtn')?.click()`);
+      }
+    }
+    assert.ok(await ev("caches.match('/icons/plan-habits.svg').then(Boolean)"), 'Matched icon sprite is in the offline shell');
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await go(`${base}/Habits.html`);
+    assert.ok(await ev(`(async () => {
+      for (let i = 0; i < 60; i++) {
+        if (document.querySelector('.ha-plan-rail-icon use')?.getBBox().width > 0) return true;
+        await new Promise(r => setTimeout(r, 25));
+      }
+      return false;
+    })()`), 'The Clean Rail icons are drawable while offline');
+  } finally {
+    await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await ev(`localStorage.setItem('habitarc_data', ${JSON.stringify(railSource)})`);
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await go(`${base}/Dashboard.html`);
+  }
+
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);
   await ev(`(() => {

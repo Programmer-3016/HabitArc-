@@ -46,11 +46,13 @@ function page(name, { empty = false, query = '?id=habit-0', confirmDelete = fals
         const button = element(); button.dataset.cat = category; return button;
     });
     const habits = empty ? [] : [
-        { id: 'habit-0', name: 'Read <20> pages', category: 'Learning', icon: 'menu_book', why: 'Learn <daily>', motivation: 'Keep going', createdAt: '2026-11-01', repeat: ['mon','tue','wed','thu','fri','sat','sun'], completions: { '2026-11-13': true, '2026-11-14': true } },
+        { id: 'habit-0', name: 'Read <20> pages', category: 'Learning', icon: 'menu_book', reminder: '21:00', why: 'Learn <daily>', motivation: 'Keep going', createdAt: '2026-11-01', repeat: ['mon','tue','wed','thu','fri','sat','sun'], completions: { '2026-11-13': true, '2026-11-14': true } },
         { id: 'habit-1', name: 'Morning walk', category: 'Health', icon: 'directions_walk', createdAt: '2026-11-01', completions: {} },
     ];
     const getHabit = id => habits.find(habit => habit.id === id);
-    const toggles = () => (elements.get('habits-list')?.children || []).flatMap(card => card.toggle ? [card.toggle] : []);
+    const railGroups = () => elements.get('habits-list')?.children || [];
+    const cards = () => railGroups().flatMap(group => group.children);
+    const toggles = () => cards().flatMap(card => card.toggle ? [card.toggle] : []);
     const app = {
         getHabits: () => habits, getHabitById: id => getHabit(id) ? structuredClone(getHabit(id)) : null,
         getCloudSyncStatus: () => ({ connected: true }),
@@ -72,20 +74,36 @@ function page(name, { empty = false, query = '?id=habit-0', confirmDelete = fals
         window: { location, addEventListener: (key, callback) => events.set(key, callback), removeEventListener: key => events.delete(key), setTimeout: () => 1, clearTimeout() {} },
         document: { getElementById: id => elements.get(id), createElement: element, querySelector: () => main, querySelectorAll: selector => selector === '.cat-filter' ? filters : selector === '.habit-toggle' ? toggles() : [] },
     });
-    return { elements, events, habits, filters, toggles, deleted, confirmations, main, location, get focused() { return focused; } };
+    return { elements, events, habits, filters, railGroups, cards, toggles, deleted, confirmations, main, location, get focused() { return focused; } };
 }
 
-test('focused habit cards retain safe details, accents, streaks and seven dated activity marks', () => {
+test('Clean Rail keeps safe details and matched icon art but omits fire and streaks from rows', () => {
     const view = page('Habits');
-    const card = view.elements.get('habits-list').children[0];
+    const card = view.cards()[0];
     assert.equal(card.style['--habit-accent'], '#236749');
     assert.match(card.innerHTML, /Read &lt;20&gt; pages/);
     assert.match(card.innerHTML, /Habit_Detail.html\?id=habit-0/);
-    assert.match(card.innerHTML, /2 day streak/);
-    assert.match(card.innerHTML, /2026-11-09: Not scheduled/);
-    assert.equal((card.innerHTML.match(/role="img"/g) || []).length, 7);
+    assert.match(card.innerHTML, /icons\/plan-habits\.svg#menu_book/);
+    assert.match(card.innerHTML, /datetime="21:00"/);
+    assert.doesNotMatch(card.innerHTML, /streak|🔥/i);
     assert.doesNotMatch(card.innerHTML, /line-through/);
     assert.equal(view.elements.get('habits-results-status').textContent, '2 habits');
+});
+
+test('Clean Rail groups and sorts timed habits and keeps missing or invalid times available', () => {
+    const view = page('Habits');
+    view.habits.push(...[
+        ['late', 'Late morning', '09:00'],
+        ['early', 'Early morning', '06:30'],
+        ['noon', 'Afternoon habit', '12:00'],
+        ['bad', 'No saved time', '25:30'],
+    ].map(([id, name, reminder]) => ({ id, name, reminder, category: 'Health', completions: {} })));
+    view.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
+    assert.deepEqual(view.railGroups().map(group => group.dataset.railGroup), ['morning', 'afternoon', 'evening', 'unscheduled']);
+    assert.match(view.railGroups()[0].children[0].innerHTML, /Early morning/);
+    assert.match(view.railGroups()[0].children[1].innerHTML, /Late morning/);
+    assert.match(view.railGroups()[3].children[1].innerHTML, /aria-label="No reminder time"/);
+    assert.equal(view.elements.get('ha-plan-routine-count').textContent, '6 habits');
 });
 
 test('category filtering, empty category and cloud refresh retain the selected filter', () => {
@@ -93,7 +111,7 @@ test('category filtering, empty category and cloud refresh retain the selected f
     const health = view.filters.find(filter => filter.dataset.cat === 'Health');
     health.handlers.click.call(health);
     assert.equal(view.elements.get('habits-list').children.length, 1);
-    assert.match(view.elements.get('habits-list').children[0].innerHTML, /Morning walk/);
+    assert.match(view.cards()[0].innerHTML, /Morning walk/);
     assert.equal(health.attrs['aria-pressed'], 'true');
     view.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
     assert.equal(view.elements.get('habits-list').children.length, 1);
@@ -109,7 +127,7 @@ test('habit completion and undo preserve focus after a card rerenders', () => {
     button.handlers.click.call(button, { stopPropagation() {} });
     assert.equal(view.habits[0].completions['2026-11-15'], true);
     assert.equal(view.focused, view.toggles()[0]);
-    assert.match(view.elements.get('habits-list').children[0].innerHTML, /aria-pressed="true"/);
+    assert.match(view.cards()[0].innerHTML, /aria-pressed="true"/);
     button = view.toggles()[0];
     button.handlers.click.call(button, { stopPropagation() {} });
     assert.equal(view.habits[0].completions['2026-11-15'], undefined);

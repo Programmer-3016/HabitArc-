@@ -138,12 +138,12 @@
 </div>
 </section>
 <p id="habits-results-status" class="sr-only" role="status" aria-live="polite"></p>
-<div class="ha-plan-routines-surface">
-  <div class="ha-plan-routines-head"><span>ACTIVE ROUTINES</span><span>TODAY</span></div>
+<section class="ha-plan-routines-surface ha-plan-clean-rail" aria-labelledby="ha-plan-routines-title">
+  <div class="ha-plan-routines-head"><h2 id="ha-plan-routines-title">Active routines</h2><span id="ha-plan-routine-count"></span></div>
   <div id="habits-list" class="ha-plan-routines-list">
   <!-- Rendered dynamically -->
   </div>
-</div>
+</section>
 
 </div>
 <section id="ha-plan-tasks" class="ha-plan-tasks" role="tabpanel" aria-labelledby="ha-plan-tasks-tab" hidden>
@@ -270,6 +270,28 @@
 <script>
 (function() {
     let currentFilter = 'All';
+    const pixelIcons = new Set(['fitness_center', 'self_improvement', 'stars', 'water_drop', 'phone_disabled', 'menu_book', 'edit_note']);
+    const iconAliases = new Map([['exercise', 'fitness_center'], ['auto_stories', 'menu_book'], ['star', 'stars']]);
+    const railGroups = [
+        ['morning', 'Morning', 'wb_sunny'],
+        ['afternoon', 'Afternoon', 'schedule'],
+        ['evening', 'Evening', 'bedtime'],
+        ['unscheduled', 'No reminder time', 'event']
+    ];
+    const checkIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    function reminderTime(habit) {
+        const time = String(habit.reminder || '').trim();
+        return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : '';
+    }
+
+    function railIcon(key) {
+        const pixel = iconAliases.get(key) || key;
+        if (pixelIcons.has(pixel)) {
+            return `<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#${pixel}"/></svg>`;
+        }
+        return window.HabitArcIcons?.svg(key, 20) || checkIcon;
+    }
 
     function render() {
         const allHabits = HabitArc.getHabits();
@@ -279,11 +301,14 @@
         const container = document.getElementById('habits-list');
         container.innerHTML = '';
 
-        let habits = HabitArc.getHabits();
+        let habits = allHabits;
         if (currentFilter !== 'All') {
             habits = habits.filter(h => h.category.toLowerCase() === currentFilter.toLowerCase());
         }
-        document.getElementById('habits-results-status').textContent = `${habits.length} ${currentFilter === 'All' ? '' : currentFilter + ' '}habit${habits.length === 1 ? '' : 's'}`;
+        const countLabel = `${habits.length} habit${habits.length === 1 ? '' : 's'}`;
+        document.getElementById('ha-plan-routine-count').textContent = countLabel;
+        document.getElementById('habits-results-status').textContent = currentFilter === 'All'
+            ? countLabel : `${habits.length} ${currentFilter} habit${habits.length === 1 ? '' : 's'}`;
 
         if (habits.length === 0) {
             container.innerHTML = `<div class="ha-library-empty"><span aria-hidden="true" class="material-symbols-outlined">checklist</span><h2>${currentFilter === 'All' ? 'Create your first habit' : 'No ' + HabitArc.escapeHTML(currentFilter.toLowerCase()) + ' habits yet'}</h2><p>Start with one small routine you want to make time for.</p><a href="Add_Habit.html">Create a habit <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div>`;
@@ -300,59 +325,49 @@
             return ['mon','tue','wed','thu','fri','sat','sun'].filter(d => set.has(d)).map(d => map[d]).join(', ');
         }
 
-        habits.forEach(habit => {
+        const byGroup = new Map(railGroups.map(([key]) => [key, []]));
+        for (const habit of habits) {
+            const time = reminderTime(habit);
+            const group = !time ? 'unscheduled' : time < '12:00' ? 'morning' : time < '17:00' ? 'afternoon' : 'evening';
+            byGroup.get(group).push({ habit, time });
+        }
+
+        function renderRow({ habit, time }) {
             const isCompleted = HabitArc.isCompletedToday(habit.id);
-            const streak = HabitArc.getCurrentStreak(habit.id);
-            const style = HabitArc.getCategoryStyle(habit.category);
             const accent = HabitArc.getHabitAccentColor(habit);
-            const last7 = HabitArc.getLast7Days(habit.id);
             const safeName = HabitArc.escapeHTML(habit.name);
-            const safeCategory = HabitArc.escapeHTML(habit.category);
-            const safeIcon = HabitArc.escapeHTML(habit.icon || 'check_circle');
             const habitUrlId = encodeURIComponent(String(habit.id || ''));
-            const schedText = HabitArc.escapeHTML(formatSchedule(habit)) + (habit.reminder ? ' · ' + HabitArc.escapeHTML(habit.reminder) : ' · ' + safeCategory);
-            const streakSuffix = streak > 0 ? ` · 🔥 ${streak} day streak` : '';
-
             const card = document.createElement('article');
-            card.className = `ha-habit-card ha-library-card${isCompleted ? ' is-done-today' : ''}`;
+            card.className = 'ha-plan-rail-row';
             card.style.setProperty('--habit-accent', accent);
-
-            const dotsHtml = last7.map(d => {
-                const status = d.completed ? 'Completed' : !d.isScheduled ? 'Not scheduled' : d.isToday ? 'Not marked yet' : 'Not completed';
-                const label = HabitArc.escapeHTML(`${d.date}: ${status}`);
-                return `<div class="ha-library-day ${d.completed ? 'is-complete' : ''} ${d.isToday ? 'is-today' : ''}" role="img" aria-label="${label}" title="${label}"><span class="ha-library-day-bar" aria-hidden="true"></span><span aria-hidden="true">${HabitArc.escapeHTML(d.label)}</span></div>`;
-            }).join('');
-
-            const iconMarkup = (typeof window !== 'undefined' && window.HabitArcIcons?.svg)
-                ? window.HabitArcIcons.svg(habit.icon || 'check_circle', 19)
-                : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>`;
-
             card.innerHTML = `
-                <div class="ha-library-card-top flex justify-between items-center">
-                    <a class="ha-library-habit-link flex items-center gap-3.5" href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}">
-                        <div class="ha-library-icon" style="background-color: ${accent}22; color: ${accent}">
-                            ${iconMarkup}
-                        </div>
-                        <div class="ha-library-card-copy">
-                            <h2>${safeName}</h2>
-                            <p class="ha-library-category">${schedText}${streakSuffix}</p>
-                        </div>
-                    </a>
-                    <div class="ha-library-row-actions">
-                        <button type="button" aria-label="Mark ${safeName} ${isCompleted ? 'incomplete' : 'complete'}" aria-pressed="${isCompleted}" class="habit-toggle w-9 h-9 rounded-lg flex items-center justify-center active:scale-90 transition-all" data-id="${HabitArc.escapeHTML(habit.id)}">
-                            ${isCompleted ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
-                        </button>
-                        <a href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}" aria-label="View ${safeName}" class="ha-library-detail-link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+                ${time ? `<time class="ha-plan-rail-time" datetime="${time}">${time}</time>` : '<span class="ha-plan-rail-time" aria-label="No reminder time">—</span>'}
+                <a class="ha-plan-rail-link" href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}">
+                    <span class="ha-plan-rail-icon" aria-hidden="true">${railIcon(habit.icon || 'check_circle')}</span>
+                    <div class="ha-plan-rail-copy">
+                        <h4>${safeName}</h4>
+                        <p>${HabitArc.escapeHTML(formatSchedule(habit))}</p>
                     </div>
-                </div>
-                <div class="ha-library-card-meta sr-only"><span>Last 7 days</span><span class="ha-library-streak">${streak} day streak</span></div>
-                <div class="ha-library-card-bottom sr-only">
-                    <div class="ha-library-week" role="group" aria-label="Last 7 days of activity">${dotsHtml}</div>
-                </div>
+                </a>
+                <button type="button" aria-label="Mark ${safeName} ${isCompleted ? 'incomplete' : 'complete'}" aria-pressed="${isCompleted}" class="habit-toggle ha-plan-rail-check" data-id="${HabitArc.escapeHTML(habit.id)}">
+                    <span aria-hidden="true">${isCompleted ? checkIcon : ''}</span>
+                </button>
             `;
+            return card;
+        }
 
-            container.appendChild(card);
-        });
+        for (const [key, label, glyph] of railGroups) {
+            const items = byGroup.get(key);
+            if (!items.length) continue;
+            const group = document.createElement('section');
+            group.className = 'ha-plan-rail-group';
+            group.dataset.railGroup = key;
+            group.setAttribute('aria-labelledby', `ha-plan-rail-${key}`);
+            group.innerHTML = `<h3 id="ha-plan-rail-${key}">${railIcon(glyph)}${label}</h3>`;
+            items.sort((a, b) => a.time.localeCompare(b.time));
+            items.forEach(item => group.appendChild(renderRow(item)));
+            container.appendChild(group);
+        }
 
         // Attach completion toggle
         document.querySelectorAll('.habit-toggle').forEach(btn => {
