@@ -982,6 +982,107 @@ try {
     await go(`${base}/Dashboard.html`);
   }
 
+  // Approved Notes library: the cover and indexed rows open existing notes.
+  await go(`${base}/Notes.html`);
+  const libraryFixture = await ev(`(async () => {
+    const owner = HabitArc.getAuthUser?.()?.uid || localStorage.getItem('habitarc_active_uid') || 'local';
+    const keys = ['habitarc_note_base_overrides:', 'habitarc_note_colmap:', 'habitarc_note_collections:'].map(prefix=>prefix+owner);
+    const previous = keys.map(key=>[key,localStorage.getItem(key)]);
+    localStorage.setItem(keys[0],JSON.stringify({
+      unsorted:{title:'Learning',icon:'book',hex:'#fcd34d'},
+      watch:{title:'Projects',icon:'folder',hex:'#c4a8ec'},
+      learning:{title:'Journal',icon:'heart',hex:'#75d6a1'},
+    }));
+    localStorage.setItem(keys[2],JSON.stringify([{id:'library-vault',title:'Vault',icon:'lock',locked:true,hex:'#fdde70'}]));
+    const rows = [
+      ['cover','Project presentation','Demo flow, talking points, and what to show first.','watch',true],
+      ['study','DBMS revision','Review normalization forms.','unsorted',false],
+      ['journal','Weekly reset','Pick one thing to stop doing.','learning',false],
+      ['feedback','UI feedback','Simplify the planner.','watch',false],
+      ['private','Sentinel hidden by Vault','Private sample.','library-vault',true]
+    ];
+    const ids=rows.map(([id])=>'notes-library-test-'+id);
+    localStorage.setItem(keys[1],JSON.stringify(Object.fromEntries(rows.map(([id,,,col],i)=>[ids[i],col]))));
+    const db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('habitarc-notes-studio',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('notes',{keyPath:'id'});
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('notes','readwrite');
+      rows.forEach(([,title,body,,pinned],i)=>{
+        const stamp=new Date(Date.now()-i*1000).toISOString();
+        tx.objectStore('notes').put({id:ids[i],owner,title,body,pinned,date:stamp.slice(0,10),createdAt:stamp,updatedAt:stamp});
+      });
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+    });
+    db.close();
+    return {previous,ids};
+  })()`);
+  try {
+    for(const [width,height,mobile] of [[320,700,true],[390,844,true],[1366,900,false]]) {
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:width===390?2:1,mobile});
+      await go(`${base}/Notes.html`);
+      const layout=await ev(`(async()=>{
+        for(let i=0;i<48 && !document.querySelector('.notes-library-cover');i++)await new Promise(r=>setTimeout(r,25));
+        const get=s=>document.querySelector(s);
+        const cover=get('.notes-library-cover'), folders=get('#notes-folders-grid'), recent=get('#notes-list-heading');
+        return {
+          cover:cover?.querySelector('h3').textContent,
+          stitched:!!cover?.querySelector('.notes-cover-stitch'),
+          order:cover.getBoundingClientRect().top < folders.getBoundingClientRect().top && folders.getBoundingClientRect().top < recent.getBoundingClientRect().top,
+          search:get('#notes-search').getBoundingClientRect().width>0,
+          nativeFolders:folders.querySelectorAll('button.neo-manila-stage').length>=4,
+          recent:!!get('.notes-library-row-icon'),
+          vaultHidden:!get('main').textContent.includes('Sentinel hidden by Vault'),
+          noOverflow:document.documentElement.scrollWidth<=innerWidth
+        };
+      })()`);
+      assert.deepEqual(layout,{cover:'Project presentation',stitched:true,order:true,search:true,nativeFolders:true,recent:true,vaultHidden:true,noOverflow:true},`Notebook library at ${width}px`);
+      if(width===390) {
+        await saveShot('approved-notes-library-390.png');
+        await ev(`document.getElementById('notes-filter-toggle').click()`);
+        assert.equal(await ev(`document.getElementById('notes-filter-toggle').getAttribute('aria-expanded')`),'true');
+        assert.ok(await ev(`document.querySelector('[data-filter="image"]').getBoundingClientRect().width>0`),'Type filters remain usable');
+        await ev(`(() => {
+          const input=document.getElementById('notes-search');
+          input.value='DBMS';input.dispatchEvent(new Event('input',{bubbles:true}));
+        })()`);
+        assert.deepEqual(await ev(`[...document.querySelectorAll('#notes-grid h3')].map(h=>h.textContent)`),['DBMS revision']);
+        await ev(`(() => {
+          const input=document.getElementById('notes-search');
+          input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+          document.querySelector('.notes-library-cover').click();
+        })()`);
+        assert.deepEqual(await ev(`[document.getElementById('notes-pad-workspace').hidden,document.getElementById('note-title').value]`),[false,'Project presentation']);
+        await ev(`document.getElementById('np-back-btn').click();document.querySelector('[data-col-id="unsorted"] button').click()`);
+        assert.deepEqual(await ev(`[document.getElementById('notes-folder-workspace').hidden,document.getElementById('fw-hero-title').textContent]`),[false,'Learning']);
+        await ev(`document.getElementById('fw-back-btn').click()`);
+      }
+    }
+    await cdp('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await go(`${base}/Notes.html`);
+    assert.equal(await ev(`document.querySelector('.notes-library-cover h3')?.textContent`),'Project presentation','Library cover and Notes work offline');
+  } finally {
+    await cdp('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await ev(`(async()=>{
+      const f=${JSON.stringify(libraryFixture)};
+      f.previous.forEach(([key,value])=>value===null?localStorage.removeItem(key):localStorage.setItem(key,value));
+      const db=await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('habitarc-notes-studio',1);
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('notes','readwrite');
+        f.ids.forEach(id=>tx.objectStore('notes').delete(id));
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+      });
+      db.close();
+    })()`);
+    await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+    await go(`${base}/Dashboard.html`);
+  }
+
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);
   await ev(`(() => {

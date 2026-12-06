@@ -95,6 +95,7 @@
   <div id="notes-home-view">
     <div class="notes-heading notes-v1-head">
       <div>
+        <p class="notes-v1-kicker">Notes library</p>
         <h1>Notes</h1>
       </div>
       <p class="sr-only"><span id="notes-count">0</span> saved · <span id="notes-storage-label">Private to this device</span></p>
@@ -103,38 +104,30 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>Lock Vault</span>
         </button>
-        <button id="toggle-search-btn" class="notes-sq-btn" type="button" aria-label="Search and filter notes" aria-expanded="false" title="Search notes">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        </button>
         <button id="new-note" class="notes-primary notes-v1-new" type="button">+ Note</button>
       </div>
     </div>
 
-    <div id="notes-toolbar" class="notes-toolbar is-collapsed-mobile">
-      <label class="notes-search"><input id="notes-search" type="search" placeholder="Search unlocked notes, memos, photos…" autocomplete="off" aria-label="Search notes"></label>
-      <div class="notes-filters" role="group" aria-label="Filter notes">
-        <button type="button" data-filter="all" class="selected">All</button>
-        <button type="button" data-filter="text">Text</button>
-        <button type="button" data-filter="image">Images</button>
-        <button type="button" data-filter="audio">Audio</button>
+    <div id="notes-toolbar" class="notes-toolbar">
+      <label class="notes-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="notes-search" type="search" placeholder="Search notes" autocomplete="off" aria-label="Search notes">
+      </label>
+      <button id="notes-filter-toggle" type="button" aria-label="Filter notes" aria-expanded="false" aria-controls="notes-filters" title="Filter notes">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+      </button>
+      <div id="notes-filters" class="notes-filters" role="group" aria-label="Filter notes">
+        <button type="button" data-filter="all" class="selected" aria-pressed="true">All</button>
+        <button type="button" data-filter="text" aria-pressed="false">Text</button>
+        <button type="button" data-filter="image" aria-pressed="false">Images</button>
+        <button type="button" data-filter="audio" aria-pressed="false">Audio</button>
       </div>
     </div>
 
     <section id="notes-pinned-section" class="notes-pinned-section" hidden aria-labelledby="notes-pinned-heading">
-      <h2 id="notes-pinned-heading" class="library-heading">
-        <svg class="library-pin-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 3 2.5V14H7v-1.5L10 10 9 3Z"/><path d="M12 14v7"/><path d="M8 3h8"/></svg>
-        <span>Pinned</span>
-      </h2>
+      <h2 id="notes-pinned-heading" class="sr-only">Pinned</h2>
       <div id="notes-pinned-grid" class="notes-grid"></div>
     </section>
-    <div class="notes-subhead notes-recent-head">
-      <div class="notes-recent-title-wrap">
-        <h2 id="notes-list-heading">Recent</h2>
-        <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
-      </div>
-      <span id="notes-saved-badge" class="notes-subhint">0 SAVED</span>
-    </div>
-    <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
     <!-- Pixel Manila Folders (Collections) -->
     <section class="notes-collections-sec" aria-labelledby="notes-collections-title">
       <div class="notes-subhead">
@@ -146,6 +139,14 @@
       </div>
       <div id="notes-folders-grid" class="notes-folders-grid"></div>
     </section>
+    <div class="notes-subhead notes-recent-head">
+      <div class="notes-recent-title-wrap">
+        <h2 id="notes-list-heading">Recent</h2>
+        <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
+      </div>
+      <span id="notes-saved-badge" class="notes-subhint sr-only">0 SAVED</span>
+    </div>
+    <section id="notes-grid" class="notes-grid" aria-live="polite"></section>
 
     <details class="notes-quick-disclosure" hidden><summary>Quick capture</summary>
     <form id="notes-quick-form" class="notes-quick-capture" autocomplete="off">

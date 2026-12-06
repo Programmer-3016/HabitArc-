@@ -32,6 +32,11 @@
   const PADLOCK_CLOSED_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   const PADLOCK_OPEN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
 
+  const LIBRARY_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.7 3.3 7 7-2.4 2.4-2.5-.4-3.5 4.6-5.2-5.2 4.6-3.5-.4-2.5z" fill="#ffdc63" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.7 14.1-6.4 6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const LIBRARY_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+  const LIBRARY_DOCUMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h9l5 5v14H5z"/><path d="M14 2.5v5h5M8 11h7m-7 4h7m-7 4h4"/></svg>';
+  const LIBRARY_FOLDER = '<svg viewBox="0 0 20 20" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#161518" d="M2 4h7v1h2v1h6v1h1v9h-1v1H2v-1H1V5h1z"/><path fill="#fae7a6" d="M3 6h6v1h7v2H3z"/><path fill="#eab74d" d="M3 9h13v6H3z"/><path fill="#ffe58c" d="M4 9h12v2H4z"/></svg>';
+
   const BASE_COLLECTIONS = [
     {
       id: 'unsorted',
@@ -1131,7 +1136,7 @@
       if (wsView) wsView.hidden = true;
       if (homeView) homeView.hidden = false;
       if (doRender) {
-        renderFolders(viewNotes);
+        renderFolders();
         renderNotesListOnly();
       }
     }
@@ -1231,110 +1236,52 @@
       }
     }
 
-    function createFolderWidget(slotEl, colDef, _colNotes, totalRawCount) {
-      const w = Math.max(136, Math.min(290, Math.floor(slotEl.clientWidth || 176)));
-      const tabH = 12;
-      const bodyH = 66;
-      const totalH = tabH + bodyH;
-      const r = 10;
-      const tabW = Math.max(58, Math.min(98, Math.round(w * 0.41)));
+    function createFolderWidget(slotEl, colDef, totalRawCount) {
       const isSealed = Boolean(colDef.locked && !sessionDek);
       if (pendingDropCollectionId === colDef.id) pendingDropCollectionId = null;
-
-      const rgb = hexToRgb(colDef.hex);
-      const fillCol = isSealed
-        ? '#23212b'
-        : rgbStr(mixRgb(rgb, [255, 255, 255], 0.44));
+      const fillCol = isSealed ? '#23212b' : rgbStr(mixRgb(hexToRgb(colDef.hex), [255, 255, 255], 0.57));
       const textCol = isSealed ? '#faf9f6' : '#161518';
-
-      const manilaPath = [
-        `M 1.2 ${totalH - 1.2 - r}`,
-        `L 1.2 ${1.2 + r}`,
-        `Q 1.2 1.2 ${1.2 + r} 1.2`,
-        `L ${tabW - 6} 1.2`,
-        `Q ${tabW - 1} 1.2 ${tabW + 3} 5.2`,
-        `L ${tabW + 9} ${tabH - 2}`,
-        `Q ${tabW + 12.5} ${tabH + 0.8} ${tabW + 17.5} ${tabH + 0.8}`,
-        `L ${w - 1.2 - r} ${tabH + 0.8}`,
-        `Q ${w - 1.2} ${tabH + 0.8} ${w - 1.2} ${tabH + 0.8 + r}`,
-        `L ${w - 1.2} ${totalH - 1.2 - r}`,
-        `Q ${w - 1.2} ${totalH - 1.2} ${w - 1.2 - r} ${totalH - 1.2}`,
-        `L ${1.2 + r} ${totalH - 1.2}`,
-        `Q 1.2 ${totalH - 1.2} 1.2 ${totalH - 1.2 - r}`,
-        'Z'
-      ].join(' ');
 
       const host = document.createElement('div');
       host.className = 'neo-folder-root neo-manila-folder';
       host.dataset.colId = colDef.id;
       host.dataset.locked = String(Boolean(colDef.locked));
-      host.style.cssText = `position:relative;width:100%;height:${totalH + 4}px;user-select:none;-webkit-tap-highlight-color:transparent;`;
 
-      const stage = document.createElement('div');
+      const stage = document.createElement('button');
       stage.className = 'neo-manila-stage';
-      stage.setAttribute('role', 'button');
-      stage.setAttribute('tabindex', '0');
-      stage.setAttribute('aria-expanded', 'false');
+      stage.type = 'button';
+      stage.title = colDef.title;
       stage.setAttribute('aria-label', `${colDef.title} folder (${totalRawCount} notes${colDef.locked ? ', encrypted' : ''})`);
 
-      const rightBadge = colDef.locked
-        ? (isSealed
-          ? `<span class="manila-lock-pill is-sealed">${PADLOCK_CLOSED_SVG}<span>VAULT</span></span>`
-          : `<span class="manila-lock-pill is-open">${PADLOCK_OPEN_SVG}<span>${totalRawCount}</span></span>`)
-        : `<span class="manila-count-pill">${totalRawCount}</span>`;
-
-      const sizedIcon = String(colDef.iconSvg || ICON_SVGS.folder)
-        .replace('width="17" height="17"', 'width="15" height="15"');
-
+      const pixelKey = { book: 'menu_book', heart: 'edit_note', bolt: 'stars' }[colDef.icon];
+      const folderIcon = isSealed ? PADLOCK_CLOSED_SVG : colDef.icon === 'folder' ? LIBRARY_FOLDER :
+        (pixelKey && window.HabitArcIcons?.habitSvg?.(pixelKey, 17)) || colDef.iconSvg || LIBRARY_FOLDER;
       stage.innerHTML = `
-        <svg class="neo-manila-svg" width="100%" height="${totalH + 5}" viewBox="0 0 ${w + 4} ${totalH + 5}" style="display:block;overflow:visible;" aria-hidden="true">
-          <path d="${manilaPath}" transform="translate(2.8, 3.4)" fill="var(--rpg-shadow-ink, #161518)"/>
-          <path class="neo-manila-outline" d="${manilaPath}" fill="${fillCol}" stroke="#161518" stroke-width="2.15" stroke-linejoin="round"/>
+        <svg class="neo-manila-svg" viewBox="0 0 144 58" preserveAspectRatio="none" aria-hidden="true">
+          <path class="neo-manila-outline" d="M2 14Q2 11 5 8L11 3Q13 1.5 16 1.5H60Q63 1.5 65 4L77 13H133Q142 13 142 22V49Q142 56 135 56H9Q2 56 2 49Z" fill="${fillCol}" stroke="#161518" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
         </svg>
-        <div class="neo-manila-content" style="top:${tabH}px;height:${bodyH}px;color:${textCol};">
-          <div class="neo-manila-top">
-            <span class="neo-manila-ico" aria-hidden="true">${sizedIcon}</span>
-            ${rightBadge}
-          </div>
+        <span class="neo-manila-content" style="color:${textCol};">
+          <span class="neo-manila-ico" aria-hidden="true">${folderIcon}</span>
           <span class="neo-manila-title">${escape(colDef.title)}</span>
-        </div>
+          ${colDef.locked && !isSealed ? '<span class="neo-manila-unsealed" aria-hidden="true">' + PADLOCK_OPEN_SVG + '</span>' : ''}
+        </span>
       `;
 
       host.appendChild(stage);
       slotEl.replaceChildren(host);
-
-      const activateFolder = () => {
+      stage.addEventListener('click', (event) => {
+        event.stopPropagation();
+        resetVaultIdleTimer();
         if (isSealed) {
           void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colDef.id));
         } else {
           openFolderWorkspace(colDef.id);
         }
-      };
-
-      stage.addEventListener('click', (e) => {
-        e.stopPropagation();
-        resetVaultIdleTimer();
-        activateFolder();
-      }, { signal: sig });
-
-      stage.addEventListener('keydown', (e) => {
-        if (e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          activateFolder();
-        }
       }, { signal: sig });
 
       return {
-        colDef,
-        host,
-        stage,
-        isOpen: false,
-        hovered: false,
-        pressed: false,
-        receiving: false,
-        syncInteractivity() {},
-        setOpen() {},
-        step() { return false; }
+        colDef, host, stage, isOpen: false, hovered: false, pressed: false, receiving: false,
+        syncInteractivity() {}, setOpen() {}, step() { return false; }
       };
     }
 
@@ -1349,26 +1296,25 @@
       }
     }
 
-    function renderFolders(unlockedNotes) {
+    function renderFolders() {
       if (!foldersGrid) return;
       const cols = getAllCollections();
       const colMap = readNoteFolderMap();
       syncCollectionSelectAndPill(cols);
 
       folderInstances.length = 0;
+      const scroll = foldersGrid.scrollLeft;
       foldersGrid.replaceChildren();
 
-      cols.forEach((colDef, idx) => {
+      cols.forEach((colDef) => {
         const slot = document.createElement('div');
         slot.className = 'notes-folder-slot';
         foldersGrid.appendChild(slot);
         const totalInCol = rawNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === colDef.id).length;
-        const colNotes = unlockedNotes
-          .filter((n) => resolveCollectionForNote(n, cols, colMap) === colDef.id)
-          .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
-        const inst = createFolderWidget(slot, colDef, colNotes, totalInCol, idx, cols.length);
+        const inst = createFolderWidget(slot, colDef, totalInCol);
         folderInstances.push(inst);
       });
+      foldersGrid.scrollLeft = scroll;
       wakeFolders();
     }
 
@@ -1446,14 +1392,20 @@
       let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(displayStamp)}</span></div><h3>${escape(n.title)}</h3>`;
 
       if (!inWorkspace) {
-        const excerpt = extractHomeExcerpt(n, chk);
-        if (excerpt) inner += `<p>${escape(excerpt)}</p>`;
-        if (!n.pinned) {
-          inner += `<div class="note-card-col-meta"><span class="note-col-dot" style="background:${escape(colObj?.hex || '#94a3b8')}"></span><span class="note-mini-tag">${colObj?.locked ? '🔒 ' : ''}${escape(metaTagLabel)}</span></div>`;
-        }
-        card.innerHTML = inner;
         if (n.pinned) {
-          card.insertAdjacentHTML('beforeend', '<svg class="pinned-book" aria-hidden="true" viewBox="0 0 28 22" shape-rendering="crispEdges"><path fill="#211e28" d="M1 3h3V1h7v1h3v1h2V2h3V1h6v2h2v16h-3v1h-8v1h-4v-1H3v-2H1z"/><path fill="#f8c847" d="M3 5h21v12h2v1H15v1h-2v-1H3z"/><path fill="#fff9e8" d="M4 3h6v1h3v12h-3v-1H4zm12 1h3V3h5v12h-6v1h-3V5h1z"/><path fill="#a999e1" d="M6 6h5v1H6zm0 3h5v1H6zm11-2h5v1h-5zm0 3h5v1h-5z"/></svg>');
+          const excerpt = extractHomeExcerpt(n, chk);
+          card.classList.add('notes-library-cover');
+          card.innerHTML = `<span class="notes-cover-stitch" aria-hidden="true"></span><span class="notes-cover-tab" aria-hidden="true"></span>
+            <span class="notes-cover-kicker">Pinned</span><span class="notes-cover-pin" aria-hidden="true">${LIBRARY_PIN}</span>
+            <h3>${escape(n.title)}</h3>${excerpt ? `<p>${escape(excerpt)}</p>` : ''}
+            <span class="notes-cover-arrow" aria-hidden="true">${LIBRARY_ARROW}</span>`;
+        } else {
+          const collection = colObj?.title || 'Unsorted';
+          const kind = chk.total > 0 ? ` · ${chk.done}/${chk.total} done` : n.audio ? ' · Voice memo' : n.photo ? ' · Photo' : '';
+          card.classList.add('notes-library-row');
+          card.innerHTML = `<span class="notes-library-row-icon" aria-hidden="true">${LIBRARY_DOCUMENT}</span>
+            <div class="notes-library-row-copy"><h3>${escape(n.title)}</h3><p>${escape(collection + kind)}</p></div>
+            <span class="note-card-date">${escape(displayStamp)}</span>`;
         }
       } else {
         if (chk.richPreviewHtml) {
@@ -1608,6 +1560,7 @@
       }
 
       const term = ($('#notes-search')?.value || '').trim().toLowerCase();
+      homeView?.classList.toggle('notes-filtering', Boolean(term) || filter !== 'all');
       const items = viewNotes
         .filter((n) => {
           const nColId = resolveCollectionForNote(n, cols, colMap);
@@ -1700,7 +1653,7 @@
           savedBadge.hidden = all.length === 0;
           savedBadge.textContent = `${all.length} SAVED`;
         }
-        renderFolders(viewNotes);
+        renderFolders();
         renderNotesListOnly();
       } catch (e) {
         $('#notes-pinned-grid').replaceChildren();
@@ -2522,7 +2475,7 @@
       } else {
         if (wsView) wsView.hidden = true;
         if (homeView) homeView.hidden = false;
-        renderFolders(viewNotes);
+        renderFolders();
         renderNotesListOnly();
         $('#new-note')?.focus({preventScroll:true});
       }
@@ -2629,14 +2582,13 @@
       }
     }, { signal: sig });
 
-    // Toggle Search Toolbar on Mobile
-    const toggleSearchBtn = $('#toggle-search-btn');
+    // Search stays visible. Small screens can expand the type filters.
+    const toggleSearchBtn = $('#notes-filter-toggle');
     const toolbarEl = $('#notes-toolbar');
     toggleSearchBtn?.addEventListener('click', () => {
       if (!toolbarEl) return;
-      const collapsed = toolbarEl.classList.toggle('is-collapsed-mobile');
-      toggleSearchBtn.setAttribute('aria-expanded', String(!collapsed));
-      if (!collapsed) $('#notes-search')?.focus();
+      const expanded = toolbarEl.classList.toggle('notes-filters-open');
+      toggleSearchBtn.setAttribute('aria-expanded', String(expanded));
     }, { signal: sig });
 
     $('#notes-clear-folder-filter')?.addEventListener('click', () => {
@@ -2938,7 +2890,10 @@
     document.querySelectorAll('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         filter = btn.dataset.filter;
-        document.querySelectorAll('[data-filter]').forEach((x) => x.classList.toggle('selected', x === btn));
+        document.querySelectorAll('[data-filter]').forEach((x) => {
+          x.classList.toggle('selected', x === btn);
+          x.setAttribute('aria-pressed', String(x === btn));
+        });
         renderNotesListOnly();
       }, { signal: sig });
     });
@@ -2949,12 +2904,6 @@
     }, { signal: sig });
     window.addEventListener('habitarc:data-changed', () => void render(), { signal: sig });
 
-    let resizeTimer = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => renderFolders(viewNotes), 150);
-    }, { signal: sig });
-
     function cleanup() {
       disposed = true;
       sessionDek = null;
@@ -2964,7 +2913,6 @@
       decryptedCache.clear();
       cancelAnimationFrame(folderRaf);
       folderRaf = 0;
-      clearTimeout(resizeTimer);
       sync?.stop?.();
       lifecycle.abort();
       stopMedia();
