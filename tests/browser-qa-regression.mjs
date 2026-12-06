@@ -314,14 +314,17 @@ try {
   assert.equal(await ev(`document.getElementById('ha-day-v1-focus-title').textContent`), 'Focus Mode');
   assert.ok(await ev(`document.getElementById('ha-day-unified-card').getBoundingClientRect().bottom <= document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().top`));
   assert.ok(await ev(`document.querySelector('.ha-day-v1-row .ha-day-v1-item-icon').getBoundingClientRect().left < document.querySelector('.ha-day-v1-row .ha-day-v1-box').getBoundingClientRect().left`));
+  assert.ok(await ev(`document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().bottom <= document.getElementById('ha-arc-fab').getBoundingClientRect().top`), 'Focus Mode card stays completely clear above the mobile ARC shortcut');
   assert.ok(await ev(`document.getElementById('ha-arc-fab').getBoundingClientRect().right < document.getElementById('ha-day-v1-focus-btn').getBoundingClientRect().left`), 'ARC shortcut and Calendar completion controls sit on separate sides');
   await saveShot('v171-calendar-390.png');
   await go(base + '/Leaderboard.html');
   assert.equal(await ev(`document.getElementById('league-view').dataset.solo`), 'true');
   assert.equal(await ev(`getComputedStyle(document.querySelector('.lb-standings')).display`), 'none', 'Single-member standings are not shown as a competitive league');
   assert.equal(await ev(`document.querySelectorAll('#lb-solo-rules .lb-solo-rule-row').length`), 2, 'Solo XP rules appear on their own card');
+  assert.ok(await ev(`document.getElementById('league-footer').textContent.includes('Habit names stay private') && !document.getElementById('league-footer').textContent.includes('pts/check')`), 'Solo League footer avoids repeating check-in XP rules');
   assert.ok(await ev(`(async () => { const bot = document.querySelector('.lb-solo-buddy-img'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().width >= 64; })()`), 'Solo League draws the new full-body mascot');
   assert.ok(await ev(`['#lb-solo-chests', '.lb-view-switch'].every(selector => { const css = getComputedStyle(document.querySelector(selector)); return css.borderTopWidth === '2px' && css.boxShadow !== 'none'; })`), 'League controls use the existing outlined keycap style');
+  assert.ok(await ev(`(() => { const root = document.documentElement; const prev = root.dataset.theme; root.dataset.theme = 'dark'; const c = getComputedStyle(document.getElementById('lb-solo-xp')).color; root.dataset.theme = prev; return c !== 'rgb(18, 18, 21)'; })()`), 'Solo XP badge ink adapts in dark theme');
   await saveShot('v173-league-buttons-390.png');
   await saveShot('v171-league-390.png');
   await ev(`document.getElementById('lb-solo-chests').click()`);

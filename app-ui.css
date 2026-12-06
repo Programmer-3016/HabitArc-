@@ -2522,6 +2522,12 @@ body.ha-arc-body > main.ha-arc-ai {
     color: rgb(var(--ha-on-surface));
     flex-shrink: 0;
 }
+@media (max-width: 767px) {
+    .ha-arc-zen-v3 .ha-arc-pill-card { padding: 9px 10px !important; gap: 6px !important; }
+    .ha-arc-zen-v3 .ha-arc-pill-label {
+        font-size: 11.5px; letter-spacing: -0.02em; white-space: normal; line-height: 1.2;
+    }
+}
 
 /* Active Thread View (Calm ChatGPT/Claude Editorial Card) */
 .ha-arc-thread { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }

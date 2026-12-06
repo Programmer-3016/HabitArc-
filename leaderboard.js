@@ -386,6 +386,7 @@ export async function mountLeaderboard(root) {
     };
 
     const isDemo = activeScope === 'demo' || !app();
+    const hasApp = Boolean(app());
     const podiumEl = find('podium');
     const stageEl = find('league-stage');
     const stageKickerEl = find('lb-stage-kicker');
@@ -393,9 +394,19 @@ export async function mountLeaderboard(root) {
     const soloRules = find('lb-solo-rules');
     const solo = !isDemo && list.length === 1 && Boolean(mine);
     const leagueView = find('league-view');
+    const footerEl = find('league-footer');
+    const treasuresEl = find('treasures');
     if (leagueView) leagueView.dataset.solo = String(solo);
     if (soloChestsEl) soloChestsEl.hidden = !solo;
     if (soloRules) soloRules.hidden = !solo;
+    if (footerEl && hasApp && !isDemo && (treasuresEl ? treasuresEl.hidden : true)) {
+      footerEl.replaceChildren(
+        el('span', null, '●'),
+        solo
+          ? ' Habit names stay private · multi-day streaks add bonus XP.'
+          : ' +25 pts/check · +40 pts/clear day · +streak bonus. Habit names stay private.'
+      );
+    }
 
     if (solo) {
       if (stageEl) {

@@ -1474,12 +1474,15 @@ html.lb-reveal-active body::-webkit-scrollbar {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--paper);
-  color: #121215;
-  border: 1.8px solid #121215;
+  color: var(--ink);
+  border: 1.8px solid var(--edge);
   box-shadow: none;
   font: 800 .72rem/1 var(--mono);
   letter-spacing: .03em;
   white-space: nowrap;
+}
+.ha-leaderboard:has(#league-view[data-solo="true"]:not([hidden])) #league-footer {
+  opacity: 0.78;
 }
 .lb-podium.lb-podium-solo {
   display: grid;
