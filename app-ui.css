@@ -3207,7 +3207,10 @@ html.ha-spa-navigated .animate-in {
     padding-bottom:calc(105px + env(safe-area-inset-bottom,0px));
   }
   body:has(> nav.ha-bottom-nav):not(:has(> main.ha-leaderboard)):not(.ha-arc-body) {
-    padding-bottom:calc(146px + env(safe-area-inset-bottom,0px));
+    padding-bottom:0;
+  }
+  body:has(> nav.ha-bottom-nav):not(:has(> main.ha-leaderboard)):not(.ha-arc-body) > main {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
   }
   body:has(> nav.ha-bottom-nav)::after {
     content:"";
@@ -6372,10 +6375,16 @@ body > nav.ha-bottom-nav > a.ha-bottom-nav-link > svg {
   flex-shrink: 0;
 }
 
-/* Safe scroll clearance when floating Ask ARC pill is visible on mobile */
+/* Safe scroll clearance when floating Ask ARC pill is visible on mobile (single reservation on main; never stacked onto body) */
 @media (max-width: 767px) {
-  body:has(#ha-arc-fab:not([hidden])) > main {
-    padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important;
+  body:has(#ha-arc-fab:not([hidden])):not(:has(main.ha-insights .ha-groww-signal-card:not([hidden]))):not(:has(#ha-plan-day:not([hidden]))):not(.ha-arc-body) > main {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body:has(main.notes-shell #notes-home-view:not([hidden])) > main.notes-shell {
+    padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body:has(#ha-plan-day:not([hidden])) > main {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   }
   /* Insights already renders an inline Coach Signal [Ask ARC ->] card when habits exist; avoid duplicate CTA overlapping 2m Reset */
   body:has(main.ha-insights .ha-groww-signal-card:not([hidden])) .ha-arc-fab {
@@ -7478,6 +7487,204 @@ main.ha-settings {
 @media (max-width: 359px) {
     .ha-settings #theme-selector-grid { gap: 4px; }
     .ha-settings .hs-theme-panel .theme-select-btn span.font-headline-md { font-size: 10px; }
+}
+
+/* ─── Settings · Look B Numbered System Ledger (01–04) ─────────────────── */
+main.ha-settings {
+    --hs-ledger-bdr: var(--settings-edge);
+    --hs-danger-bg: #fee2e2;
+    --hs-danger-ink: #991b1b;
+    --hs-danger-bdr: #ef4444;
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) main.ha-settings {
+    --hs-ledger-bdr: rgba(255, 255, 255, 0.24);
+    --hs-danger-bg: rgba(127, 29, 29, 0.34);
+    --hs-danger-ink: #fca5a5;
+    --hs-danger-bdr: #f87171;
+}
+.ha-settings .hs-ledger-block {
+    margin-bottom: 16px;
+    background: rgb(var(--ha-surface-container-lowest));
+    border: 2px solid var(--hs-ledger-bdr);
+    border-radius: 16px;
+    box-shadow: 3px 3px 0 var(--settings-edge);
+    overflow: hidden;
+}
+.ha-settings .hs-ledger-hdr {
+    padding: 8px 13px;
+    background: rgb(var(--ha-surface-container-low));
+    border-bottom: 1.5px solid rgb(var(--ha-on-surface) / 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.ha-settings .hs-ledger-hdr h3 {
+    margin: 0;
+    font: 800 10px/1.2 var(--settings-mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-settings .hs-ledger-hdr span {
+    font: 800 9.5px/1.2 var(--settings-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-settings .hs-ledger-block > :is(.hs-ledger-item, .hs-ledger-group) + :is(.hs-ledger-item, .hs-ledger-group) {
+    border-top: 1.4px solid rgb(var(--ha-on-surface) / 0.11);
+}
+.ha-settings .hs-ledger-item {
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.ha-settings .hs-ledger-item.hs-ledger-item-flat {
+    padding-bottom: 7px;
+}
+.ha-settings .hs-ledger-copy {
+    flex: 1;
+    min-width: 0;
+}
+.ha-settings .hs-ledger-copy strong {
+    display: block;
+    font: 750 0.86rem/1.22 var(--settings-head);
+    letter-spacing: -0.02em;
+    color: rgb(var(--ha-on-surface));
+}
+.ha-settings .hs-ledger-copy p {
+    margin: 2px 0 0;
+    font-size: 0.73rem;
+    line-height: 1.36;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-settings .hs-ledger-copy p strong {
+    display: inline;
+    font: inherit;
+    font-weight: 750;
+    letter-spacing: 0;
+    color: rgb(var(--ha-on-surface));
+}
+.ha-settings .hs-ledger-actions-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.ha-settings .hs-ledger-cap {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1.7px solid var(--hs-ledger-bdr);
+    background: rgb(var(--ha-surface-container-low));
+    color: rgb(var(--ha-on-surface));
+    box-shadow: 2px 2px 0 var(--settings-edge);
+    font: 800 11px/1 var(--settings-mono);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 100ms ease, box-shadow 100ms ease, opacity 120ms ease;
+}
+.ha-settings .hs-ledger-cap:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--settings-edge);
+}
+.ha-settings .hs-ledger-cap:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.ha-settings .hs-ledger-cap.is-mint {
+    background: #47e393;
+    color: #052e16;
+    border-color: #121215;
+}
+.ha-settings .hs-ledger-cap.is-gold {
+    background: #ffda4b;
+    color: #121215;
+    border-color: #121215;
+}
+.ha-settings .hs-ledger-note {
+    margin: 0;
+    padding: 0 13px 10px;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-settings .hs-ledger-note.hs-ledger-note-inline {
+    padding: 0;
+    flex: 1 1 10rem;
+    min-width: 0;
+}
+.ha-settings .hs-ledger-sub {
+    padding: 0 13px 10px;
+}
+.ha-settings .hs-ledger-sub:empty {
+    display: none;
+}
+.ha-settings .hs-ledger-drawer {
+    padding: 4px 13px 12px;
+}
+.ha-settings .hs-ledger-drawer[hidden],
+.ha-settings .hs-ledger-cap[hidden] {
+    display: none !important;
+}
+.ha-settings .hs-ledger-restore-foot {
+    padding: 2px 13px 11px;
+    display: grid;
+    gap: 8px;
+}
+.ha-settings .hs-ledger-restore-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+}
+.ha-settings .hs-ledger-block.is-danger {
+    border-color: var(--hs-danger-bdr);
+}
+.ha-settings .hs-ledger-block.is-danger .hs-ledger-hdr {
+    background: var(--hs-danger-bg);
+    border-bottom-color: rgb(239 68 68 / 0.25);
+}
+.ha-settings .hs-ledger-block.is-danger .hs-ledger-hdr :is(h3, span),
+.ha-settings .hs-danger-title {
+    color: var(--hs-danger-ink);
+}
+.ha-settings .hs-ledger-cap.is-danger {
+    color: var(--hs-danger-ink);
+    border-color: var(--hs-danger-bdr);
+}
+.ha-settings .hs-signout-row {
+    display: flex;
+    justify-content: center;
+    margin: 18px 0 8px;
+}
+.ha-settings .hs-signout-btn {
+    min-height: 40px;
+    padding-inline: 20px;
+    border-radius: 999px;
+}
+@media (max-width: 359px) {
+    .ha-settings .hs-ledger-item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+    .ha-settings .hs-ledger-restore-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
 
 /* ─── Habit Detail · Look A Arcade Quest Cartridge (Calendar untouched) ──── */

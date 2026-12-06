@@ -298,179 +298,163 @@
         <p id="settings-ai-status" class="text-[11px] font-medium text-secondary min-h-[16px]" role="status" aria-live="polite"></p>
     </div>
 </section>
-<!-- Consent-based Background Web Push: daily IST digest, not precise alarms. -->
-<section class="mb-section-margin" aria-labelledby="ha-bg-push-heading">
- <h3 id="ha-bg-push-heading" class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">Background Notifications (Beta)</h3>
- <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-4">
-  <div class="flex items-start gap-3"><span class="material-symbols-outlined text-primary-container" aria-hidden="true">notifications_active</span>
-   <div class="min-w-0"><strong class="text-on-surface">Daily plan &amp; task digest</strong>
-    <p class="text-xs text-on-surface-variant mt-1">Opt in to one push per day around <strong>08:30–09:30 IST</strong>, including when the PWA is closed on supported devices. This is not a precise task deadline alarm; delivery depends on the browser and Vercel scheduler.</p>
-   </div>
+<!-- 01 · App & Device Health -->
+<section class="hs-ledger-block" aria-labelledby="hs-ledger-app-heading">
+  <header class="hs-ledger-hdr">
+    <h3 id="hs-ledger-app-heading">01 · App &amp; Device Health</h3>
+    <span>PWA · Offline</span>
+  </header>
+  <div class="hs-ledger-item">
+    <div class="hs-ledger-copy">
+      <strong>Install Home-Screen App</strong>
+      <p id="pwa-install-description">Install HabitArc for instant home-screen launch and offline habit logging.</p>
+    </div>
+    <button id="pwa-install-btn" type="button" class="hs-ledger-cap is-mint">Install ↗</button>
   </div>
-  <div class="flex flex-wrap gap-2 mt-3">
-   <button id="ha-bg-push-enable" type="button" class="px-4 py-2 bg-primary-fixed text-on-primary-fixed-variant border-2 border-outline rounded-xl font-bold disabled:opacity-50">Enable Background Digest</button>
-   <button id="ha-bg-push-disable" type="button" hidden class="px-4 py-2 bg-surface border-2 border-outline rounded-xl font-bold">Disable on This Device</button>
+  <div class="hs-ledger-group" id="ha-device-readiness">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Offline &amp; Storage Diagnostics</strong>
+        <p>Check offline shell, notification permission and local storage protection on this device. Does not certify Play Store or cross-device sync.</p>
+      </div>
+      <button id="ha-device-check" type="button" class="hs-ledger-cap">Re-test</button>
+    </div>
+    <div id="ha-device-results" class="ha-device-results hs-ledger-sub" aria-live="polite" role="status"></div>
   </div>
-  <p id="ha-bg-push-status" role="status" aria-live="polite" class="text-xs text-on-surface-variant mt-3">Checking secure push setup…</p>
- </div>
+  <div class="hs-ledger-group" aria-labelledby="ha-bg-push-heading">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong id="ha-bg-push-heading">Daily plan &amp; task digest (Beta)</strong>
+        <p>Opt in to one push per day around <strong>08:30–09:30 IST</strong>, including when the PWA is closed on supported devices. Not a precise deadline alarm; delivery depends on browser &amp; scheduler.</p>
+      </div>
+      <div class="hs-ledger-actions-inline">
+        <button id="ha-bg-push-enable" type="button" class="hs-ledger-cap">Enable</button>
+        <button id="ha-bg-push-disable" type="button" hidden class="hs-ledger-cap">Disable</button>
+      </div>
+    </div>
+    <p id="ha-bg-push-status" role="status" aria-live="polite" class="hs-ledger-note">Checking secure push setup…</p>
+  </div>
 </section>
-<!-- PWA Section -->
-<section class="mb-section-margin">
-<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">App</h3>
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 flex flex-col">
-<button id="pwa-install-btn" type="button" class="w-full flex items-center justify-between gap-4 p-card-padding text-left hover:bg-surface-container-low transition-colors disabled:cursor-not-allowed disabled:opacity-60">
-<span class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container">install_mobile</span>
-<span>
-<span class="block font-body-lg text-body-lg text-on-surface">Install HabitArc</span>
-<span id="pwa-install-description" class="block font-body-md text-body-md text-on-surface-variant mt-0.5">Install HabitArc for instant home-screen launch and offline habit logging.</span>
-</span>
-</span>
-<span class="material-symbols-outlined text-sm text-on-surface-variant" aria-hidden="true">chevron_right</span>
-</button>
-</div>
+
+<!-- 02 · Routine Defaults -->
+<section class="hs-ledger-block" aria-labelledby="hs-ledger-defaults-heading">
+  <header class="hs-ledger-hdr">
+    <h3 id="hs-ledger-defaults-heading">02 · Routine Defaults</h3>
+    <span>Auto-Applied</span>
+  </header>
+  <div class="hs-ledger-group">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Start Week On</strong>
+        <p>Calendar &amp; weekly rhythm alignment</p>
+      </div>
+      <button id="settings-start-week-btn" type="button" aria-expanded="false" aria-controls="settings-start-week-panel" class="hs-ledger-cap">
+        <span id="settings-start-week-value">Monday</span> <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+    <div id="settings-start-week-panel" hidden class="hs-ledger-drawer flex flex-wrap gap-2" role="group" aria-label="Choose week start day">
+      <button type="button" data-week-start="monday" class="week-start-option px-3.5 py-1.5 rounded-xl border border-outline-variant/40 font-label-md text-xs font-bold transition-colors cursor-pointer" aria-pressed="true">Monday</button>
+      <button type="button" data-week-start="sunday" class="week-start-option px-3.5 py-1.5 rounded-xl border border-outline-variant/40 font-label-md text-xs font-bold transition-colors cursor-pointer" aria-pressed="false">Sunday</button>
+    </div>
+  </div>
+  <div class="hs-ledger-group">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Default Reminder Time</strong>
+        <p>Pre-filled automatically when creating a new habit</p>
+      </div>
+      <button id="settings-default-reminder-btn" type="button" aria-expanded="false" aria-controls="settings-default-reminder-panel" class="hs-ledger-cap">
+        <span id="settings-default-reminder-value">09:00 AM</span> <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+    <div id="settings-default-reminder-panel" hidden class="hs-ledger-drawer space-y-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="settings-default-reminder-input" type="time" value="09:00" aria-label="Default reminder time" class="rounded-xl border border-outline-variant/50 bg-surface px-3 py-1.5 text-sm text-on-surface"/>
+        <button id="settings-default-reminder-save" type="button" class="hs-ledger-cap is-mint">Save Time</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick reminder presets">
+        <button type="button" data-reminder-preset="07:00" class="px-3 py-1 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary cursor-pointer">07:00 AM</button>
+        <button type="button" data-reminder-preset="09:00" class="px-3 py-1 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary cursor-pointer">09:00 AM</button>
+        <button type="button" data-reminder-preset="20:00" class="px-3 py-1 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary cursor-pointer">08:00 PM</button>
+      </div>
+      <p id="settings-habit-pref-status" class="text-xs text-on-surface-variant" role="status" aria-live="polite">Used automatically when creating a new habit.</p>
+    </div>
+  </div>
 </section>
-<!-- Android / PWA beta diagnostic dashboard -->
-<section class="mb-section-margin" id="ha-device-readiness">
- <h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">Device &amp; App Readiness</h3>
- <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-4">
-   <p class="font-body-md text-body-md text-on-surface-variant">Check offline shell, notification permission and local storage protection on this device. This does not mean Play Store certification or cross-device sync is verified.</p>
-   <button id="ha-device-check" type="button" class="mt-3 border-2 border-outline rounded-xl bg-primary-fixed px-4 py-2 font-bold">Run Device Checks</button>
-   <div id="ha-device-results" class="ha-device-results mt-3" aria-live="polite" role="status"></div>
-   <a class="block mt-3 text-sm underline text-primary" href="privacy.html">Privacy &amp; data storage overview</a>
- </div>
+
+<!-- 03 · Personal Data Vault -->
+<section class="hs-ledger-block" aria-labelledby="hs-ledger-vault-heading">
+  <header class="hs-ledger-hdr">
+    <h3 id="hs-ledger-vault-heading">03 · Personal Data Vault</h3>
+    <span>JSON &amp; CSV · Local</span>
+  </header>
+  <div class="hs-ledger-group">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Download Complete Archive</strong>
+        <p>Habits, Tasks, Notes, photos, audio &amp; Focus history</p>
+      </div>
+      <button id="download-backup-btn" type="button" class="hs-ledger-cap is-gold">⬇ Export</button>
+    </div>
+    <p id="backup-download-status" role="status" aria-live="polite" class="hs-ledger-note">Unencrypted JSON file — store privately. Use Merge Personal Backup below to restore safely.</p>
+  </div>
+  <div class="hs-ledger-item">
+    <div class="hs-ledger-copy">
+      <strong>Export Habits CSV</strong>
+      <p>Spreadsheet-ready log of habits &amp; completions</p>
+    </div>
+    <button id="export-data-btn" type="button" class="hs-ledger-cap">CSV ↗</button>
+  </div>
+  <div class="hs-ledger-group">
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Merge Personal Backup</strong>
+        <p>Preview changes before approving; existing records are never overwritten (must match signed-in account).</p>
+      </div>
+      <label for="restore-backup-file" class="hs-ledger-cap cursor-pointer">Select .json</label>
+    </div>
+    <input id="restore-backup-file" type="file" accept=".json,application/json" class="sr-only" aria-describedby="restore-backup-status"/>
+    <div class="hs-ledger-restore-foot">
+      <p id="restore-backup-preview" class="p-2.5 rounded-xl bg-primary-fixed/20 text-xs font-semibold text-on-surface" hidden></p>
+      <div class="hs-ledger-restore-bar">
+        <p id="restore-backup-status" role="status" aria-live="polite" class="hs-ledger-note hs-ledger-note-inline">Nothing changes until you explicitly approve.</p>
+        <button id="restore-backup-apply" type="button" disabled class="hs-ledger-cap is-mint">Approve Merge</button>
+      </div>
+    </div>
+  </div>
+  <div class="hs-ledger-item">
+    <div class="hs-ledger-copy">
+      <strong>Version 1.0.4 (Build 42)</strong>
+      <p>Data storage &amp; local-first privacy overview</p>
+    </div>
+    <a id="settings-privacy-link" href="privacy.html" class="hs-ledger-cap">Privacy ↗</a>
+  </div>
 </section>
-<!-- Habits Section -->
-<section class="mb-section-margin">
-<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">Habits</h3>
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 flex flex-col">
-<!-- Start Week On -->
-<div class="border-b border-outline-variant/30">
-<button id="settings-start-week-btn" type="button" aria-expanded="false" aria-controls="settings-start-week-panel" class="w-full flex items-center justify-between p-card-padding hover:bg-surface-container-low transition-colors text-left cursor-pointer">
-<span class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container" aria-hidden="true">calendar_today</span>
-<span class="font-body-lg text-body-lg text-on-surface">Start Week On</span>
-</span>
-<span class="flex items-center gap-1.5 shrink-0 whitespace-nowrap text-on-surface-variant font-body-md text-body-md">
-<span id="settings-start-week-value">Monday</span>
-<span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
-</span>
-</button>
-<div id="settings-start-week-panel" hidden class="px-card-padding pb-4 flex flex-wrap gap-2" role="group" aria-label="Choose week start day">
-<button type="button" data-week-start="monday" class="week-start-option px-4 py-2 rounded-xl border border-outline-variant/40 font-label-md text-sm font-semibold transition-colors" aria-pressed="true">Monday</button>
-<button type="button" data-week-start="sunday" class="week-start-option px-4 py-2 rounded-xl border border-outline-variant/40 font-label-md text-sm font-semibold transition-colors" aria-pressed="false">Sunday</button>
-</div>
-</div>
-<!-- Default Reminder Time -->
-<div class="last:border-0">
-<button id="settings-default-reminder-btn" type="button" aria-expanded="false" aria-controls="settings-default-reminder-panel" class="w-full flex items-center justify-between p-card-padding hover:bg-surface-container-low transition-colors text-left cursor-pointer">
-<span class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container" aria-hidden="true">schedule</span>
-<span class="font-body-lg text-body-lg text-on-surface">Default Reminder Time</span>
-</span>
-<span class="flex items-center gap-1.5 shrink-0 whitespace-nowrap text-on-surface-variant font-body-md text-body-md">
-<span id="settings-default-reminder-value">09:00 AM</span>
-<span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
-</span>
-</button>
-<div id="settings-default-reminder-panel" hidden class="px-card-padding pb-4 space-y-3">
-<div class="flex flex-wrap items-center gap-2">
-<input id="settings-default-reminder-input" type="time" value="09:00" aria-label="Default reminder time" class="rounded-xl border border-outline-variant/50 bg-surface px-3 py-2 text-sm text-on-surface"/>
-<button id="settings-default-reminder-save" type="button" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity">Save Time</button>
-</div>
-<div class="flex flex-wrap gap-2" role="group" aria-label="Quick reminder presets">
-<button type="button" data-reminder-preset="07:00" class="px-3 py-1.5 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary">07:00 AM</button>
-<button type="button" data-reminder-preset="09:00" class="px-3 py-1.5 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary">09:00 AM</button>
-<button type="button" data-reminder-preset="20:00" class="px-3 py-1.5 rounded-full border border-outline-variant/40 text-xs font-semibold text-on-surface-variant hover:border-primary/40 hover:text-primary">08:00 PM</button>
-</div>
-<p id="settings-habit-pref-status" class="text-xs text-on-surface-variant" role="status" aria-live="polite">Used automatically when creating a new habit.</p>
-</div>
-</div>
-</div>
+
+<!-- 04 · Safety & Danger Zone -->
+<section class="hs-ledger-block is-danger" aria-labelledby="hs-ledger-danger-heading">
+  <header class="hs-ledger-hdr">
+    <h3 id="hs-ledger-danger-heading">04 · Safety &amp; Danger Zone</h3>
+    <span>Protected</span>
+  </header>
+  <div class="hs-ledger-item">
+    <div class="hs-ledger-copy">
+      <strong>Reset Local Starter Data</strong>
+      <p>Reset habits &amp; streak logs to starter defaults while keeping your account</p>
+    </div>
+    <button id="reset-data-btn" type="button" class="hs-ledger-cap">Reset</button>
+  </div>
+  <div class="hs-ledger-item">
+    <div class="hs-ledger-copy">
+      <strong class="hs-danger-title">Delete Account &amp; Cloud Data</strong>
+      <p>Permanently erase your account, cloud backups, AI chats, notes &amp; league profile</p>
+    </div>
+    <button id="delete-account-btn" type="button" class="hs-ledger-cap is-danger">Delete</button>
+  </div>
 </section>
-<!-- Data Section -->
-<section class="mb-section-margin">
-<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">Data</h3>
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 flex flex-col">
-<!-- Export Data -->
-<button id="export-data-btn" type="button" class="w-full flex items-center justify-between p-card-padding border-b border-outline-variant/30 last:border-0 hover:bg-surface-container-low transition-colors text-left">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container">download</span>
-<span class="font-body-lg text-body-lg text-on-surface">Export Data</span>
-</div>
-<span class="material-symbols-outlined text-sm text-on-surface-variant">chevron_right</span>
-</button>
-<!-- Complete local backup; cloud sync runs separately when rules are deployed. -->
-<button id="download-backup-btn" type="button" class="w-full flex items-center justify-between p-card-padding border-b border-outline-variant/30 hover:bg-surface-container-low transition-colors text-left">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container">backup</span>
-<div><span class="font-body-lg text-body-lg text-on-surface">Download Full Backup</span><p class="text-xs text-on-surface-variant mt-1">Habits, Tasks, Notes, photos, audio &amp; Focus history</p></div>
-</div>
-<span class="material-symbols-outlined text-sm text-on-surface-variant">download</span>
-</button>
-<p id="backup-download-status" role="status" aria-live="polite" class="text-xs text-on-surface-variant px-5 py-2">The exported JSON file is unencrypted. Store it privately. Use Restore Personal Backup below to safely merge a saved archive.</p>
-<!-- Safe merge-only archive restore. Never overwrite existing records. -->
-<div class="px-5 py-4 border-b border-outline-variant/30">
-  <label for="restore-backup-file" class="flex items-center gap-2 font-bold text-on-surface cursor-pointer">
-    <span class="material-symbols-outlined text-primary-container" aria-hidden="true">settings_backup_restore</span>
-    Restore Personal Backup
-  </label>
-  <p class="text-xs text-on-surface-variant mt-2">Choose a HabitArc JSON file. Preview changes first; your current records are never overwritten. Must match your signed-in account.</p>
-  <input id="restore-backup-file" type="file" accept=".json,application/json" class="mt-3 block w-full text-sm text-on-surface-variant" aria-describedby="restore-backup-status"/>
-  <p id="restore-backup-preview" class="mt-3 p-3 rounded-xl bg-primary-fixed/20 text-sm text-on-surface" hidden></p>
-  <button id="restore-backup-apply" type="button" disabled class="mt-3 px-4 py-2 border-2 border-outline rounded-xl bg-primary-fixed text-on-primary-fixed-variant font-bold disabled:opacity-45">Approve Merge Restore</button>
-  <p id="restore-backup-status" role="status" aria-live="polite" class="text-xs text-on-surface-variant mt-2">Nothing changes until you explicitly approve.</p>
-</div>
-<!-- Reset App -->
-<button id="reset-data-btn" type="button" class="w-full flex items-center justify-between p-card-padding border-b border-outline-variant/30 hover:bg-surface-container-low transition-colors text-left">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-error">restart_alt</span>
-<div>
-<span class="font-body-lg text-body-lg text-on-surface">Reset App Data</span>
-<p class="text-xs text-on-surface-variant mt-0.5">Reset habits &amp; streak logs to starter defaults while keeping your account</p>
-</div>
-</div>
-<span class="material-symbols-outlined text-sm text-on-surface-variant">chevron_right</span>
-</button>
-<!-- Delete Account & Cloud Data -->
-<button id="delete-account-btn" type="button" class="w-full flex items-center justify-between p-card-padding border-b border-outline-variant/30 last:border-0 hover:bg-error-container/25 transition-colors text-left">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-error" aria-hidden="true">person_remove</span>
-<div>
-<span class="font-body-lg text-body-lg text-error font-semibold">Delete Account &amp; Cloud Data</span>
-<p class="text-xs text-on-surface-variant mt-0.5">Permanently erase your account, cloud backups, AI chats, notes &amp; league profile</p>
-</div>
-</div>
-<span class="material-symbols-outlined text-sm text-error" aria-hidden="true">chevron_right</span>
-</button>
-</div>
-</section>
-<!-- About Section -->
-<section class="mb-section-margin">
-<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-element-gap pl-2">About</h3>
-<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 flex flex-col">
-<!-- Version -->
-<div class="flex items-center justify-between p-card-padding border-b border-outline-variant/30 last:border-0">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container">info</span>
-<span class="font-body-lg text-body-lg text-on-surface">Version</span>
-</div>
-<span class="font-body-md text-body-md text-on-surface-variant">1.0.4 (Build 42)</span>
-</div>
-<!-- Privacy Policy -->
-<a id="settings-privacy-link" href="privacy.html" class="flex items-center justify-between p-card-padding border-b border-outline-variant/30 last:border-0 hover:bg-surface-container-low transition-colors cursor-pointer">
-<div class="flex items-center gap-element-gap">
-<span class="material-symbols-outlined text-primary-container" aria-hidden="true">policy</span>
-<span class="font-body-lg text-body-lg text-on-surface">Privacy Policy</span>
-</div>
-<span class="material-symbols-outlined text-sm text-on-surface-variant" aria-hidden="true">chevron_right</span>
-</a>
-</div>
-</section>
-<div class="flex justify-center mt-section-margin mb-stack-gap">
-<button id="settings-sign-out-btn" type="button" class="font-label-md text-label-md text-on-surface-variant hover:text-primary-container transition-colors py-2 px-4 rounded-full border border-outline-variant/50 hover:bg-surface-container-low">
-		Log Out
-	    </button>
+
+<div class="hs-signout-row">
+  <button id="settings-sign-out-btn" type="button" class="hs-ledger-cap hs-signout-btn">Log Out</button>
 </div>
 
 <dialog id="delete-account-dialog" aria-labelledby="delete-account-title" class="rounded-xl border-2 border-outline bg-surface-container-lowest text-on-surface p-0 max-w-md w-[calc(100%-2rem)] shadow-xl backdrop:bg-black/60">
@@ -840,16 +824,20 @@
         installButton.disabled = state.installed || (!state.available && !state.isIOS);
 
         if (state.installed) {
+            installButton.textContent = 'Installed ✓';
             installButton.setAttribute('aria-label', 'HabitArc is already installed');
             if (installDescription) installDescription.textContent = 'HabitArc is installed on this device.';
         } else if (state.available) {
+            installButton.textContent = 'Install ↗';
             installButton.setAttribute('aria-label', 'Install HabitArc');
             if (installDescription) installDescription.textContent = 'Install HabitArc for instant home-screen launch and offline habit logging.';
         } else if (state.isIOS) {
+            installButton.textContent = 'How to ↗';
             installButton.setAttribute('aria-label', 'How to install HabitArc on iPhone or iPad');
             if (installDescription) installDescription.textContent = state.instructions;
-        } else if (installDescription) {
-            installDescription.textContent = 'Your browser will offer installation when HabitArc is ready.';
+        } else {
+            installButton.textContent = 'Install ↗';
+            if (installDescription) installDescription.textContent = 'Your browser will offer installation when HabitArc is ready.';
         }
     }
 

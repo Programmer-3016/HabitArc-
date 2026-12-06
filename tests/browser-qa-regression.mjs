@@ -451,6 +451,9 @@ try {
   await go(`${base}/Settings.html`);
   assert.deepEqual(await ev(`[...document.querySelectorAll('.hs-section h2')].map(el => el.textContent.trim())`),
     ['Theme & Appearance', 'Notifications', 'HabitArc AI'], 'Settings presents its original controls in the reviewed visual order');
+  assert.deepEqual(await ev(`[...document.querySelectorAll('.hs-ledger-block .hs-ledger-hdr h3')].map(el => el.textContent.trim())`),
+    ['01 · App & Device Health', '02 · Routine Defaults', '03 · Personal Data Vault', '04 · Safety & Danger Zone'],
+    'Settings lower half renders Look B numbered system ledger blocks');
   const themeColors = {};
   for (const theme of ALL_THEMES) {
     const settled = await ev(`(async () => {
@@ -1441,6 +1444,36 @@ try {
   assert.equal(postObSheet.fabBuddy, 'winky', 'Dashboard floating Ask FAB renders identical unified live buddy');
   assert.equal(postObSheet.fabW >= 20 && postObSheet.notifW >= 40, true, 'Dashboard live buddy layers render non-zero visible boxes');
   assert.equal(closedAfterTap, true, 'Dismissing notification sheet hides it cleanly');
+  const dashBottomScrollGap = await ev(`(async () => {
+    const addedIds = [
+      HabitArc.addHabit({ name: 'Hydrate', category: 'Health', reminder: '07:30', repeat: ['mon','tue','wed','thu','fri','sat','sun'] })?.habit?.id,
+      HabitArc.addHabit({ name: 'Meditation', category: 'Mindfulness', reminder: '08:00', repeat: ['mon','tue','wed','thu','fri','sat','sun'] })?.habit?.id,
+      HabitArc.addHabit({ name: 'Journal', category: 'Mindfulness', reminder: '20:00', repeat: ['mon','tue','wed','thu','fri','sat','sun'] })?.habit?.id,
+      HabitArc.addHabit({ name: 'Daily Meditation & Mindful Reflection', category: 'Mindfulness', reminder: '21:00', repeat: ['mon','tue','wed','thu','fri','sat','sun'] })?.habit?.id
+    ].filter(Boolean);
+    window.dispatchEvent(new CustomEvent('habitarc:data-changed', { detail: { source: 'storage' } }));
+    await new Promise(r => setTimeout(r, 80));
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const docEnd = document.documentElement.scrollHeight;
+    // Dead scroll space = everything the document reserves under the LAST visible content block in <main>
+    // (the Today card, or the install banner when shown). It must clear the dock + Ask ARC button (>=100px)
+    // without stacking body + main padding (was 300px+).
+    const flow = [...document.querySelector('main').children].filter((el) => {
+      const cs = getComputedStyle(el);
+      return cs.position !== 'absolute' && cs.display !== 'none' && el.getBoundingClientRect().height > 4;
+    });
+    const last = flow[flow.length - 1]?.getBoundingClientRect();
+    const deadBelowCard = last ? Math.round(docEnd - (last.bottom + window.scrollY)) : null;
+    const habitRows = document.querySelectorAll('.ha-dashboard-habit').length;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    for (const id of addedIds) HabitArc.deleteHabit(id);
+    window.dispatchEvent(new CustomEvent('habitarc:data-changed', { detail: { source: 'storage' } }));
+    await new Promise(r => setTimeout(r, 50));
+    return { deadBelowCard, docEnd, habitRows };
+  })()`);
+  assert.ok(dashBottomScrollGap.deadBelowCard !== null && dashBottomScrollGap.deadBelowCard >= 100 && dashBottomScrollGap.deadBelowCard <= 190,
+    `Dashboard bottom scroll reserves one clean dock/ARC clearance, not stacked padding: ${JSON.stringify(dashBottomScrollGap)}`);
 
   const dashLvl1 = await ev(`(() => {
     const firstHabit = document.querySelector('.ha-dashboard-habit');
