@@ -5,6 +5,7 @@ import {
   localDay, safeDate, normalizeTask, newTask, updateTask,
   toggleSubtask, groupTasks, timelineDays, sortedTasks
 } from '../task-store.js';
+import { groupTaskRail } from '../plan-tasks.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const sample = (fields = {}) => normalizeTask({
@@ -71,13 +72,37 @@ test('timeline and task list reuse the same source records', () => {
   assert.equal(days.find(d => d.date === '2026-11-23').tasks[0].id, 'b');
 });
 
+test('Due-Date Rail preserves dates, keeps today’s completed rows, and puts old completions below active work', () => {
+  const rows = [
+    sample({ id: 'overdue', dueDate: '2026-12-30' }),
+    sample({ id: 'done-today', dueDate: '2026-12-31', completed: true }),
+    sample({ id: 'today', dueDate: '2026-12-31' }),
+    sample({ id: 'tomorrow', dueDate: '2027-01-01' }),
+    sample({ id: 'future', dueDate: '2027-01-30' }),
+    sample({ id: 'undated', dueDate: '' }),
+    sample({ id: 'done-past', dueDate: '2026-12-27', completed: true })
+  ];
+  const rail = groupTaskRail(rows, '2026-12-31');
+  assert.deepEqual(rail.map(g => [g.type, g.date, g.tasks.map(t => t.id)]), [
+    ['overdue','2026-12-30',['overdue']],
+    ['today','2026-12-31',['today','done-today']],
+    ['upcoming','2027-01-01',['tomorrow']],
+    ['upcoming','2027-01-30',['future']],
+    ['undated','',['undated']],
+    ['completed','',['done-past']]
+  ]);
+  assert.equal(rail[2].title, 'Tomorrow');
+  assert.deepEqual(groupTaskRail([]), []);
+});
+
 test('Planner is embedded in Habits with original habit list preserved', () => {
   const html = read('Habits.html');
   assert.match(html, /id="ha-plan-overview"/);
   assert.match(html, /id="ha-plan-habits"/);
   assert.match(html, /id="habits-list"/);
   assert.match(html, /id="ha-plan-tasks"/);
-  assert.match(html, /data-task-view="timeline"/);
+  assert.match(html, /id="ha-task-progress-track"/);
+  assert.doesNotMatch(html, /data-task-view=/);
   assert.match(html, /import\('\.\/plan-tasks\.js'\)/);
   assert.match(read('app-ui.js'), /ensurePlannerStyles/);
 });

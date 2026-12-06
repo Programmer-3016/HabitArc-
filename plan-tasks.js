@@ -1,4 +1,4 @@
-import { taskStore, localDay, newTask, updateTask, toggleSubtask, groupTasks, timelineDays } from './task-store.js';
+import { taskStore, localDay, newTask, updateTask, toggleSubtask, sortedTasks } from './task-store.js';
 import { mountDay, unmountDay, showDate } from './day-workspace.js';
 import { mountRescueMode } from './rescue-mode.js';
 
@@ -12,6 +12,7 @@ const labelDate = (date) => {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', weekday: 'short' });
 };
 const priorityLabels = { high: 'High priority', medium: 'Medium', low: 'Low', none: 'No priority' };
+const checkGlyph = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 
 let active = null;
 
@@ -38,17 +39,28 @@ async function localNotesFor(owner) {
   }
 }
 
-function taskCard(task) {
+function taskCard(task, today, tomorrow, yesterday) {
   const completed = task.completed;
   const progress = task.subtasks.length
     ? task.subtasks.filter(step => step.completed).length + '/' + task.subtasks.length + ' subtasks'
     : '';
   const habit = task.habitId && window.HabitArc?.getHabitById?.(task.habitId);
+  const due = !task.dueDate ? 'No due date' : 'Due ' + (
+    task.dueDate === today ? 'today' : task.dueDate === tomorrow ? 'tomorrow' :
+    task.dueDate === yesterday ? 'yesterday' : labelDate(task.dueDate));
+  const completedDate = new Date(task.completedAt);
+  const completionLabel = completed && !Number.isNaN(completedDate.getTime())
+    ? localDay(completedDate) === today
+      ? 'Done at ' + completedDate.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+      : 'Done ' + labelDate(localDay(completedDate))
+    : 'Done';
   const meta = [];
-  if (task.dueDate) meta.push('<span><span class="material-symbols-outlined">event</span>' + escapeHTML(labelDate(task.dueDate)) + '</span>');
-  if (task.priority !== 'none') meta.push('<span class="ha-task-priority ha-task-priority-' + escapeHTML(task.priority) + '"><span class="material-symbols-outlined">flag</span>' + priorityLabels[task.priority] + '</span>');
-  if (habit) meta.push('<a href="Habit_Detail.html?id=' + uid(habit.id) + '" class="ha-task-linked" title="Open linked habit"><span class="material-symbols-outlined">repeat</span>' + escapeHTML(habit.name) + '</a>');
-  if (task.noteId) meta.push('<a href="Notes.html?note=' + uid(task.noteId) + '" class="ha-task-linked" title="Open linked note"><span class="material-symbols-outlined">description</span>Note</a>');
+  if (habit) meta.push('<a href="Habit_Detail.html?id=' + uid(habit.id) + '" class="ha-task-linked" title="Open linked habit">' + escapeHTML(habit.category || habit.name) + '</a>');
+  if (task.noteId) meta.push('<a href="Notes.html?note=' + uid(task.noteId) + '" class="ha-task-linked" title="Open linked note">Note</a>');
+  if (task.priority !== 'none') meta.push('<span data-priority="' + escapeHTML(task.priority) + '">' + priorityLabels[task.priority] + '</span>');
+  meta.push('<span>' + escapeHTML(completed ? completionLabel : due) + '</span>');
+  const icon = habit?.icon || (task.noteId ? 'menu_book' : completed ? 'stars' : 'edit_note');
+  const glyph = window.HabitArcIcons?.habitSvg?.(icon, 20) || checkGlyph;
   const steps = task.subtasks.length
     ? '<div class="ha-task-steps">' + task.subtasks.map(step => (
       '<label class="ha-task-step' + (step.completed ? ' is-done' : '') + '">' +
@@ -56,49 +68,68 @@ function taskCard(task) {
       '<span>' + escapeHTML(step.text) + '</span></label>'
     )).join('') + '</div>'
     : '';
-  return '<article class="ha-task-card' + (completed ? ' is-complete' : '') + '" data-task-id="' + escapeHTML(task.id) + '">' +
-    '<button type="button" class="ha-task-toggle" data-task-action="toggle" data-task-id="' + escapeHTML(task.id) + '" aria-label="' + (completed ? 'Mark incomplete' : 'Mark complete') + ': ' + escapeHTML(task.title) + '" aria-pressed="' + completed + '">' +
-      '<span class="material-symbols-outlined" aria-hidden="true">' + (completed ? 'check_circle' : 'radio_button_unchecked') + '</span></button>' +
-    '<div class="ha-task-card-body"><h3>' + escapeHTML(task.title) + '</h3>' +
+  const id = escapeHTML(task.id);
+  return '<article class="ha-task-card' + (completed ? ' is-complete' : '') + '" data-task-id="' + id + '">' +
+    '<span class="ha-task-rail-icon" data-glyph="' + escapeHTML(icon) + '" aria-hidden="true">' + glyph + '</span>' +
+    '<div class="ha-task-card-body"><h3><button type="button" class="ha-task-edit" data-task-action="edit" data-task-id="' + id +
+      '" aria-label="Edit ' + escapeHTML(task.title) + '">' + escapeHTML(task.title) + '</button></h3>' +
       (task.description ? '<p class="ha-task-description">' + escapeHTML(task.description) + '</p>' : '') +
       (meta.length ? '<div class="ha-task-card-meta">' + meta.join('') + '</div>' : '') +
       steps +
       (progress ? '<span class="ha-task-step-summary">' + escapeHTML(progress) + '</span>' : '') +
     '</div>' +
-    '<button type="button" class="ha-task-edit" data-task-action="edit" data-task-id="' + escapeHTML(task.id) + '" aria-label="Edit ' + escapeHTML(task.title) + '"><span class="material-symbols-outlined" aria-hidden="true">more_horiz</span></button>' +
+    '<button type="button" class="ha-task-toggle" data-task-action="toggle" data-task-id="' + id + '" aria-label="' +
+      (completed ? 'Mark incomplete' : 'Mark complete') + ': ' + escapeHTML(task.title) + '" aria-pressed="' + completed + '">' +
+      '<span>' + checkGlyph + '</span></button>' +
   '</article>';
 }
 
-function renderAll(tasks) {
-  const grouped = groupTasks(tasks);
-  const labels = {
-    overdue: ['Overdue', 'error_outline'],
-    today: ['Today', 'today'],
-    upcoming: ['Upcoming', 'event_upcoming'],
-    someday: ['No due date', 'inbox'],
-    completed: ['Completed', 'task_alt']
-  };
-  const cards = Object.entries(grouped).filter(([, list]) => list.length).map(([key, list]) =>
-    '<section class="ha-task-group" aria-label="' + labels[key][0] + '">' +
-      '<div class="ha-task-group-head"><h3><span class="material-symbols-outlined" aria-hidden="true">' + labels[key][1] + '</span>' + labels[key][0] + '</h3><span>' + list.length + '</span></div>' +
-      '<div class="ha-task-card-stack">' + list.map(taskCard).join('') + '</div>' +
-    '</section>'
-  ).join('');
-  return cards || '<div class="ha-task-empty"><span class="material-symbols-outlined">checklist</span><h3>Make room for what matters.</h3><p>Break it into steps and pick when to finish.</p><button type="button" data-task-action="new"><span class="material-symbols-outlined">add</span> Add your first task</button></div>';
+function adjacentDate(date, days) {
+  const value = new Date(date + 'T12:00:00');
+  value.setDate(value.getDate() + days);
+  return localDay(value);
 }
 
-function renderTimeline(tasks) {
-  return '<div class="ha-task-timeline">' + timelineDays(tasks).map(day => {
-    const complete = day.tasks.filter(task => task.completed).length;
-    const today = day.date === localDay();
-    return '<section class="ha-task-day' + (today ? ' is-today' : '') + '" aria-label="' + escapeHTML(labelDate(day.date)) + '">' +
-      '<div class="ha-task-day-head"><span class="ha-task-day-dot" aria-hidden="true"></span><h3><button class="ha-task-day-open" type="button" data-task-action="open-day" data-due-date="' + day.date + '" aria-label="Open daily planner for ' + escapeHTML(labelDate(day.date)) + '">' + escapeHTML(labelDate(day.date)) + '</button></h3>' +
-      (today ? '<span class="ha-task-today-label">TODAY</span>' : '') +
-      '<span class="ha-task-day-progress">' + complete + '/' + day.tasks.length + '</span></div>' +
-      (day.tasks.length
-        ? '<div class="ha-task-card-stack">' + day.tasks.map(taskCard).join('') + '</div>'
-        : '<div class="ha-task-day-empty">Nothing planned <button type="button" data-task-action="new" data-due-date="' + day.date + '">+ Add task</button></div>') +
-      '</section>';
+export function groupTaskRail(tasks, today = localDay()) {
+  const tomorrow = adjacentDate(today, 1);
+  const dated = new Map(), undated = [], completed = [];
+  for (const task of sortedTasks(tasks)) {
+    if (task.completed && (!task.dueDate || task.dueDate < today)) completed.push(task);
+    else if (!task.dueDate) undated.push(task);
+    else {
+      if (!dated.has(task.dueDate)) dated.set(task.dueDate, []);
+      dated.get(task.dueDate).push(task);
+    }
+  }
+  const groups = [...dated.keys()].sort().map(date => {
+    const type = date < today ? 'overdue' : date === today ? 'today' : 'upcoming';
+    return { date, type, title: type === 'overdue' ? 'Overdue' : type === 'today' ? 'Today' :
+      date === tomorrow ? 'Tomorrow' : labelDate(date), tasks: dated.get(date) };
+  });
+  if (undated.length) groups.push({ date: '', type: 'undated', title: 'No due date', tasks: undated });
+  if (completed.length) groups.push({ date: '', type: 'completed', title: 'Completed', tasks: completed });
+  return groups;
+}
+
+function renderTaskRail(tasks, today) {
+  if (!tasks.length) return '<div class="ha-task-empty"><span class="material-symbols-outlined">checklist</span><h3>Make room for what matters.</h3><p>Add a task to start your date rail.</p><button type="button" data-task-action="new"><span class="material-symbols-outlined">add</span> Add your first task</button></div>';
+  const tomorrow = adjacentDate(today, 1), yesterday = adjacentDate(today, -1);
+  let hasReschedule = false;
+  return '<div class="ha-task-rail">' + groupTaskRail(tasks, today).map(({date, type, title, tasks: list}) => {
+    const overdue = type === 'overdue' && !hasReschedule;
+    if (overdue) hasReschedule = true;
+    const dateTile = date
+      ? '<button type="button" class="ha-task-date-tile" data-task-action="open-day" data-due-date="' + date +
+        '" aria-label="Open daily planner for ' + escapeHTML(labelDate(date)) + '">' +
+        '<span>' + escapeHTML(new Date(date + 'T12:00:00').toLocaleDateString(undefined, { weekday:'short' })) +
+        '</span><strong>' + date.slice(-2) + '</strong></button>'
+      : '<span class="ha-task-date-tile" aria-hidden="true"><strong>' + (type === 'completed' ? '✓' : '—') + '</strong></span>';
+    return '<section class="ha-task-rail-group" data-rail-type="' + type + '" aria-label="' + escapeHTML(title + (date ? ', ' + labelDate(date) : '')) +
+      '"><div class="ha-task-rail-date">' + dateTile + '</div><div class="ha-task-rail-body">' +
+      '<div class="ha-task-group-head"><h3>' + escapeHTML(title) + '</h3>' +
+      (overdue ? '<div data-reschedule-slot></div>' : '<small>' + list.length + (list.length === 1 ? ' task' : ' tasks') + '</small>') +
+      '</div><div class="ha-task-card-stack">' + list.map(task => taskCard(task, today, tomorrow, yesterday)).join('') +
+      '</div></div></section>';
   }).join('') + '</div>';
 }
 
@@ -144,40 +175,47 @@ export function mount() {
   let mode = urlParams.get('rescue') === '1' ? 'tasks'
     : ['habits','tasks','day'].includes(sectionFromUrl) ? sectionFromUrl : readOption('ha-plan-mode','habits');
   if (!['habits','tasks','day'].includes(mode)) mode='habits';
-  let view = readOption('ha-task-view', 'all') === 'timeline' ? 'timeline' : 'all';
   let mounted = true;
   const statusEl = $('#ha-task-status');
+  const reschedule = $('#ha-rescue-open');
 
   function syncCounts() {
     const habitsCntEl = $('#ha-plan-habits-cnt');
     if (habitsCntEl) habitsCntEl.textContent = '(' + (window.HabitArc?.getHabits?.()?.length || 0) + ')';
     const tasksCntEl = $('#ha-plan-tasks-cnt');
-    if (tasksCntEl) tasksCntEl.textContent = '(' + taskStore.getTasks().filter(t => !t.completed).length + ')';
+    if (tasksCntEl) tasksCntEl.textContent = '(' + taskStore.getTasks().length + ')';
   }
 
   function render() {
     if (!mounted || !root.isConnected) return;
     syncCounts();
     const tasks = taskStore.getTasks();
-    onStatus(statusEl, taskStore.getStatus());
-    feed.innerHTML = view === 'timeline' ? renderTimeline(tasks) : renderAll(tasks);
-    const today0 = localDay();
-    const overdueCount = tasks.filter(task => !task.completed && task.dueDate && task.dueDate < today0).length;
-    const hasTasks = tasks.length > 0;
-    const setHidden = (selector, hidden) => { const el = $(selector); if (el) el.hidden = hidden; };
-    setHidden('.ha-rescue-launch', overdueCount === 0);
-    setHidden('#ha-task-new', !hasTasks);
-    setHidden('.ha-tasks-hero', !hasTasks);
-    setHidden('.ha-task-view-switch', !hasTasks);
-    const today = tasks.filter(task => task.dueDate === localDay());
-    const done = today.filter(task => task.completed).length;
-    const percent = today.length ? Math.round(done * 100 / today.length) : 0;
-    $('#ha-task-focus-count').textContent = done + ' / ' + today.length;
-    $('#ha-task-focus-caption').textContent = today.length ? 'tasks completed today' : 'Plan a small win for today.';
-    $('#ha-task-focus-pct').textContent = percent + '%';
-    const ring = $('#ha-task-progress-ring');
-    ring.style.setProperty('--ha-tasks-percent', String(percent) + '%');
-    ring.setAttribute('aria-valuenow', String(percent));
+    const state = taskStore.getStatus();
+    onStatus(statusEl, state);
+    statusEl.classList.toggle('sr-only', !['offline','error'].includes(state.state));
+    const focused = document.activeElement;
+    const focusKey = feed.contains(focused) && focused.dataset.taskAction ? focused.dataset : null;
+    const today = localDay();
+    feed.innerHTML = renderTaskRail(tasks, today);
+    const slot = feed.querySelector('[data-reschedule-slot]');
+    reschedule.hidden = !slot;
+    (slot || panelTasks).append(reschedule);
+    if (focusKey) {
+      [...feed.querySelectorAll('[data-task-action]')].find(({dataset}) =>
+        ['taskAction','taskId','stepId','dueDate'].every(key => dataset[key] === focusKey[key]))?.focus({preventScroll:true});
+    } else if (focused === reschedule && slot) reschedule.focus({preventScroll:true});
+    const dueToday = tasks.filter(task => task.dueDate === today);
+    const done = dueToday.filter(task => task.completed).length;
+    const count = dueToday.length;
+    const label = count ? done + ' of ' + count + ' done' : 'No tasks due';
+    const segments = Math.min(count || 3, 12);
+    const filled = count ? Math.floor(done * segments / count) : 0;
+    $('.ha-tasks-meter').hidden = tasks.length === 0;
+    $('#ha-task-focus-count').textContent = label;
+    const track = $('#ha-task-progress-track');
+    track.setAttribute('aria-valuenow', String(count ? Math.round(done * 100 / count) : 0));
+    track.setAttribute('aria-valuetext', label);
+    track.innerHTML = Array.from({length:segments}, (_, index) => '<i aria-hidden="true"' + (index < filled ? ' class="is-filled"' : '') + '></i>').join('');
   }
 
   function updateMode() {
@@ -195,11 +233,6 @@ export function mount() {
     }
     root.querySelectorAll('[data-plan-mode]').forEach(button => {
       const chosen = button.dataset.planMode === mode;
-      button.setAttribute('aria-selected', String(chosen));
-      button.tabIndex = chosen ? 0 : -1;
-    });
-    document.querySelectorAll('[data-task-view]').forEach(button => {
-      const chosen = button.dataset.taskView === view;
       button.setAttribute('aria-selected', String(chosen));
       button.tabIndex = chosen ? 0 : -1;
     });
@@ -309,14 +342,6 @@ export function mount() {
       updateMode();
     }, { signal });
   });
-  panelTasks.querySelectorAll('[data-task-view]').forEach(button => {
-    button.addEventListener('click', () => {
-      view = button.dataset.taskView;
-      writeOption('ha-task-view', view);
-      updateMode();
-    }, { signal });
-  });
-  $('#ha-task-new').addEventListener('click', () => openEditor(), { signal });
   $('#ha-plan-v1-add')?.addEventListener('click', (event) => {
     if (mode === 'tasks') {
       event.preventDefault();
@@ -353,7 +378,7 @@ export function mount() {
   if(urlParams.get('new') === '1')openEditor(null,urlParams.get('date')||'');
   if(mode==='day' && urlParams.get('date'))showDate(urlParams.get('date'));
   const stopRescue=mountRescueMode({
-    launcher:document.getElementById('ha-rescue-open'),
+    launcher:reschedule,
     dialog:document.getElementById('ha-rescue-dialog'),
     autoOpen:urlParams.get('rescue')==='1'
   });

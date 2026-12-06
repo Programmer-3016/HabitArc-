@@ -890,6 +890,93 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await go(`${base}/Dashboard.html`);
 
+  // Tasks Due-Date Rail uses real saved task records and keeps the editor and date actions wired.
+  await go(`${base}/Habits.html?section=tasks`);
+  const taskFixture = await ev(`(async () => {
+    for (let i=0; i<48 && !document.querySelector('.ha-task-empty,.ha-task-rail'); i++) await new Promise(r=>setTimeout(r,25));
+    const {taskStore, normalizeTask, localDay} = await import('./task-store.js');
+    const key = 'habitarc_tasks_data:' + taskStore.getStatus().owner;
+    const pendingKey = 'habitarc_tasks_pending:' + taskStore.getStatus().owner;
+    const snapshot = [key, pendingKey].map(k => [k,localStorage.getItem(k)]);
+    const baseDay = new Date();
+    const day = relative => { const d = new Date(baseDay); d.setDate(d.getDate()+relative); return localDay(d); };
+    const today = day(0), yesterday = day(-1), tomorrow = day(1);
+    localStorage.setItem(key, JSON.stringify([
+      ['rail-overdue','Submit project abstract',yesterday,'h1',false],
+      ['rail-slides','Draft presentation slides',today,'h1',false],
+      ['rail-gym','Pack gym bag',today,'h2',false],
+      ['rail-email','Email the synopsis',today,'',true],
+      ['rail-study','Review DBMS notes',tomorrow,'h1',false],
+      ['rail-week','Plan the week',tomorrow,'',false]
+    ].map(([id,title,dueDate,habitId,completed], index) =>
+      normalizeTask({id,title,dueDate,habitId,completed,createdAt: '2026-05-01T10:0'+(9-index)+':00.000Z'}))));
+    return {snapshot,today,yesterday,tomorrow};
+  })()`);
+  try {
+    for (const [width,height,mobile] of [[320,700,true],[390,844,true],[1366,900,false]]) {
+      await cdp('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile});
+      await go(`${base}/Habits.html?section=tasks`);
+      const rail = await ev(`(async () => {
+        for (let i=0; i<48 && document.querySelectorAll('.ha-task-card').length !== 6; i++) await new Promise(r=>setTimeout(r,25));
+        await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]);
+        return {
+          groupDates:[...document.querySelectorAll('.ha-task-date-tile')].map(b=>b.dataset.dueDate),
+          headings:[...document.querySelectorAll('.ha-task-group-head h3')].map(h=>h.textContent),
+          count:document.getElementById('ha-task-focus-count').textContent,
+          rows:document.querySelectorAll('.ha-task-card').length,
+          filled:document.querySelectorAll('#ha-task-progress-track .is-filled').length,
+          noOverflow:document.documentElement.scrollWidth <= innerWidth,
+          icon:document.querySelector('.ha-task-rail-icon use')?.getBBox().width > 0,
+          checkTargets:[...document.querySelectorAll('.ha-task-toggle')].every(b=>b.offsetWidth>=44 && b.offsetHeight>=44),
+          firstVisible:document.querySelector('.ha-task-toggle')?.getBoundingClientRect().bottom <
+            (window.innerWidth < 768 ? document.querySelector('nav.ha-bottom-nav').getBoundingClientRect().top : innerHeight),
+          add:document.getElementById('ha-plan-v1-add').textContent
+        };
+      })()`);
+      assert.deepEqual(rail, {groupDates:[taskFixture.yesterday,taskFixture.today,taskFixture.tomorrow],
+        headings:['Overdue','Today','Tomorrow'],count:'1 of 3 done',rows:6,filled:1,noOverflow:true,icon:true,checkTargets:true,firstVisible:true,add:'+ Task'}, `Tasks rail at ${width}px`);
+      if (width === 390) {
+        await saveShot('tasks-due-date-rail-390.png');
+        assert.deepEqual(await ev(`(() => {
+          const button = () => document.querySelector('.ha-task-toggle[data-task-id=rail-slides]');
+          button().focus();
+          button().click();
+          const done = button().getAttribute('aria-pressed');
+          const meter = document.getElementById('ha-task-focus-count').textContent;
+          const focused = document.activeElement === button();
+          button().click();
+          return [done,meter,focused,button().getAttribute('aria-pressed')];
+        })()`), ['true','2 of 3 done',true,'false'], 'Checking a row updates the saved task and progress without dropping button focus');
+        await ev(`document.querySelector('.ha-task-edit[data-task-id=rail-slides]').click()`);
+        assert.deepEqual(await ev(`[document.getElementById('ha-task-dialog').open,document.getElementById('ha-task-title').value]`), [true,'Draft presentation slides']);
+        await ev(`document.getElementById('ha-task-close').click();
+          document.getElementById('ha-plan-v1-add').click();
+          document.getElementById('ha-task-title').value = 'Unscheduled test task';
+          document.getElementById('ha-task-date').value = '';
+          document.getElementById('ha-task-form').requestSubmit();`);
+        assert.equal(await ev(`document.querySelector('[data-rail-type="undated"] .ha-task-edit').textContent`), 'Unscheduled test task');
+        await ev(`(() => {
+          document.querySelector('[data-rail-type="undated"] .ha-task-edit').click();
+          const confirm = window.confirm;
+          window.confirm = () => true;
+          try { document.getElementById('ha-task-delete').click(); } finally { window.confirm = confirm; }
+          document.getElementById('ha-rescue-open').click();
+        })()`);
+        assert.equal(await ev(`document.getElementById('ha-rescue-dialog').open`),true,'Inline Reschedule opens existing approval flow');
+        await ev(`document.getElementById('ha-rescue-close').click(); document.querySelector('[data-rail-type="today"] button').click();`);
+        assert.equal(await ev(`document.getElementById('ha-day-date').value`),taskFixture.today,'Date tile opens the existing daily planner');
+      }
+    }
+    await cdp('Network.emulateNetworkConditions', {offline:true,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await go(`${base}/Habits.html?section=tasks`);
+    assert.equal(await ev(`document.querySelectorAll('.ha-task-rail .ha-task-card').length`),6,'Saved tasks still render offline');
+  } finally {
+    await cdp('Network.emulateNetworkConditions', {offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await ev(`${JSON.stringify(taskFixture.snapshot)}.forEach(([key,value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key,value))`);
+    await cdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:2,mobile:true});
+    await go(`${base}/Dashboard.html`);
+  }
+
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);
   await ev(`(() => {

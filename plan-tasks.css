@@ -109,8 +109,7 @@
   box-shadow:3px 3px 0 var(--rpg-shadow-ink, #161518);
   border-radius:14px;
 }
-.ha-plan-modes button,
-.ha-task-view-switch button {
+.ha-plan-modes button {
   min-width:0;
   min-height:36px;
   display:flex;
@@ -127,8 +126,7 @@
   padding:7px 8px;
   cursor:pointer;
 }
-.ha-plan-modes button .material-symbols-outlined,
-.ha-task-view-switch button .material-symbols-outlined { font-size:18px; width:1em; height:1em; overflow:hidden; flex-shrink:0; }
+.ha-plan-modes button .material-symbols-outlined { font-size:18px; width:1em; height:1em; overflow:hidden; flex-shrink:0; }
 .ha-plan-modes button[aria-selected="true"] {
   background:rgb(var(--ha-surface-container-lowest, 255 255 255));
   border-color:var(--rpg-shadow-ink, #121215);
@@ -136,129 +134,98 @@
   font-weight:800;
   box-shadow:none;
 }
-.ha-task-view-switch button[aria-selected="true"] {
-  background:#121215;
-  border-color:#121215;
-  color:#ffffff;
-  box-shadow:none;
-}
 .ha-plan-modes button:focus-visible,
-.ha-task-view-switch button:focus-visible,
 .ha-task-feed button:focus-visible {outline:2px solid rgb(var(--ha-primary,124 58 237));outline-offset:2px;}
-.ha-plan-tasks { max-width:100%; color:rgb(var(--ha-on-surface,18 18 21)); }
-.ha-tasks-toolbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:16px;
-  margin-bottom:21px;
+
+/* Approved Due-Date Rail. Keep the Plan header and shared app shell unchanged. */
+.ha-habits #ha-plan-overview:has(#ha-plan-tasks-tab[aria-selected="true"]) {margin-bottom:0;}
+.ha-plan-tasks {
+  max-width:100%;min-width:0;margin-top:0;
+  --task-ink:rgb(var(--ha-on-surface,22 21 24));
+  --task-paper:rgb(var(--ha-surface-container-lowest,253 252 249));
+  --task-muted:rgb(var(--ha-on-surface-variant,82 80 97));
+  --task-border:var(--rpg-shadow-ink,#161518);
+  --task-mono:'JetBrains Mono',monospace;
+  --task-overdue:#ffdacf;--task-today:#c4b2fb;--task-upcoming:#dcf5e6;
+  --task-segment:#e4dfec;--task-rail-line:#b8accd;--task-checked:#48df91;--task-fill:#07875b;
+  color:var(--task-ink);
 }
-.ha-tasks-toolbar > div { min-width:0; }
-.ha-tasks-toolbar h2 {font:800 26px/1.2 'Hanken Grotesk',sans-serif;letter-spacing:-.04em;margin:6px 0 3px;}
-.ha-task-status {
-  font-size:11px;
-  color:rgb(var(--ha-on-surface-variant,82 82 91));
-  line-height:1.5;
+:root[data-theme]:not([data-theme="light"]) .ha-plan-tasks {
+  --task-segment:color-mix(in srgb,var(--task-paper) 72%,var(--task-ink));
+  --task-rail-line:color-mix(in srgb,var(--task-today) 60%,var(--task-paper));
+  --task-fill:var(--task-checked);
 }
-.ha-task-status[data-sync-state="error"] {color:#b45309;}
-.ha-task-new,
+.ha-task-status {font-size:11px;color:var(--task-muted);line-height:1.5;}
+.ha-task-status:not(.sr-only) {margin-top:12px;}
 .ha-task-save,
 .ha-task-empty button {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  background:rgb(var(--ha-on-surface,18 18 21));
-  color:rgb(var(--ha-surface,255 255 255));
-  border:2px solid rgb(var(--ha-outline-variant,18 18 21));
-  border-radius:12px;
-  padding:10px 15px;
-  font:800 13px 'Hanken Grotesk',sans-serif;
-  box-shadow:3px 3px 0 rgb(var(--ha-primary,124 58 237));
-  cursor:pointer;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:rgb(var(--ha-on-surface,18 18 21));color:rgb(var(--ha-surface,255 255 255));
+  border:2px solid rgb(var(--ha-outline-variant,18 18 21));border-radius:12px;padding:10px 15px;
+  font:800 13px 'Hanken Grotesk',sans-serif;box-shadow:3px 3px 0 rgb(var(--ha-primary,124 58 237));
+  cursor:pointer;white-space:nowrap;
 }
-.ha-task-new .material-symbols-outlined,.ha-task-save .material-symbols-outlined {font-size:19px;}
-.ha-tasks-hero {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:23px 25px;
-  background:rgb(var(--ha-primary-container,196 181 253));
-  color:rgb(var(--ha-on-surface,18 18 21));
-  border:2px solid rgb(var(--ha-outline-variant,18 18 21));
-  border-radius:20px;
-  box-shadow:4px 4px 0 var(--rpg-shadow-ink,#121215);
-  margin-bottom:26px;
+.ha-task-save .material-symbols-outlined {font-size:19px;}
+.ha-tasks-meter {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 11px;
+  padding:11px 12px;margin-bottom:12px;background:var(--task-paper);
+  border:2px solid var(--task-border);border-radius:13px;box-shadow:3px 3px 0 var(--task-border);
 }
-.ha-tasks-hero-kicker {font:800 11px 'Geist',sans-serif;letter-spacing:.12em;}
-#ha-task-focus-count {font-size:clamp(30px,5vw,43px);font-weight:800;letter-spacing:-.05em;margin:9px 0 2px;line-height:1;}
-#ha-task-focus-caption {font-size:13px;font-weight:600;}
-.ha-tasks-progress-ring {
-  --ha-tasks-percent:0%;
-  width:88px;
-  height:88px;
-  flex-shrink:0;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  background:conic-gradient(rgb(var(--ha-on-surface,18 18 21)) var(--ha-tasks-percent),rgb(var(--ha-surface,255 255 255) / .45) 0);
-  position:relative;
+.ha-tasks-meter > strong {font-size:14px;font-weight:850;letter-spacing:-.025em;}
+#ha-task-focus-count {font:750 10px/1.2 var(--task-mono);text-transform:uppercase;letter-spacing:.025em;}
+.ha-tasks-meter-track {grid-column:1/-1;display:flex;gap:4px;}
+.ha-tasks-meter-track i {display:block;flex:1;height:5px;border-radius:2px;background:var(--task-segment);}
+.ha-tasks-meter-track .is-filled {background:var(--task-fill);}
+.ha-task-rail {display:grid;gap:13px;}
+.ha-task-rail-group {display:grid;grid-template-columns:47px minmax(0,1fr);gap:10px;--task-date:#f6f0df;}
+.ha-task-rail-group[data-rail-type="overdue"] {--task-date:var(--task-overdue);}
+.ha-task-rail-group[data-rail-type="today"] {--task-date:var(--task-today);}
+.ha-task-rail-group[data-rail-type="upcoming"] {--task-date:var(--task-upcoming);}
+.ha-task-rail-date {position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:2px;}
+.ha-task-rail-date::after {content:'';position:absolute;top:42px;bottom:-16px;left:50%;border-right:2px dashed var(--task-rail-line);}
+.ha-task-rail-group:last-child .ha-task-rail-date::after {display:none;}
+.ha-task-date-tile {
+  position:relative;z-index:1;display:grid;justify-items:center;align-content:center;
+  width:43px;min-height:38px;box-sizing:border-box;padding:4px 1px 3px;
+  border:1.5px solid #161518;border-radius:8px;box-shadow:2px 2px 0 #161518;
+  background:var(--task-date);color:#161518;
 }
-.ha-tasks-progress-ring::before {content:'';position:absolute;inset:11px;border-radius:50%;background:rgb(var(--ha-primary-container,196 181 253));}
-.ha-tasks-progress-ring span {position:relative;font-size:19px;font-weight:800;}
-.ha-task-view-switch {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin-bottom:22px;
-  padding-bottom:13px;
-  border-bottom:1.5px solid rgb(var(--ha-outline-variant,18 18 21) / .35);
-}
-.ha-task-group {margin:0 0 25px;}
-.ha-task-group-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
-.ha-task-group-head h3 {margin:0;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:-.03em;}
-.ha-task-group-head .material-symbols-outlined{font-size:20px;color:rgb(var(--ha-primary,124 58 237));}
-.ha-task-group-head>span{font-size:12px;color:rgb(var(--ha-on-surface-variant,82 82 91));font-weight:700;}
-.ha-task-card-stack {display:grid;gap:12px;}
-.ha-task-card {
-  display:grid;
-  grid-template-columns:36px minmax(0,1fr) 28px;
-  align-items:center;
-  gap:9px;
-  border:1.6px solid rgb(var(--ha-outline-variant,18 18 21) / 0.16);
-  border-radius:18px;
-  background:rgb(var(--ha-surface-container-lowest,255 255 255));
-  box-shadow:none;
-  padding:12px 15px;
-  min-width:0;
-}
-.ha-task-card.is-complete {
-  background: color-mix(in srgb, var(--rpg-mint, #47e393) 14%, rgb(var(--ha-surface-container-lowest,255 255 255)));
-  opacity: .88;
-}
+button.ha-task-date-tile {cursor:pointer;}
+.ha-task-date-tile strong {font-size:18px;font-weight:850;line-height:1;}
+.ha-task-date-tile > span {font:700 8px/1.4 var(--task-mono);letter-spacing:.04em;text-transform:uppercase;}
+.ha-task-group-head {display:flex;align-items:center;justify-content:space-between;min-height:21px;padding:0 1px 4px;gap:8px;}
+.ha-task-group-head h3 {margin:0;font-size:14px;font-weight:850;letter-spacing:-.025em;overflow-wrap:anywhere;}
+.ha-task-group-head small {color:var(--task-muted);font:700 9.5px/1.4 var(--task-mono);letter-spacing:.035em;text-transform:uppercase;}
+.ha-task-reschedule {border:0;padding:0;background:transparent;color:var(--task-muted);font:750 9.5px/1.2 var(--task-mono);letter-spacing:.01em;text-transform:uppercase;cursor:pointer;}
+:root[data-theme="light"] .ha-task-reschedule {color:#623127;}
+.ha-task-card-stack {background:var(--task-paper);border:1.7px solid var(--task-border);border-radius:11px;box-shadow:2px 3px 0 var(--task-border);overflow:hidden;}
+.ha-task-card {display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:center;gap:6px;min-height:54px;padding:4px 4px 4px 8px;}
+.ha-task-card + .ha-task-card {border-top:1px dashed color-mix(in srgb,var(--task-paper) 83%,var(--task-ink));}
 .ha-task-card-body {min-width:0;}
-.ha-task-card-body h3 {font-size:16px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:3px 0 7px;overflow-wrap:anywhere;}
-.ha-task-card.is-complete h3{text-decoration:line-through;text-decoration-thickness:1.5px;}
-.ha-task-description {font-size:12px;line-height:1.55;color:rgb(var(--ha-on-surface-variant,82 82 91));white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 9px;}
-.ha-task-toggle,.ha-task-edit {padding:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:rgb(var(--ha-on-surface,18 18 21));}
-.ha-task-toggle {height:34px;width:34px;}
-.ha-task-toggle .material-symbols-outlined {font-size:31px;}
-.ha-task-card.is-complete .ha-task-toggle {color:rgb(var(--ha-primary,124 58 237));}
-.ha-task-edit {height:32px;width:28px;color:rgb(var(--ha-on-surface-variant,82 82 91));}
-.ha-task-card-meta {display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin:9px 0 7px;}
-.ha-task-card-meta > span,.ha-task-linked {
-  display:inline-flex;align-items:center;gap:4px;
-  font:600 11px/1.4 'Hanken Grotesk',sans-serif;
-  color:rgb(var(--ha-on-surface-variant,82 82 91));text-decoration:none;
+.ha-task-card-body h3 {font-size:13px;line-height:1.18;font-weight:800;letter-spacing:-.012em;margin:0;overflow-wrap:anywhere;}
+.ha-task-edit {padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+.ha-task-edit:hover {text-decoration:underline;text-underline-offset:2px;}
+.ha-task-card.is-complete h3 {color:var(--task-muted);}
+.ha-task-description {font-size:11px;line-height:1.35;color:var(--task-muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 0;}
+.ha-task-card-meta {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 0;margin:3px 0 0;color:var(--task-muted);font-size:11px;font-weight:600;line-height:1.3;}
+.ha-task-card-meta > * + *::before {content:'·';display:inline-block;margin-inline:4px;}
+.ha-task-card-meta > * {min-width:0;overflow-wrap:anywhere;}
+.ha-task-rail-icon {
+  display:grid;place-items:center;width:28px;height:28px;border:1.2px solid #161518;border-radius:7px;
+  box-shadow:1px 1px 0 #161518;background:#eee5ff;color:#161518;
 }
-.ha-task-card-meta .material-symbols-outlined {font-size:14px;}
-.ha-task-priority-high {color:#c2410c !important;}
-.ha-task-priority-medium {color:#a16207 !important;}
-.ha-task-priority-low {color:rgb(var(--ha-primary,124 58 237)) !important;}
-.ha-task-linked {text-decoration:underline;text-underline-offset:2px;}
+[data-rail-type="overdue"] .ha-task-rail-icon {background:#ffd9c8;}
+[data-rail-type="upcoming"] .ha-task-rail-icon {background:#e4edff;}
+[data-rail-type="today"] .ha-task-rail-icon:is([data-glyph="fitness_center"],[data-glyph="exercise"]) {background:#faecc6;}
+.ha-task-card.is-complete .ha-task-rail-icon {background:#d7f5e4;}
+.ha-task-toggle {display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;}
+.ha-task-toggle > span {
+  display:grid;place-items:center;width:23px;height:23px;border:1.6px solid #161518;border-radius:6px;
+  background:white;color:#161518;box-shadow:1.5px 1.5px 0 #161518;
+}
+.ha-task-toggle[aria-pressed="true"] > span {background:var(--task-checked);}
+.ha-task-toggle[aria-pressed="false"] svg {visibility:hidden;}
+.ha-task-linked:hover,.ha-task-linked:focus-visible {text-decoration:underline;text-underline-offset:2px;}
 .ha-task-steps {display:grid;gap:8px;margin:12px 0 6px;padding:11px;background:rgb(var(--ha-surface-container-low,244 242 239));border-radius:10px;}
 .ha-task-step {display:flex;align-items:flex-start;gap:9px;font:500 12px/1.5 'Hanken Grotesk',sans-serif;cursor:pointer;}
 .ha-task-step input {appearance:auto;margin-top:2px;flex:0 0 auto;accent-color:#7c3aed;width:16px;height:16px;}
@@ -276,16 +243,6 @@
 .ha-task-empty h3{margin:0;font-size:20px;font-weight:800;}
 .ha-task-empty p{margin:0 0 8px;max-width:320px;font-size:13px;line-height:1.5;color:rgb(var(--ha-on-surface-variant,82 82 91));}
 .ha-task-empty button {font-size:12px;}
-.ha-task-timeline {border-left:2px solid rgb(var(--ha-outline-variant,18 18 21) / .27);margin:8px 0 0 15px;padding:0 0 0 22px;}
-.ha-task-day {position:relative;margin:0 0 28px;}
-.ha-task-day-dot {position:absolute;left:-31px;top:5px;width:15px;height:15px;background:rgb(var(--ha-surface,255 255 255));border:3px solid rgb(var(--ha-primary,124 58 237));border-radius:50%;}
-.ha-task-day.is-today .ha-task-day-dot{background:rgb(var(--ha-primary,124 58 237));box-shadow:0 0 0 5px rgb(var(--ha-primary,124 58 237) / .14);}
-.ha-task-day-head {display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
-.ha-task-day-head h3 {font-size:17px;font-weight:800;margin:0;}
-.ha-task-today-label {background:rgb(var(--ha-primary-container,196 181 253));border-radius:7px;padding:4px 6px;font-size:9px;font-weight:800;}
-.ha-task-day-progress {margin-left:auto;font-size:12px;font-weight:700;color:rgb(var(--ha-on-surface-variant,82 82 91));}
-.ha-task-day-empty {padding:13px 0;font-size:13px;color:rgb(var(--ha-on-surface-variant,82 82 91));display:flex;gap:12px;align-items:center;}
-.ha-task-day-empty button{border:0;background:transparent;color:rgb(var(--ha-primary,124 58 237));font-size:12px;font-weight:800;cursor:pointer;}
 .ha-task-dialog {background:rgb(var(--ha-surface-container-lowest,255 255 255));color:rgb(var(--ha-on-surface,18 18 21));border:2px solid rgb(var(--ha-outline-variant,18 18 21));border-radius:18px;box-shadow:5px 5px 0 var(--rpg-shadow-ink,#121215);width:min(calc(100% - 28px),560px);max-height:min(90dvh,780px);overflow:auto;padding:23px;}
 .ha-task-dialog::backdrop{background:rgb(17 17 20 / .6);backdrop-filter:blur(3px);}
 .ha-task-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px;}
@@ -328,26 +285,9 @@
   .ha-plan-modes button{min-height:38px;gap:4px;padding:6px 3px;font-size:12px;}
   .ha-plan-modes button .material-symbols-outlined{font-size:17px;}
   .ha-plan-badge {font-size:22px !important;width:46px;max-width:46px;height:46px;padding:0;}
-  .ha-tasks-toolbar{align-items:center;gap:10px;margin-bottom:10px;}
-  .ha-tasks-toolbar .ha-plan-kicker,
-  .ha-tasks-toolbar h2,
-  .ha-tasks-toolbar #ha-task-new{display:none;}
-  .ha-tasks-hero{padding:12px 15px;border-radius:16px;margin-bottom:10px;box-shadow:3px 3px 0 var(--rpg-shadow-ink,#121215);}
-  #ha-task-focus-count{font-size:24px;margin:3px 0 1px;}
-  #ha-task-focus-caption{font-size:12px;}
-  .ha-tasks-progress-ring{width:54px;height:54px;}
-  .ha-tasks-progress-ring::before{inset:7px;}
-  .ha-tasks-progress-ring span{font-size:13px;}
-  .ha-task-view-switch{gap:6px;margin-bottom:12px;padding-bottom:8px;}
-  .ha-task-view-switch button{min-height:36px;font-size:12.5px;}
-  .ha-task-card{padding:13px 11px;grid-template-columns:30px minmax(0,1fr) 25px;gap:8px;}
-  .ha-task-toggle {height:30px;width:30px;}
-  .ha-task-toggle .material-symbols-outlined{font-size:28px;}
-  .ha-task-card-body h3{font-size:15px;}
 }
 @media(max-width:400px){
   .ha-task-field-pair{grid-template-columns:1fr;}
-  .ha-tasks-toolbar .ha-task-new{padding:8px 11px;font-size:12px;}
 }
 
 
@@ -372,15 +312,12 @@
     z-index:2;
   }
   .ha-task-dialog :is(input,textarea,select) {max-width:100%;min-width:0}
-  .ha-task-day-head h3 {min-width:0;overflow-wrap:anywhere}
 }
 @media (max-width:359px) {
   .ha-task-dialog {padding:12px}
   .ha-task-dialog-actions {bottom:-12px;margin-bottom:-12px}
   .ha-task-field-pair {grid-template-columns:1fr}
   .ha-task-dialog-actions .ha-task-save {padding:10px 12px;font-size:12px}
-  .ha-task-view-switch button {font-size:12px;gap:4px}
-  .ha-task-view-switch button .material-symbols-outlined {font-size:16px}
 }
 
 /* Zero-task Plan keeps one primary action; hidden controls must stay hidden. */

@@ -147,28 +147,14 @@
 
 </div>
 <section id="ha-plan-tasks" class="ha-plan-tasks" role="tabpanel" aria-labelledby="ha-plan-tasks-tab" hidden>
-  <div class="ha-tasks-toolbar">
-    <div><p class="ha-plan-kicker">YOUR DAILY ACTIONS</p><h2>My Tasks</h2><p id="ha-task-status" class="ha-task-status" role="status" aria-live="polite">Saved on this device</p></div>
-    <button id="ha-task-new" class="ha-task-new" type="button"><span class="material-symbols-outlined" aria-hidden="true">add</span> New task</button>
+  <div class="ha-tasks-meter" hidden>
+    <strong id="ha-task-progress-label">Today’s task progress</strong>
+    <span id="ha-task-focus-count" aria-live="polite">0 of 0 done</span>
+    <div class="ha-tasks-meter-track" id="ha-task-progress-track" role="progressbar" aria-labelledby="ha-task-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   </div>
-  <div class="ha-tasks-hero">
-    <div><span class="ha-tasks-hero-kicker">TODAY'S FOCUS</span><p id="ha-task-focus-count">0 / 0</p><span id="ha-task-focus-caption">Start with one small task.</span></div>
-    <div class="ha-tasks-progress-ring" id="ha-task-progress-ring" role="progressbar" aria-label="Today's task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ha-task-focus-pct">0%</span></div>
-  </div>
-  <section class="ha-rescue-launch" aria-label="ARC Daily Rescue Mode">
-    <div class="ha-rescue-launch-icon" aria-hidden="true"><span class="material-symbols-outlined">auto_awesome</span></div>
-    <div class="ha-rescue-launch-copy">
-      <span class="ha-rescue-kicker">ARC · DAILY RESCUE</span>
-      <h3>Behind on tasks? Let's reset the plan.</h3>
-      <p id="ha-rescue-launch-status">A lighter way to handle overdue work, without losing your progress.</p>
-    </div>
-    <button id="ha-rescue-open" type="button" class="ha-rescue-launch-button">Build plan <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
-  </section>
-  <div class="ha-task-view-switch" role="tablist" aria-label="Task views">
-    <button id="ha-task-all-tab" type="button" data-task-view="all" role="tab" aria-selected="true" aria-controls="ha-task-feed"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span> All Tasks</button>
-    <button id="ha-task-timeline-tab" type="button" data-task-view="timeline" role="tab" aria-selected="false" aria-controls="ha-task-feed"><span class="material-symbols-outlined" aria-hidden="true">timeline</span> Timeline</button>
-  </div>
-  <div id="ha-task-feed" class="ha-task-feed" aria-live="polite"></div>
+  <div id="ha-task-feed" class="ha-task-feed"></div>
+  <button id="ha-rescue-open" type="button" class="ha-task-reschedule" aria-label="Reschedule overdue tasks" hidden>Reschedule <span aria-hidden="true">→</span></button>
+  <p id="ha-task-status" class="ha-task-status sr-only" role="status">Saved on this device</p>
 </section>
 <section id="ha-plan-day" class="ha-day-workspace" role="tabpanel" aria-labelledby="ha-plan-day-tab" hidden>
   <div class="ha-day-legacy-tools">
