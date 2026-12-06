@@ -7480,5 +7480,198 @@ main.ha-settings {
     .ha-settings .hs-theme-panel .theme-select-btn span.font-headline-md { font-size: 10px; }
 }
 
+/* ─── Habit Detail · Look A Arcade Quest Cartridge (Calendar untouched) ──── */
+body main.ha-detail .ha-detail-summary.ha-quest-cartridge {
+    --ha-cart-edge: var(--rpg-shadow-ink, #121215);
+    padding: 0 !important;
+    border-radius: 20px !important;
+    border: 2px solid var(--ha-cart-edge) !important;
+    background-color: rgb(var(--ha-surface-container-lowest)) !important;
+    box-shadow: var(--ha-card-shadow, 4px 4px 0 #121215) !important;
+    overflow: hidden;
+    position: relative;
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) body main.ha-detail .ha-detail-summary.ha-quest-cartridge {
+    --ha-cart-edge: rgba(255, 255, 255, 0.24);
+}
+.ha-detail .ha-detail-cart-head {
+    padding: 13px 16px 15px;
+    background-color: var(--ha-hero-bg, #c4b5fd);
+    background-image: radial-gradient(var(--ha-hero-divider, rgba(18, 18, 21, 0.14)) 1.4px, transparent 1.4px);
+    background-size: 11px 11px;
+    color: var(--ha-hero-fg, #121215);
+    border-bottom: 2px dashed var(--ha-cart-edge);
+    position: relative;
+}
+.ha-detail .ha-detail-cart-head::before,
+.ha-detail .ha-detail-cart-head::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: rgb(var(--ha-background));
+    border: 2px solid var(--ha-cart-edge);
+    pointer-events: none;
+}
+.ha-detail .ha-detail-cart-head::before { left: -8px; }
+.ha-detail .ha-detail-cart-head::after { right: -8px; }
+.ha-detail .ha-detail-cart-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    font: 800 9.5px/1.2 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ha-hero-fg, #121215);
+    opacity: 0.86;
+}
+.ha-detail .ha-quest-cartridge .ha-detail-identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 0 !important;
+}
+.ha-detail .ha-quest-cartridge #habit-icon-wrap.ha-detail-pedestal {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 14px !important;
+    background: #fffdf8 !important;
+    border: 2px solid #121215 !important;
+    box-shadow: 0 4px 0 #121215;
+    display: grid;
+    place-items: center;
+}
+.ha-detail .ha-quest-cartridge .ha-detail-title-wrap {
+    flex: 1;
+    min-width: 0;
+}
+.ha-detail .ha-quest-cartridge #habit-name {
+    margin: 0;
+    font: 800 clamp(18px, 4.8vw, 23px)/1.14 'Space Grotesk', sans-serif;
+    letter-spacing: -0.03em;
+    color: var(--ha-hero-fg, #121215);
+    overflow-wrap: anywhere;
+}
+.ha-detail .ha-detail-cue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #121215;
+    border: 1.4px solid #121215;
+    font: 800 9.5px/1.15 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+    max-width: 100%;
+}
+.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn {
+    width: auto !important;
+    min-width: 78px;
+    height: 44px !important;
+    padding: 0 13px !important;
+    flex-shrink: 0;
+    border-radius: 12px !important;
+    border: 2px solid #121215 !important;
+    background: #ffffff !important;
+    color: #121215 !important;
+    box-shadow: 0 3px 0 #121215 !important;
+    font: 800 12.5px/1 'Space Grotesk', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
+}
+.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn[aria-pressed="true"] {
+    background: #47e393 !important;
+    color: #052e16 !important;
+    border-color: #121215 !important;
+    box-shadow: 0 3px 0 #121215 !important;
+}
+.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #121215 !important;
+}
+body main.ha-detail .ha-quest-cartridge .ha-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 12px 6px 11px;
+    border-bottom: 1.5px solid rgb(var(--ha-on-surface) / 0.11);
+}
+body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell {
+    min-width: 0;
+    height: auto;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-left: 1.5px solid rgb(var(--ha-on-surface) / 0.12) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell:first-child {
+    border-left: 0 !important;
+}
+.ha-detail .ha-detail-score-lbl {
+    font: 800 9px/1.15 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-detail .ha-detail-score-num {
+    display: inline-flex;
+    align-items: baseline;
+}
+.ha-detail .ha-quest-cartridge .ha-detail-stats .ha-detail-score-val {
+    margin-top: 3px;
+    font: 800 clamp(17px, 4.5vw, 22px)/1.08 'Space Grotesk', sans-serif;
+    letter-spacing: -0.03em;
+    color: rgb(var(--ha-on-surface));
+    font-variant-numeric: tabular-nums;
+}
+.ha-detail .ha-detail-score-pct {
+    font: 800 clamp(14px, 3.6vw, 18px)/1.08 'Space Grotesk', sans-serif;
+    color: rgb(var(--ha-on-surface));
+}
+.ha-detail .ha-detail-score-unit {
+    margin-top: 2px;
+    font: 600 10.5px/1.15 'Hanken Grotesk', sans-serif;
+    color: rgb(var(--ha-on-surface-variant));
+}
+.ha-detail .ha-quest-cartridge .ha-detail-stepper {
+    margin-top: 0 !important;
+    padding: 9px 14px 11px !important;
+    border-top: 0 !important;
+    background: rgb(var(--ha-surface-container-low));
+    gap: 6px;
+}
+@media (max-width: 420px) {
+    .ha-detail .ha-detail-cart-head { padding: 12px 13px 14px; }
+    .ha-detail .ha-quest-cartridge #habit-icon-wrap.ha-detail-pedestal { width: 46px; height: 46px; }
+    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { min-width: 72px; padding: 0 10px !important; font-size: 11.5px; }
+    body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell { padding: 0 7px !important; }
+    .ha-detail .ha-quest-cartridge .ha-detail-stepper { padding: 8px 11px 10px !important; gap: 4px; }
+    .ha-detail .ha-quest-cartridge .ha-step-node { padding: 4px 7px; font-size: 9px; gap: 3px; }
+    .ha-detail .ha-quest-cartridge .ha-step-line { min-width: 4px; }
+}
+@media (max-width: 345px) {
+    .ha-detail .ha-quest-cartridge .ha-detail-identity { flex-wrap: wrap; }
+    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { width: 100% !important; margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { transition: none; }
+}
+
 
 

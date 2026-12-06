@@ -791,6 +791,26 @@ try {
       }
       const railGlyph = await ev(`document.querySelector('.ha-plan-rail-link[href$="id=reading"] use').getAttribute('href')`);
       await go(`${base}/Habit_Detail.html?id=reading`);
+      const detailCartridge = await ev(`(() => {
+        const card = document.querySelector('.ha-detail-summary.ha-quest-cartridge');
+        const head = card?.querySelector('.ha-detail-cart-head');
+        const cal = document.getElementById('monthly-calendar-grid');
+        const cells = card ? [...card.querySelectorAll('.ha-detail-score-cell')] : [];
+        return {
+          hasCartridge: Boolean(card && head),
+          scoreCols: cells.length,
+          sameRow: cells.length === 4 && Math.max(...cells.map(c => c.getBoundingClientRect().top)) - Math.min(...cells.map(c => c.getBoundingClientRect().top)) <= 2,
+          cueText: document.getElementById('habit-cue-pill')?.textContent.trim(),
+          calendarIntact: Boolean(cal && cal.querySelectorAll('.ha-cal-cell').length >= 28),
+          noOverflow: document.documentElement.scrollWidth <= innerWidth,
+        };
+      })()`);
+      assert.equal(detailCartridge.hasCartridge, true, 'Habit Detail renders the Quest Cartridge header');
+      assert.equal(detailCartridge.scoreCols, 4, 'Quest Cartridge renders 4 scoreboard columns');
+      assert.equal(detailCartridge.sameRow, true, 'All 4 Quest Cartridge scoreboard cells align on one horizontal row');
+      assert.match(detailCartridge.cueText || '', /DAILY|WK|WEEK/i, 'Quest Cartridge displays schedule cue pill');
+      assert.equal(detailCartridge.calendarIntact, true, 'Existing Habit Detail monthly calendar stays intact');
+      assert.equal(detailCartridge.noOverflow, true, 'Habit Detail Quest Cartridge fits viewport without overflow');
       assert.equal(await ev(`document.querySelector('#habit-icon use').getAttribute('href')`), railGlyph, 'Detail uses the Plan glyph');
       await go(`${base}/Add_Habit.html?edit=reading`);
       assert.equal(await ev(`document.querySelector('#habit-preview-icon-box use').getAttribute('href')`), railGlyph, 'Edit preview uses the Plan glyph');

@@ -156,6 +156,7 @@ test('empty habit library shows a useful existing create-habit destination', () 
 test('focused detail retains real statistics, dated calendar, accent legend and edit route', () => {
     const view = page('Habit_Detail');
     assert.equal(view.elements.get('habit-name').textContent, 'Read <20> pages');
+    assert.equal(view.elements.get('habit-cue-pill').textContent, '☾ DAILY · 09:00 PM');
     assert.equal(view.elements.get('stat-current-streak').textContent, 2);
     assert.equal(view.elements.get('stat-longest-streak').textContent, 5);
     assert.equal(view.elements.get('stat-completion').textContent, 70);
@@ -171,8 +172,10 @@ test('focused detail retains real statistics, dated calendar, accent legend and 
 test('detail completion, undo, month navigation and cloud updates remain reactive', () => {
     const view = page('Habit_Detail');
     const button = view.elements.get('complete-today-btn');
+    assert.equal(button.querySelector('span').textContent, 'Check in');
     button.handlers.click();
     assert.equal(button.attrs['aria-pressed'], 'true');
+    assert.equal(button.querySelector('span').textContent, '✓ Done');
     assert.equal(view.elements.get('stat-total-done').textContent, 3);
     button.handlers.click();
     assert.equal(view.elements.get('stat-total-done').textContent, 2);

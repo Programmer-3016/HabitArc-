@@ -91,56 +91,50 @@
 
 <main class="ha-detail flex-1 w-full max-w-3xl mx-auto px-container-padding pb-32 md:pb-12 pt-2 space-y-section-margin">
 
-    <!-- Habit Header Card -->
-    <section class="ha-detail-summary animate-in" aria-labelledby="habit-name">
-        <div class="ha-detail-identity flex items-center gap-4">
-            <div id="habit-icon-wrap" class="w-14 h-14 rounded-2xl bg-primary-fixed/20 flex items-center justify-center">
-                <span id="habit-icon" class="material-symbols-outlined fill text-primary-container text-[28px]" aria-hidden="true">check_circle</span>
+    <!-- Habit Header Card (Look A · Arcade Quest Cartridge) -->
+    <section class="ha-detail-summary ha-quest-cartridge animate-in" aria-labelledby="habit-name">
+        <div class="ha-detail-cart-head">
+            <div class="ha-detail-cart-eyebrow">
+                <span>ROUTINE CARTRIDGE · <span id="habit-category">Category</span></span>
+                <span id="habit-since">Since --</span>
             </div>
-            <div class="flex-1">
-                <h2 id="habit-name" class="font-headline-md text-headline-md text-on-surface">Loading...</h2>
-                <div class="flex items-center gap-3 mt-1">
-                    <span id="habit-category" class="font-label-sm text-label-sm text-on-surface-variant uppercase geist">Category</span>
-                    <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-                    <span id="habit-since" class="font-label-sm text-label-sm text-on-surface-variant geist">Since --</span>
+            <div class="ha-detail-identity">
+                <div id="habit-icon-wrap" class="ha-detail-pedestal">
+                    <span id="habit-icon" class="material-symbols-outlined fill text-primary-container text-[28px]" aria-hidden="true">check_circle</span>
                 </div>
-            </div>
-            <button id="complete-today-btn" type="button" aria-label="Mark habit complete for today" aria-pressed="false" class="w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-90">
-                <span class="material-symbols-outlined text-[24px]">check</span>
-            </button>
-        </div>
-        <!-- Existing statistics, grouped with the habit identity. -->
-        <div class="ha-detail-stats grid grid-cols-2 md:grid-cols-4 gap-3" aria-label="Habit statistics">
-            <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-4 flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase geist mb-2">Current Streak</span>
-                <div class="flex items-baseline gap-1 mt-auto">
-                    <span id="stat-current-streak" class="font-headline-lg text-headline-lg text-on-surface font-bold">0</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">days</span>
+                <div class="ha-detail-title-wrap">
+                    <h2 id="habit-name" class="font-headline-md text-headline-md">Loading...</h2>
+                    <span id="habit-cue-pill" class="ha-detail-cue-pill">☀ DAILY</span>
                 </div>
-            </div>
-            <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-4 flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase geist mb-2">Longest Streak</span>
-                <div class="flex items-baseline gap-1 mt-auto">
-                    <span id="stat-longest-streak" class="font-headline-lg text-headline-lg text-on-surface font-bold">0</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">days</span>
-                </div>
-            </div>
-            <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-4 flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase geist mb-2">Last 30 Days</span>
-                <div class="flex items-baseline gap-1 mt-auto">
-                    <span id="stat-completion" class="font-headline-lg text-headline-lg text-on-surface font-bold">0</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">%</span>
-                </div>
-            </div>
-            <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-4 flex flex-col">
-                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase geist mb-2">All-Time Total</span>
-                <div class="flex items-baseline gap-1 mt-auto">
-                    <span id="stat-total-done" class="font-headline-lg text-headline-lg text-on-surface font-bold">0</span>
-                    <span class="font-body-md text-body-md text-on-surface-variant">days</span>
-                </div>
+                <button id="complete-today-btn" type="button" aria-label="Mark habit complete for today" aria-pressed="false" class="ha-detail-checkin-btn">
+                    <span aria-hidden="true">Check in</span>
+                </button>
             </div>
         </div>
-        <!-- Badge 3: Compact 3-stage milestone stepper -->
+        <!-- 4-Column Tabular Cartridge Scoreboard -->
+        <div class="ha-detail-stats" aria-label="Habit statistics">
+            <div class="ha-detail-score-cell">
+                <span class="ha-detail-score-lbl">Streak</span>
+                <strong id="stat-current-streak" class="ha-detail-score-val">0</strong>
+                <span class="ha-detail-score-unit">days</span>
+            </div>
+            <div class="ha-detail-score-cell">
+                <span class="ha-detail-score-lbl">Best</span>
+                <strong id="stat-longest-streak" class="ha-detail-score-val">0</strong>
+                <span class="ha-detail-score-unit">days</span>
+            </div>
+            <div class="ha-detail-score-cell">
+                <span class="ha-detail-score-lbl">30-Day</span>
+                <span class="ha-detail-score-num"><strong id="stat-completion" class="ha-detail-score-val">0</strong><b class="ha-detail-score-pct">%</b></span>
+                <span class="ha-detail-score-unit">rate</span>
+            </div>
+            <div class="ha-detail-score-cell">
+                <span class="ha-detail-score-lbl">Clears</span>
+                <strong id="stat-total-done" class="ha-detail-score-val">0</strong>
+                <span class="ha-detail-score-unit">total</span>
+            </div>
+        </div>
+        <!-- 4-Stage Shield Milestone Ribbon -->
         <div id="habit-milestone-stepper" class="ha-detail-stepper" aria-label="Streak milestones"></div>
     </section>
 
@@ -325,17 +319,38 @@
     let habitAccent = HabitArc.getHabitAccentColor(habit);
     const iconWrap = document.getElementById('habit-icon-wrap');
     const iconEl = document.getElementById('habit-icon');
+    function formatHabitCue(item) {
+        const rep = Array.isArray(item.repeat) && item.repeat.length ? item.repeat : ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        const set = new Set(rep);
+        const sched = rep.length >= 7 ? 'DAILY'
+            : (rep.length === 5 && ['mon', 'tue', 'wed', 'thu', 'fri'].every(d => set.has(d))) ? 'WEEKDAYS'
+            : (rep.length === 2 && set.has('sat') && set.has('sun')) ? 'WEEKENDS'
+            : `${rep.length}D / WK`;
+        const m = typeof item.reminder === 'string' && item.reminder.match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return `☀ ${sched}`;
+        const h24 = Number(m[1]), mins = m[2];
+        if (!Number.isInteger(h24) || h24 < 0 || h24 > 23) return `☀ ${sched}`;
+        const sym = h24 >= 18 ? '☾' : '☀';
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = String(h24 % 12 || 12).padStart(2, '0');
+        return `${sym} ${sched} · ${h12}:${mins} ${period}`;
+    }
+
     function renderHabitMetadata() {
         document.getElementById('habit-name-title').textContent = habit.name;
         document.getElementById('habit-name').textContent = habit.name;
-        document.getElementById('habit-category').textContent = habit.category;
-        const createdDate = new Date(`${habit.createdAt}T12:00:00`);
-        document.getElementById('habit-since').textContent = 'Since ' + createdDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        document.getElementById('habit-category').textContent = habit.category || 'Routine';
+        const createdDate = habit.createdAt ? new Date(`${habit.createdAt}T12:00:00`) : null;
+        document.getElementById('habit-since').textContent = createdDate && !Number.isNaN(createdDate.getTime())
+            ? 'Since ' + createdDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+            : 'Active Routine';
+        const cueEl = document.getElementById('habit-cue-pill');
+        if (cueEl) cueEl.textContent = formatHabitCue(habit);
         const style = HabitArc.getCategoryStyle(habit.category);
         habitAccent = HabitArc.getHabitAccentColor(habit);
-        iconWrap.className = `w-14 h-14 rounded-2xl ${style.bg} flex items-center justify-center`;
-        iconWrap.style.backgroundColor = `${habitAccent}1a`;
-        const glyph = window.HabitArcIcons?.habitSvg?.(habit.icon, 34, 28);
+        iconWrap.className = 'ha-detail-pedestal';
+        iconWrap.style.backgroundColor = '';
+        const glyph = window.HabitArcIcons?.habitSvg?.(habit.icon, 32, 28);
         if (glyph) {
             iconEl.className = style.text;
             iconEl.innerHTML = glyph;
@@ -357,23 +372,14 @@
         const isCompleted = HabitArc.isCompletedToday(habitId);
         btn.setAttribute('aria-pressed', String(isCompleted));
         btn.setAttribute('aria-label', isCompleted ? 'Undo today’s completion' : 'Mark habit complete for today');
-        btn.querySelector('span').setAttribute('aria-hidden', 'true');
-
-        if (isCompleted) {
-            btn.className = 'w-12 h-12 rounded-full bg-primary-container flex items-center justify-center transition-all active:scale-90 shadow-[0_4px_12px_rgba(0,0,0,0.05)]';
-            btn.style.backgroundColor = habitAccent;
-            btn.style.borderColor = habitAccent;
-            btn.querySelector('span').className = 'material-symbols-outlined text-[24px] text-on-primary';
-            btn.querySelector('span').style.color = '';
-            btn.querySelector('span').textContent = 'check';
-        } else {
-            btn.className = 'w-12 h-12 rounded-full border-2 border-outline-variant flex items-center justify-center transition-all active:scale-90 hover:border-primary-container';
-            btn.style.backgroundColor = '';
-            btn.style.borderColor = `${habitAccent}66`;
-            btn.querySelector('span').className = 'material-symbols-outlined text-[24px] text-outline-variant';
-            btn.querySelector('span').style.color = habitAccent;
-            btn.querySelector('span').textContent = 'check';
-        }
+        const labelSpan = btn.querySelector('span');
+        labelSpan.setAttribute('aria-hidden', 'true');
+        btn.className = 'ha-detail-checkin-btn';
+        btn.style.backgroundColor = '';
+        btn.style.borderColor = '';
+        labelSpan.className = '';
+        labelSpan.style.color = '';
+        labelSpan.textContent = isCompleted ? '✓ Done' : 'Check in';
     }
 
     document.getElementById('complete-today-btn').addEventListener('click', function() {
@@ -397,12 +403,11 @@
 
     updateCompleteButton();
 
-    // ─── Stats & Milestone Stepper (Badge 3) ─────
+    // ─── Stats & Milestone Stepper (Badge 3 · 4-Tier Shield Ribbon) ─────
     function getMilestoneTiers(streak) {
-        if (streak < 7) return [3, 7, 14];
-        if (streak < 14) return [7, 14, 30];
-        if (streak < 30) return [14, 30, 60];
-        return [30, 60, 100];
+        if (streak < 14) return [3, 7, 14, 30];
+        if (streak < 30) return [7, 14, 30, 60];
+        return [14, 30, 60, 100];
     }
 
     function renderStats() {
