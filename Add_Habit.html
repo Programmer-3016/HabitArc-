@@ -343,6 +343,23 @@
         form.inert = false;
     }
 
+    function paintHabitIcon(el, icon, size) {
+        if (!el) return;
+        const svg = window.HabitArcIcons?.habitSvg?.(icon, size, 20);
+        if (svg) {
+            el.classList.remove('material-symbols-outlined');
+            el.innerHTML = svg;
+        } else {
+            el.classList.add('material-symbols-outlined');
+            el.textContent = icon;
+        }
+        el.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.icon-btn').forEach((button) => {
+        paintHabitIcon(button.querySelector('span'), button.dataset.icon, 23);
+    });
+
     // Older habits can use icons or categories that are not in the default
     // picker. Keep those values visible and selectable when editing.
     if (editingHabit?.icon && !Array.from(document.querySelectorAll('.icon-btn')).some((button) => button.dataset.icon === editingHabit.icon)) {
@@ -350,7 +367,7 @@
         const button = first.cloneNode(true);
         button.dataset.icon = editingHabit.icon;
         button.setAttribute('aria-label', 'Keep existing habit icon');
-        button.querySelector('span').textContent = editingHabit.icon;
+        paintHabitIcon(button.querySelector('span'), editingHabit.icon, 23);
         first.parentElement.appendChild(button);
     }
     if (editingHabit?.category && !Array.from(document.querySelectorAll('.cat-pill')).some((button) => button.dataset.cat === editingHabit.category)) {
@@ -383,7 +400,7 @@
         }
         customBtn.dataset.icon = icon;
         customBtn.setAttribute('aria-label', `Choose ${labelText} icon`);
-        customBtn.querySelector('span').textContent = icon;
+        paintHabitIcon(customBtn.querySelector('span'), icon, 23);
     }
 
     const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -406,9 +423,7 @@
         if (icoBox) {
             icoBox.style.backgroundColor = col + '24';
             icoBox.style.color = col;
-            icoBox.innerHTML = window.HabitArcIcons?.svg
-                ? window.HabitArcIcons.svg(selectedIcon, 20)
-                : `<span class="material-symbols-outlined">${selectedIcon}</span>`;
+            paintHabitIcon(icoBox, selectedIcon, 26);
         }
         document.querySelectorAll('#repeat-pill-group .ha-repeat-pill').forEach((btn) => {
             btn.classList.toggle('is-active', btn.dataset.repeatVal === repVal);
@@ -535,8 +550,7 @@
             btn.title = item.icon.replace(/_/g, ' ');
             btn.className = `drawer-icon-option h-10 rounded-lg border border-outline-variant/50 flex items-center justify-center transition-colors ${isSelected ? 'bg-primary-container text-on-primary-container' : 'bg-surface hover:bg-surface-container text-on-surface-variant'}`;
             const span = document.createElement('span');
-            span.className = 'material-symbols-outlined text-[20px]';
-            span.textContent = item.icon;
+            paintHabitIcon(span, item.icon, 23);
             btn.appendChild(span);
             btn.addEventListener('click', () => {
                 setSelectedIcon(item.icon);

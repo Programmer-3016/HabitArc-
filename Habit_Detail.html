@@ -95,7 +95,7 @@
     <section class="ha-detail-summary animate-in" aria-labelledby="habit-name">
         <div class="ha-detail-identity flex items-center gap-4">
             <div id="habit-icon-wrap" class="w-14 h-14 rounded-2xl bg-primary-fixed/20 flex items-center justify-center">
-                <span id="habit-icon" class="material-symbols-outlined fill text-primary-container text-[28px]">check_circle</span>
+                <span id="habit-icon" class="material-symbols-outlined fill text-primary-container text-[28px]" aria-hidden="true">check_circle</span>
             </div>
             <div class="flex-1">
                 <h2 id="habit-name" class="font-headline-md text-headline-md text-on-surface">Loading...</h2>
@@ -328,7 +328,6 @@
     function renderHabitMetadata() {
         document.getElementById('habit-name-title').textContent = habit.name;
         document.getElementById('habit-name').textContent = habit.name;
-        iconEl.textContent = habit.icon;
         document.getElementById('habit-category').textContent = habit.category;
         const createdDate = new Date(`${habit.createdAt}T12:00:00`);
         document.getElementById('habit-since').textContent = 'Since ' + createdDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
@@ -336,7 +335,14 @@
         habitAccent = HabitArc.getHabitAccentColor(habit);
         iconWrap.className = `w-14 h-14 rounded-2xl ${style.bg} flex items-center justify-center`;
         iconWrap.style.backgroundColor = `${habitAccent}1a`;
-        iconEl.className = `material-symbols-outlined ${style.iconFill ? 'fill' : ''} ${style.text} text-[28px]`;
+        const glyph = window.HabitArcIcons?.habitSvg?.(habit.icon, 34, 28);
+        if (glyph) {
+            iconEl.className = style.text;
+            iconEl.innerHTML = glyph;
+        } else {
+            iconEl.className = `material-symbols-outlined ${style.iconFill ? 'fill' : ''} ${style.text} text-[28px]`;
+            iconEl.textContent = habit.icon || 'check_circle';
+        }
         iconEl.style.color = habitAccent;
         document.getElementById('calendar-done-key').style.backgroundColor = habitAccent;
         document.getElementById('motivation-section').classList.toggle('hidden', !habit.why && !habit.motivation);

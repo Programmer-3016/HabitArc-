@@ -2467,6 +2467,15 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   flex-wrap: nowrap;
   gap: 6px;
 }
+#notes-pad-workspace :is(.notes-pad-top-left, #np-back-btn, #np-back-label) {
+  min-width: 0;
+}
+#notes-pad-workspace #np-back-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#notes-pad-workspace .notes-pad-top-right { flex-shrink: 0; }
 #notes-pad-workspace :is(#np-back-btn, .notes-save-indicator, .notes-pad-options > summary) {
   display: inline-flex;
   justify-content: center;
@@ -2487,6 +2496,8 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   font: 680 0.88rem var(--head);
   letter-spacing: -0.01em;
 }
+#notes-pad-workspace #np-back-btn { min-width: 44px; }
+#notes-pad-workspace #np-back-btn svg { flex-shrink: 0; }
 .notes-pad-options {
   position: relative;
 }
@@ -2910,8 +2921,27 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
 
 /* Virtual Keyboard Open State for Writing Sheet */
 #notes-pad-workspace.is-kb-open .notes-pad-body-wrap {
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-block: 12px;
+  scroll-padding-block: 12px;
+}
+#notes-pad-workspace.is-kb-open .notes-pad-topbar {
+  min-height: 44px;
+  padding-top: 0;
+}
+#notes-pad-workspace.is-kb-open .notes-writing-tools { padding-bottom: 0; }
+#notes-pad-workspace.is-kb-open .notes-accessory { margin-bottom: 4px; }
+#notes-pad-workspace.is-kb-open .notes-accessory button {
+  min-height: 44px;
+  flex-direction: row;
+  gap: 4px;
+}
+#notes-pad-workspace.is-kb-open .notes-rt-toolbar:not([hidden]) {
+  max-height: clamp(52px, calc(var(--writing-height, 100dvh) * .28), 116px);
+  overscroll-behavior: contain;
+  padding-block: 6px;
+}
+#notes-pad-workspace.is-kb-open .notes-rt-row {
+  flex: none;
 }
 
 /* Dark Themes Contrast for Notes Controls */

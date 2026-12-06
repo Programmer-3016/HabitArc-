@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const pages = Object.fromEntries(['Habits', 'Habit_Detail'].map(name => [name, readFileSync(new URL(`../${name}.html`, import.meta.url), 'utf8')]));
+const uiSource = readFileSync(new URL('../app-ui.js', import.meta.url), 'utf8');
+const iconWindow = {};
+vm.runInNewContext(uiSource.slice(uiSource.indexOf('    const ICON_BODIES'), uiSource.indexOf('    let raf = 0;', uiSource.indexOf('    const ICON_BODIES'))), { window: iconWindow });
 class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : ['2026-11-15T12:00:00Z'])); }
 }
@@ -71,7 +74,7 @@ function page(name, { empty = false, query = '?id=habit-0', confirmDelete = fals
     vm.runInNewContext(source, {
         HabitArc: app, Date: Clock, URLSearchParams, console,
         confirm: message => { confirmations.push(message); return confirmDelete; },
-        window: { location, addEventListener: (key, callback) => events.set(key, callback), removeEventListener: key => events.delete(key), setTimeout: () => 1, clearTimeout() {} },
+        window: { ...iconWindow, location, addEventListener: (key, callback) => events.set(key, callback), removeEventListener: key => events.delete(key), setTimeout: () => 1, clearTimeout() {} },
         document: { getElementById: id => elements.get(id), createElement: element, querySelector: () => main, querySelectorAll: selector => selector === '.cat-filter' ? filters : selector === '.habit-toggle' ? toggles() : [] },
     });
     return { elements, events, habits, filters, railGroups, cards, toggles, deleted, confirmations, main, location, get focused() { return focused; } };
@@ -88,6 +91,15 @@ test('Clean Rail keeps safe details and matched icon art but omits fire and stre
     assert.doesNotMatch(card.innerHTML, /streak|🔥/i);
     assert.doesNotMatch(card.innerHTML, /line-through/);
     assert.equal(view.elements.get('habits-results-status').textContent, '2 habits');
+});
+
+test('Shared habit glyph renderer matches Plan and Detail, with aliases and safe icon fallbacks', () => {
+    assert.match(page('Habit_Detail').elements.get('habit-icon').innerHTML, /plan-habits\.svg#menu_book/);
+    const habitSvg = iconWindow.HabitArcIcons.habitSvg;
+    assert.equal(habitSvg('local_drink'), habitSvg('water_drop'));
+    assert.equal(habitSvg('auto_stories'), habitSvg('menu_book'));
+    assert.match(habitSvg('directions_run', 23, 20), /class="ha-inline-ico" width="20"/);
+    assert.doesNotMatch(habitSvg('<svg onload=alert(1)>'), /onload/);
 });
 
 test('Clean Rail groups and sorts timed habits and keeps missing or invalid times available', () => {

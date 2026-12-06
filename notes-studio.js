@@ -2256,6 +2256,7 @@
     npEditor.addEventListener('input', () => {
       captureEditorSelection();
       markNotepadDirty();
+      queueCaretReveal();
     }, { signal: sig });
     npEditor.addEventListener('keyup', syncToolbarActiveState, { signal: sig });
     npEditor.addEventListener('mouseup', syncToolbarActiveState, { signal: sig });
@@ -2285,34 +2286,53 @@
     function toggleFormat(show) {
       ribbon.hidden = !show;
       formatBtn.setAttribute('aria-expanded', String(show));
+      queueCaretReveal();
     }
     formatBtn.addEventListener('mousedown', e => e.preventDefault(), { signal: sig });
     formatBtn.addEventListener('click', () => { captureEditorSelection(); toggleFormat(ribbon.hidden); }, { signal: sig });
     $('#rt-insert-todo').addEventListener('mousedown', e => e.preventDefault(), { signal: sig });
     $('#np-photo-btn').addEventListener('click', () => $('#note-image').click(), { signal: sig });
+    let caretFrame = 0;
+    let editorViewportWidth = 0, editorViewportHeight = 0;
+    function queueCaretReveal() {
+      if (padWs.hidden || !padWs.classList.contains('is-kb-open') || caretFrame) return;
+      caretFrame = requestAnimationFrame(() => {
+        caretFrame = 0;
+        if (padWs.hidden || !padWs.classList.contains('is-kb-open') || document.activeElement !== npEditor) return;
+        const sel = window.getSelection?.();
+        if (!sel?.rangeCount || !sel.isCollapsed || !npEditor.contains(sel.anchorNode)) return;
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        const scroll = padWs.querySelector('.notes-pad-body-wrap');
+        if (!scroll || !rect.height) return;
+        const bounds = scroll.getBoundingClientRect();
+        if (rect.bottom > bounds.bottom - 12) scroll.scrollTop += rect.bottom - bounds.bottom + 12;
+        else if (rect.top < bounds.top + 8) scroll.scrollTop -= bounds.top + 8 - rect.top;
+      });
+    }
     function positionEditor() {
       if (padWs.hidden) return;
       const viewport = window.visualViewport;
       const vvh = viewport ? Math.round(viewport.height) : window.innerHeight;
       const vvt = viewport ? Math.round(viewport.offsetTop) : 0;
+      const atDefaultZoom = !viewport || Math.abs(viewport.scale - 1) < .05;
+      // Chrome can resize both viewports for its keyboard; Safari can resize
+      // only the visual one. Retain the full height at this orientation.
+      if (atDefaultZoom) {
+        if (editorViewportWidth !== window.innerWidth) {
+          editorViewportWidth = window.innerWidth;
+          editorViewportHeight = 0;
+        }
+        editorViewportHeight = Math.max(editorViewportHeight, window.innerHeight);
+      }
       padWs.style.setProperty('--writing-height', vvh ? `${vvh}px` : '100dvh');
       padWs.style.setProperty('--writing-top', `${vvt}px`);
-      const kbOpen = Boolean(viewport && (window.innerHeight - viewport.height) > 110);
+      const kbOpen = atDefaultZoom && editorViewportHeight - vvh > 110;
       padWs.classList.toggle('is-kb-open', kbOpen);
-      if (kbOpen && document.activeElement === npEditor) {
-        requestAnimationFrame(() => {
-          const sel = window.getSelection?.();
-          if (!sel || !sel.rangeCount || !npEditor.contains(sel.anchorNode)) return;
-          const rect = sel.getRangeAt(0).getBoundingClientRect();
-          const toolsTop = padWs.querySelector('.notes-writing-tools')?.getBoundingClientRect().top || vvh;
-          if (rect.bottom > toolsTop - 16) {
-            padWs.querySelector('.notes-pad-body-wrap')?.scrollBy({ top: rect.bottom - toolsTop + 36, behavior: 'smooth' });
-          }
-        });
-      }
+      queueCaretReveal();
     }
     window.visualViewport?.addEventListener('resize', positionEditor, { signal: sig });
     window.visualViewport?.addEventListener('scroll', positionEditor, { signal: sig });
+    window.addEventListener('resize', positionEditor, { signal: sig });
     padWs.addEventListener('pointerdown', (e) => {
       const options = $('.notes-pad-options');
       if (options?.open && !options.contains(e.target)) {
@@ -2458,6 +2478,7 @@
       toggleFormat(false);
       $('.notes-pad-options').open = false;
       refreshDateLabel();
+      editorViewportHeight = window.innerHeight;
       positionEditor();
       window.scrollTo?.({ top: 0, behavior: 'instant' });
 

@@ -5,7 +5,7 @@
 .ha-dashboard .ha-today-title #greeting-name{color:var(--rpg-text-accent,rgb(var(--ha-primary)))!important}
 .ha-today-done-pill{border:1.5px solid rgb(var(--ha-on-surface)/.28);border-radius:9px;box-shadow:2px 2px 0 rgb(var(--ha-on-surface)/.18);padding:5px 9px}
 body main .ha-progress-card.ha-dashboard-hero{position:relative;overflow:hidden;border-radius:17px!important;border-width:2px!important;box-shadow:5px 5px 0 var(--rpg-shadow-ink)!important;background-image:radial-gradient(var(--ha-hero-dot,rgb(var(--ha-on-surface)/.13)) 1px,transparent 1.35px)!important;background-size:8px 8px!important}
-.ha-dashboard-hero>*{position:relative;z-index:1}
+.ha-dashboard-hero>:not(.sr-only){position:relative;z-index:1}
 .ha-dashboard-hero .ha-dashboard-eyebrow{letter-spacing:.13em;font-size:9.5px}
 .ha-rpg-hero-toprow{margin-bottom:8px}
 .ha-dashboard-progress{grid-template-columns:minmax(0,1fr) 88px;gap:14px;align-items:center}
@@ -51,10 +51,26 @@ body main .ha-progress-card.ha-dashboard-hero{position:relative;overflow:hidden;
 /* Keep the scroll anchor on the habit, not on changing copy above it. */
 .ha-today-ribbon { display: none; }
 .ha-dashboard .ha-meta-reserve { display: none; }
+.ha-dashboard > .ha-pwa-banner { margin: 16px 0 0; }
 @media (max-width: 767px) {
   body > .ha-mobile-pixel-header { isolation: isolate; }
+  .ha-dashboard .ha-today-head { margin-bottom: 12px; }
   .ha-dashboard .ha-today-title { font-size: 26px; font-weight: 700; letter-spacing: -.05em; }
-  .ha-dashboard #progress-msg { min-height: 2.9em; }
+  body main.ha-dashboard .ha-progress-card.ha-dashboard-hero { padding: 12px 14px; }
+  .ha-dashboard .ha-rpg-hero-toprow { margin-bottom: 5px; }
+  .ha-dashboard .ha-dashboard-progress { grid-template-columns: minmax(0, 1fr) 60px; gap: 10px; }
+  .ha-dashboard .ha-dashboard-count { font-size: clamp(30px, 8.5vw, 37px); }
+  .ha-dashboard .ha-progress-card #progress-msg { min-height: 2.6em; margin-top: 4px; font-size: 12px; line-height: 1.3; }
+  .ha-dashboard .ha-dashboard-ring { width: 60px !important; height: 56px !important; padding: 3px !important; border-radius: 10px !important; }
+  .ha-dashboard .ha-hero-chest-stack { width: 42px; height: 42px; }
+  .ha-dashboard .ha-hero-chest-stack img { width: 42px; height: 42px; }
+  .ha-dashboard .ha-today-hero-bar { margin-top: 6px; }
+  .ha-dashboard .ha-dashboard-streaks { margin-top: 8px; padding-top: 7px; gap: 0; }
+  .ha-dashboard .ha-dashboard-stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; }
+  .ha-dashboard .ha-dashboard-stat h3 { margin: 0; }
+  .ha-dashboard .ha-dashboard-stat p { font-size: 15px; }
+  .ha-dashboard .ha-dashboard-stat + .ha-dashboard-stat { padding-left: 9px; }
+  .ha-dashboard .ha-dashboard-habits { margin-top: 12px; }
   .ha-dashboard .ha-dashboard-habit-copy { width: 100%; }
   .ha-dashboard .ha-dashboard-habit-meta { display: grid; }
   .ha-dashboard .ha-dashboard-habit-meta > span { grid-area: 1 / 1; }

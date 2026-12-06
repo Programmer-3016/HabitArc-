@@ -753,19 +753,24 @@ try {
   try {
     for (const [width, height, mobile] of [[320, 700, true], [390, 844, true], [1366, 900, false]]) {
       await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-      await go(`${base}/Habits.html`);
+      await go(`${base}/Habits.html?section=habits`);
       await ev(`(async () => {
         for (let i = 0; i < 60 && !document.querySelector('.ha-plan-rail-icon use')?.getBBox().width; i++) await new Promise(r => setTimeout(r, 25));
       })()`);
       assert.deepEqual(await ev(`[...document.querySelectorAll('.ha-plan-rail-group')].map(g => [g.dataset.railGroup, [...g.querySelectorAll('time')].map(t => t.dateTime)])`),
         [['morning', ['06:30', '07:00', '07:30', '08:00', '09:00']], ['evening', ['21:00', '22:00']], ['unscheduled', []]]);
-      assert.ok(await ev(`(() => {
+      const railLayout = await ev(`(() => {
         const root = document.querySelector('.ha-plan-clean-rail');
-        return root.querySelectorAll('.ha-plan-rail-row').length === 8 &&
-          root.querySelector('.ha-plan-rail-icon use').getBBox().width > 0 &&
-          !/streak|🔥/i.test(root.textContent) && document.documentElement.scrollWidth <= innerWidth &&
-          [...root.querySelectorAll('.habit-toggle')].every(button => button.getBoundingClientRect().width >= 44);
-      })()`), `Clean Rail fits with matched icons, no streak and usable check buttons at ${width}px`);
+        return {
+          rows: root.querySelectorAll('.ha-plan-rail-row').length,
+          icon: root.querySelector('.ha-plan-rail-icon use').getBBox().width > 0,
+          noStreak: !/streak|🔥/i.test(root.textContent),
+          fits: document.documentElement.scrollWidth <= innerWidth,
+          hitTargets: [...root.querySelectorAll('.habit-toggle')].every(button => button.getBoundingClientRect().width >= 44),
+        };
+      })()`);
+      assert.deepEqual(railLayout, { rows: 8, icon: true, noStreak: true, fits: true, hitTargets: true },
+        `Clean Rail at ${width}px: ${JSON.stringify(railLayout)}`);
       assert.equal(await ev(`document.querySelector('.ha-plan-rail-link[href$="id=reflection"] h4').textContent`), 'Daily Meditation & Mindful Reflection');
       if (width === 390) {
         await saveShot('clean-rail-390-live-layout.png');
@@ -779,10 +784,42 @@ try {
         })()`), ['true', true, 'false'], 'Check-off and undo keep the same keyboard target after grouping');
         await ev(`document.querySelector('#haSrCtaBtn')?.click()`);
       }
+      const railGlyph = await ev(`document.querySelector('.ha-plan-rail-link[href$="id=reading"] use').getAttribute('href')`);
+      await go(`${base}/Habit_Detail.html?id=reading`);
+      assert.equal(await ev(`document.querySelector('#habit-icon use').getAttribute('href')`), railGlyph, 'Detail uses the Plan glyph');
+      await go(`${base}/Add_Habit.html?edit=reading`);
+      assert.equal(await ev(`document.querySelector('#habit-preview-icon-box use').getAttribute('href')`), railGlyph, 'Edit preview uses the Plan glyph');
+      await ev(`document.querySelector('.icon-btn[data-icon="local_drink"]').click()`);
+      assert.deepEqual(await ev(`[document.querySelector('#habit-preview-icon-box use').getAttribute('href'),
+        document.querySelector('.icon-btn[aria-pressed=true] use').getAttribute('href')]`),
+        ['icons/plan-habits.svg#water_drop', 'icons/plan-habits.svg#water_drop']);
+      assert.ok(await ev(`document.documentElement.scrollWidth <= innerWidth`), `Habit editor fits at ${width}px`);
+      if (mobile) {
+        await go(`${base}/Dashboard.html`);
+        const fold = await ev(`(async () => {
+          localStorage.removeItem('habitarc_pwa_banner_dismissed_at');
+          const prompt = new Event('beforeinstallprompt', { cancelable: true });
+          window.dispatchEvent(prompt);
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const habits = document.querySelector('[data-dashboard-install]');
+          const banner = document.getElementById('ha-pwa-install-banner');
+          const nav = document.querySelector('nav.ha-bottom-nav').getBoundingClientRect();
+          return {
+            bannerAfterHabits: habits.nextElementSibling === banner,
+            firstCheckVisible: habits.querySelector('.habit-toggle').getBoundingClientRect().bottom < nav.top,
+            heroHeight: document.querySelector('.ha-dashboard-hero').getBoundingClientRect().height,
+            chestWidth: document.querySelector('#progress-ring').getBoundingClientRect().width,
+          };
+        })()`);
+        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 210, chestWidth: fold.chestWidth === 60 },
+          { bannerAfterHabits: true, firstCheckVisible: true, heroHeight: true, chestWidth: true }, `Today at ${width}px: ${JSON.stringify(fold)}`);
+        await saveShot(`today-compact-${width}.png`);
+      }
     }
     assert.ok(await ev("caches.match('/icons/plan-habits.svg').then(Boolean)"), 'Matched icon sprite is in the offline shell');
+    await go(`${base}/Habits.html?section=habits`);
     await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-    await go(`${base}/Habits.html`);
+    await go(`${base}/Habits.html?section=habits`);
     assert.ok(await ev(`(async () => {
       for (let i = 0; i < 60; i++) {
         if (document.querySelector('.ha-plan-rail-icon use')?.getBBox().width > 0) return true;
@@ -796,6 +833,62 @@ try {
     await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await go(`${base}/Dashboard.html`);
   }
+
+  // Notes writing tools and save status stay reachable when the Android layout viewport resizes.
+  for (const [width, height, typingHeight] of [[320, 700, 290], [390, 844, 375]]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await go(`${base}/Notes.html`);
+    await ev(`document.getElementById('new-note').click();
+      document.getElementById('np-back-label').textContent = 'A very long collection name used to check the save status';
+      document.getElementById('np-editor').focus();`);
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height: typingHeight, deviceScaleFactor: 1, mobile: true });
+    const writingLayout = await ev(`(async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      document.getElementById('np-format-btn').click();
+      const q = selector => document.querySelector(selector);
+      const onScreen = el => {
+        const b = el.getBoundingClientRect();
+        return b.top >= 0 && b.left >= 0 && b.right <= innerWidth
+          && b.bottom <= visualViewport.height && b.height >= 44;
+      };
+      const toolbar = q('#np-toolbar');
+      return {
+        keyboardLayout: q('#notes-pad-workspace').classList.contains('is-kb-open'),
+        writingArea: q('.notes-pad-body-wrap').clientHeight >= 70,
+        saveAndTools: ['#np-save-btn','#rt-insert-todo','#np-photo-btn','#np-format-btn'].every(s => onScreen(q(s))),
+        formatScrolls: !toolbar.hidden && toolbar.scrollHeight > toolbar.clientHeight,
+        saveStatus: q('#np-save-status').textContent,
+      };
+    })()`);
+    assert.deepEqual(writingLayout, { keyboardLayout: true, writingArea: true, saveAndTools: true, formatScrolls: true, saveStatus: 'New note' }, `Notes with a keyboard at ${width}px`);
+    await ev(`document.getElementById('np-format-btn').click();
+      document.getElementById('rt-insert-todo').click();`);
+    assert.equal(await ev(`document.querySelectorAll('#np-editor .np-todo-line').length`), 1, 'The checklist inserts into the editor');
+    await cdp('Input.insertText', { text: 'Review my plan' });
+    assert.ok(await ev(`(() => {
+      let opened = false;
+      document.getElementById('note-image').addEventListener('click', e => { e.preventDefault(); opened = true; }, { once: true });
+      document.getElementById('np-photo-btn').click();
+      return opened;
+    })()`), 'The photo action reaches the file picker');
+    await ev(`document.getElementById('np-save-btn').click()`);
+    assert.ok(await ev(`(async () => {
+      for (let i = 0; i < 60; i++) {
+        if (/Saved/.test(document.getElementById('np-save-status').textContent)) return true;
+        await new Promise(r => setTimeout(r, 25));
+      }
+      return false;
+    })()`), 'The save status confirms local save');
+    await saveShot(`notes-keyboard-${width}.png`);
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    assert.ok(await ev(`(async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return !document.getElementById('notes-pad-workspace').classList.contains('is-kb-open')
+        && getComputedStyle(document.querySelector('.notes-accessory button')).flexDirection === 'column';
+    })()`), 'The original toolbar returns when the keyboard closes');
+  }
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await go(`${base}/Dashboard.html`);
 
   // 7) Rewards Chests (default tab) Quest Fill Pill + Open now + Unlocked cards at mobile 390px
   await go(`${base}/Leaderboard.html`);

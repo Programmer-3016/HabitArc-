@@ -171,7 +171,9 @@
                 try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
                 banner.remove();
             });
-            main.prepend(banner);
+            const dashboardSlot = currentPage === 'Dashboard.html' && main.querySelector('[data-dashboard-install]');
+            if (dashboardSlot) dashboardSlot.after(banner);
+            else main.prepend(banner);
         }
 
         function syncOnlineBadge() {
@@ -1003,6 +1005,20 @@
         return `<svg class="ha-inline-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;">${body}</svg>`;
     }
 
+    const habitPixels = new Set(['fitness_center', 'self_improvement', 'stars', 'water_drop', 'phone_disabled', 'menu_book', 'edit_note']);
+    const habitPixelAliases = new Map([
+        ['exercise', 'fitness_center'], ['auto_stories', 'menu_book'], ['star', 'stars'], ['local_drink', 'water_drop']
+    ]);
+
+    function habitSvg(name, size = 23, fallbackSize = size) {
+        const key = String(name || '').trim().toLowerCase();
+        const pixel = habitPixelAliases.get(key) || key;
+        if (habitPixels.has(pixel)) {
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#${pixel}"/></svg>`;
+        }
+        return svgFor(/^[a-z0-9_]+$/.test(key) ? key : 'check_circle', fallbackSize);
+    }
+
     function upgradeIcons(root = document.body) {
         if (!root?.querySelectorAll) return;
         root.querySelectorAll('.material-symbols-outlined').forEach((el) => {
@@ -1014,7 +1030,7 @@
         });
     }
 
-    window.HabitArcIcons = { svg: svgFor, upgrade: upgradeIcons, keys: () => Object.keys(ICON_BODIES) };
+    window.HabitArcIcons = { svg: svgFor, habitSvg, upgrade: upgradeIcons, keys: () => Object.keys(ICON_BODIES) };
 
     let raf = 0;
     function scheduleUpgrade() {

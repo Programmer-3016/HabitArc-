@@ -270,8 +270,6 @@
 <script>
 (function() {
     let currentFilter = 'All';
-    const pixelIcons = new Set(['fitness_center', 'self_improvement', 'stars', 'water_drop', 'phone_disabled', 'menu_book', 'edit_note']);
-    const iconAliases = new Map([['exercise', 'fitness_center'], ['auto_stories', 'menu_book'], ['star', 'stars']]);
     const railGroups = [
         ['morning', 'Morning', 'wb_sunny'],
         ['afternoon', 'Afternoon', 'schedule'],
@@ -283,14 +281,6 @@
     function reminderTime(habit) {
         const time = String(habit.reminder || '').trim();
         return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : '';
-    }
-
-    function railIcon(key) {
-        const pixel = iconAliases.get(key) || key;
-        if (pixelIcons.has(pixel)) {
-            return `<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#${pixel}"/></svg>`;
-        }
-        return window.HabitArcIcons?.svg(key, 20) || checkIcon;
     }
 
     function render() {
@@ -343,7 +333,7 @@
             card.innerHTML = `
                 ${time ? `<time class="ha-plan-rail-time" datetime="${time}">${time}</time>` : '<span class="ha-plan-rail-time" aria-label="No reminder time">—</span>'}
                 <a class="ha-plan-rail-link" href="Habit_Detail.html?id=${HabitArc.escapeHTML(habitUrlId)}">
-                    <span class="ha-plan-rail-icon" aria-hidden="true">${railIcon(habit.icon || 'check_circle')}</span>
+                    <span class="ha-plan-rail-icon" aria-hidden="true">${window.HabitArcIcons?.habitSvg?.(habit.icon, 23, 20) || checkIcon}</span>
                     <div class="ha-plan-rail-copy">
                         <h4>${safeName}</h4>
                         <p>${HabitArc.escapeHTML(formatSchedule(habit))}</p>
@@ -363,7 +353,7 @@
             group.className = 'ha-plan-rail-group';
             group.dataset.railGroup = key;
             group.setAttribute('aria-labelledby', `ha-plan-rail-${key}`);
-            group.innerHTML = `<h3 id="ha-plan-rail-${key}">${railIcon(glyph)}${label}</h3>`;
+            group.innerHTML = `<h3 id="ha-plan-rail-${key}">${window.HabitArcIcons?.svg(glyph, 20) || checkIcon}${label}</h3>`;
             items.sort((a, b) => a.time.localeCompare(b.time));
             items.forEach(item => group.appendChild(renderRow(item)));
             container.appendChild(group);
