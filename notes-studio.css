@@ -2634,88 +2634,138 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   border-color: #161518;
 }
 #notes-folder-workspace .notes-fw-hero {
-  padding: 17px 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 28%, var(--paper));
-  border: 2px solid var(--rpg-shadow-ink, #161518);
-  box-shadow: 3.5px 4px 0 var(--rpg-shadow-ink, #161518);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 23px 4px 7px 0;
+  padding: clamp(17px, 5vw, 28px);
+  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 8%, #fcf3df);
+  color: #161518;
+  border: 2px solid #161518;
+  border-radius: 15px;
+  box-shadow: 4px 5px 0 var(--rpg-shadow-ink, #161518);
+}
+#notes-folder-workspace .notes-fw-status-pill {
+  position: absolute;
+  bottom: 100%;
+  left: 12px;
+  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 45%, #f1e6ff);
+  color: #161518;
+  border: 2px solid #161518;
+  border-bottom: 0;
+  border-radius: 10px 13px 0 0;
+  padding: 6px 13px 4px;
+  font: 750 .68rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+#notes-folder-workspace .notes-fw-status-pill.is-encrypted {
+  background: #2f2243;
+  color: #fbe4a8;
+}
+#notes-folder-workspace .notes-fw-hero-id {
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
 }
 #notes-folder-workspace .notes-fw-icon-tile {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 2px solid #161518;
-  box-shadow: 2px 2.5px 0 #161518;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  box-shadow: none;
 }
 #notes-folder-workspace .notes-fw-hero h2 {
-  font-size: clamp(1.5rem, 4.4vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font: 750 clamp(2rem, 8vw, 3rem)/1.02 Georgia, serif;
+  letter-spacing: -.045em;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+#notes-folder-workspace .notes-fw-count {
+  border-top: 2px dotted color-mix(in srgb, currentColor 38%, transparent);
+  padding-top: 9px;
+  margin: 4px 0 0;
+  color: inherit;
+  opacity: .8;
+  font: 600 .84rem/1.2 var(--head);
 }
 #notes-folder-workspace .notes-fw-btn.is-primary {
-  height: 41px;
-  padding: 0 17px;
-  border-radius: 11px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: #ffda4b;
   color: #161518;
-  border: 2.2px solid #161518;
-  box-shadow: 3px 3.5px 0 #161518;
-  font: 800 0.94rem/1 var(--head);
+  border: 2px solid #161518;
+  box-shadow: 3px 3px 0 #161518;
+  font: 800 .94rem/1 var(--head);
+}
+#notes-folder-workspace .notes-fw-search {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+}
+#notes-folder-workspace .notes-fw-list-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.notes-fw-list-heading h3 {
+  margin: 0;
+  font: 800 1.32rem/1.15 var(--head);
+  color: var(--ink);
 }
 #notes-folder-workspace .notes-fw-btn.is-checklist {
-  height: 41px;
-  padding: 0 14px;
-  border-radius: 11px;
-  background: var(--paper);
+  flex: none;
+  min-height: 36px;
+  height: auto;
+  padding: 0 8px;
+  border: 0;
+  box-shadow: none;
+  border-radius: 8px;
+  background: transparent;
   color: var(--ink);
-  border: 1.9px solid var(--rpg-shadow-ink, #161518);
-  box-shadow: 2px 2.5px 0 var(--rpg-shadow-ink, #161518);
-  font: 740 0.88rem/1 var(--head);
+  font: 750 .79rem/1 var(--head);
 }
 #notes-folder-workspace #fw-notes-grid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 11px;
+  gap: 0;
 }
-@media (min-width: 760px) {
-  #notes-folder-workspace #fw-notes-grid:has(> .note-card:nth-child(2)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-#notes-folder-workspace #fw-notes-grid .note-card {
-  padding: 15px 17px;
-  min-height: 0;
-  border-radius: 16px;
-  background: var(--paper);
-  border: 1.8px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  box-shadow: none;
-  gap: 6px;
-}
-#notes-folder-workspace #fw-notes-grid .note-card.is-fw-pinned {
-  background: color-mix(in srgb, #b79cff 26%, var(--paper));
-  border-color: color-mix(in srgb, #7c3aed 26%, transparent);
-}
-#notes-folder-workspace #fw-notes-grid .note-card:hover {
-  transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--ink) 32%, transparent);
-}
-#notes-folder-workspace .note-card-foot-bar {
-  margin-top: 6px;
-  padding-top: 8px;
-  justify-content: flex-end;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-}
-#notes-folder-workspace .note-card-mini-btn {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--paper-soft);
+#notes-folder-workspace #fw-notes-grid .notes-fw-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 53px;
+  text-align: left;
+  gap: 10px;
+  padding: 7px 6px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  border: 1.4px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  font: 700 0.72rem/1 var(--head);
+  box-shadow: none;
+  transform: none;
+  animation: none;
 }
-#notes-folder-workspace .note-card-mini-btn.is-pinned {
-  background: #fde68a;
-  color: #161518;
-  border-color: #161518;
+#notes-folder-workspace .notes-fw-row :is(strong,small) { display: block; overflow-wrap: anywhere; }
+#notes-folder-workspace .notes-fw-row strong { font: 800 .96rem/1.22 var(--head); }
+#notes-folder-workspace .notes-fw-row small { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.notes-fw-row-pin svg { display: block; width: 17px; height: 17px; }
+#notes-folder-workspace #fw-notes-grid .notes-fw-row:hover,
+#notes-folder-workspace #fw-notes-grid .notes-fw-row:focus-visible,
+#notes-folder-workspace .notes-fw-btn.is-checklist:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-hero {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--fw-accent, #c5b6ff) 17%, var(--paper));
+  border-color: color-mix(in srgb, var(--ink) 24%, transparent);
 }
 .notes-fw-empty-ico {
   width: 48px;
@@ -2758,13 +2808,11 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
 :root:not([data-theme="light"]):not([data-theme="sage"]) #notes-home-view #toggle-search-btn,
 :root:not([data-theme="light"]):not([data-theme="sage"]) #notes-home-view #new-folder-btn,
 :root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-sq-btn:not(.is-locked-active):not([aria-expanded="true"]),
-:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-back,
-:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-hero,
-:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-btn.is-checklist {
+:root:not([data-theme="light"]):not([data-theme="sage"]) #notes-folder-workspace .notes-fw-back {
   border-color: rgba(255, 255, 255, 0.2);
 }
 @media (max-width: 767px) {
-  main.notes-shell:has(#notes-home-view:not([hidden])) {
+  main.notes-shell:has(:is(#notes-home-view,#notes-folder-workspace):not([hidden])) {
     padding-top: 8px;
     padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
   }

@@ -166,15 +166,12 @@
     <header class="notes-fw-topbar">
       <button id="fw-back-btn" type="button" class="notes-fw-back">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-        <span>Collections</span>
+        <span>Notes</span>
       </button>
       <div class="notes-fw-actions">
         <button id="fw-lock-session-btn" type="button" class="notes-vault-pill" hidden title="Seal vault immediately">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>Seal Now</span>
-        </button>
-        <button id="fw-toggle-search-btn" type="button" class="notes-sq-btn" aria-expanded="false" aria-controls="fw-search-wrap" aria-label="Search inside folder" title="Search inside folder">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
         <button id="fw-toggle-lock-btn" type="button" class="notes-sq-btn" aria-label="Toggle folder lock" title="Lock or unlock this folder">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -186,38 +183,25 @@
     </header>
 
     <div id="fw-hero-banner" class="notes-fw-hero">
+      <span id="fw-hero-badge" class="notes-fw-status-pill">Collection</span>
       <div class="notes-fw-hero-id">
         <span id="fw-hero-icon" class="notes-fw-icon-tile" aria-hidden="true"></span>
-        <div class="min-w-0">
-          <div class="notes-fw-meta-row">
-            <span id="fw-hero-badge" class="notes-fw-status-pill">COLLECTION</span>
-            <span id="fw-hero-count" class="notes-fw-count">0 notes</span>
-          </div>
-          <h2 id="fw-hero-title">Folder</h2>
-        </div>
-      </div>
-      <div class="notes-fw-hero-btns">
-        <button id="fw-new-checklist-btn" type="button" class="notes-fw-btn is-checklist">+ Checklist</button>
         <button id="fw-new-note-btn" type="button" class="notes-fw-btn is-primary">+ Note</button>
       </div>
+      <h2 id="fw-hero-title">Folder</h2>
+      <p id="fw-hero-count" class="notes-fw-count">0 notes</p>
     </div>
 
-    <label id="fw-search-wrap" class="notes-search notes-fw-search" hidden>
+    <label class="notes-search notes-fw-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="fw-search-input" type="search" placeholder="Search inside this folder…" autocomplete="off" aria-label="Search inside folder"/>
+      <input id="fw-search-input" type="search" placeholder="Search this collection" autocomplete="off" aria-label="Search this collection"/>
     </label>
 
-    <form id="fw-quick-form" class="notes-quick-capture" autocomplete="off" hidden>
-      <div class="notes-qc-input-wrap">
-        <span class="notes-qc-hash" aria-hidden="true">#</span>
-        <input id="fw-quick-input" type="text" maxlength="100" placeholder="Quick note inside this folder…" aria-label="Quick note inside folder"/>
-      </div>
-      <button type="submit" class="notes-qc-plus" aria-label="Add note to folder">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-    </form>
-
-    <div id="fw-notes-grid" class="notes-grid notes-fw-grid" aria-live="polite"></div>
+    <div class="notes-fw-list-heading">
+      <h3 id="fw-notes-heading">Notes</h3>
+      <button id="fw-new-checklist-btn" type="button" class="notes-fw-btn is-checklist">+ Checklist</button>
+    </div>
+    <div id="fw-notes-grid" class="notes-grid notes-fw-grid" role="region" aria-labelledby="fw-notes-heading" aria-live="polite"></div>
   </section>
 
   <!-- Full-Page Rich-Text Notepad Editor (Distraction-Free Writing Sheet) -->
@@ -394,14 +378,14 @@
       <label class="notes-field">Folder name<input id="collection-name-input" maxlength="28" placeholder="e.g. Private Journal" required></label>
       <div class="notes-field">Folder icon
         <div id="collection-icons" class="notes-col-icons">
-          <button type="button" class="col-icon-btn selected" data-icon="folder" aria-label="Folder">📁</button>
-          <button type="button" class="col-icon-btn" data-icon="lock" aria-label="Vault">🛡️</button>
-          <button type="button" class="col-icon-btn" data-icon="idea" aria-label="Idea">💡</button>
-          <button type="button" class="col-icon-btn" data-icon="book" aria-label="Book">📖</button>
-          <button type="button" class="col-icon-btn" data-icon="bolt" aria-label="Bolt">⚡</button>
-          <button type="button" class="col-icon-btn" data-icon="heart" aria-label="Heart">💜</button>
-          <button type="button" class="col-icon-btn" data-icon="target" aria-label="Goal">🎯</button>
-          <button type="button" class="col-icon-btn" data-icon="work" aria-label="Work">💼</button>
+          <button type="button" class="col-icon-btn selected" data-icon="folder" aria-label="Folder" aria-pressed="true"></button>
+          <button type="button" class="col-icon-btn" data-icon="lock" aria-label="Vault" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="idea" aria-label="Idea" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="book" aria-label="Book" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="bolt" aria-label="Bolt" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="heart" aria-label="Journal" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="target" aria-label="Goal" aria-pressed="false"></button>
+          <button type="button" class="col-icon-btn" data-icon="work" aria-label="Work" aria-pressed="false"></button>
         </div>
       </div>
       <div class="notes-field">Folder tab color

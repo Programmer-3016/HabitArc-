@@ -18,16 +18,13 @@
   ];
   const FLAP_ANGLES = { open: -64, receive: -32, peek: -16, rest: 0 };
 
-  const ICON_SVGS = {
-    folder: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
-    bolt: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-    book: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
-    heart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
-    lock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-    idea: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.75c.64.54 1 1.33 1 2.17V18h6v-1.08c0-.84.36-1.63 1-2.17A7 7 0 0 0 12 2z"/></svg>',
-    target: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
-    work: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
-  };
+  // The legacy collection IDs stay stable in cloud settings and backups.
+  const COLLECTION_GLYPHS = new Map([
+    ['folder', 'folder'], ['lock', 'shield'], ['idea', 'lightbulb'], ['book', 'menu_book'],
+    ['bolt', 'bolt'], ['heart', 'edit_note'], ['target', 'target'], ['work', 'work']
+  ]);
+  const collectionIconSvg = (key, size = 17) =>
+    window.HabitArcIcons?.habitSvg(COLLECTION_GLYPHS.get(key) || 'folder', size) || '';
 
   const PADLOCK_CLOSED_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   const PADLOCK_OPEN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
@@ -35,7 +32,6 @@
   const LIBRARY_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.7 3.3 7 7-2.4 2.4-2.5-.4-3.5 4.6-5.2-5.2 4.6-3.5-.4-2.5z" fill="#ffdc63" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.7 14.1-6.4 6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const LIBRARY_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
   const LIBRARY_DOCUMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h9l5 5v14H5z"/><path d="M14 2.5v5h5M8 11h7m-7 4h7m-7 4h4"/></svg>';
-  const LIBRARY_FOLDER = '<svg viewBox="0 0 20 20" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#161518" d="M2 4h7v1h2v1h6v1h1v9h-1v1H2v-1H1V5h1z"/><path fill="#fae7a6" d="M3 6h6v1h7v2H3z"/><path fill="#eab74d" d="M3 9h13v6H3z"/><path fill="#ffe58c" d="M4 9h12v2H4z"/></svg>';
 
   const BASE_COLLECTIONS = [
     {
@@ -409,7 +405,6 @@
     let audioBlob = null;
     let recorder = null;
     let stream = null;
-    let urls = [];
     let sync = null;
     let rawNotes = [];
     let viewNotes = [];
@@ -518,7 +513,7 @@
       const bases = BASE_COLLECTIONS.map((b) => {
         const ov = overrides[b.id] || {};
         const title = ov.title || b.title;
-        const iconName = ICON_SVGS[ov.icon] ? ov.icon : b.icon;
+        const iconName = COLLECTION_GLYPHS.has(ov.icon) ? ov.icon : b.icon;
         return {
           ...b,
           title,
@@ -526,12 +521,11 @@
           tone: ['lavender', 'mint', 'peach', 'white'].includes(ov.tone) ? ov.tone : b.tone,
           hex: ov.hex || b.hex,
           icon: iconName,
-          iconSvg: ICON_SVGS[iconName] || ICON_SVGS.folder,
           locked: Boolean(ov.locked)
         };
       });
       const customs = readCustomCollections().map((c) => {
-        const iconName = ICON_SVGS[c.icon] ? c.icon : (c.locked ? 'lock' : 'folder');
+        const iconName = COLLECTION_GLYPHS.has(c.icon) ? c.icon : (c.locked ? 'lock' : 'folder');
         return {
           id: c.id,
           title: c.title || 'Folder',
@@ -539,7 +533,6 @@
           tone: ['lavender', 'mint', 'peach', 'white'].includes(c.tone) ? c.tone : 'mint',
           hex: c.hex || '#47e393',
           icon: iconName,
-          iconSvg: ICON_SVGS[iconName] || ICON_SVGS.folder,
           locked: Boolean(c.locked),
           isBase: false
         };
@@ -1123,9 +1116,6 @@
       if (wsView) wsView.hidden = false;
       const fwSearch = $('#fw-search-input');
       if (fwSearch) fwSearch.value = '';
-      const fwSearchWrap = $('#fw-search-wrap');
-      if (fwSearchWrap) fwSearchWrap.hidden = true;
-      $('#fw-toggle-search-btn')?.setAttribute('aria-expanded', 'false');
       renderFolderWorkspace();
       window.scrollTo?.({ top: 0, behavior: 'smooth' });
     }
@@ -1142,18 +1132,6 @@
     }
 
     $('#fw-back-btn')?.addEventListener('click', () => closeFolderWorkspace(true), { signal: sig });
-    $('#fw-toggle-search-btn')?.addEventListener('click', () => {
-      const wrap = $('#fw-search-wrap');
-      if (!wrap) return;
-      const nextOpen = wrap.hidden;
-      wrap.hidden = !nextOpen;
-      $('#fw-toggle-search-btn')?.setAttribute('aria-expanded', String(nextOpen));
-      if (nextOpen) $('#fw-search-input')?.focus();
-      else if ($('#fw-search-input')) {
-        $('#fw-search-input').value = '';
-        renderFolderWorkspace();
-      }
-    }, { signal: sig });
     $('#vault-lock-now-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
     $('#fw-lock-session-btn')?.addEventListener('click', () => sealVaultSession('Vault sealed'), { signal: sig });
 
@@ -1179,35 +1157,6 @@
 
     $('#fw-search-input')?.addEventListener('input', () => renderFolderWorkspace(), { signal: sig });
 
-    $('#fw-quick-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!activeWorkspaceColId) return;
-      const inp = $('#fw-quick-input');
-      const raw = (inp?.value || '').trim();
-      const col = getAllCollections().find((c) => c.id === activeWorkspaceColId);
-      if (!col) return;
-      if (!raw) {
-        open(null, col.id);
-        return;
-      }
-      const now = new Date().toISOString();
-      const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      const isUrl = /^https?:\/\//i.test(raw);
-      const plain = {
-        id: crypto.randomUUID(),
-        owner: owner(),
-        title: isUrl ? raw.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 64) : raw.slice(0, 100),
-        body: isUrl ? raw : '',
-        date: todayIso,
-        pinned: false,
-        color: col.tone,
-        createdAt: now,
-        updatedAt: now
-      };
-      if (inp) inp.value = '';
-      await savePlainOrEncryptedNote(plain, col);
-      await render();
-    }, { signal: sig });
 
     /* ══════════ 240Hz MATRIX3D 3D SPRING FOLDER ENGINE ══════════ */
     const foldersGrid = $('#notes-folders-grid');
@@ -1253,9 +1202,7 @@
       stage.title = colDef.title;
       stage.setAttribute('aria-label', `${colDef.title} folder (${totalRawCount} notes${colDef.locked ? ', encrypted' : ''})`);
 
-      const pixelKey = { book: 'menu_book', heart: 'edit_note', bolt: 'stars' }[colDef.icon];
-      const folderIcon = isSealed ? PADLOCK_CLOSED_SVG : colDef.icon === 'folder' ? LIBRARY_FOLDER :
-        (pixelKey && window.HabitArcIcons?.habitSvg?.(pixelKey, 17)) || colDef.iconSvg || LIBRARY_FOLDER;
+      const folderIcon = isSealed ? PADLOCK_CLOSED_SVG : collectionIconSvg(colDef.icon);
       stage.innerHTML = `
         <svg class="neo-manila-svg" viewBox="0 0 144 58" preserveAspectRatio="none" aria-hidden="true">
           <path class="neo-manila-outline" d="M2 14Q2 11 5 8L11 3Q13 1.5 16 1.5H60Q63 1.5 65 4L77 13H133Q142 13 142 22V49Q142 56 135 56H9Q2 56 2 49Z" fill="${fillCol}" stroke="#161518" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
@@ -1354,123 +1301,31 @@
       return '';
     }
 
-    function buildNoteCardElement(n, idx, cols, colById, colMap, inWorkspace) {
+    function buildNoteCardElement(n, idx, cols, colById, colMap) {
       const card = document.createElement('article');
       card.className = n.pinned ? 'note-card is-pinned-card' : 'note-card';
-      const colId = resolveCollectionForNote(n, cols, colMap);
-      const colObj = colById.get(colId);
-      const palette = ['lavender', 'mint', 'peach', 'white'];
-      const tone = n.pinned ? 'lavender' : n.audio ? 'mint' : n.photo ? 'peach' : (n.color || palette[idx % palette.length]);
-      card.dataset.color = tone;
+      const colObj = colById.get(resolveCollectionForNote(n, cols, colMap));
       card.style.animationDelay = `${Math.min(idx * 24, 160)}ms`;
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
       card.setAttribute('aria-label', 'Edit ' + n.title);
-
       const chk = parseChecklists(n.body);
-      const colLabel = (colObj?.title || colObj?.short || 'NOTE').toUpperCase();
-      const metaTagLabel = chk.total > 0
-        ? `LIST ${chk.done}/${chk.total}`
-        : n.audio
-          ? 'VOICE'
-          : n.photo
-            ? 'PHOTO'
-            : colLabel;
-      const badgeLabel = n.pinned
-        ? (chk.total > 0
-          ? `${colLabel} · CHECKLIST ${chk.done}/${chk.total}`
-          : n.audio
-            ? `${colLabel} · VOICE`
-            : n.photo
-              ? `${colLabel} · PHOTO`
-              : colLabel)
-        : metaTagLabel;
-      const displayStamp = inWorkspace
-        ? new Date(n.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()
-        : formatNoteTimestamp(n);
-
-      let inner = `<div class="note-card-top"><span class="note-card-type">${colObj?.locked ? '🔒 ' : ''}${escape(badgeLabel)}</span><span class="note-card-date">${escape(displayStamp)}</span></div><h3>${escape(n.title)}</h3>`;
-
-      if (!inWorkspace) {
-        if (n.pinned) {
-          const excerpt = extractHomeExcerpt(n, chk);
-          card.classList.add('notes-library-cover');
-          card.innerHTML = `<span class="notes-cover-stitch" aria-hidden="true"></span><span class="notes-cover-tab" aria-hidden="true"></span>
-            <span class="notes-cover-kicker">Pinned</span><span class="notes-cover-pin" aria-hidden="true">${LIBRARY_PIN}</span>
-            <h3>${escape(n.title)}</h3>${excerpt ? `<p>${escape(excerpt)}</p>` : ''}
-            <span class="notes-cover-arrow" aria-hidden="true">${LIBRARY_ARROW}</span>`;
-        } else {
-          const collection = colObj?.title || 'Unsorted';
-          const kind = chk.total > 0 ? ` · ${chk.done}/${chk.total} done` : n.audio ? ' · Voice memo' : n.photo ? ' · Photo' : '';
-          card.classList.add('notes-library-row');
-          card.innerHTML = `<span class="notes-library-row-icon" aria-hidden="true">${LIBRARY_DOCUMENT}</span>
-            <div class="notes-library-row-copy"><h3>${escape(n.title)}</h3><p>${escape(collection + kind)}</p></div>
-            <span class="note-card-date">${escape(displayStamp)}</span>`;
-        }
+      const displayStamp = formatNoteTimestamp(n);
+      if (n.pinned) {
+        const excerpt = extractHomeExcerpt(n, chk);
+        card.classList.add('notes-library-cover');
+        card.innerHTML = `<span class="notes-cover-stitch" aria-hidden="true"></span><span class="notes-cover-tab" aria-hidden="true"></span>
+          <span class="notes-cover-kicker">Pinned</span><span class="notes-cover-pin" aria-hidden="true">${LIBRARY_PIN}</span>
+          <h3>${escape(n.title)}</h3>${excerpt ? `<p>${escape(excerpt)}</p>` : ''}
+          <span class="notes-cover-arrow" aria-hidden="true">${LIBRARY_ARROW}</span>`;
       } else {
-        if (chk.richPreviewHtml) {
-          inner += `<div class="note-card-rich-preview">${chk.richPreviewHtml}</div>`;
-        } else if (chk.plainPreview) {
-          inner += `<p>${escape(chk.plainPreview)}</p>`;
-        }
-        card.innerHTML = inner;
-
-        if (chk.total > 0) {
-          const listWrap = document.createElement('div');
-          listWrap.className = 'note-card-checklist';
-          chk.items.slice(0, 6).forEach((item) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'note-chk-row' + (item.checked ? ' is-done' : '');
-            btn.innerHTML = `<span class="note-chk-box">${item.checked ? '✓' : ''}</span><span class="note-chk-txt">${escape(item.text)}</span>`;
-            btn.addEventListener('click', async (ev) => {
-              ev.stopPropagation();
-              resetVaultIdleTimer();
-              const nextBody = toggleChecklistItemUniversal(n.body, item);
-              const targetCol = colObj || BASE_COLLECTIONS[0];
-              await savePlainOrEncryptedNote({ ...n, body: nextBody, updatedAt: new Date().toISOString() }, targetCol);
-              await render();
-            });
-            listWrap.appendChild(btn);
-          });
-          card.appendChild(listWrap);
-        }
-
-        if (n.photo) {
-          const u = URL.createObjectURL(n.photo);
-          urls.push(u);
-          const img = document.createElement('img');
-          img.src = u;
-          img.alt = 'Attached photo';
-          card.append(img);
-        }
-        if (n.audio) {
-          const u = URL.createObjectURL(n.audio);
-          urls.push(u);
-          const audio = document.createElement('audio');
-          audio.src = u;
-          audio.controls = true;
-          audio.addEventListener('click', (e) => e.stopPropagation());
-          card.append(audio);
-        }
-
-        const foot = document.createElement('div');
-        foot.className = 'note-card-foot-bar';
-        const pinBtn = document.createElement('button');
-        pinBtn.type = 'button';
-        pinBtn.className = 'note-card-mini-btn' + (n.pinned ? ' is-pinned' : '');
-        pinBtn.textContent = n.pinned ? '★ Pinned' : 'Pin';
-        pinBtn.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          const targetCol = colObj || BASE_COLLECTIONS[0];
-          await savePlainOrEncryptedNote({ ...n, pinned: !n.pinned, updatedAt: new Date().toISOString() }, targetCol);
-          await render();
-        });
-        foot.append(pinBtn);
-        card.appendChild(foot);
-        if (n.pinned) card.classList.add('is-fw-pinned');
+        const collection = colObj?.title || 'Unsorted';
+        const kind = chk.total > 0 ? ` · ${chk.done}/${chk.total} done` : n.audio ? ' · Voice memo' : n.photo ? ' · Photo' : '';
+        card.classList.add('notes-library-row');
+        card.innerHTML = `<span class="notes-library-row-icon" aria-hidden="true">${LIBRARY_DOCUMENT}</span>
+          <div class="notes-library-row-copy"><h3>${escape(n.title)}</h3><p>${escape(collection + kind)}</p></div>
+          <span class="note-card-date">${escape(displayStamp)}</span>`;
       }
-
       card.addEventListener('click', () => open(n));
       card.addEventListener('keydown', (e) => {
         if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
@@ -1479,6 +1334,21 @@
         }
       });
       return card;
+    }
+
+    function buildFolderNoteRow(note) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'note-card notes-library-row notes-fw-row';
+      const checklist = parseChecklists(note.body);
+      const kind = checklist.total ? `Checklist · ${checklist.done}/${checklist.total}` : note.audio ? 'Voice memo' : note.photo ? 'Photo' : 'Note';
+      const date = new Date(note.updatedAt || note.createdAt || '');
+      const stamp = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+      button.innerHTML = `<span class="notes-library-row-icon" aria-hidden="true">${LIBRARY_DOCUMENT}</span>
+        <span class="notes-library-row-copy"><strong>${escape(note.title)}</strong><small>${escape(kind + (stamp ? ' · ' + stamp : ''))}</small></span>
+        ${note.pinned ? `<span class="notes-fw-row-pin" aria-label="Pinned">${LIBRARY_PIN}</span>` : ''}`;
+      button.addEventListener('click', () => open(note));
+      return button;
     }
 
     function renderFolderWorkspace() {
@@ -1495,15 +1365,14 @@
       const heroIcon = $('#fw-hero-icon');
       wsView.style.setProperty('--fw-accent', col.hex || '#c5b6ff');
       if (heroIcon) {
-        heroIcon.style.background = col.hex;
-        heroIcon.innerHTML = col.iconSvg;
+        heroIcon.innerHTML = collectionIconSvg(col.icon, 38);
       }
       const heroTitle = $('#fw-hero-title');
       if (heroTitle) heroTitle.textContent = col.title;
 
       const badge = $('#fw-hero-badge');
       if (badge) {
-        badge.textContent = col.locked ? '🔒 AES-256 PROTECTED' : 'COLLECTION';
+        badge.textContent = col.locked ? 'Protected collection' : 'Collection';
         badge.classList.toggle('is-encrypted', Boolean(col.locked));
       }
 
@@ -1515,35 +1384,27 @@
         lockBtn.innerHTML = rawSvg.replace('width="11" height="11"', 'width="17" height="17"');
       }
 
-      const qcInput = $('#fw-quick-input');
-      if (qcInput) qcInput.placeholder = `Quick note inside ${col.title}…`;
-
       const term = ($('#fw-search-input')?.value || '').trim().toLowerCase();
-      const folderNotes = viewNotes
-        .filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id)
+      const inCollection = viewNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id);
+      const folderNotes = inCollection
         .filter((n) => !term || (n.title + ' ' + htmlToPlainText(n.body)).toLowerCase().includes(term))
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
 
       const countEl = $('#fw-hero-count');
-      if (countEl) countEl.textContent = `${folderNotes.length} ${folderNotes.length === 1 ? 'note' : 'notes'}`;
+      if (countEl) countEl.textContent = `${inCollection.length} ${inCollection.length === 1 ? 'note' : 'notes'}`;
 
       const fwGrid = $('#fw-notes-grid');
       if (!fwGrid) return;
       if (!folderNotes.length) {
-        const emptyIco = col.locked ? PADLOCK_CLOSED_SVG.replace('width="11" height="11"', 'width="24" height="24"') : col.iconSvg;
+        const emptyIco = col.locked ? PADLOCK_CLOSED_SVG.replace('width="11" height="11"', 'width="24" height="24"') : collectionIconSvg(col.icon, 24);
         fwGrid.innerHTML = `<div class="notes-empty"><span class="notes-fw-empty-ico" aria-hidden="true">${emptyIco}</span><h3>${term ? 'No matching notes' : 'No notes in ' + escape(col.title) + ' yet'}</h3><p>${col.locked ? 'Notes added here are encrypted end-to-end with your Master PIN.' : 'Tap + Note to start writing, or + Checklist for a quick list.'}</p></div>`;
         return;
       }
-      fwGrid.replaceChildren();
-      folderNotes.forEach((n, idx) => {
-        fwGrid.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, true));
-      });
+      fwGrid.replaceChildren(...folderNotes.map(buildFolderNoteRow));
     }
 
     function renderNotesListOnly() {
       if (disposed || !grid.isConnected) return;
-      urls.forEach((u) => URL.revokeObjectURL(u));
-      urls = [];
 
       const cols = getAllCollections();
       const colMap = readNoteFolderMap();
@@ -1582,7 +1443,7 @@
       pinnedGrid.replaceChildren();
       items.forEach((n, idx) => {
         const target = n.pinned ? pinnedGrid : grid;
-        target.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap, false));
+        target.appendChild(buildNoteCardElement(n, idx, cols, colById, colMap));
       });
       $('#notes-pinned-section').hidden = !pinnedGrid.childElementCount;
       $('.notes-recent-head').hidden = !!items.length && !grid.childElementCount && !folderFilter;
@@ -1716,7 +1577,7 @@
 
       const fIco = $('#np-quick-folder-ico');
       const fLbl = $('#np-quick-folder-label');
-      if (fIco) fIco.innerHTML = (col?.iconSvg || ICON_SVGS.folder).replace('width="17" height="17"', 'width="13" height="13"');
+      if (fIco) fIco.innerHTML = collectionIconSvg(col?.icon, 13);
       if (fLbl) fLbl.textContent = col?.title || 'Unsorted';
 
       const vPill = $('#np-quick-vault-pill');
@@ -2608,12 +2469,13 @@
     function selectColSwatchesAndIcon(hex, tone, icon) {
       pickedColTone = tone || 'mint';
       pickedColHex = hex || '#47e393';
-      pickedColIcon = ICON_SVGS[icon] ? icon : 'folder';
+      pickedColIcon = COLLECTION_GLYPHS.has(icon) ? icon : 'folder';
       document.querySelectorAll('#collection-swatches .col-swatch').forEach((sw) => {
         sw.classList.toggle('selected', (sw.dataset.hex || '').toLowerCase() === pickedColHex.toLowerCase());
       });
       document.querySelectorAll('#collection-icons .col-icon-btn').forEach((ib) => {
         ib.classList.toggle('selected', ib.dataset.icon === pickedColIcon);
+        ib.setAttribute('aria-pressed', String(ib.dataset.icon === pickedColIcon));
       });
     }
 
@@ -2670,11 +2532,8 @@
     });
 
     document.querySelectorAll('#collection-icons .col-icon-btn').forEach((ib) => {
-      ib.addEventListener('click', () => {
-        document.querySelectorAll('#collection-icons .col-icon-btn').forEach((x) => x.classList.remove('selected'));
-        ib.classList.add('selected');
-        pickedColIcon = ib.dataset.icon || 'folder';
-      }, { signal: sig });
+      ib.innerHTML = collectionIconSvg(ib.dataset.icon, 22);
+      ib.addEventListener('click', () => selectColSwatchesAndIcon(pickedColHex, pickedColTone, ib.dataset.icon), { signal: sig });
     });
 
     $('#col-change-pin-btn')?.addEventListener('click', () => {
@@ -2917,8 +2776,6 @@
       lifecycle.abort();
       stopMedia();
       clearMediaPreviews();
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls = [];
       if (colDialog?.open) colDialog.close();
       if (vaultDialog?.open) vaultDialog.close();
     }

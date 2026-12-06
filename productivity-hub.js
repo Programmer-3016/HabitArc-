@@ -41,7 +41,8 @@ function getAiChats(uid){
  }catch{return [];}
 }
 const row=item=>'<a class="ha-command-result" href="'+esc(item.href)+'">'+
- '<span class="material-symbols-outlined" aria-hidden="true">'+esc(item.icon)+'</span>'+
+ (item.type==='Habit' ? '<span aria-hidden="true">'+(window.HabitArcIcons?.habitSvg(item.icon, 19) || '')+'</span>'
+ : '<span class="material-symbols-outlined" aria-hidden="true">'+esc(item.icon)+'</span>')+
  '<span><strong>'+esc(item.title)+'</strong><small>'+esc(item.type)+(item.subtitle?' · '+esc(item.subtitle):'')+'</small></span>'+
  '<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>';
 async function search(){

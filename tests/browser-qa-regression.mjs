@@ -1022,6 +1022,8 @@ try {
       ['study','DBMS revision','Review normalization forms.','unsorted',false],
       ['journal','Weekly reset','Pick one thing to stop doing.','learning',false],
       ['feedback','UI feedback','Simplify the planner.','watch',false],
+      ['checklist','Demo checklist','- [x] Rehearse demo','watch',false],
+      ['release','Release notes','Document the changes.','watch',false],
       ['private','Sentinel hidden by Vault','Private sample.','library-vault',true]
     ];
     const ids=rows.map(([id])=>'notes-library-test-'+id);
@@ -1082,6 +1084,46 @@ try {
         assert.deepEqual(await ev(`[document.getElementById('notes-folder-workspace').hidden,document.getElementById('fw-hero-title').textContent]`),[false,'Learning']);
         await ev(`document.getElementById('fw-back-btn').click()`);
       }
+      await ev(`document.querySelector('[data-col-id="watch"] button').click()`);
+      assert.deepEqual(await ev(`(() => {
+        const q = id => document.getElementById(id);
+        return {
+          title:q('fw-hero-title').textContent, count:q('fw-hero-count').textContent,
+          search:q('fw-search-input').getBoundingClientRect().width > 0,
+          rows:[...q('fw-notes-grid').querySelectorAll('button strong')].map(el => el.textContent).sort(),
+          overflow:document.documentElement.scrollWidth > innerWidth
+        };
+      })()`), {
+        title:'Projects', count:'4 notes', search:true, overflow:false,
+        rows:['Demo checklist','Project presentation','Release notes','UI feedback']
+      }, `Projects collection at ${width}px`);
+      if (width === 390) {
+        await sleep(280);
+        await saveShot('approved-projects-collection-390.png');
+        await ev(`(() => {
+          const field = document.getElementById('fw-search-input');
+          field.value = 'rehearse'; field.dispatchEvent(new Event('input', { bubbles:true }));
+        })()`);
+        assert.equal(await ev(`document.querySelector('#fw-notes-grid button strong').textContent`), 'Demo checklist');
+        assert.equal(await ev(`document.querySelector('#fw-notes-grid button small').textContent.split(' · ')[0]`), 'Checklist');
+        assert.equal(await ev(`document.getElementById('fw-hero-count').textContent`), '4 notes');
+        await ev(`document.querySelector('#fw-notes-grid button').click()`);
+        assert.equal(await ev(`document.getElementById('note-title').value`), 'Demo checklist');
+        await ev(`document.getElementById('np-back-btn').click();document.getElementById('fw-new-note-btn').click()`);
+        assert.equal(await ev(`document.getElementById('note-collection').value`), 'watch', 'New note targets the open collection');
+        await ev(`document.getElementById('np-back-btn').click();document.getElementById('fw-edit-folder-btn').click()`);
+        const selected = await ev(`(() => {
+          const option = document.querySelector('#collection-icons [data-icon="bolt"]');
+          option.click();
+          return [option.querySelector('use').getAttribute('href'), option.getAttribute('aria-pressed')];
+        })()`);
+        assert.deepEqual(selected,['icons/plan-habits.svg#bolt','true']);
+        await ev(`document.getElementById('collection-form').requestSubmit()`);
+        await sleep(250);
+        assert.equal(await ev(`document.querySelector('#fw-hero-icon use').getAttribute('href')`),selected[0]);
+        assert.equal(await ev(`document.querySelector('[data-col-id="watch"] button use').getAttribute('href')`),selected[0]);
+      }
+      await ev(`document.getElementById('fw-back-btn').click()`);
     }
     await cdp('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     await go(`${base}/Notes.html`);
@@ -1103,6 +1145,33 @@ try {
       db.close();
     })()`);
     await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+    await go(`${base}/Dashboard.html`);
+  }
+
+  // Selecting a Notes-pack glyph in Edit Habit keeps the same asset on all habit surfaces.
+  const previousHabits = await ev(`localStorage.getItem('habitarc_data')`);
+  try {
+    await go(`${base}/Add_Habit.html?edit=h1`);
+    const glyph = await ev(`(() => {
+      document.getElementById('more-icons-btn').click();
+      const option = document.querySelector('#habit-icon-grid [data-icon="bolt"]');
+      const href = option.querySelector('use').getAttribute('href');
+      option.click();
+      return [href, document.querySelector('#habit-preview-icon-box use').getAttribute('href')];
+    })()`);
+    assert.deepEqual(glyph,['icons/plan-habits.svg#bolt','icons/plan-habits.svg#bolt']);
+    await ev(`document.getElementById('add-habit-form').requestSubmit()`);
+    await go(`${base}/Habit_Detail.html?id=h1`);
+    assert.equal(await ev(`HabitArc.getHabitById('h1').icon`),'bolt');
+    assert.equal(await ev(`document.querySelector('#habit-icon use').getAttribute('href')`),glyph[0]);
+    await go(`${base}/Dashboard.html`);
+    assert.ok(await ev(`!!document.querySelector('.ha-dashboard-habit-icon use[href="icons/plan-habits.svg#bolt"]')`));
+    await go(`${base}/Habits.html`);
+    assert.ok(await ev(`!!document.querySelector('.ha-plan-rail-icon use[href="icons/plan-habits.svg#bolt"]')`));
+    await go(`${base}/Add_Habit.html?edit=h1`);
+    assert.equal(await ev(`document.querySelector('.icon-btn[aria-pressed="true"] use').getAttribute('href')`),glyph[0]);
+  } finally {
+    await ev(`localStorage.setItem('habitarc_data',${JSON.stringify(previousHabits)})`);
     await go(`${base}/Dashboard.html`);
   }
 

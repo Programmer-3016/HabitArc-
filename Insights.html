@@ -385,7 +385,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         const icons = new Map(habits.map(habit => [habit.id, habit.icon]));
         document.getElementById('insights-habit-results').innerHTML = period.habits.map(habit => `
             <li>
-                <span class="ha-insights-breakdown-icon" aria-hidden="true"><span class="material-symbols-outlined">${escape(icons.get(habit.id) || 'track_changes')}</span></span>
+                <span class="ha-insights-breakdown-icon" aria-hidden="true">${window.HabitArcIcons.habitSvg(icons.get(habit.id) || 'track_changes', 20)}</span>
                 <strong>${escape(habit.name)}</strong>
                 <span class="ha-insights-breakdown-rate">${habit.completed}/${habit.scheduled} <strong>(${habit.rate}%)</strong></span>
             </li>`).join('');
@@ -503,10 +503,14 @@ import { buildHabitCoachContext } from './habit-analytics.js';
             title="${date}: ${completed}/${scheduled}"></span>`;
     }).join('');
 
-    // Populate Habit Spotlights
+    // Use the same glyph as the habit editor, including when the range resets a spotlight.
+    for (const [id, item, fallback] of [['strongest-icon', strongest, 'menu_book'], ['opportunity-icon', opportunity, 'edit_note']]) {
+        const icon = document.getElementById(id);
+        icon.classList.remove('material-symbols-outlined');
+        icon.innerHTML = window.HabitArcIcons.habitSvg(item?.habit?.icon || fallback, 22);
+    }
     if (strongest && strongest.habit) {
         document.getElementById('strongest-name').textContent = strongest.habit.name;
-        document.getElementById('strongest-icon').textContent = strongest.habit.icon || 'menu_book';
         document.getElementById('strongest-streak').textContent = HabitArc.getCurrentStreak(strongest.habit.id) + 'd';
     } else {
         document.getElementById('strongest-name').textContent = !habits.length ? 'No habits yet' : snapshot.insufficientData ? 'Building history' : 'No clear leader yet';
@@ -515,7 +519,6 @@ import { buildHabitCoachContext } from './habit-analytics.js';
 
     if (opportunity && opportunity.habit) {
         document.getElementById('opportunity-name').textContent = opportunity.habit.name;
-        document.getElementById('opportunity-icon').textContent = opportunity.habit.icon || 'edit_note';
         document.getElementById('opportunity-streak').textContent = HabitArc.getCurrentStreak(opportunity.habit.id) + 'd';
     } else {
         document.getElementById('opportunity-name').textContent = !habits.length ? 'No habits yet' : !hasHistory || snapshot.insufficientData ? 'Building history' : 'No single focus area';

@@ -76,7 +76,10 @@ function insights({ empty = false, unlogged = false, signedIn = false } = {}) {
         HabitArc: app, buildHabitCoachContext, Date: Clock, Intl,
         console: { warn() {} },
         document: { getElementById: id => elements.get(id) || null, addEventListener: () => {}, hidden: false },
-        window: { addEventListener: (name, handler) => events.set(name, handler) },
+        window: {
+            addEventListener: (name, handler) => events.set(name, handler),
+            HabitArcIcons: { habitSvg: icon => `<svg data-glyph="${escapeHTML(icon)}"></svg>` },
+        },
     });
     return { elements, events, requests };
 }

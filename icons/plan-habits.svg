@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" fill="#181421">
-  <!-- Plan Clean Rail: 24px stepped silhouettes from the approved preview. -->
+  <!-- HabitArc illustrations shared by the Notes shelf, icon pickers and habit views. -->
   <symbol id="fitness_center" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421">
     <path d="M4 5h5v2h6V5h5v3h3v8h-3v3h-5v-2H9v2H4v-3H1V8h3z"/>
     <path fill="#7bd6a9" d="M6 7h3v4h6V7h3v10h-3v-4H9v4H6zM3 10h1v4H3zm17 0h1v4h-1z"/>
@@ -40,5 +40,52 @@
     <path fill="#dfccfb" d="M6 4h11v7h-2v2h-2v3h-2v4H6z"/>
     <path fill="#755597" d="M8 7h7v1H8zm0 3h5v1H8zm0 3h3v1H8z"/>
     <path fill="#ffe089" d="M19 11h2v2h-2v2h-2v2h-2v2h-2v-2h2v-2h2v-2h2z"/>
+  </symbol>
+  <symbol id="folder" viewBox="0 0 20 20" shape-rendering="crispEdges">
+    <path fill="#161518" d="M2 4h7v1h2v1h6v1h1v9h-1v1H2v-1H1V5h1z"/>
+    <path fill="#fae7a6" d="M3 6h6v1h7v2H3z"/><path fill="#eab74d" d="M3 9h13v6H3z"/><path fill="#ffe58c" d="M4 9h12v2H4z"/>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M10 2h4v2h5v2h3v9h-2v3h-3v2h-3v2h-4v-2H7v-2H4v-3H2V6h3V4h5z"/>
+    <path fill="#a58ae5" d="M10 5h4v2h5v8h-2v2h-3v2h-4v-2H7v-2H5V7h5z"/>
+    <path fill="#f7efff" d="M11 8h2v4h3v4H8v-4h3z"/>
+  </symbol>
+  <symbol id="lightbulb" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M8 2h8v2h3v3h2v6h-2v2h-2v3h-1v3H8v-3H7v-3H5v-2H3V7h2V4h3z"/>
+    <path fill="#ffce59" d="M8 5h8v2h2v6h-3v3H9v-3H6V7h2z"/><path fill="#fff1ad" d="M8 7h5v2h-3v3H8z"/>
+    <path fill="#bca7e5" d="M10 18h4v2h-4z"/>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M12 2h7v4h-2v3h5v4h-3v3h-3v3h-3v3H6v-4h2v-4H2v-4h3V7h3V4h4z"/>
+    <path fill="#ffca48" d="M12 5h4v2h-2v4h5v2h-3v3h-3v3H9v-3h2v-4H5v-2h3V7h4z"/>
+    <path fill="#ffefa2" d="M12 6h2v2h-3v3H7v-1h2V8h3z"/>
+  </symbol>
+  <symbol id="target" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M7 2h10v2h3v3h2v10h-2v3h-3v2H7v-2H4v-3H2V7h2V4h3z"/>
+    <path fill="#ed8da2" d="M7 5h10v2h2v10h-2v2H7v-2H5V7h2z"/>
+    <path fill="#fff0e6" d="M9 8h6v1h1v6h-1v1H9v-1H8V9h1z"/><path fill="#be4569" d="M10 10h4v4h-4z"/>
+  </symbol>
+  <symbol id="work" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M8 3h8v2h2v2h4v2h1v11h-2v2H3v-2H1V9h1V7h4V5h2z"/>
+    <path fill="#eaa96d" d="M3 10h18v9H3z"/><path fill="#f9d5a7" d="M3 9h18v4H3zM9 5h6v2H9z"/>
+    <path fill="#885436" d="M3 13h18v2H3z"/><path fill="#ffe070" d="M10 12h4v4h-4z"/>
+  </symbol>
+  <symbol id="code" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M3 3h18v2h2v14h-2v2H3v-2H1V5h2z"/><path fill="#455071" d="M3 8h18v11H3z"/>
+    <path fill="#bfa9f5" d="M3 5h18v2H3z"/><path fill="#a7f3d2" d="M7 10h2v2H7v2h2v2H7v-2H5v-2h2zm8 0h2v2h2v2h-2v2h-2v-2h2v-2h-2zm-2 0h1v3h-1v4h-2v-4h2z"/>
+  </symbol>
+  <symbol id="bedtime" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M9 2h6v3h-2v6h2v2h4v-2h3v7h-2v2h-3v2H7v-2H4v-3H2V8h2V5h3V3h2z"/>
+    <path fill="#bdadf1" d="M9 5h3v2h-2v5h2v2h3v2h5v2h-3v2H7v-2H5v-2H4V9h2V6h3z"/>
+    <path fill="#f5e9ff" d="M8 7h2v3H8v4H6V9h2z"/>
+  </symbol>
+  <symbol id="directions_run" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M13 1h6v2h2v5h-3v2h4v4h-6v-2h-2v3h3v3h3v4h-5v-2h-3v-3h-2v3H8v2H1v-4h4v-3h3v-5H6v3H2V8h2V6h8V3h1z"/>
+    <path fill="#82dfab" d="M15 3h3v4h-4V4h1zM5 8h8v2h3v2h4v1h-5v-2h-3v4h3v3h3v2h-2v-2h-3v-3h-3v3H8v2H3v-1h3v-3h3v-6H5v2H4V9h1z"/>
+  </symbol>
+  <symbol id="favorite" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path d="M4 3h6v2h4V3h6v2h2v8h-2v3h-3v2h-2v2h-2v2h-2v-2H9v-2H7v-2H4v-3H2V5h2z"/>
+    <path fill="#ee90a9" d="M5 6h5v2h4V6h5v2h1v4h-2v3h-3v2h-2v2h-2v-2H9v-2H6v-3H4V8h1z"/>
+    <path fill="#ffe5ed" d="M6 8h3v2H7v2H5V9h1z"/>
   </symbol>
 </svg>

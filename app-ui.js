@@ -1005,9 +1005,13 @@
         return `<svg class="ha-inline-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;">${body}</svg>`;
     }
 
-    const habitPixels = new Set(['fitness_center', 'self_improvement', 'stars', 'water_drop', 'phone_disabled', 'menu_book', 'edit_note']);
+    const habitPixels = new Set([
+        'fitness_center', 'self_improvement', 'stars', 'water_drop', 'phone_disabled', 'menu_book', 'edit_note',
+        'folder', 'shield', 'lightbulb', 'bolt', 'target', 'work', 'code', 'bedtime', 'directions_run', 'favorite'
+    ]);
     const habitPixelAliases = new Map([
-        ['exercise', 'fitness_center'], ['auto_stories', 'menu_book'], ['star', 'stars'], ['local_drink', 'water_drop']
+        ['exercise', 'fitness_center'], ['auto_stories', 'menu_book'], ['star', 'stars'], ['local_drink', 'water_drop'],
+        ['track_changes', 'target'], ['heart', 'favorite'], ['book', 'menu_book']
     ]);
 
     function habitSvg(name, size = 23, fallbackSize = size) {

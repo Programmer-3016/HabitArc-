@@ -98,7 +98,8 @@ test('Shared habit glyph renderer matches Plan and Detail, with aliases and safe
     const habitSvg = iconWindow.HabitArcIcons.habitSvg;
     assert.equal(habitSvg('local_drink'), habitSvg('water_drop'));
     assert.equal(habitSvg('auto_stories'), habitSvg('menu_book'));
-    assert.match(habitSvg('directions_run', 23, 20), /class="ha-inline-ico" width="20"/);
+    assert.match(habitSvg('directions_run', 23, 20), /plan-habits\.svg#directions_run/);
+    assert.match(habitSvg('pedal_bike', 23, 20), /class="ha-inline-ico" width="20"/);
     assert.doesNotMatch(habitSvg('<svg onload=alert(1)>'), /onload/);
 });
 

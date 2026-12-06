@@ -84,7 +84,7 @@ function section(title,icon,body,empty,action) {
 }
 function habitRow(h,date) {
  const actionable=date===localDay();
- return '<div class="ha-day-item'+(h.done?' is-done-pill':'')+'"><span class="material-symbols-outlined ha-day-item-icon" aria-hidden="true">'+esc(h.icon)+'</span><div class="ha-day-item-copy"><strong'+(h.done?' class="ha-day-done"':'')+'>'+esc(h.title)+'</strong><small>'+esc(h.category||'Daily habit')+'</small></div><span class="ha-day-pill-tag is-habit">'+(h.done?'DONE ✓':'HABIT')+'</span>'+
+ return '<div class="ha-day-item'+(h.done?' is-done-pill':'')+'"><span class="ha-day-item-icon" aria-hidden="true">'+(window.HabitArcIcons?.habitSvg(h.icon, 18) || '')+'</span><div class="ha-day-item-copy"><strong'+(h.done?' class="ha-day-done"':'')+'>'+esc(h.title)+'</strong><small>'+esc(h.category||'Daily habit')+'</small></div><span class="ha-day-pill-tag is-habit">'+(h.done?'DONE ✓':'HABIT')+'</span>'+
   (actionable?'<button type="button" data-day-action="habit" data-id="'+esc(h.id)+'" aria-label="'+(h.done?'Uncomplete ':'Complete ')+esc(h.title)+'" aria-pressed="'+h.done+'"><span class="material-symbols-outlined">'+(h.done?'check_circle':'radio_button_unchecked')+'</span></button>'
   :'<span class="material-symbols-outlined" aria-label="'+(h.done?'Completed':'Incomplete')+'">'+(h.done?'check_circle':'radio_button_unchecked')+'</span>')+'</div>';
 }
@@ -95,7 +95,7 @@ function noteRow(n) {
  return '<a class="ha-day-item" href="Notes.html?note='+encodeURIComponent(n.id)+'"><span class="material-symbols-outlined ha-day-item-icon" aria-hidden="true">'+(n.type==='audio'?'mic':n.type==='photo'?'image':'description')+'</span><div class="ha-day-item-copy"><strong>'+esc(n.title)+'</strong><small>'+esc(n.type)+' note</small></div><span class="material-symbols-outlined">chevron_right</span></a>';
 }
 const checkSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
-const agendaIcon=(symbol,task=false)=>'<span class="material-symbols-outlined ha-day-v1-item-icon'+(task?' is-task':'')+'" aria-hidden="true">'+esc(symbol)+'</span>';
+const agendaIcon=(symbol,task=false)=>'<span class="ha-day-v1-item-icon'+(task?' is-task':'')+'" aria-hidden="true">'+((task ? window.HabitArcIcons?.svg(symbol,18) : window.HabitArcIcons?.habitSvg(symbol,18)) || '')+'</span>';
 function unifiedChecklistCard(day,chosen) {
  const isToday=chosen===localDay();
  const dObj=new Date(chosen+'T12:00:00');

@@ -530,8 +530,8 @@
                 return `<span class="ha-dashboard-day${completed ? ' is-completed' : ''}${d.isToday ? ' is-today' : ''}" role="img" aria-label="${HabitArc.escapeHTML(d.date)}: ${status}" title="${HabitArc.escapeHTML(d.date)}: ${status}"><span class="ha-dashboard-day-mark" aria-hidden="true"></span><span class="ha-dashboard-day-label" aria-hidden="true">${HabitArc.escapeHTML(d.label)}</span></span>`;
             }).join('');
 
-            const iconMarkup = (typeof window !== 'undefined' && window.HabitArcIcons?.svg)
-                ? window.HabitArcIcons.svg(habit.icon || 'check_circle', 20)
+            const iconMarkup = (typeof window !== 'undefined' && window.HabitArcIcons?.habitSvg)
+                ? window.HabitArcIcons.habitSvg(habit.icon || 'check_circle', 23, 20)
                 : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.3 2.2 2.2 4.4-4.6"/></svg>`;
 
             card.innerHTML = `
