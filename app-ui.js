@@ -136,7 +136,8 @@
             const currentPage = location.pathname.split('/').pop() || 'Dashboard.html';
             const main = document.querySelector('main');
             const existing = document.getElementById('ha-pwa-install-banner');
-            if ((currentPage !== 'Dashboard.html' && currentPage !== 'Profile.html') || !main) {
+            // Profile already has its own install row; only Today needs a banner.
+            if (currentPage !== 'Dashboard.html' || !main) {
                 existing?.remove();
                 return;
             }
@@ -171,7 +172,7 @@
                 try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
                 banner.remove();
             });
-            const dashboardSlot = currentPage === 'Dashboard.html' && main.querySelector('[data-dashboard-install]');
+            const dashboardSlot = main.querySelector('[data-dashboard-install]');
             if (dashboardSlot) dashboardSlot.after(banner);
             else main.prepend(banner);
         }

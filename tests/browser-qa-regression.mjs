@@ -489,6 +489,36 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await saveShot('privacy-refresh-mobile.png');
 
+  // Profile keeps one working install row, without duplicating the Today banner.
+  for (const [width, height, mobile] of [[390, 844, true], [1366, 900, false]]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await go(`${base}/Dashboard.html`);
+    await ev(`(() => {
+      localStorage.removeItem('habitarc_pwa_banner_dismissed_at');
+      const prompt = new Event('beforeinstallprompt', { cancelable: true });
+      window.profileInstallPromptCalls = 0;
+      prompt.prompt = () => { window.profileInstallPromptCalls++; };
+      prompt.userChoice = Promise.resolve({ outcome: 'dismissed' });
+      window.dispatchEvent(prompt);
+    })()`);
+    assert.ok(await ev(`document.querySelector('[data-dashboard-install] + #ha-pwa-install-banner') !== null`),'Today install banner remains');
+    await ev(`[...document.querySelectorAll('header a[href="Profile.html"]')].find(link => link.getBoundingClientRect().width > 0).click()`);
+    const profileInstall = await ev(`(async () => {
+      for (let i = 0; i < 60 && !document.querySelector('.ha-pass-ticket'); i++) await new Promise(r => setTimeout(r, 25));
+      const row = document.getElementById('profile-pwa-install-btn');
+      const firstVisible = [...document.querySelector('main.ha-profile').children].find(el => el.getBoundingClientRect().height > 0);
+      return {
+        banner: Boolean(document.getElementById('ha-pwa-install-banner')),
+        passFirst: Boolean(firstVisible?.matches('.ha-pass-ticket')),
+        install: Boolean(row && !row.disabled),
+      };
+    })()`);
+    assert.deepEqual(profileInstall, { banner: false, passFirst: true, install: true }, `Pass-first Profile at ${width}px`);
+    await saveShot(`profile-pass-first-${width}.png`);
+    await ev(`document.getElementById('profile-pwa-install-btn').click()`);
+    assert.equal(await ev('window.profileInstallPromptCalls'), 1, 'The Profile row still calls the install prompt');
+  }
+
   // Test the actual avatar route: direct page loads alone miss head-only CSS.
   async function expectProfileSettingsStyles(width, alreadyRevealed = false) {
     await go(`${base}/Dashboard.html`);
