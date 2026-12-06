@@ -146,6 +146,7 @@
     <div id="insights-chart-axis" class="ha-insights-chart-axis" aria-hidden="true"></div>
     <div id="ha-insights-7d-bars" class="ha-insights-v1-bars" role="group" aria-label="Recorded check-ins by day"></div>
   </div>
+  <p id="insights-chart-empty-note" class="ha-insights-empty-foot" hidden></p>
 </section>
 <section id="insights-breakdown" class="ha-insights-v1-chart ha-insights-breakdown" aria-labelledby="insights-breakdown-title">
   <div class="ha-insights-v1-chart-head">
@@ -338,7 +339,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     let range = 7;
     const rangeButtons = [7, 30].map(days => [days, document.getElementById('insights-range-' + days)]);
 
-    function renderPeriod(period, habits, escape) {
+    function renderPeriod(period, habits, escape, todayCompleted = false) {
         const rate = document.getElementById('metric-progress');
         rate.textContent = period.rate === null ? '—' : period.rate + '%';
         document.getElementById('insights-active-count').textContent = period.activeDays + ' / ' + range;
@@ -369,6 +370,17 @@ import { buildHabitCoachContext } from './habit-analytics.js';
         const logged = document.getElementById('ha-insights-7d-logged');
         logged.textContent = period.completed + '/' + period.scheduled + ' logged';
         logged.hidden = period.scheduled === 0;
+        const emptyPlot = period.completed === 0;
+        const chartCard = document.getElementById('ha-insights-7d-card');
+        const emptyNote = document.getElementById('insights-chart-empty-note');
+        if (chartCard) chartCard.dataset.emptyPlot = String(emptyPlot);
+        if (emptyNote) {
+            const showEmptyNote = emptyPlot && habits.length > 0;
+            emptyNote.hidden = !showEmptyNote;
+            emptyNote.textContent = !showEmptyNote ? '' : todayCompleted
+                ? 'Today is still in progress — finished days appear here starting tomorrow.'
+                : 'Finished days appear here once you complete a day’s check-in.';
+        }
 
         const icons = new Map(habits.map(habit => [habit.id, habit.icon]));
         document.getElementById('insights-habit-results').innerHTML = period.habits.map(habit => `
@@ -392,7 +404,7 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     });
     const period = insightPeriods[range];
     const escape = HabitArc.escapeHTML;
-    renderPeriod(period, habits, escape);
+    renderPeriod(period, habits, escape, Boolean(snapshot.today.completed));
     const hasHistory = snapshot.total.completed > 0;
     const asSpotlight = stat => hasHistory && stat ? { habit: habits.find(habit => habit.id === stat.id), rate: stat.rate } : null;
     const strongest = asSpotlight(snapshot.bestHabit);

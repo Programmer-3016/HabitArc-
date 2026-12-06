@@ -728,6 +728,8 @@ try {
     assert.deepEqual(await ev(plotState), [30, '30-day activity', 'true', true]);
     await ev(`document.getElementById('insights-range-7').click()`);
     assert.deepEqual(await ev(plotState), [7, 'Weekly activity', 'false', true]);
+    assert.equal(await ev(`document.getElementById('ha-insights-7d-card').dataset.emptyPlot`), 'true');
+    assert.equal(await ev(`document.getElementById('insights-chart-empty-note').hidden`), false);
     await saveShot(`approved-insights-${width}.png`);
   }
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -1167,11 +1169,16 @@ try {
   await ev(`document.querySelector('dialog.ha-day-chest-modal')?.close()`);
 
   // 9) Custom AI Name + Pixel Level 1->2 UI across Onboarding Step 5, Settings, Dashboard & ARC AI at 390px
+  await go(`${base}/privacy.html`);
   await ev(`localStorage.removeItem('habitarc_data')`);
   await go(`${base}/Onboarding.html`);
+  for (let w = 0; w < 40 && !(await ev(`document.readyState === 'complete' && Boolean(document.getElementById('ai-name-input'))`)); w++) {
+    await sleep(50);
+  }
+  await sleep(150);
   for (let i = 0; i < 4; i++) {
     await ev(`document.getElementById('next-step-btn')?.click()`);
-    await sleep(160);
+    await sleep(180);
   }
   const obAi = await ev(`(() => {
     const winkyBtn = document.querySelector('#ai-avatar-grid .ai-face-opt[data-avatar="winky"]');

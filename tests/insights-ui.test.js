@@ -93,6 +93,8 @@ test('Insights switches between real 7 and 30 day metrics and shows the applicab
     assert.equal(page.elements.get('metric-trend').textContent, '+28 pp');
     assert.equal(page.elements.get('metric-trend-pill').hidden, false);
     assert.equal(page.elements.get('ha-insights-first-checkin').hidden, true);
+    assert.equal(page.elements.get('ha-insights-7d-card').dataset.emptyPlot, 'false');
+    assert.equal(page.elements.get('insights-chart-empty-note').hidden, true);
     // Equal completion rates do not fabricate an arbitrary "strongest" habit.
     assert.match(page.elements.get('todays-story-list').innerHTML, /scheduled habits completed today/);
     page.elements.get('insights-range-30').handlers.click();
@@ -136,6 +138,9 @@ test('Insights does not grade scheduled habits when no check-ins are logged', ()
     assert.match(elements.get('ha-insights-v1-summary').textContent, /No check-ins logged/);
     assert.equal(elements.get('metric-trend-pill').hidden, true);
     assert.equal(elements.get('ha-insights-first-checkin').hidden, false);
+    assert.equal(elements.get('ha-insights-7d-card').dataset.emptyPlot, 'true');
+    assert.equal(elements.get('insights-chart-empty-note').hidden, false);
+    assert.match(elements.get('insights-chart-empty-note').textContent, /finished days appear here/i);
     assert.equal(elements.get('opportunity-name').textContent, 'Building history');
 });
 

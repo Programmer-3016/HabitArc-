@@ -6624,6 +6624,26 @@ body main.ha-habits .ha-library-card {
 .ha-insights-period-chart .ha-insights-v1-bar-lbl { min-height: 14px; line-height: 14px; }
 .ha-insights-period-chart .ha-insights-v1-bars[data-range="30"] { gap: 2px; }
 .ha-insights-period-chart [data-range="30"] .ha-insights-v1-bar-fill { border-radius: 2px 2px 0 0; }
+.ha-insights-period-chart[data-empty-plot="true"] .ha-insights-v1-bars::before {
+  background: repeating-linear-gradient(to bottom, rgb(var(--ha-on-surface) / .09) 0 1px, transparent 1px 25%);
+}
+.ha-insights-period-chart[data-empty-plot="true"] .ha-insights-chart-axis { opacity: .55; }
+.ha-insights-period-chart[data-empty-plot="true"] .ha-insights-v1-bar-fill {
+  height: 4px !important;
+  background: rgb(var(--ha-on-surface) / .18);
+  border-radius: 3px 3px 0 0;
+}
+.ha-insights-period-chart[data-empty-plot="true"] [data-range="30"] .ha-insights-v1-bar-fill {
+  height: 3px !important;
+  border-radius: 2px 2px 0 0;
+}
+.ha-insights-empty-foot {
+  margin: 9px 0 0;
+  font-size: .78rem;
+  line-height: 1.38;
+  color: rgb(var(--ha-on-surface-variant));
+}
+.ha-insights-empty-foot[hidden] { display: none; }
 .ha-insights-breakdown ul { display: grid; padding: 0; margin: 0; list-style: none; }
 .ha-insights-breakdown li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
