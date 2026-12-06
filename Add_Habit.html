@@ -73,6 +73,21 @@
             outline: 2px solid currentColor;
             outline-offset: 3px;
         }
+        .ha-reminder-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            column-gap: 12px;
+        }
+        #reminder-status-hint { flex: 1 1 118px; }
+        #reminder-clear-btn:not([hidden]) {
+            min-height: 44px;
+            margin-inline-start: auto;
+            white-space: nowrap;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
         @media (prefers-reduced-motion: reduce) {
             button, a, input, select, textarea { transition: none !important; }
         }
@@ -185,18 +200,15 @@
     </div>
 
     <div>
-      <div class="flex items-center justify-between gap-2 mb-1.5">
-        <div class="flex items-center gap-2">
-          <label for="reminder-time-input" class="ha-builder-lbl !mb-0">Reminder</label>
-          <span id="reminder-ticket-preview" class="ha-time-ticket-mini" hidden></span>
-        </div>
-        <button id="reminder-clear-btn" type="button" class="text-xs font-bold text-on-surface-variant hover:text-primary cursor-pointer">Off</button>
-      </div>
+      <label for="reminder-time-input" class="ha-builder-lbl">Reminder</label>
       <div class="relative">
-        <input id="reminder-time-input" class="input-boxed w-full py-2 px-3 text-sm text-on-surface pl-10 !min-h-[42px]" type="time" value="08:00"/>
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none">notifications</span>
+        <input id="reminder-time-input" class="input-boxed w-full py-2 px-3 text-sm text-on-surface pl-10 !min-h-[42px]" type="time" value="08:00" aria-describedby="reminder-status-hint"/>
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none" aria-hidden="true">notifications</span>
       </div>
-      <p id="reminder-status-hint" class="mt-1 text-[11px] text-on-surface-variant leading-snug" role="status" aria-live="polite"></p>
+      <div class="ha-reminder-actions">
+        <p id="reminder-status-hint" class="mt-1 text-[11px] text-on-surface-variant leading-snug" role="status" aria-live="polite"></p>
+        <button id="reminder-clear-btn" type="button" class="text-xs font-bold text-on-surface-variant hover:text-primary cursor-pointer">Remove reminder</button>
+      </div>
     </div>
   </div>
 
@@ -668,24 +680,10 @@
     const reminderInputEl = document.getElementById('reminder-time-input');
     const reminderClearBtn = document.getElementById('reminder-clear-btn');
     const reminderHintEl = document.getElementById('reminder-status-hint');
-    const reminderTicketEl = document.getElementById('reminder-ticket-preview');
 
     function syncReminderHintUI() {
         const val = String(reminderInputEl?.value || '').trim();
         if (reminderClearBtn) reminderClearBtn.hidden = !val;
-        if (reminderTicketEl) {
-            const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(val);
-            if (m) {
-                const h24 = Number(m[1]);
-                const h12 = String(h24 % 12 || 12);
-                const p = h24 >= 12 ? 'PM' : 'AM';
-                const aiName = HabitArc.normaliseAiName?.(HabitArc.getSettings?.()?.aiName) || 'ARC';
-                reminderTicketEl.textContent = `${aiName.toUpperCase()} · ${h12}:${m[2]} ${p}`;
-                reminderTicketEl.hidden = false;
-            } else {
-                reminderTicketEl.hidden = true;
-            }
-        }
         if (!reminderHintEl) return;
         if (!val) {
             reminderHintEl.textContent = 'No reminder time set for this habit.';
@@ -700,8 +698,10 @@
             reminderHintEl.textContent = prefs.nativeSupported
                 ? 'Exact local alarm active on this device.'
                 : 'Daily reminder active while HabitArc is open.';
+        } else if (prefs.permission === 'granted') {
+            reminderHintEl.textContent = 'Reminders turn on when you save.';
         } else {
-            reminderHintEl.textContent = 'Saving will enable daily reminders for this time.';
+            reminderHintEl.textContent = 'Permission requested on save.';
         }
     }
 
@@ -711,6 +711,7 @@
         if (reminderInputEl) reminderInputEl.value = '';
         syncReminderHintUI();
         syncLivePreview();
+        reminderInputEl?.focus({ preventScroll: true });
     });
     syncLivePreview();
 

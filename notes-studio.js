@@ -395,7 +395,7 @@
     let filter = 'all';
     let folderFilter = null;
     let activeWorkspaceColId = null;
-    let returnToWorkspaceColId = null;
+    let folderReturn = null;
     let editing = null;
     let editingColId = null;
     let notePinned = false;
@@ -1102,11 +1102,12 @@
     const homeView = $('#notes-home-view');
     const wsView = $('#notes-folder-workspace');
 
-    function openFolderWorkspace(colId) {
+    function openFolderWorkspace(colId, restore = null) {
       const cols = getAllCollections();
       const col = cols.find((c) => c.id === colId);
       if (!col) return;
       if (col.locked && !sessionDek) {
+        // Do not retain a private search while the vault is sealed.
         void ensureVaultReadyAndUnlocked(() => openFolderWorkspace(colId));
         return;
       }
@@ -1115,12 +1116,17 @@
       if (homeView) homeView.hidden = true;
       if (wsView) wsView.hidden = false;
       const fwSearch = $('#fw-search-input');
-      if (fwSearch) fwSearch.value = '';
+      if (fwSearch) fwSearch.value = restore?.query || '';
       renderFolderWorkspace();
-      window.scrollTo?.({ top: 0, behavior: 'smooth' });
+      if (restore) {
+        const row = [...wsView.querySelectorAll('.notes-fw-row')].find((button) => button.dataset.noteId === restore.noteId);
+        (row || $(restore.trigger) || $('#fw-back-btn'))?.focus({ preventScroll: true });
+      }
+      window.scrollTo?.({ top: restore?.top || 0, behavior: 'instant' });
     }
 
     function closeFolderWorkspace(doRender = true) {
+      folderReturn = null;
       activeWorkspaceColId = null;
       folderFilter = null;
       if (wsView) wsView.hidden = true;
@@ -1156,6 +1162,13 @@
     }, { signal: sig });
 
     $('#fw-search-input')?.addEventListener('input', () => renderFolderWorkspace(), { signal: sig });
+    $('#fw-clear-search')?.addEventListener('click', () => {
+      const search = $('#fw-search-input');
+      if (!search) return;
+      search.value = '';
+      renderFolderWorkspace();
+      search.focus({ preventScroll: true });
+    }, { signal: sig });
 
 
     /* ══════════ 240Hz MATRIX3D 3D SPRING FOLDER ENGINE ══════════ */
@@ -1340,6 +1353,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'note-card notes-library-row notes-fw-row';
+      button.dataset.noteId = note.id;
       const checklist = parseChecklists(note.body);
       const kind = checklist.total ? `Checklist · ${checklist.done}/${checklist.total}` : note.audio ? 'Voice memo' : note.photo ? 'Photo' : 'Note';
       const date = new Date(note.updatedAt || note.createdAt || '');
@@ -1384,7 +1398,10 @@
         lockBtn.innerHTML = rawSvg.replace('width="11" height="11"', 'width="17" height="17"');
       }
 
-      const term = ($('#fw-search-input')?.value || '').trim().toLowerCase();
+      const query = $('#fw-search-input')?.value || '';
+      const clear = $('#fw-clear-search');
+      if (clear) clear.hidden = !query;
+      const term = query.trim().toLowerCase();
       const inCollection = viewNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === col.id);
       const folderNotes = inCollection
         .filter((n) => !term || (n.title + ' ' + htmlToPlainText(n.body)).toLowerCase().includes(term))
@@ -1400,7 +1417,10 @@
         fwGrid.innerHTML = `<div class="notes-empty"><span class="notes-fw-empty-ico" aria-hidden="true">${emptyIco}</span><h3>${term ? 'No matching notes' : 'No notes in ' + escape(col.title) + ' yet'}</h3><p>${col.locked ? 'Notes added here are encrypted end-to-end with your Master PIN.' : 'Tap + Note to start writing, or + Checklist for a quick list.'}</p></div>`;
         return;
       }
-      fwGrid.replaceChildren(...folderNotes.map(buildFolderNoteRow));
+      const selectedRow = fwGrid.contains(document.activeElement) ? document.activeElement.dataset.noteId : null;
+      const rows = folderNotes.map(buildFolderNoteRow);
+      fwGrid.replaceChildren(...rows);
+      if (selectedRow) rows.find((row) => row.dataset.noteId === selectedRow)?.focus({ preventScroll: true });
     }
 
     function renderNotesListOnly() {
@@ -2240,7 +2260,13 @@
       clearTimeout(autoSaveTimer);
       notepadDirty = Boolean(!note && (presetTitle || presetBody));
       resetVaultIdleTimer();
-      returnToWorkspaceColId = activeWorkspaceColId;
+      folderReturn = activeWorkspaceColId ? {
+        id: activeWorkspaceColId,
+        query: $('#fw-search-input')?.value || '',
+        top: window.scrollY || 0,
+        noteId: note?.id,
+        trigger: presetBody ? '#fw-new-checklist-btn' : '#fw-new-note-btn'
+      } : null;
       editing = note;
       photo = note?.photo || null;
       audioBlob = note?.audio || null;
@@ -2278,7 +2304,7 @@
       $('#np-save-status').textContent = note ? '✓ Saved' : 'New note';
       const backSpan = $('#np-back-label') || $('#np-back-btn span');
       if (backSpan) {
-        const backCol = returnToWorkspaceColId ? cols.find((c) => c.id === returnToWorkspaceColId) : null;
+        const backCol = folderReturn ? cols.find((c) => c.id === folderReturn.id) : null;
         backSpan.textContent = backCol ? backCol.title : 'Notes';
       }
 
@@ -2329,11 +2355,14 @@
       stopMedia();
       clearMediaPreviews();
       padWs.hidden = true;
+      const restore = folderReturn;
+      folderReturn = null;
       if (!restorePrevView) return;
-      if (returnToWorkspaceColId) {
-        openFolderWorkspace(returnToWorkspaceColId);
-        $('#fw-new-note-btn')?.focus({preventScroll:true});
+      if (restore && getAllCollections().some((c) => c.id === restore.id && (!c.locked || sessionDek))) {
+        openFolderWorkspace(restore.id, restore);
       } else {
+        activeWorkspaceColId = null;
+        folderFilter = null;
         if (wsView) wsView.hidden = true;
         if (homeView) homeView.hidden = false;
         renderFolders();

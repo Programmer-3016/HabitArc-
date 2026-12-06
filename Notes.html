@@ -192,10 +192,13 @@
       <p id="fw-hero-count" class="notes-fw-count">0 notes</p>
     </div>
 
-    <label class="notes-search notes-fw-search">
+    <div class="notes-search notes-fw-search" role="search" aria-label="Search collection notes">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="fw-search-input" type="search" placeholder="Search this collection" autocomplete="off" aria-label="Search this collection"/>
-    </label>
+      <button id="fw-clear-search" type="button" aria-label="Clear collection search" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
 
     <div class="notes-fw-list-heading">
       <h3 id="fw-notes-heading">Notes</h3>

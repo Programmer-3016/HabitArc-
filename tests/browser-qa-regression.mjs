@@ -1107,9 +1107,30 @@ try {
         assert.equal(await ev(`document.querySelector('#fw-notes-grid button strong').textContent`), 'Demo checklist');
         assert.equal(await ev(`document.querySelector('#fw-notes-grid button small').textContent.split(' · ')[0]`), 'Checklist');
         assert.equal(await ev(`document.getElementById('fw-hero-count').textContent`), '4 notes');
+        await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:490,deviceScaleFactor:2,mobile:true});
+        const beforeOpenScroll = await ev(`(() => {
+          window.scrollTo({top:132,behavior:'instant'});
+          return window.scrollY;
+        })()`);
+        assert.ok(beforeOpenScroll > 0, 'Short viewport can scroll the collection');
         await ev(`document.querySelector('#fw-notes-grid button').click()`);
         assert.equal(await ev(`document.getElementById('note-title').value`), 'Demo checklist');
-        await ev(`document.getElementById('np-back-btn').click();document.getElementById('fw-new-note-btn').click()`);
+        await ev(`document.getElementById('np-back-btn').click()`);
+        assert.deepEqual(await ev(`[
+          document.getElementById('fw-search-input').value,
+          document.querySelectorAll('#fw-notes-grid button').length,
+          document.activeElement.dataset.noteId,
+          document.getElementById('fw-clear-search').hidden
+        ]`),['rehearse',1,'notes-library-test-checklist',false], 'Back restores the query, matching note, and focus');
+        assert.ok(Math.abs(await ev('window.scrollY') - beforeOpenScroll) <= 1,'Back restores the prior scroll offset');
+        await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+        await ev(`document.getElementById('fw-clear-search').click()`);
+        assert.deepEqual(await ev(`[
+          document.getElementById('fw-search-input').value,
+          document.querySelectorAll('#fw-notes-grid button').length,
+          document.activeElement.id
+        ]`),['',4,'fw-search-input'], 'Clear collection search restores every note');
+        await ev(`document.getElementById('fw-new-note-btn').click()`);
         assert.equal(await ev(`document.getElementById('note-collection').value`), 'watch', 'New note targets the open collection');
         await ev(`document.getElementById('np-back-btn').click();document.getElementById('fw-edit-folder-btn').click()`);
         const selected = await ev(`(() => {
@@ -1152,6 +1173,15 @@ try {
   const previousHabits = await ev(`localStorage.getItem('habitarc_data')`);
   try {
     await go(`${base}/Add_Habit.html?edit=h1`);
+    assert.deepEqual(await ev(`(() => {
+      const time = document.getElementById('reminder-time-input');
+      const remove = document.getElementById('reminder-clear-btn');
+      time.value = '09:00';
+      time.dispatchEvent(new Event('input', {bubbles:true}));
+      const before = [remove.textContent.trim(),remove.hidden,remove.getBoundingClientRect().height >= 44];
+      remove.click();
+      return [...before,time.value,remove.hidden,document.activeElement.id,document.getElementById('reminder-status-hint').textContent];
+    })()`),['Remove reminder',false,true,'',true,'reminder-time-input','No reminder time set for this habit.']);
     const glyph = await ev(`(() => {
       document.getElementById('more-icons-btn').click();
       const option = document.querySelector('#habit-icon-grid [data-icon="bolt"]');
@@ -1163,6 +1193,7 @@ try {
     await ev(`document.getElementById('add-habit-form').requestSubmit()`);
     await go(`${base}/Habit_Detail.html?id=h1`);
     assert.equal(await ev(`HabitArc.getHabitById('h1').icon`),'bolt');
+    assert.ok(await ev(`!HabitArc.getHabitById('h1').reminder`),'Saving keeps the reminder removed');
     assert.equal(await ev(`document.querySelector('#habit-icon use').getAttribute('href')`),glyph[0]);
     await go(`${base}/Dashboard.html`);
     assert.ok(await ev(`!!document.querySelector('.ha-dashboard-habit-icon use[href="icons/plan-habits.svg#bolt"]')`));
