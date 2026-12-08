@@ -178,17 +178,13 @@ test('W1 live sky and local weather hero stays dot-free, label-free, and precach
     assert.doesNotMatch(dashCss, /background-size:\s*8px\s+8px/, 'polka dots removed from W1 hero card');
 
     const swSource = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    for (const asset of [
-        '/dashboard-scenery.js',
-        '/icons/skies/w1-morning.png',
-        '/icons/skies/w1-day.png',
-        '/icons/skies/w1-evening.png',
-        '/icons/skies/w1-night.png',
-        '/icons/skies/w1-rain-day.png',
-        '/icons/skies/w1-rain-eve.png',
-        '/icons/skies/w1-rain-night.png',
-    ]) {
-        assert.ok(swSource.includes(`'${asset}'`), `sw.js missing precached W1 asset ${asset}`);
+    const layers = [...heroMarkup.matchAll(/src="(icons\/skies\/ocean-[\w-]+\.webp)"/g)].map(match => match[1]);
+    assert.equal(new Set(layers).size, 7, 'each Ocean Cove condition has a cached panorama');
+    assert.ok(swSource.includes("'/dashboard-scenery.js'"));
+    for (const asset of layers) {
+        assert.ok(swSource.includes(`'/${asset}'`), `sw.js missing precached Cove asset ${asset}`);
+        const header = readFileSync(new URL(`../${asset}`, import.meta.url)).subarray(0, 12).toString('ascii');
+        assert.match(header, /^RIFF.{4}WEBP/s, `${asset} is a WebP image`);
     }
 
     const { computeSkyWeights, classifyWmoWeather } = await import('../dashboard-scenery.js');

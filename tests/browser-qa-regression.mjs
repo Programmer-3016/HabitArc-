@@ -15,6 +15,7 @@ const MIME = {
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json'
 };
@@ -233,10 +234,24 @@ try {
           return frame === canvas.toDataURL() && document.querySelector('.ha-w1-card').dataset.w1Weather === 'snow';
         })()`);
         assert.equal(still, true, 'reduced-motion weather is static');
+        const phases = [
+          [7, 'clear', 'is-morn'], [13, 'clear', 'is-day'], [23, 'clear', 'is-night'],
+          [13, 'rain', 'is-rain-day'], [23, 'rain', 'is-rain-night'], [13, 'storm', 'is-storm'],
+          [18.5, 'clear', 'is-eve'],
+        ];
+        for (const [hour, weather, layer] of phases) {
+          await ev(`window.HabitArcScenery.setPreview(${JSON.stringify({ hour, weather })})`);
+          const opacity = await ev(`(async () => {
+            const image = document.querySelector('.ha-w1-sky-layer.${layer}');
+            await image.decode();
+            return +getComputedStyle(image).opacity;
+          })()`);
+          assert.equal(opacity, 1, `Ocean Cove ${layer} is shown for ${weather} at ${hour}`);
+          if (width === 390 && ['is-eve','is-night','is-storm'].includes(layer)) {
+            await saveShot(`dashboard-cove-${layer}.png`);
+          }
+        }
         await cdp('Emulation.setEmulatedMedia', { features: [] });
-        await ev(`window.HabitArcScenery.setPreview({hour: 18.5, weather: 'clear'})`);
-        await sleep(250);
-        await saveShot(`dashboard-w1-${width}.png`);
         await ev(`window.HabitArcScenery.setPreview()`);
       }
     }
@@ -915,7 +930,9 @@ try {
             chestWidth: document.querySelector('#progress-ring').getBoundingClientRect().width,
           };
         })()`);
-        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 210, chestWidth: fold.chestWidth === 60 },
+        // Ocean Cove needs room for the sky and water to share the frame.
+        // Keep the first check-in above navigation even with the taller art strip.
+        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 240, chestWidth: fold.chestWidth === 60 },
           { bannerAfterHabits: true, firstCheckVisible: true, heroHeight: true, chestWidth: true }, `Today at ${width}px: ${JSON.stringify(fold)}`);
         await saveShot(`today-compact-${width}.png`);
       }

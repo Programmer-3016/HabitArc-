@@ -173,16 +173,16 @@
     })();
     </script>
 
-    <!-- Focused hero: daily progress, backed entirely by the user's real habit data + W1 16-bit live sky & weather. -->
+    <!-- Daily progress with the same Ocean Cove landscape in every time and weather state. -->
     <section class="ha-progress-card ha-dashboard-hero ha-w1-card fade-up" aria-labelledby="progress-title">
         <div class="ha-w1-sky-header" aria-hidden="true">
-            <img class="ha-w1-sky-layer is-morn" src="icons/skies/w1-morning.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-day" src="icons/skies/w1-day.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-eve" src="icons/skies/w1-evening.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-night" src="icons/skies/w1-night.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-rain-day" src="icons/skies/w1-rain-day.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-rain-eve" src="icons/skies/w1-rain-eve.png" alt="" decoding="async"/>
-            <img class="ha-w1-sky-layer is-rain-night" src="icons/skies/w1-rain-night.png" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-morn" src="icons/skies/ocean-dawn.webp" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-day" src="icons/skies/ocean-day.webp" alt="" decoding="async" fetchpriority="high"/>
+            <img class="ha-w1-sky-layer is-eve" src="icons/skies/ocean-sunset.webp" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-night" src="icons/skies/ocean-night.webp" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-rain-day" src="icons/skies/ocean-overcast.webp" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-rain-night" src="icons/skies/ocean-overcast-night.webp" alt="" decoding="async"/>
+            <img class="ha-w1-sky-layer is-storm" src="icons/skies/ocean-storm.webp" alt="" decoding="async"/>
             <canvas id="ha-w1-sky-canvas" class="ha-w1-sky-canvas" width="358" height="68"></canvas>
         </div>
         <div class="ha-w1-deck-body">
