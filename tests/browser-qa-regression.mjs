@@ -173,7 +173,21 @@ try {
   await cdp('Network.enable');
   await cdp('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
   await cdp('Page.addScriptToEvaluateOnNewDocument', {
-    source: `if (!localStorage.getItem('habitarc_data')) localStorage.setItem('habitarc_data', JSON.stringify({
+    source: `const originalQaFetch = window.fetch.bind(window);
+    window.qaWeatherRequests = [];
+    window.fetch = (input, options) => {
+      const url = String(input?.url ?? input);
+      if (url.startsWith('https://get.geojs.io/')) {
+        window.qaWeatherRequests.push({ url, credentials: options.credentials, referrer: options.referrerPolicy });
+        return Promise.resolve(Response.json({ latitude: '0', longitude: '35.17' }));
+      }
+      if (url.startsWith('https://api.open-meteo.com/')) {
+        window.qaWeatherRequests.push({ url, credentials: options.credentials, referrer: options.referrerPolicy });
+        return Promise.resolve(Response.json({ current: { weather_code: 61, precipitation: 0.6 } }));
+      }
+      return originalQaFetch(input, options);
+    };
+    if (!localStorage.getItem('habitarc_data')) localStorage.setItem('habitarc_data', JSON.stringify({
       onboardingComplete: true,
       habits: [
         { id: 'h1', name: 'Read 20 pages', icon: 'menu_book', category: 'Learning', repeat: ['sun','mon','tue','wed','thu','fri','sat'], createdAt: '2026-11-01', completions: {} },
@@ -193,6 +207,38 @@ try {
       await go(`${base}/${page}`);
       const metrics = await ev(`({ vw: innerWidth, sw: document.documentElement.scrollWidth })`);
       assert.ok(metrics.vw <= width && metrics.sw <= width, `${page} font-blocked overflow at ${width}px: ${JSON.stringify(metrics)}`);
+      if (page === 'Dashboard.html') {
+        const scenery = await ev(`(() => {
+          const card = document.querySelector('.ha-w1-card');
+          return { weather: card?.dataset.w1Weather, loaded: [...card.querySelectorAll('.ha-w1-sky-layer')].every(img => img.naturalWidth > 0),
+            calls: window.qaWeatherRequests, cache: JSON.parse(localStorage.getItem('habitarc_local_weather_v1')), cardFits: card.scrollWidth <= card.clientWidth };
+        })()`);
+        assert.equal(scenery.weather, 'rain', 'mock local weather renders rain and survives navigation');
+        assert.equal(scenery.loaded, true, 'all sky images load');
+        assert.equal(scenery.cardFits, true, 'scenery and progress fit inside the hero');
+        assert.deepEqual(Object.keys(scenery.cache).sort(), ['ts', 'wx'], 'weather cache does not retain coordinates');
+        if (width === 390) {
+          assert.equal(scenery.calls.length, 2);
+          assert.match(scenery.calls[1].url, /latitude=0\.0&longitude=35\.2/);
+          assert.ok(scenery.calls.every(call => call.credentials === 'omit' && call.referrer === 'no-referrer'));
+        } else {
+          assert.equal(scenery.calls.length, 0, 'fresh weather is not fetched again');
+        }
+        await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        const still = await ev(`(async () => {
+          window.HabitArcScenery.setPreview({hour: 23, weather: 'snow'});
+          const canvas = document.getElementById('ha-w1-sky-canvas');
+          const frame = canvas.toDataURL();
+          await new Promise(resolve => setTimeout(resolve, 250));
+          return frame === canvas.toDataURL() && document.querySelector('.ha-w1-card').dataset.w1Weather === 'snow';
+        })()`);
+        assert.equal(still, true, 'reduced-motion weather is static');
+        await cdp('Emulation.setEmulatedMedia', { features: [] });
+        await ev(`window.HabitArcScenery.setPreview({hour: 18.5, weather: 'clear'})`);
+        await sleep(250);
+        await saveShot(`dashboard-w1-${width}.png`);
+        await ev(`window.HabitArcScenery.setPreview()`);
+      }
     }
     if (width === 320 || width === 390) {
       await go(`${base}/Add_Habit.html`);
