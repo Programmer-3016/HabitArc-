@@ -270,7 +270,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
   if(action==='habit'&&chosen===localDay()){
     const id=element.dataset.id;
     if(window.HabitArc?.isCompletedToday?.(id))window.HabitArc.uncompleteHabit(id);
-    else window.HabitArc?.completeHabit?.(id);
+    else{window.HabitArc?.completeHabit?.(id);window.HabitArcChestRise?.onUserHabitCompleted?.(id);}
     render();
   }
   if(action==='task'){

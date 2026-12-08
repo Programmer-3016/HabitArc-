@@ -1595,8 +1595,8 @@ function openAudioMaster() {
       treasureAudioCtor = AudioCtor;
       treasureAudioCtx = new AudioCtor();
     }
-    if (treasureAudioCtx.state === 'suspended') {
-      void treasureAudioCtx.resume?.().catch(() => {});
+    if (treasureAudioCtx.state !== 'running' && treasureAudioCtx.state !== 'closed') {
+      void Promise.resolve(treasureAudioCtx.resume?.()).catch(() => {});
     }
     const master = treasureAudioCtx.createGain();
     master.gain.value = 0.44;
@@ -1623,8 +1623,24 @@ function scheduleChipTone(ctx, master, baseSec, atMs, freq, durSec, type = 'squa
   gain.gain.exponentialRampToValueAtTime(0.0001, at + d);
   osc.connect(gain);
   gain.connect(master);
+  osc.onended = () => {
+    try { osc.disconnect(); gain.disconnect(); } catch {}
+  };
   osc.start(at);
   osc.stop(at + d + 0.02);
+  return osc;
+}
+
+function silenceAudioMaster(ctx, master) {
+  try {
+    const now = Number(ctx?.currentTime) || 0;
+    if (master?.gain?.setValueAtTime) {
+      master.gain.setValueAtTime(0.0001, now);
+    }
+    master.disconnect();
+  } catch {
+    // Already disconnected.
+  }
 }
 
 /**
@@ -1669,16 +1685,18 @@ export function playChestRevealAudio(tierId, { reducedMotion = false } = {}) {
   for (const [offsetMs, freq, dur] of track.fanfare) {
     play(climaxAt + offsetMs, freq, dur, 'square', 0.075);
   }
+  let lastOsc = null;
   for (const rootFreq of track.chord) {
-    play(climaxAt + track.chordAt, rootFreq, 0.36, 'triangle', 0.065);
+    lastOsc = play(climaxAt + track.chordAt, rootFreq, 0.36, 'triangle', 0.065);
+  }
+  if (lastOsc) {
+    lastOsc.onended = () => {
+      try { lastOsc.disconnect(); master.disconnect(); } catch {}
+    };
   }
 
   return () => {
-    try {
-      master.disconnect();
-    } catch {
-      // Already disconnected.
-    }
+    silenceAudioMaster(ctx, master);
   };
 }
 
@@ -1691,7 +1709,12 @@ export function playChestEquipChime() {
   const baseSec = (Number(ctx.currentTime) || 0) + 0.01;
   scheduleChipTone(ctx, master, baseSec, 0, 587.33, 0.06, 'square', 0.065);
   scheduleChipTone(ctx, master, baseSec, 55, 880.0, 0.06, 'square', 0.065);
-  scheduleChipTone(ctx, master, baseSec, 110, 1174.66, 0.16, 'square', 0.07);
+  const tailOsc = scheduleChipTone(ctx, master, baseSec, 110, 1174.66, 0.16, 'square', 0.07);
+  if (tailOsc) {
+    tailOsc.onended = () => {
+      try { tailOsc.disconnect(); master.disconnect(); } catch {}
+    };
+  }
 }
 
 /** Play a soft, suspenseful rising 8-bit build-up shimmer as the chest climbs slowly from the bottom. */
@@ -1717,9 +1740,14 @@ export function playChestRiseBuildupAudio(tierId) {
   });
   // Soft arrival lock-in chord at center (~2.8s)
   scheduleChipTone(ctx, master, baseSec, 2780, track.climb[4], 0.28, 'triangle', 0.055);
-  scheduleChipTone(ctx, master, baseSec, 2830, track.climb[7], 0.34, 'sine', 0.05);
+  const endOsc = scheduleChipTone(ctx, master, baseSec, 2830, track.climb[7], 0.34, 'sine', 0.05);
+  if (endOsc) {
+    endOsc.onended = () => {
+      try { endOsc.disconnect(); master.disconnect(); } catch {}
+    };
+  }
   return () => {
-    try { master.disconnect(); } catch {}
+    silenceAudioMaster(ctx, master);
   };
 }
 
