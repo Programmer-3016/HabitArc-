@@ -1,56 +1,56 @@
-// Ocean Cove: one finely dithered scene, lit by the device clock and cached local weather.
-// The shoreline is baked into the art; the canvas only draws the live weather and stars.
+// W1 · Zero-Blur 16-Bit Layered Ridge Scenery + Dot-Free Sky-Harmonized Card + Auto Area Weather
+// Syncs Dashboard's Today's Progress card silently with local time of day (Dawn -> Day -> Sunset -> Full-Moon Night)
+// and real-time local area weather (Rain / Storm / Snow / Clear via Open-Meteo, cached 35m, offline-safe).
 
 const WEATHER_CACHE_KEY = 'habitarc_local_weather_v1';
+const WEATHER_OVERRIDE_KEY = 'habitarc_weather_override';
 const WEATHER_TTL_MS = 35 * 60 * 1000;
-const WEATHER_RETRY_MS = 5 * 60 * 1000;
-const WEATHER_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
 const PAL_CLEAR_ATMOS = {
   morning: {
-    top: [250, 219, 189], bot: [244, 204, 210], glow: [255, 242, 182],
+    top: [250, 219, 189], bot: [244, 204, 210], mid: [222, 174, 172], rim: [255, 245, 200], glow: [255, 242, 182],
     ink: [36, 17, 15], sub: [124, 42, 20], bar: [146, 48, 18], pod: [255, 250, 235], isDark: 0
   },
   day: {
-    top: [192, 228, 252], bot: [222, 241, 254], glow: [244, 252, 255],
+    top: [192, 228, 252], bot: [222, 241, 254], mid: [128, 184, 230], rim: [244, 252, 255], glow: [244, 252, 255],
     ink: [10, 36, 62], sub: [12, 74, 110], bar: [12, 74, 110], pod: [248, 253, 255], isDark: 0
   },
   evening: {
-    top: [58, 27, 68], bot: [37, 18, 50], glow: [176, 80, 78],
+    top: [58, 27, 68], bot: [37, 18, 50], mid: [92, 42, 88], rim: [251, 191, 116], glow: [176, 80, 78],
     ink: [255, 248, 240], sub: [253, 224, 138], bar: [250, 204, 21], pod: [255, 245, 214], isDark: 1
   },
   night: {
-    top: [19, 30, 59], bot: [12, 19, 40], glow: [44, 72, 128],
+    top: [19, 30, 59], bot: [12, 19, 40], mid: [34, 54, 96], rim: [186, 224, 253], glow: [44, 72, 128],
     ink: [244, 248, 255], sub: [165, 216, 255], bar: [253, 224, 71], pod: [241, 247, 255], isDark: 1
   }
 };
 
 const PAL_RAIN_ATMOS = {
   morning: {
-    top: [192, 210, 225], bot: [214, 226, 236], glow: [224, 236, 246],
+    top: [192, 210, 225], bot: [214, 226, 236], mid: [128, 154, 176], rim: [232, 242, 250], glow: [224, 236, 246],
     ink: [18, 32, 46], sub: [44, 74, 100], bar: [28, 56, 84], pod: [245, 250, 255], isDark: 0
   },
   day: {
-    top: [182, 206, 224], bot: [208, 225, 238], glow: [220, 236, 248],
+    top: [182, 206, 224], bot: [208, 225, 238], mid: [114, 144, 170], rim: [226, 240, 250], glow: [220, 236, 248],
     ink: [15, 30, 46], sub: [36, 70, 98], bar: [24, 56, 84], pod: [244, 250, 255], isDark: 0
   },
   evening: {
-    top: [38, 42, 68], bot: [26, 29, 49], glow: [96, 88, 128],
+    top: [38, 42, 68], bot: [26, 29, 49], mid: [62, 66, 98], rim: [168, 180, 214], glow: [96, 88, 128],
     ink: [244, 247, 255], sub: [196, 210, 242], bar: [125, 211, 252], pod: [240, 246, 255], isDark: 1
   },
   night: {
-    top: [18, 27, 48], bot: [12, 18, 34], glow: [42, 66, 106],
+    top: [18, 27, 48], bot: [12, 18, 34], mid: [32, 46, 76], rim: [138, 176, 220], glow: [42, 66, 106],
     ink: [242, 247, 255], sub: [165, 206, 245], bar: [125, 211, 252], pod: [238, 246, 255], isDark: 1
   }
 };
 
 const PAL_DARK_CLEAR = {
   morning: {
-    top: [62, 36, 42], bot: [40, 23, 30], glow: [132, 74, 56],
+    top: [62, 36, 42], bot: [40, 23, 30], mid: [96, 56, 60], rim: [253, 186, 116], glow: [132, 74, 56],
     ink: [255, 247, 237], sub: [254, 215, 170], bar: [253, 186, 116], pod: [255, 246, 224], isDark: 1
   },
   day: {
-    top: [23, 51, 84], bot: [16, 34, 58], glow: [48, 104, 158],
+    top: [23, 51, 84], bot: [16, 34, 58], mid: [42, 86, 134], rim: [147, 213, 253], glow: [48, 104, 158],
     ink: [240, 249, 255], sub: [186, 230, 253], bar: [56, 189, 248], pod: [240, 250, 255], isDark: 1
   },
   evening: PAL_CLEAR_ATMOS.evening,
@@ -59,11 +59,11 @@ const PAL_DARK_CLEAR = {
 
 const PAL_DARK_RAIN = {
   morning: {
-    top: [32, 46, 64], bot: [21, 31, 46], glow: [66, 92, 122],
+    top: [32, 46, 64], bot: [21, 31, 46], mid: [52, 72, 96], rim: [165, 200, 230], glow: [66, 92, 122],
     ink: [242, 248, 255], sub: [186, 216, 242], bar: [125, 211, 252], pod: [240, 248, 255], isDark: 1
   },
   day: {
-    top: [26, 44, 66], bot: [18, 30, 48], glow: [58, 92, 128],
+    top: [26, 44, 66], bot: [18, 30, 48], mid: [46, 72, 102], rim: [162, 204, 236], glow: [58, 92, 128],
     ink: [240, 248, 255], sub: [182, 218, 246], bar: [56, 189, 248], pod: [240, 248, 255], isDark: 1
   },
   evening: PAL_RAIN_ATMOS.evening,
@@ -80,6 +80,24 @@ const THEME_ANCHORS = {
   ocean:    { isDarkTheme: true,  tint: [19, 62, 78],    mix: 0.22 },
   purple:   { isDarkTheme: true,  tint: [52, 32, 92],    mix: 0.20 },
   sunset:   { isDarkTheme: true,  tint: [78, 34, 50],    mix: 0.22 },
+};
+
+const TZ_COORDS = {
+  'Asia/Kolkata': [28.61, 77.21],
+  'Asia/Calcutta': [28.61, 77.21],
+  'Asia/Dubai': [25.20, 55.27],
+  'Asia/Singapore': [1.35, 103.82],
+  'Asia/Tokyo': [35.68, 139.77],
+  'Asia/Seoul': [37.57, 126.98],
+  'Europe/London': [51.51, -0.13],
+  'Europe/Paris': [48.86, 2.35],
+  'Europe/Berlin': [52.52, 13.40],
+  'America/New_York': [40.71, -74.01],
+  'America/Chicago': [41.88, -87.63],
+  'America/Denver': [39.74, -104.99],
+  'America/Los_Angeles': [34.05, -118.24],
+  'America/Toronto': [43.65, -79.38],
+  'Australia/Sydney': [-33.87, 151.21],
 };
 
 const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
@@ -100,8 +118,7 @@ export function computeSkyWeights(h) {
     { name: 'night',   t: 21.25 },
     { name: 'night',   t: 24.0 },
   ];
-  const hour = Number(h);
-  const u = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 12;
+  const u = ((Number(h) % 24) + 24) % 24;
   const w = { morning: 0, day: 0, evening: 0, night: 0 };
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
@@ -152,53 +169,87 @@ export function classifyWmoWeather(code, precip = 0) {
 
 function readCachedWeather() {
   try {
+    const ov = localStorage.getItem(WEATHER_OVERRIDE_KEY);
+    if (ov === 'clear' || ov === 'rain' || ov === 'storm' || ov === 'snow') {
+      return { wx: ov, fresh: true };
+    }
     const raw = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
-    const age = Date.now() - raw?.ts;
-    if (raw && ['clear', 'rain', 'storm', 'snow'].includes(raw.wx) && age >= 0 && age < WEATHER_MAX_AGE_MS) {
-      return { wx: raw.wx, fresh: age < WEATHER_TTL_MS };
+    if (raw && (raw.wx === 'clear' || raw.wx === 'rain' || raw.wx === 'storm' || raw.wx === 'snow')) {
+      const fresh = (Date.now() - Number(raw.ts || 0)) < WEATHER_TTL_MS;
+      return { wx: raw.wx, fresh };
     }
   } catch { /* ignore storage errors */ }
   return { wx: 'clear', fresh: false };
 }
 
-async function fetchJson(url, ms) {
+function fetchWithTimeout(url, ms) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : 0;
-  try {
-    const response = await fetch(url, { signal: ctrl?.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-    return response.ok ? await response.json() : null;
-  } finally {
+  return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).finally(() => {
     if (timer) clearTimeout(timer);
-  }
+  });
 }
 
 let inflightWeatherPromise = null;
-let lastWeather = null;
-let retryWeatherAt = 0;
 async function fetchLocalAreaWeather() {
-  if (lastWeather && Date.now() - lastWeather.ts < WEATHER_TTL_MS) return lastWeather.wx;
   if (inflightWeatherPromise) return inflightWeatherPromise;
-  if (Date.now() < retryWeatherAt) return null;
-  retryWeatherAt = Date.now() + WEATHER_RETRY_MS;
   inflightWeatherPromise = (async () => {
-    // If IP geolocation is unavailable, use the device clock alone rather than guessing a city.
-    const area = await fetchJson('https://get.geojs.io/v1/ip/geo.json', 2600);
-    const lat = parseFloat(area?.latitude);
-    const lon = parseFloat(area?.longitude);
-    if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return null;
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}&current=weather_code,precipitation`;
-    const data = await fetchJson(url, 3400);
-    if (!Number.isFinite(data?.current?.weather_code)) return null;
-    const wx = classifyWmoWeather(data.current.weather_code, data.current.precipitation);
-    lastWeather = { wx, ts: Date.now() };
+    const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Asia/Kolkata';
+    let [lat, lon] = TZ_COORDS[tz] || [28.61, 77.21];
+
     try {
-      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(lastWeather));
+      const gRes = await fetchWithTimeout('https://get.geojs.io/v1/ip/geo.json', 2600);
+      if (gRes.ok) {
+        const g = await gRes.json();
+        if (g?.latitude && g?.longitude) {
+          lat = Number(g.latitude);
+          lon = Number(g.longitude);
+        }
+      }
+    } catch { /* fallback to timezone region coordinates */ }
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}&current=weather_code,precipitation`;
+    const wRes = await fetchWithTimeout(url, 3400);
+    if (!wRes.ok) return null;
+    const data = await wRes.json();
+    const wx = classifyWmoWeather(data?.current?.weather_code, data?.current?.precipitation);
+    try {
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ wx, ts: Date.now() }));
     } catch { /* ignore quota errors */ }
     return wx;
   })().catch(() => null).finally(() => {
     inflightWeatherPromise = null;
   });
   return inflightWeatherPromise;
+}
+
+// Deterministic W1 Layered 16-Bit Foothill & Flank Pine Spire Profiles (2px pixel blocks, zero blur!)
+function midRidgeBlocks(gx, gw) {
+  const nx = gx / Math.max(1, gw);
+  const hBase = 6.2 + Math.sin(nx * 14.5 + 0.4) * 2.5 + Math.cos(nx * 31.0) * 1.4 + Math.sin(nx * 59.0) * 0.7;
+  let pine = 0;
+  if (nx < 0.18) {
+    const p = (gx % 6) - 2.5;
+    pine = Math.max(0, 3.8 - Math.abs(p) * 1.45) * (nx < 0.13 ? 1 : 0.6);
+  } else if (nx > 0.81) {
+    const p = (gx % 7) - 3;
+    pine = Math.max(0, 4.4 - Math.abs(p) * 1.4);
+  }
+  return Math.max(3, Math.round(hBase + pine));
+}
+
+function fgRidgeBlocks(gx, gw) {
+  const nx = gx / Math.max(1, gw);
+  const hBase = 3.6 + Math.sin(nx * 12.2 + 2.1) * 1.8 + Math.cos(nx * 26.5 + 1.0) * 1.0;
+  let pine = 0;
+  if (nx < 0.12) {
+    const p = ((gx + 2) % 5) - 2;
+    pine = Math.max(0, 2.8 - Math.abs(p) * 1.3);
+  } else if (nx > 0.87) {
+    const p = ((gx + 1) % 6) - 2.5;
+    pine = Math.max(0, 3.2 - Math.abs(p) * 1.25);
+  }
+  return Math.max(2, Math.round(hBase + pine));
 }
 
 const RAIN_DROPS = Array.from({ length: 42 }, (_, i) => ({
@@ -238,11 +289,10 @@ export function mountDashboardScenery() {
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let curWeather = readCachedWeather().wx;
   let curHourOverride = null;
-  let curWeatherOverride = null;
   let skyWeights = { morning: 0, day: 1, evening: 0, night: 0 };
+  let seamColors = { top: [192, 228, 252], mid: [128, 184, 230], rim: [244, 252, 255], isDark: false };
   let tick = 0;
   let animTimer = 0;
-  let inViewport = true;
   let destroyed = false;
 
   function resolveTheme() {
@@ -275,26 +325,25 @@ export function mountDashboardScenery() {
     skyWeights = computeSkyWeights(h);
     const isWet = curWeather === 'rain' || curWeather === 'storm' || curWeather === 'snow';
 
-    let mOp = 0, dOp = 0, eOp = 0, nOp = 0, rdOp = 0, rnOp = 0, stormOp = 0;
+    let mOp = 0, dOp = 0, eOp = 0, nOp = 0, rdOp = 0, reOp = 0, rnOp = 0;
     if (!isWet) {
       mOp = skyWeights.morning;
       dOp = skyWeights.day;
       eOp = skyWeights.evening;
       nOp = skyWeights.night;
-    } else if (curWeather === 'storm') {
-      stormOp = 1;
     } else {
-      rdOp = skyWeights.morning * 0.85 + skyWeights.day + skyWeights.evening * 0.25;
-      rnOp = skyWeights.night + skyWeights.morning * 0.15 + skyWeights.evening * 0.75;
+      rdOp = skyWeights.morning * 0.85 + skyWeights.day;
+      reOp = skyWeights.evening + skyWeights.morning * 0.15;
+      rnOp = skyWeights.night;
     }
 
-    // Composited alpha differs from mix weight: keep the bottom active layer opaque
-    // so two half-strength skies never dim against the dark backing at twilight.
-    let accumulated = 0;
-    for (const [name, weight] of Object.entries({ morn: mOp, day: dOp, eve: eOp, night: nOp, 'rain-day': rdOp, 'rain-night': rnOp, storm: stormOp })) {
-      accumulated += weight;
-      hero.style.setProperty(`--w1-${name}`, (accumulated ? weight / accumulated : 0).toFixed(3));
-    }
+    hero.style.setProperty('--w1-morn', mOp.toFixed(3));
+    hero.style.setProperty('--w1-day', dOp.toFixed(3));
+    hero.style.setProperty('--w1-eve', eOp.toFixed(3));
+    hero.style.setProperty('--w1-night', nOp.toFixed(3));
+    hero.style.setProperty('--w1-rain-day', rdOp.toFixed(3));
+    hero.style.setProperty('--w1-rain-eve', reOp.toFixed(3));
+    hero.style.setProperty('--w1-rain-night', rnOp.toFixed(3));
 
     const themeKey = resolveTheme();
     const anchor = THEME_ANCHORS[themeKey] || THEME_ANCHORS.light;
@@ -310,6 +359,8 @@ export function mountDashboardScenery() {
 
     let top  = mixPhaseVec(palSet, wUsed, 'top');
     let bot  = mixPhaseVec(palSet, wUsed, 'bot');
+    let mid  = mixPhaseVec(palSet, wUsed, 'mid');
+    const rim  = mixPhaseVec(palSet, wUsed, 'rim');
     const glow = mixPhaseVec(palSet, wUsed, 'glow');
     const ink  = mixPhaseVec(palSet, wUsed, 'ink');
     const sub  = mixPhaseVec(palSet, wUsed, 'sub');
@@ -321,6 +372,7 @@ export function mountDashboardScenery() {
     if (isCardDark === anchor.isDarkTheme && anchor.mix > 0) {
       top = blend3(top, anchor.tint, anchor.mix * 0.65);
       bot = blend3(bot, anchor.tint, anchor.mix);
+      mid = blend3(mid, anchor.tint, anchor.mix * 0.5);
     }
 
     const inkCss = cssRgb(ink);
@@ -349,6 +401,13 @@ export function mountDashboardScenery() {
       hero.style.setProperty('--ha-hero-border', '#121215');
     }
 
+    seamColors = {
+      top: top.map(clamp255),
+      mid: mid.map(clamp255),
+      rim: rim.map(clamp255),
+      isDark: isCardDark,
+    };
+
     hero.dataset.w1Weather = curWeather;
   }
 
@@ -367,6 +426,11 @@ export function mountDashboardScenery() {
     const clearNightStrength = (!isRain && !isSnow) ? (skyWeights.night + skyWeights.evening * 0.42) : 0;
     const staticMode = Boolean(reducedMotion?.matches);
 
+    if (!staticMode && isStorm && (tick % 180 === 4 || tick % 180 === 7)) {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
+      ctx.fillRect(0, 0, W, H);
+    }
+
     // 1) Quiet 16-bit star twinkles on Clear Dusk / Clear Night
     if (clearNightStrength > 0.14) {
       for (let i = 0; i < STAR_TWINKLES.length; i++) {
@@ -379,7 +443,7 @@ export function mountDashboardScenery() {
       }
     }
 
-    // 2) Falling pixel raindrops and occasional splashes on the water, or snowflakes.
+    // 2) Falling 16-bit diagonal pixel raindrops + V-splashes on ridge (or pixel snowflakes)
     const splashY = H - 12;
     if (isRain) {
       const windDx = isStorm ? -3 : -2;
@@ -395,7 +459,7 @@ export function mountDashboardScenery() {
         for (let s = 0; s < steps; s++) {
           ctx.fillRect(Math.round(px - s * (isStorm ? 1 : 0.6)), Math.round(py + s * 2), 1, 2);
         }
-        if (!staticMode && d.layer === 1 && px > W * 0.24 && px < W * 0.79 && Math.abs(py - splashY) < 2.3) {
+        if (!staticMode && d.layer === 1 && Math.abs(py - splashY) < 2.3) {
           ctx.fillStyle = 'rgba(232, 246, 255, 0.84)';
           ctx.fillRect(Math.round(px) - 2, splashY - 2, 1, 1);
           ctx.fillRect(Math.round(px) + 2, splashY - 2, 1, 1);
@@ -412,10 +476,31 @@ export function mountDashboardScenery() {
       }
     }
 
+    // 3) W1 Zero-Blur Two-Layer 16-Bit Foothill & Flank Pine Silhouette + 1px Rim Highlight!
+    const PX = 2;
+    const GW = Math.ceil(W / PX);
+    const topCss = `rgb(${seamColors.top.join(',')})`;
+    const midCss = `rgb(${seamColors.mid.join(',')})`;
+    const rimCss = `rgba(${seamColors.rim.join(',')},${seamColors.isDark ? '0.68' : '0.82'})`;
+
+    for (let gx = 0; gx < GW; gx++) {
+      const mh = midRidgeBlocks(gx, GW);
+      const fh = fgRidgeBlocks(gx, GW);
+      const my = H - mh * PX;
+      const fy = H - fh * PX;
+      if (my < fy) {
+        ctx.fillStyle = rimCss;
+        ctx.fillRect(gx * PX, my - 1, PX, 1);
+        ctx.fillStyle = midCss;
+        ctx.fillRect(gx * PX, my, PX, fy - my + 2);
+      }
+      ctx.fillStyle = topCss;
+      ctx.fillRect(gx * PX, fy, PX, H - fy);
+    }
   }
 
   function needsAnimationLoop() {
-    if (destroyed || !canvas.isConnected || document.hidden || !inViewport || reducedMotion?.matches) return false;
+    if (destroyed || !canvas.isConnected || document.hidden || reducedMotion?.matches) return false;
     if (curWeather === 'rain' || curWeather === 'storm' || curWeather === 'snow') return true;
     return (skyWeights.night + skyWeights.evening * 0.42) > 0.14;
   }
@@ -445,12 +530,12 @@ export function mountDashboardScenery() {
       return;
     }
     const cached = readCachedWeather();
-    curWeather = curWeatherOverride ?? cached.wx;
+    curWeather = cached.wx;
     applySkyAndHarmony();
     syncLoop();
-    if (!curWeatherOverride && !cached.fresh && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+    if (!cached.fresh && typeof navigator !== 'undefined' && navigator.onLine !== false) {
       void fetchLocalAreaWeather().then(wx => {
-        if (!destroyed && !curWeatherOverride && wx && wx !== curWeather && hero.isConnected) {
+        if (!destroyed && wx && wx !== curWeather && hero.isConnected) {
           curWeather = wx;
           applySkyAndHarmony();
           syncLoop();
@@ -475,13 +560,6 @@ export function mountDashboardScenery() {
       })
     : null;
   resizeObserver?.observe(skyHeader);
-  const intersectionObserver = typeof IntersectionObserver !== 'undefined'
-    ? new IntersectionObserver(([entry]) => {
-        inViewport = entry.isIntersecting;
-        syncLoop();
-      })
-    : null;
-  intersectionObserver?.observe(skyHeader);
 
   const onVisibility = () => {
     if (!hero.isConnected) { destroy(); return; }
@@ -492,8 +570,6 @@ export function mountDashboardScenery() {
     }
   };
   document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('online', refresh);
-  reducedMotion?.addEventListener?.('change', syncLoop);
 
   const clockTimer = window.setInterval(() => {
     if (!hero.isConnected) { destroy(); return; }
@@ -507,12 +583,8 @@ export function mountDashboardScenery() {
     clearInterval(clockTimer);
     themeObserver?.disconnect();
     resizeObserver?.disconnect();
-    intersectionObserver?.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('online', refresh);
-    reducedMotion?.removeEventListener?.('change', syncLoop);
     if (activeController?.canvas === canvas) activeController = null;
-    if (window.HabitArcScenery?.canvas === canvas) delete window.HabitArcScenery;
   }
 
   activeController = {
@@ -521,8 +593,13 @@ export function mountDashboardScenery() {
     destroy,
     setPreview({ hour = null, weather = null } = {}) {
       curHourOverride = (typeof hour === 'number' && Number.isFinite(hour)) ? hour : null;
-      curWeatherOverride = ['clear', 'rain', 'storm', 'snow'].includes(weather) ? weather : null;
-      refresh();
+      if (weather === 'clear' || weather === 'rain' || weather === 'storm' || weather === 'snow') {
+        curWeather = weather;
+      } else {
+        curWeather = readCachedWeather().wx;
+      }
+      applySkyAndHarmony();
+      syncLoop();
     }
   };
 
