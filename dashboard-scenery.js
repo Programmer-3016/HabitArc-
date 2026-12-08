@@ -1,4 +1,4 @@
-// W1 · Zero-Blur 16-Bit Layered Ridge Scenery + Dot-Free Sky-Harmonized Card + Auto Area Weather
+// C2 · Seamless Misty Horizon Melt + Refined 16-Bit Scenery + Auto Area Weather
 // Syncs Dashboard's Today's Progress card silently with local time of day (Dawn -> Day -> Sunset -> Full-Moon Night)
 // and real-time local area weather (Rain / Storm / Snow / Clear via Open-Meteo, cached 35m, offline-safe).
 
@@ -8,8 +8,8 @@ const WEATHER_TTL_MS = 35 * 60 * 1000;
 
 const PAL_CLEAR_ATMOS = {
   morning: {
-    top: [250, 219, 189], bot: [244, 204, 210], mid: [222, 174, 172], rim: [255, 245, 200], glow: [255, 242, 182],
-    ink: [36, 17, 15], sub: [124, 42, 20], bar: [146, 48, 18], pod: [255, 250, 235], isDark: 0
+    top: [254, 230, 214], bot: [251, 216, 210], mid: [228, 174, 172], rim: [255, 245, 200], glow: [255, 242, 182],
+    ink: [32, 16, 18], sub: [122, 42, 26], bar: [164, 52, 24], pod: [255, 250, 238], isDark: 0
   },
   day: {
     top: [192, 228, 252], bot: [222, 241, 254], mid: [128, 184, 230], rim: [244, 252, 255], glow: [244, 252, 255],
@@ -221,35 +221,6 @@ async function fetchLocalAreaWeather() {
     inflightWeatherPromise = null;
   });
   return inflightWeatherPromise;
-}
-
-// Deterministic W1 Layered 16-Bit Foothill & Flank Pine Spire Profiles (2px pixel blocks, zero blur!)
-function midRidgeBlocks(gx, gw) {
-  const nx = gx / Math.max(1, gw);
-  const hBase = 6.2 + Math.sin(nx * 14.5 + 0.4) * 2.5 + Math.cos(nx * 31.0) * 1.4 + Math.sin(nx * 59.0) * 0.7;
-  let pine = 0;
-  if (nx < 0.18) {
-    const p = (gx % 6) - 2.5;
-    pine = Math.max(0, 3.8 - Math.abs(p) * 1.45) * (nx < 0.13 ? 1 : 0.6);
-  } else if (nx > 0.81) {
-    const p = (gx % 7) - 3;
-    pine = Math.max(0, 4.4 - Math.abs(p) * 1.4);
-  }
-  return Math.max(3, Math.round(hBase + pine));
-}
-
-function fgRidgeBlocks(gx, gw) {
-  const nx = gx / Math.max(1, gw);
-  const hBase = 3.6 + Math.sin(nx * 12.2 + 2.1) * 1.8 + Math.cos(nx * 26.5 + 1.0) * 1.0;
-  let pine = 0;
-  if (nx < 0.12) {
-    const p = ((gx + 2) % 5) - 2;
-    pine = Math.max(0, 2.8 - Math.abs(p) * 1.3);
-  } else if (nx > 0.87) {
-    const p = ((gx + 1) % 6) - 2.5;
-    pine = Math.max(0, 3.2 - Math.abs(p) * 1.25);
-  }
-  return Math.max(2, Math.round(hBase + pine));
 }
 
 const RAIN_DROPS = Array.from({ length: 42 }, (_, i) => ({
@@ -474,28 +445,6 @@ export function mountDashboardScenery() {
         const px = ((f.rx * W + Math.sin(tAnim * 0.05 + f.sway) * 6) % W + W) % W;
         ctx.fillRect(Math.round(px), Math.round(py), f.sz, f.sz);
       }
-    }
-
-    // 3) W1 Zero-Blur Two-Layer 16-Bit Foothill & Flank Pine Silhouette + 1px Rim Highlight!
-    const PX = 2;
-    const GW = Math.ceil(W / PX);
-    const topCss = `rgb(${seamColors.top.join(',')})`;
-    const midCss = `rgb(${seamColors.mid.join(',')})`;
-    const rimCss = `rgba(${seamColors.rim.join(',')},${seamColors.isDark ? '0.68' : '0.82'})`;
-
-    for (let gx = 0; gx < GW; gx++) {
-      const mh = midRidgeBlocks(gx, GW);
-      const fh = fgRidgeBlocks(gx, GW);
-      const my = H - mh * PX;
-      const fy = H - fh * PX;
-      if (my < fy) {
-        ctx.fillStyle = rimCss;
-        ctx.fillRect(gx * PX, my - 1, PX, 1);
-        ctx.fillStyle = midCss;
-        ctx.fillRect(gx * PX, my, PX, fy - my + 2);
-      }
-      ctx.fillStyle = topCss;
-      ctx.fillRect(gx * PX, fy, PX, H - fy);
     }
   }
 

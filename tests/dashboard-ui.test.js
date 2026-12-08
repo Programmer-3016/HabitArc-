@@ -167,15 +167,17 @@ test('focused dashboard renders custom AI name pill, level badge, and pixel bann
     assert.match(custom.elements.get('dash-ai-quest-line').textContent, /Quests to LVL 3: 1\/3 done/);
 });
 
-test('W1 live sky and local weather hero stays dot-free, label-free, and precached offline', async () => {
+test('C2 seamless misty horizon melt, live sky, and local weather hero stay dot-free, label-free, and precached offline', async () => {
     const heroMarkup = html.match(/<section class="ha-progress-card[\s\S]*?<\/section>/)?.[0] || '';
     assert.match(heroMarkup, /class="ha-w1-sky-header"/);
+    assert.match(heroMarkup, /class="ha-c2-seam-melt"/);
     assert.match(heroMarkup, /id="ha-w1-sky-canvas"/);
     const visibleText = heroMarkup.replace(/<[^>]+>/g, ' ');
     assert.doesNotMatch(visibleText, /\b(morning|afternoon|evening|night|rainy|storm)\b/i);
 
     const dashCss = readFileSync(new URL('../dashboard-pixel.css', import.meta.url), 'utf8');
-    assert.doesNotMatch(dashCss, /background-size:\s*8px\s+8px/, 'polka dots removed from W1 hero card');
+    assert.doesNotMatch(dashCss, /background-size:\s*8px\s+8px/, 'polka dots removed from C2 hero card');
+    assert.match(dashCss, /\.ha-c2-seam-melt\{/, 'C2 seamless misty horizon melt rule present');
 
     const swSource = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
     for (const asset of [

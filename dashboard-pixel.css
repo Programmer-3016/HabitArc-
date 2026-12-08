@@ -5,8 +5,8 @@
 .ha-dashboard .ha-today-title #greeting-name{color:var(--rpg-text-accent,rgb(var(--ha-primary)))!important}
 .ha-today-done-pill{border:1.5px solid rgb(var(--ha-on-surface)/.28);border-radius:9px;box-shadow:2px 2px 0 rgb(var(--ha-on-surface)/.18);padding:5px 9px}
 body main .ha-progress-card.ha-dashboard-hero{position:relative;overflow:hidden;padding:0!important;border-radius:17px!important;border-width:2px!important;box-shadow:5px 5px 0 var(--rpg-shadow-ink)!important;background-color:rgb(var(--w1-bot,192,228,252))!important;background-image:radial-gradient(170px 120px at 84% 58%,rgba(var(--w1-glow,244,252,255),.34) 0%,rgba(var(--w1-glow,244,252,255),0) 76%),linear-gradient(180deg,rgb(var(--w1-top,192,228,252)) 0%,rgb(var(--w1-top,192,228,252)) 42%,rgb(var(--w1-bot,222,241,254)) 100%)!important;background-size:100% 100%!important}
-.ha-w1-sky-header{position:relative;width:100%;height:110px;overflow:hidden;background:#141829}
-.ha-w1-sky-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;image-rendering:pixelated;pointer-events:none;transition:opacity .22s linear}
+.ha-w1-sky-header{position:relative;width:100%;height:118px;overflow:hidden;background:rgb(var(--w1-top,192,228,252))}
+.ha-w1-sky-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 22%;image-rendering:pixelated;pointer-events:none;transition:opacity .22s linear}
 .ha-w1-sky-layer.is-morn{opacity:var(--w1-morn,0)}
 .ha-w1-sky-layer.is-day{opacity:var(--w1-day,1)}
 .ha-w1-sky-layer.is-eve{opacity:var(--w1-eve,0)}
@@ -15,7 +15,8 @@ body main .ha-progress-card.ha-dashboard-hero{position:relative;overflow:hidden;
 .ha-w1-sky-layer.is-rain-eve{opacity:var(--w1-rain-eve,0)}
 .ha-w1-sky-layer.is-rain-night{opacity:var(--w1-rain-night,0)}
 .ha-w1-sky-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:2}
-.ha-w1-deck-body{position:relative;z-index:3;padding:6px 18px 14px}
+.ha-c2-seam-melt{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(var(--w1-top,192,228,252),0) 0%,rgba(var(--w1-top,192,228,252),0) 56%,rgba(var(--w1-top,192,228,252),.36) 74%,rgba(var(--w1-top,192,228,252),.80) 89%,rgb(var(--w1-top,192,228,252)) 100%)}
+.ha-w1-deck-body{position:relative;z-index:4;padding:2px 18px 14px}
 .ha-dashboard-hero>:not(.sr-only){position:relative;z-index:1}
 .ha-dashboard-hero .ha-dashboard-eyebrow{letter-spacing:.13em;font-size:9.5px;opacity:.9}
 .ha-rpg-hero-toprow{margin-bottom:6px}
@@ -68,8 +69,8 @@ body main .ha-progress-card.ha-dashboard-hero{position:relative;overflow:hidden;
   .ha-dashboard .ha-today-head { margin-bottom: 12px; }
   .ha-dashboard .ha-today-title { font-size: 26px; font-weight: 700; letter-spacing: -.05em; }
   body main.ha-dashboard .ha-progress-card.ha-dashboard-hero { padding: 0 !important; }
-  .ha-dashboard .ha-w1-sky-header { height: 66px; }
-  .ha-dashboard .ha-w1-deck-body { padding: 1px 13px 8px; }
+  .ha-dashboard .ha-w1-sky-header { height: 80px; }
+  .ha-dashboard .ha-w1-deck-body { padding: 0 13px 9px; }
   .ha-dashboard .ha-rpg-hero-toprow { margin-bottom: 2px; }
   .ha-dashboard .ha-dashboard-eyebrow { font-size: 9px; }
   .ha-dashboard .ha-dashboard-progress { grid-template-columns: minmax(0, 1fr) 60px; gap: 10px; }
