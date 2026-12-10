@@ -173,47 +173,70 @@
     })();
     </script>
 
-    <!-- Focused hero: daily progress, backed entirely by the user's real habit data. -->
-    <section class="ha-progress-card ha-dashboard-hero fade-up" aria-labelledby="progress-title">
-        <div class="ha-rpg-hero-toprow">
-            <h2 id="progress-title" class="ha-dashboard-eyebrow">TODAY'S PROGRESS</h2>
-            <span id="dash-ai-pill" class="ha-ai-dash-pill sr-only" aria-label="Open HabitArc AI">
-                <span id="dash-ai-pill-label">ARC · LVL 1</span>
-            </span>
-        </div>
-        <div class="ha-dashboard-progress">
-            <div class="ha-dashboard-progress-copy">
-                <p class="ha-dashboard-count"><span id="progress-completed">0</span><span class="ha-dashboard-count-of"> of <span id="progress-total">0</span></span></p>
-                <p class="ha-dashboard-complete-word">habits completed</p>
-                <p id="progress-msg">Start your day strong.</p>
+    <!-- Focused hero: S1 Stitch Bento Trio + Horizon Split, backed by real habit data + live 24h Alpine sky & local weather. -->
+    <section class="ha-progress-card ha-dashboard-hero ha-s1-card fade-up" aria-labelledby="progress-title">
+        <div class="ha-s1-sky-box" aria-hidden="true">
+            <div class="ha-s1-sky-stage">
+                <img class="ha-s1-sky-plate is-morn" src="icons/skies/s1-morning.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-day" src="icons/skies/s1-day.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-gold" src="icons/skies/s1-golden.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-sun" src="icons/skies/s1-sunset.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-night" src="icons/skies/s1-night.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-rain-day" src="icons/skies/s1-rain-day.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-rain-eve" src="icons/skies/s1-rain-eve.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate is-rain-night" src="icons/skies/s1-rain-night.webp" alt="" decoding="async"/>
+                <canvas id="ha-s1-sky-canvas" class="ha-s1-sky-canvas" width="280" height="90"></canvas>
             </div>
-            <div id="progress-ring" class="ha-dashboard-ring" data-chest-state="closed" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                <svg class="ha-ring-svg w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-                    <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" class="ha-ring-track"/>
-                    <circle id="progress-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" stroke-dasharray="0, 100" stroke-linecap="round" class="ha-ring-fill progress-ring-circle"/>
-                </svg>
-                <span class="ha-hero-chest-rays" aria-hidden="true"></span>
-                <div class="ha-dashboard-ring-label">
-                    <span class="ha-hero-chest-stack" aria-hidden="true">
-                        <img id="hero-chest" class="ha-dashboard-hero-chest" src="icons/chests/layers/wood-closed.png" alt=""/>
-                        <img id="hero-chest-hoard" class="ha-dashboard-hero-hoard" src="icons/chests/layers/wood-hoard-float.png" alt=""/>
-                        <img id="hero-chest-sparks" class="ha-dashboard-hero-sparks" src="icons/chests/layers/wood-sparks-a.png" alt=""/>
-                    </span>
-                    <span id="progress-pct" class="ha-dashboard-ring-frac">0%</span>
+        </div>
+        <div class="ha-s1-body">
+            <div class="ha-s1-top-grid">
+                <div class="ha-s1-tile ha-s1-prog-tile">
+                    <div class="ha-s1-prog-copy">
+                        <div class="ha-rpg-hero-toprow">
+                            <h2 id="progress-title" class="ha-dashboard-eyebrow ha-s1-kicker">TODAY'S PROGRESS</h2>
+                            <span id="dash-ai-pill" class="ha-ai-dash-pill sr-only" aria-label="Open HabitArc AI">
+                                <span id="dash-ai-pill-label">ARC · LVL 1</span>
+                            </span>
+                        </div>
+                        <p class="ha-dashboard-count ha-s1-big"><span id="progress-completed">0</span><span class="ha-dashboard-count-of"> of <span id="progress-total">0</span></span></p>
+                        <p id="progress-msg" class="ha-s1-sub">Start your day strong.</p>
+                    </div>
+                    <div id="ha-s1-seg-bar" class="ha-s1-seg-bar" aria-hidden="true">
+                        <i class="ha-s1-seg"></i><i class="ha-s1-seg"></i><i class="ha-s1-seg"></i><i class="ha-s1-seg"></i>
+                    </div>
+                    <div class="ha-today-hero-bar sr-only" aria-hidden="true">
+                        <div id="progress-bar-fill" class="ha-today-hero-bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="ha-s1-chest-tile" class="ha-s1-tile ha-s1-chest-tile" data-chest-state="closed">
+                    <span id="ha-s1-pct-pill" class="ha-s1-pill-badge" aria-hidden="true">0%</span>
+                    <div id="progress-ring" class="ha-dashboard-ring ha-s1-chest-pod" data-chest-state="closed" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <svg class="ha-ring-svg w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                            <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" class="ha-ring-track"/>
+                            <circle id="progress-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" stroke-dasharray="0, 100" stroke-linecap="round" class="ha-ring-fill progress-ring-circle"/>
+                        </svg>
+                        <span class="ha-hero-chest-rays" aria-hidden="true"></span>
+                        <div class="ha-dashboard-ring-label">
+                            <span class="ha-hero-chest-stack" aria-hidden="true">
+                                <img id="hero-chest" class="ha-dashboard-hero-chest" src="icons/chests/layers/wood-closed.png" alt=""/>
+                                <img id="hero-chest-hoard" class="ha-dashboard-hero-hoard" src="icons/chests/layers/wood-hoard-float.png" alt=""/>
+                                <img id="hero-chest-sparks" class="ha-dashboard-hero-sparks" src="icons/chests/layers/wood-sparks-a.png" alt=""/>
+                            </span>
+                            <span id="progress-pct" class="ha-dashboard-ring-frac">0%</span>
+                        </div>
+                    </div>
+                    <span class="ha-s1-kicker ha-s1-chest-kicker" aria-hidden="true">CHEST</span>
                 </div>
             </div>
-        </div>
-        <div class="ha-today-hero-bar" aria-hidden="true">
-            <div id="progress-bar-fill" class="ha-today-hero-bar-fill" style="width: 0%"></div>
-        </div>
-        <div class="ha-dashboard-streaks">
-            <div class="ha-dashboard-stat">
-                <h3>Current streak</h3>
-                <p><span id="current-streak">0</span><span class="ha-dashboard-unit">days</span></p>
-            </div>
-            <div class="ha-dashboard-stat">
-                <h3>Best streak</h3>
-                <p><span id="longest-streak">0</span><span class="ha-dashboard-unit">days</span></p>
+            <div class="ha-s1-bot-grid">
+                <div class="ha-s1-tile ha-s1-st-tile">
+                    <h3 class="ha-s1-kicker">CURRENT STREAK</h3>
+                    <p class="ha-s1-val"><span id="current-streak">0</span> days</p>
+                </div>
+                <div class="ha-s1-tile ha-s1-st-tile">
+                    <h3 class="ha-s1-kicker">BEST STREAK</h3>
+                    <p class="ha-s1-val"><span id="longest-streak">0</span> days</p>
+                </div>
             </div>
         </div>
         <div id="ha-day-dashboard-peek" class="ha-day-hero-strip sr-only" aria-label="Today at a glance">
@@ -456,10 +479,27 @@
         document.getElementById('progress-pct').textContent = pct + '%';
         document.getElementById('progress-arc').setAttribute('stroke-dasharray', pct + ', 100');
 
-        // Sync interactive Opening Pixel Chest right inside the Hero Progress Card
+        // Sync interactive Opening Pixel Chest + S1 Stitch Bento Trio tiles
         const chestTier = curStreak >= 30 ? 'ruby' : curStreak >= 14 ? 'gold' : curStreak >= 3 ? 'iron' : 'wood';
         const chestState = (progress.total > 0 && pct === 100) ? 'open' : (progress.total > 1 && pct >= 65) ? 'peek' : 'closed';
         if (ringEl?.dataset) ringEl.dataset.chestState = chestState;
+        const s1ChestTile = document.getElementById('ha-s1-chest-tile');
+        if (s1ChestTile?.dataset) s1ChestTile.dataset.chestState = chestState;
+        const s1PctPill = document.getElementById('ha-s1-pct-pill');
+        if (s1PctPill) s1PctPill.textContent = pct + '%';
+        const s1SegBar = document.getElementById('ha-s1-seg-bar');
+        if (s1SegBar) {
+            const segCount = progress.total <= 0 ? 4 : Math.min(8, progress.total);
+            const litCount = progress.total <= 0 ? 0
+                : progress.total <= 8 ? progress.completed
+                : (pct === 100 ? 8 : Math.min(7, Math.round((progress.completed / progress.total) * 8)));
+            const allClearCls = (progress.total > 0 && pct === 100) ? ' is-all-clear' : '';
+            let segHtml = '';
+            for (let si = 0; si < segCount; si += 1) {
+                segHtml += `<i class="ha-s1-seg${si < litCount ? ' is-on' : ''}${allClearCls}"></i>`;
+            }
+            s1SegBar.innerHTML = segHtml;
+        }
         const heroChestImg = document.getElementById('hero-chest');
         const heroHoardImg = document.getElementById('hero-chest-hoard');
         const heroSparksImg = document.getElementById('hero-chest-sparks');
@@ -794,6 +834,9 @@
 })();
 if (window.HabitArc?.getHabits && document.getElementById('ha-day-dashboard-peek')) {
     import('./day-workspace.js').then(mod => mod.mountDashboard()).catch(error => console.warn('Day summary unavailable:', error));
+}
+if (window.HabitArc?.getHabits && document.getElementById('ha-s1-sky-canvas')) {
+    import('./dashboard-scenery.js').then(mod => mod.mountDashboardScenery()).catch(error => console.warn('Dashboard scenery unavailable:', error));
 }
 </script>
 </body></html>

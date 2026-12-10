@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { computeSkyWeights, classifyWmoWeather } from '../dashboard-scenery.js';
 
 const html = readFileSync(new URL('../Dashboard.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
@@ -165,4 +166,27 @@ test('focused dashboard renders custom AI name pill, level badge, and pixel bann
     assert.equal(custom.elements.get('dash-ai-level-badge').textContent, 'LVL 2');
     assert.match(custom.elements.get('dash-ai-power-copy').textContent, /Delete or edit habits.*6d to LVL 3/);
     assert.match(custom.elements.get('dash-ai-quest-line').textContent, /Quests to LVL 3: 1\/3 done/);
+});
+
+test('S1 Stitch Bento Trio syncs percentage pill, chest tile state, dynamic segment bar, and sky weights', () => {
+    const p3 = dashboard({ count: 4, completed: 3 });
+    assert.equal(p3.elements.get('ha-s1-pct-pill').textContent, '75%');
+    assert.equal(p3.elements.get('ha-s1-chest-tile').dataset.chestState, 'peek');
+    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/class="ha-s1-seg/g) || []).length, 4);
+    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/is-on/g) || []).length, 3);
+
+    const complete = p3.toggles()[3];
+    complete.handlers.click.call(complete, { stopPropagation() {} });
+    assert.equal(p3.elements.get('ha-s1-pct-pill').textContent, '100%');
+    assert.equal(p3.elements.get('ha-s1-chest-tile').dataset.chestState, 'open');
+    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/is-all-clear/g) || []).length, 4);
+
+    assert.equal(computeSkyWeights(7).morning, 1);
+    assert.equal(computeSkyWeights(13).day, 1);
+    assert.equal(computeSkyWeights(18.8).sunset, 1);
+    assert.equal(computeSkyWeights(23).night, 1);
+    assert.equal(classifyWmoWeather(61, 0.5), 'rain');
+    assert.equal(classifyWmoWeather(96, 2.0), 'storm');
+    assert.equal(classifyWmoWeather(73, 0), 'snow');
+    assert.equal(classifyWmoWeather(0, 0), 'clear');
 });

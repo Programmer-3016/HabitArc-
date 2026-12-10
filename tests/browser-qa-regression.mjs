@@ -15,6 +15,7 @@ const MIME = {
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json'
 };
@@ -173,7 +174,21 @@ try {
   await cdp('Network.enable');
   await cdp('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
   await cdp('Page.addScriptToEvaluateOnNewDocument', {
-    source: `if (!localStorage.getItem('habitarc_data')) localStorage.setItem('habitarc_data', JSON.stringify({
+    source: `const originalQaFetch = window.fetch.bind(window);
+    window.qaWeatherRequests = [];
+    window.fetch = (input, options = {}) => {
+      const url = String(input?.url ?? input);
+      if (url.startsWith('https://get.geojs.io/')) {
+        window.qaWeatherRequests.push({ url, credentials: options.credentials, referrer: options.referrerPolicy });
+        return Promise.resolve(Response.json({ latitude: '0', longitude: '35.17' }));
+      }
+      if (url.startsWith('https://api.open-meteo.com/')) {
+        window.qaWeatherRequests.push({ url, credentials: options.credentials, referrer: options.referrerPolicy });
+        return Promise.resolve(Response.json({ current: { weather_code: 61, precipitation: 0.6 } }));
+      }
+      return originalQaFetch(input, options);
+    };
+    if (!localStorage.getItem('habitarc_data')) localStorage.setItem('habitarc_data', JSON.stringify({
       onboardingComplete: true,
       habits: [
         { id: 'h1', name: 'Read 20 pages', icon: 'menu_book', category: 'Learning', repeat: ['sun','mon','tue','wed','thu','fri','sat'], createdAt: '2026-11-01', completions: {} },
@@ -193,6 +208,63 @@ try {
       await go(`${base}/${page}`);
       const metrics = await ev(`({ vw: innerWidth, sw: document.documentElement.scrollWidth })`);
       assert.ok(metrics.vw <= width && metrics.sw <= width, `${page} font-blocked overflow at ${width}px: ${JSON.stringify(metrics)}`);
+      if (page === 'Dashboard.html') {
+        const scenery = await ev(`(async () => {
+          for (let i = 0; i < 40; i++) {
+            const c = document.querySelector('.ha-s1-card');
+            if (window.HabitArcScenery && c?.dataset.s1Weather === 'rain') break;
+            await new Promise(r => setTimeout(r, 25));
+          }
+          const card = document.querySelector('.ha-s1-card');
+          return {
+            weather: card?.dataset.s1Weather,
+            loaded: [...card.querySelectorAll('.ha-s1-sky-plate')].every(img => img.naturalWidth > 0),
+            calls: window.qaWeatherRequests,
+            cache: JSON.parse(localStorage.getItem('habitarc_local_weather_v1')),
+            cardFits: card.scrollWidth <= card.clientWidth
+          };
+        })()`);
+        assert.equal(scenery.weather, 'rain', 'mock local weather renders rain and survives navigation');
+        assert.equal(scenery.loaded, true, 'all S1 Alpine sky plates load');
+        assert.equal(scenery.cardFits, true, 'S1 Bento Trio and sky fit inside the hero');
+        assert.deepEqual(Object.keys(scenery.cache).sort(), ['ts', 'wx'], 'weather cache does not retain coordinates');
+        if (width === 390) {
+          assert.equal(scenery.calls.length, 2);
+          assert.match(scenery.calls[1].url, /latitude=0\.0&longitude=35\.2/);
+          assert.ok(scenery.calls.every(call => call.credentials === 'omit' && call.referrer === 'no-referrer'));
+        } else {
+          assert.equal(scenery.calls.length, 0, 'fresh weather is not fetched again');
+        }
+        await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        const still = await ev(`(async () => {
+          window.HabitArcScenery.setPreview({ hour: 23, weather: 'snow' });
+          const canvas = document.getElementById('ha-s1-sky-canvas');
+          const frame = canvas.toDataURL();
+          await new Promise(resolve => setTimeout(resolve, 180));
+          return frame === canvas.toDataURL() && document.querySelector('.ha-s1-card').dataset.s1Weather === 'snow';
+        })()`);
+        assert.equal(still, true, 'reduced-motion weather is static');
+        const phases = [
+          [7, 'clear', 'is-morn'],
+          [13, 'clear', 'is-day'],
+          [18.8, 'clear', 'is-sun'],
+          [23, 'clear', 'is-night'],
+          [13, 'rain', 'is-rain-day'],
+          [18.8, 'rain', 'is-rain-eve'],
+          [23, 'rain', 'is-rain-night'],
+        ];
+        for (const [hour, weather, layer] of phases) {
+          await ev(`window.HabitArcScenery.setPreview(${JSON.stringify({ hour, weather })})`);
+          const opacity = await ev(`(async () => {
+            const image = document.querySelector('.ha-s1-sky-plate.${layer}');
+            await image.decode();
+            return +getComputedStyle(image).opacity;
+          })()`);
+          assert.equal(opacity, 1, `S1 Alpine ${layer} is shown for ${weather} at ${hour}`);
+        }
+        await cdp('Emulation.setEmulatedMedia', { features: [] });
+        await ev(`window.HabitArcScenery.setPreview()`);
+      }
     }
     if (width === 320 || width === 390) {
       await go(`${base}/Add_Habit.html`);
@@ -869,7 +941,8 @@ try {
             chestWidth: document.querySelector('#progress-ring').getBoundingClientRect().width,
           };
         })()`);
-        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 210, chestWidth: fold.chestWidth === 60 },
+        // S1 Stitch Bento Trio + Horizon Split keeps the first check-in visible above bottom navigation.
+        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 275, chestWidth: fold.chestWidth === 60 },
           { bannerAfterHabits: true, firstCheckVisible: true, heroHeight: true, chestWidth: true }, `Today at ${width}px: ${JSON.stringify(fold)}`);
         await saveShot(`today-compact-${width}.png`);
       }
