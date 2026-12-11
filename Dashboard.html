@@ -172,6 +172,10 @@
         } catch (e) { /* app.js renderHeader() fills these in */ }
     })();
     </script>
+    <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
+        <span class="ha-today-quote-ghost" aria-hidden="true">Start small. One check-in beats a plan.</span>
+        <span class="ha-today-quote-typed" aria-hidden="true"></span><span class="ha-today-quote-caret" aria-hidden="true"></span>
+    </p>
 
     <!-- Focused hero: S1 Stitch Bento Trio + Horizon Split, backed by real habit data + live 24h Alpine sky & local weather. -->
     <section class="ha-progress-card ha-dashboard-hero ha-s1-card fade-up" aria-labelledby="progress-title">
@@ -449,6 +453,23 @@
         }
     }
 
+    // Device-local pinned habits (shown first on Today). Frontend only; never synced or sent anywhere.
+    const PIN_KEY = 'habitarc_pinned_habits';
+    function readPins() {
+        try {
+            const raw = JSON.parse(window.localStorage?.getItem?.(PIN_KEY) || '[]');
+            return new Set(Array.isArray(raw) ? raw.map(String) : []);
+        } catch { return new Set(); }
+    }
+    function togglePin(id) {
+        const pins = readPins();
+        const key = String(id);
+        const nowPinned = !pins.has(key);
+        if (nowPinned) pins.add(key); else pins.delete(key);
+        try { window.localStorage?.setItem?.(PIN_KEY, JSON.stringify([...pins])); } catch {}
+        return nowPinned;
+    }
+
     function render() {
         renderHeader();
 
@@ -533,7 +554,9 @@
         // Today's Habits
         const container = document.getElementById('habits-container');
         container.innerHTML = '';
-        const todayHabits = HabitArc.getTodayHabits();
+        const pinnedIds = readPins();
+        const todayHabits = [...HabitArc.getTodayHabits()]
+            .sort((a, b) => Number(pinnedIds.has(String(b.id))) - Number(pinnedIds.has(String(a.id))));
 
         if (todayHabits.length === 0) {
             container.innerHTML = `
@@ -560,7 +583,8 @@
             const completedLine = `Completed today · ${safeCategory} habit`;
 
             const card = document.createElement('div');
-            card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '');
+            const isPinned = pinnedIds.has(String(habit.id));
+            card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '') + (isPinned ? ' is-pinned' : '');
             card.style.setProperty('--habit-accent', accent);
 
             // Compact history retains the dates, schedule and completion data.
@@ -590,11 +614,24 @@
                         ${isCompleted ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
                     </button>
                 </div>
-                <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span></div>
+                <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span><button type="button" class="ha-dashboard-pin" data-pin-id="${HabitArc.escapeHTML(habit.id)}" aria-pressed="${isPinned}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${safeName} ${isPinned ? 'from' : 'to'} the top"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z" fill="${isPinned ? 'currentColor' : 'none'}"/></svg></button></div>
             `;
 
             container.appendChild(card);
         });
+
+        // Pin / unpin favourites (re-render keeps them at the top and restores focus).
+        document.querySelectorAll('.ha-dashboard-pin').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.dataset.pinId;
+                const nowPinned = togglePin(id);
+                render();
+                [...document.querySelectorAll('.ha-dashboard-pin')].find(b => b.dataset.pinId === id)?.focus({ preventScroll: true });
+                window.HabitArcUI?.announce?.(nowPinned ? 'Pinned to the top.' : 'Unpinned.');
+            });
+        });
+        window.HabitArcTodayQuote?.refresh?.();
 
         // Attach toggle handlers using explicit button intent so stale tabs never invert another tab's completion.
         document.querySelectorAll('.habit-toggle').forEach(btn => {
@@ -837,6 +874,9 @@ if (window.HabitArc?.getHabits && document.getElementById('ha-day-dashboard-peek
 }
 if (window.HabitArc?.getHabits && document.getElementById('ha-s1-sky-canvas')) {
     import('./dashboard-scenery.js').then(mod => mod.mountDashboardScenery()).catch(error => console.warn('Dashboard scenery unavailable:', error));
+}
+if (window.HabitArc?.getHabits && document.getElementById('ha-today-quote')) {
+    import('./today-quote.js').then(mod => mod.mountTodayQuote()).catch(error => console.warn('Today quote unavailable:', error));
 }
 </script>
 </body></html>

@@ -2032,6 +2032,100 @@ try {
   assert.equal(spaSwitch.histOpened, true, 'History drawer works cleanly after SPA navigation to Arc_AI.html');
   assert.equal(spaSwitch.hubOpened, true, 'Quest hub drawer works cleanly after SPA navigation to Arc_AI.html');
 
+  // 14) Today quote bubble, pinned habits to top, and Plan/Settings accordions
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await go(`${base}/Dashboard.html`);
+  await ev(`localStorage.removeItem('habitarc_pinned_habits'); localStorage.removeItem('habitarc_collapsed_sections'); HabitArc.setTheme('light');`);
+  await go(`${base}/Dashboard.html`);
+  const feToday = await ev(`(async () => {
+    for (let i = 0; i < 40; i++) {
+      const q = document.getElementById('ha-today-quote');
+      const txt = q?.querySelector('.ha-today-quote-typed')?.textContent || '';
+      if (q?.dataset.typing === 'false' && txt.length >= 10) break;
+      await new Promise(r => setTimeout(r, 60));
+    }
+    const before = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')].map(el => el.dataset.pinId);
+    const pinBtns = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')];
+    const targetId = pinBtns[1]?.dataset.pinId || '';
+    if (pinBtns[1]) pinBtns[1].click();
+    const after = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')].map(el => el.dataset.pinId);
+    const firstCard = document.querySelector('.ha-dashboard-habit');
+    return {
+      quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || '',
+      quoteH: Math.round(document.getElementById('ha-today-quote')?.getBoundingClientRect().height || 0),
+      targetId,
+      beforeFirst: before[0] || '',
+      afterFirst: after[0] || '',
+      pinnedClass: Boolean(firstCard?.classList.contains('is-pinned')),
+      pinPressed: firstCard?.querySelector('.ha-dashboard-pin')?.getAttribute('aria-pressed'),
+      overflow: document.documentElement.scrollWidth > innerWidth
+    };
+  })()`);
+  assert.ok(feToday.quoteText.length >= 10, `Today quote bubble should type motivational copy: ${JSON.stringify(feToday)}`);
+  assert.ok(feToday.quoteH > 0 && feToday.quoteH <= 64, `Today quote bubble stays compact (${feToday.quoteH}px)`);
+  assert.ok(feToday.targetId && feToday.afterFirst === feToday.targetId, `Pin should move ${feToday.targetId} to top: ${JSON.stringify(feToday)}`);
+  assert.equal(feToday.pinnedClass, true);
+  assert.equal(feToday.pinPressed, 'true');
+  assert.equal(feToday.overflow, false);
+  await saveShot('fe-today-light.png');
+
+  await ev(`HabitArc.setTheme('dark')`);
+  await go(`${base}/Dashboard.html`);
+  const feTodayReload = await ev(`({
+    firstId: document.querySelector('.ha-dashboard-habit .ha-dashboard-pin')?.dataset.pinId || '',
+    quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || ''
+  })`);
+  assert.equal(feTodayReload.firstId, feToday.targetId, 'Pinned habit remains at top after reload');
+  await saveShot('fe-today-dark.png');
+  await ev(`localStorage.removeItem('habitarc_pinned_habits'); HabitArc.setTheme('light');`);
+
+  await go(`${base}/Habits.html`);
+  const fePlan = await ev(`(() => {
+    document.getElementById('ha-plan-habits-tab')?.click();
+    const groups = [...document.querySelectorAll('.ha-plan-rail-group')];
+    const first = groups[0];
+    const btn = first?.querySelector('.ha-acc-btn');
+    btn?.click();
+    const row = first?.querySelector('.ha-plan-rail-row');
+    return {
+      groups: groups.length,
+      collapsed: Boolean(first?.classList.contains('is-acc-collapsed')),
+      expandedAttr: btn?.getAttribute('aria-expanded'),
+      rowHidden: Boolean(row && getComputedStyle(row).display === 'none')
+    };
+  })()`);
+  assert.ok(fePlan.groups >= 1 && fePlan.collapsed && fePlan.expandedAttr === 'false' && fePlan.rowHidden, JSON.stringify(fePlan));
+  await saveShot('fe-plan-acc.png');
+  await go(`${base}/Habits.html`);
+  assert.equal(await ev(`Boolean(document.querySelector('.ha-plan-rail-group')?.classList.contains('is-acc-collapsed'))`), true, 'Plan accordion state persists across navigation');
+
+  await go(`${base}/Settings.html`);
+  const feSettings = await ev(`(() => {
+    const sec = document.querySelectorAll('.hs-section')[1];
+    const ledger = document.querySelectorAll('.hs-ledger-block')[0];
+    sec?.querySelector('.ha-acc-btn')?.click();
+    ledger?.querySelector('.ha-acc-btn')?.click();
+    return {
+      secCollapsed: Boolean(sec?.classList.contains('is-acc-collapsed')),
+      secPanelHidden: Boolean(sec?.querySelector('.hs-notifications') && getComputedStyle(sec.querySelector('.hs-notifications')).display === 'none'),
+      ledgerCollapsed: Boolean(ledger?.classList.contains('is-acc-collapsed')),
+      ledgerItemHidden: Boolean(ledger?.querySelector('.hs-ledger-item') && getComputedStyle(ledger.querySelector('.hs-ledger-item')).display === 'none'),
+      h2s: [...document.querySelectorAll('.hs-section h2')].map(e => e.textContent.trim()),
+      h3s: [...document.querySelectorAll('.hs-ledger-block .hs-ledger-hdr h3')].map(e => e.textContent.trim())
+    };
+  })()`);
+  assert.equal(feSettings.secCollapsed, true);
+  assert.equal(feSettings.secPanelHidden, true);
+  assert.equal(feSettings.ledgerCollapsed, true);
+  assert.equal(feSettings.ledgerItemHidden, true);
+  assert.deepEqual(feSettings.h2s, ['Theme & Appearance', 'Notifications', 'HabitArc AI']);
+  assert.deepEqual(feSettings.h3s, ['01 · App & Device Health', '02 · Routine Defaults', '03 · Personal Data Vault', '04 · Safety & Danger Zone']);
+  await saveShot('fe-settings-acc.png');
+  await ev(`HabitArc.setTheme('dark')`);
+  await sleep(150);
+  await saveShot('fe-settings-dark-acc.png');
+  await ev(`window.HabitArcAccordion?.clear?.(); HabitArc.setTheme('light');`);
+
   assert.equal(errors.length, 0, `Unexpected browser runtime errors: ${errors.join('; ')}`);
 
   console.log(JSON.stringify({

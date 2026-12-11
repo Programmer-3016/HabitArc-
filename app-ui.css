@@ -7877,8 +7877,108 @@ body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell
     .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { width: 100% !important; margin-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { transition: none; }
+    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn,
+    .ha-acc-btn,
+    .ha-acc-chev { transition: none; }
 }
+
+/* ─── Collapsible Sections (Plan & Settings Accordions) ─────────────────── */
+.ha-acc-head {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.ha-acc-btn {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1.5px solid rgb(var(--ha-outline-variant) / 0.34);
+    background: rgb(var(--ha-surface-container-low));
+    color: rgb(var(--ha-on-surface-variant));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.ha-acc-btn:hover,
+.ha-acc-btn:focus-visible {
+    color: rgb(var(--ha-on-surface));
+    border-color: rgb(var(--ha-outline-variant) / 0.72);
+    background: rgb(var(--ha-surface-container));
+    outline: none;
+}
+.ha-acc-btn:focus-visible {
+    outline: 2px solid rgb(var(--ha-primary));
+    outline-offset: 2px;
+}
+.ha-acc-btn:active {
+    transform: scale(0.93);
+}
+.ha-acc-btn-compact {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+}
+.ha-acc-chev {
+    display: block;
+    transition: transform 160ms ease;
+}
+.is-acc-collapsed .ha-acc-chev {
+    transform: rotate(-90deg);
+}
+
+/* Settings accordions */
+.ha-settings .hs-heading,
+.ha-settings .hs-ledger-hdr {
+    gap: 8px;
+}
+.ha-settings .hs-heading > h2,
+.ha-settings .hs-ledger-hdr > h3 {
+    margin-right: auto;
+}
+.ha-settings .hs-section.is-acc-collapsed > :not(.hs-heading) {
+    display: none !important;
+}
+.ha-settings .hs-section.is-acc-collapsed > .hs-heading {
+    margin-bottom: 0;
+    padding: 10px 12px;
+    border: 1.8px solid var(--settings-edge);
+    border-radius: 13px;
+    background: rgb(var(--ha-surface-container-lowest));
+    box-shadow: 2.5px 2.5px 0 var(--settings-edge);
+}
+.ha-settings .hs-ledger-block.is-acc-collapsed > :not(.hs-ledger-hdr) {
+    display: none !important;
+}
+.ha-settings .hs-ledger-block.is-acc-collapsed > .hs-ledger-hdr {
+    border-bottom-color: transparent;
+}
+
+/* Plan accordions (Habits time-of-day groups & Tasks date groups) */
+.ha-habits .ha-plan-rail-group h3 > .ha-acc-btn {
+    order: 2;
+}
+.ha-habits .ha-plan-rail-group.is-acc-collapsed > :not(h3) {
+    display: none !important;
+}
+.ha-habits .ha-plan-rail-group.is-acc-collapsed::before {
+    display: none !important;
+}
+.ha-habits .ha-plan-rail-group.is-acc-collapsed h3 {
+    padding-bottom: 8px;
+}
+.ha-habits .ha-task-group-head > h3 {
+    margin-right: auto;
+}
+.ha-habits .ha-task-rail-group.is-acc-collapsed .ha-task-card-stack {
+    display: none !important;
+}
+.ha-habits .ha-task-rail-group.is-acc-collapsed .ha-task-group-head {
+    padding-bottom: 2px;
+}
+
 
 
 

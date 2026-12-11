@@ -860,6 +860,7 @@
                         syncHeaderStreakBadges();
                     }
                     window.HabitArcSheet?.sync?.();
+                    window.HabitArcAccordion?.sync?.();
                     return;
                 } catch (err) {
                     console.warn('In-place navigation fallback:', err);
@@ -896,6 +897,160 @@
     });
 })();
 
+
+// Collapsible sections (Settings panels/ledgers + Plan habit/task rail groups).
+(() => {
+    const STORAGE_KEY = 'habitarc_collapsed_sections';
+    const CHEVRON_SVG = '<svg class="ha-acc-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    function readCollapsedSet() {
+        try {
+            const raw = window.localStorage?.getItem?.(STORAGE_KEY);
+            if (!raw) return new Set();
+            const list = JSON.parse(raw);
+            return new Set(Array.isArray(list) ? list.map(String) : []);
+        } catch {
+            return new Set();
+        }
+    }
+
+    function writeCollapsedSet(set) {
+        try {
+            window.localStorage?.setItem?.(STORAGE_KEY, JSON.stringify([...set]));
+        } catch {
+            // Optional UI preference only; ignore restricted storage.
+        }
+    }
+
+    function slugify(value) {
+        return String(value || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'section';
+    }
+
+    function applyState(section, btn, label, collapsed) {
+        section.classList.toggle('is-acc-collapsed', collapsed);
+        section.dataset.accCollapsed = collapsed ? 'true' : 'false';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', `${collapsed ? 'Expand' : 'Collapse'} ${label}`);
+    }
+
+    function enhanceSection(section, header, label, key, compact, collapsedSet) {
+        if (!section || !header || section.closest('dialog')) return;
+        const cleanLabel = String(label || 'section').trim() || 'section';
+        section.classList.add('ha-acc-section');
+        section.dataset.accKey = key;
+        header.classList.add('ha-acc-head');
+
+        let btn = [...header.children].find(el => el.classList?.contains('ha-acc-btn'));
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = compact ? 'ha-acc-btn ha-acc-btn-compact' : 'ha-acc-btn';
+            btn.innerHTML = CHEVRON_SVG;
+            header.appendChild(btn);
+        }
+
+        if (header.dataset.haAccBound !== '1') {
+            header.dataset.haAccBound = '1';
+            header.addEventListener('click', (event) => {
+                const interactive = event.target?.closest?.('a, button, input, select, textarea, label, [role="button"]');
+                if (interactive && !interactive.classList.contains('ha-acc-btn')) return;
+                const activeKey = section.dataset.accKey;
+                const set = readCollapsedSet();
+                const nextCollapsed = !section.classList.contains('is-acc-collapsed');
+                if (nextCollapsed) set.add(activeKey);
+                else set.delete(activeKey);
+                writeCollapsedSet(set);
+                applyState(section, btn, section.dataset.haAccLabel || cleanLabel, nextCollapsed);
+            });
+        }
+
+        section.dataset.haAccLabel = cleanLabel;
+        applyState(section, btn, cleanLabel, collapsedSet.has(key));
+    }
+
+    let syncScheduled = false;
+    function scheduleSync() {
+        if (syncScheduled) return;
+        syncScheduled = true;
+        const run = () => {
+            syncScheduled = false;
+            syncAccordions();
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+        else setTimeout(run, 0);
+    }
+
+    function observeDynamicContainer(el) {
+        if (!el || el.dataset?.haAccObserved === '1' || typeof MutationObserver !== 'function') return;
+        el.dataset.haAccObserved = '1';
+        new MutationObserver(scheduleSync).observe(el, { childList: true });
+    }
+
+    function syncAccordions(root = document) {
+        const collapsedSet = readCollapsedSet();
+
+        const settingsMain = root.querySelector?.('main.ha-settings');
+        if (settingsMain) {
+            settingsMain.querySelectorAll('.hs-section').forEach((section) => {
+                const header = [...section.children].find(el => el.classList?.contains('hs-heading'));
+                const title = header?.querySelector('h2');
+                if (!header || !title) return;
+                const label = title.textContent.trim();
+                enhanceSection(section, header, label, `settings:${title.id || slugify(label)}`, false, collapsedSet);
+            });
+            settingsMain.querySelectorAll('.hs-ledger-block').forEach((block) => {
+                const header = [...block.children].find(el => el.classList?.contains('hs-ledger-hdr'));
+                const title = header?.querySelector('h3');
+                if (!header || !title) return;
+                const label = title.textContent.trim();
+                enhanceSection(block, header, label, `settings:${title.id || slugify(label)}`, false, collapsedSet);
+            });
+        }
+
+        const habitsMain = root.querySelector?.('main.ha-habits');
+        if (habitsMain) {
+            observeDynamicContainer(habitsMain.querySelector('#habits-list'));
+            observeDynamicContainer(habitsMain.querySelector('#ha-task-feed'));
+
+            habitsMain.querySelectorAll('.ha-plan-rail-group').forEach((group) => {
+                const header = [...group.children].find(el => el.tagName === 'H3');
+                if (!header) return;
+                const label = header.textContent.trim();
+                const key = `plan:habit:${group.dataset.railGroup || header.id || slugify(label)}`;
+                enhanceSection(group, header, label, key, true, collapsedSet);
+            });
+
+            habitsMain.querySelectorAll('.ha-task-rail-group').forEach((group) => {
+                const body = [...group.children].find(el => el.classList?.contains('ha-task-rail-body'));
+                const header = body ? [...body.children].find(el => el.classList?.contains('ha-task-group-head')) : null;
+                const title = header?.querySelector('h3');
+                if (!header || !title) return;
+                const label = title.textContent.trim();
+                const key = `plan:task:${group.dataset.railType || 'group'}:${slugify(label)}`;
+                enhanceSection(group, header, label, key, true, collapsedSet);
+            });
+        }
+    }
+
+    window.HabitArcAccordion = {
+        sync: syncAccordions,
+        isCollapsed: (key) => readCollapsedSet().has(String(key || '')),
+        clear: () => {
+            try { window.localStorage?.removeItem?.(STORAGE_KEY); } catch {}
+            syncAccordions();
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => syncAccordions(), { once: true });
+    } else {
+        syncAccordions();
+    }
+})();
 
 // Offline-safe SVG icon upgrader so slow/offline Google Fonts never flash clipped ligature letters.
 (() => {
