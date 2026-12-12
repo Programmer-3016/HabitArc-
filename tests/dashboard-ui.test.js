@@ -57,7 +57,7 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
         escapeHTML, whenAuthReady: () => Promise.resolve(null),
     };
     vm.runInNewContext(script, {
-        HabitArc: app, setTimeout() {},
+        HabitArc: app, queueMicrotask, setTimeout() {},
         window: { addEventListener: (name, handler) => events.set(name, handler) },
         document: { getElementById: id => elements.get(id), createElement: element, querySelectorAll: selector => selector === '.habit-toggle' ? toggles() : [] },
     });
@@ -94,10 +94,37 @@ test('focused dashboard completion and undo update counts and retain keyboard fo
 test('focused dashboard handles empty schedules without inventing progress', () => {
     const page = dashboard({ count: 0 });
     assert.equal(page.elements.get('progress-pct').textContent, '0%');
-    assert.equal(page.elements.get('progress-ring').attrs['aria-valuetext'], '0 of 0 habits completed');
+    assert.equal(page.elements.get('progress-ring').attrs['aria-valuetext'], 'Nothing scheduled today');
+    assert.equal(page.elements.get('progress-count').hidden, true);
+    assert.equal(page.elements.get('progress-empty').hidden, false);
+    assert.equal(page.elements.get('progress-pct').hidden, true);
+    assert.equal(page.elements.get('progress-ring').hidden, true);
     assert.equal(page.elements.get('habits-remaining').textContent, 'Nothing scheduled');
     assert.equal(page.elements.get('today-ribbon').hidden, true);
     assert.match(page.elements.get('habits-container').innerHTML, /No habits scheduled for today/);
+});
+
+test('a local change outside the Today list updates the ticket without echoing a button render', async () => {
+    const page = dashboard({ count: 1, completed: 0 });
+    const local = () => page.events.get('habitarc:data-changed')({ detail: { source: 'local' } });
+    page.habits[0].completed = true;
+    local();
+    await Promise.resolve();
+    assert.equal(page.elements.get('progress-title').textContent, 'Day complete');
+    assert.equal(page.elements.get('today-done-pill').textContent, '1 of 1 habit completed');
+    local();
+    const undo = page.toggles()[0];
+    undo.handlers.click.call(undo, { stopPropagation() {} });
+    await Promise.resolve();
+    assert.equal(page.elements.get('progress-pct').textContent, '0%');
+    assert.equal(page.focused, page.toggles()[0]);
+});
+
+test('rounding cannot complete a journey with an outstanding habit', () => {
+    const page = dashboard({ count: 201, completed: 200 });
+    assert.equal(page.elements.get('progress-pct').textContent, '99%');
+    assert.equal(page.elements.get('progress-ring').dataset.complete, 'false');
+    assert.equal(page.elements.get('ha-s1-seg-bar').innerHTML, '<i class="ha-s1-seg"></i>');
 });
 
 test('compact Today progress follows real schedule totals, completion and undo', () => {
@@ -221,7 +248,10 @@ test('Sunset Express uses the local clock and weather conditions', () => {
     assert.equal(computeSkyWeights(18.8).sunset, 1);
     assert.equal(computeSkyWeights(23).night, 1);
     assert.equal(classifyWmoWeather(61, 0.5), 'rain');
-    assert.equal(classifyWmoWeather(96, 2.0), 'storm');
-    assert.equal(classifyWmoWeather(73, 0), 'snow');
+    for (const code of [95, 96, 97, 99]) assert.equal(classifyWmoWeather(code, 2), 'storm');
+    for (const code of [71, 73, 75, 77, 85, 86]) assert.equal(classifyWmoWeather(code, 1), 'snow');
+    for (const code of [45, 48]) assert.equal(classifyWmoWeather(code), 'fog');
+    assert.equal(classifyWmoWeather(3), 'cloudy');
+    assert.equal(classifyWmoWeather(2), 'clear');
     assert.equal(classifyWmoWeather(0, 0), 'clear');
 });

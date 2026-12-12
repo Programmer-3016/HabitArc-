@@ -123,10 +123,9 @@ test('pickQuote selects contextual lines across empty, time-of-day, partial, and
     assert.notEqual(morningLine, lateLine);
 });
 
-test('Dashboard pinned habits persist locally in Dashboard.html and sort pinned items first', () => {
+test('Dashboard keeps the quote but no longer pins or reorders habits', () => {
     const html = fs.readFileSync('Dashboard.html', 'utf8');
-    assert.ok(html.includes('habitarc_pinned_habits'));
-    assert.ok(html.includes('ha-dashboard-pin'));
+    assert.doesNotMatch(html, /habitarc_pinned_habits|ha-dashboard-pin|data-pin-id/);
     assert.ok(html.includes('id="ha-today-quote"'));
     assert.ok(html.includes('./today-quote.js'));
 });

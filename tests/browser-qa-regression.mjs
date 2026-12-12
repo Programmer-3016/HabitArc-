@@ -2032,7 +2032,7 @@ try {
   assert.equal(spaSwitch.histOpened, true, 'History drawer works cleanly after SPA navigation to Arc_AI.html');
   assert.equal(spaSwitch.hubOpened, true, 'Quest hub drawer works cleanly after SPA navigation to Arc_AI.html');
 
-  // 14) Today quote bubble, pinned habits to top, and Plan/Settings accordions
+  // 14) Today quote bubble, natural habit order, and Plan/Settings accordions
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await go(`${base}/Dashboard.html`);
   await ev(`localStorage.removeItem('habitarc_pinned_habits'); localStorage.removeItem('habitarc_collapsed_sections'); HabitArc.setTheme('light');`);
@@ -2044,38 +2044,32 @@ try {
       if (q?.dataset.typing === 'false' && txt.length >= 10) break;
       await new Promise(r => setTimeout(r, 60));
     }
-    const before = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')].map(el => el.dataset.pinId);
-    const pinBtns = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')];
-    const targetId = pinBtns[1]?.dataset.pinId || '';
-    if (pinBtns[1]) pinBtns[1].click();
-    const after = [...document.querySelectorAll('.ha-dashboard-habit .ha-dashboard-pin')].map(el => el.dataset.pinId);
-    const firstCard = document.querySelector('.ha-dashboard-habit');
+    const ids = HabitArc.getTodayHabits().map(h => String(h.id));
+    localStorage.setItem('habitarc_pinned_habits', JSON.stringify(ids.slice(-1)));
     return {
       quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || '',
       quoteH: Math.round(document.getElementById('ha-today-quote')?.getBoundingClientRect().height || 0),
-      targetId,
-      beforeFirst: before[0] || '',
-      afterFirst: after[0] || '',
-      pinnedClass: Boolean(firstCard?.classList.contains('is-pinned')),
-      pinPressed: firstCard?.querySelector('.ha-dashboard-pin')?.getAttribute('aria-pressed'),
+      ids,
+      shown: [...document.querySelectorAll('.ha-dashboard-habit .habit-toggle')].map(el => el.dataset.id),
+      pins: document.querySelectorAll('.ha-dashboard-pin').length,
       overflow: document.documentElement.scrollWidth > innerWidth
     };
   })()`);
   assert.ok(feToday.quoteText.length >= 10, `Today quote bubble should type motivational copy: ${JSON.stringify(feToday)}`);
   assert.ok(feToday.quoteH > 0 && feToday.quoteH <= 64, `Today quote bubble stays compact (${feToday.quoteH}px)`);
-  assert.ok(feToday.targetId && feToday.afterFirst === feToday.targetId, `Pin should move ${feToday.targetId} to top: ${JSON.stringify(feToday)}`);
-  assert.equal(feToday.pinnedClass, true);
-  assert.equal(feToday.pinPressed, 'true');
+  assert.ok(feToday.ids.length >= 2);
+  assert.deepEqual(feToday.shown, feToday.ids);
+  assert.equal(feToday.pins, 0);
   assert.equal(feToday.overflow, false);
   await saveShot('fe-today-light.png');
 
   await ev(`HabitArc.setTheme('dark')`);
   await go(`${base}/Dashboard.html`);
   const feTodayReload = await ev(`({
-    firstId: document.querySelector('.ha-dashboard-habit .ha-dashboard-pin')?.dataset.pinId || '',
+    shown: [...document.querySelectorAll('.ha-dashboard-habit .habit-toggle')].map(el => el.dataset.id),
     quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || ''
   })`);
-  assert.equal(feTodayReload.firstId, feToday.targetId, 'Pinned habit remains at top after reload');
+  assert.deepEqual(feTodayReload.shown, feToday.ids, 'Legacy pins no longer reorder Today on reload');
   await saveShot('fe-today-dark.png');
   await ev(`localStorage.removeItem('habitarc_pinned_habits'); HabitArc.setTheme('light');`);
 

@@ -185,17 +185,20 @@
         </div>
         <div class="express-summary">
             <div class="express-heading">
-                <h2 id="progress-title">Today’s progress</h2>
+                <div>
+                    <h2 id="progress-title">Today’s progress</h2>
+                    <p class="express-count" id="progress-count"><strong id="progress-completed">0</strong> of <strong id="progress-total">0</strong> <span id="progress-unit">habits</span></p>
+                    <p class="express-count" id="progress-empty" hidden>Nothing scheduled</p>
+                </div>
                 <span id="dash-ai-pill" class="sr-only"><span id="dash-ai-pill-label">ARC · LVL 1</span></span>
                 <span id="progress-pct" aria-hidden="true">0%</span>
             </div>
-            <p class="express-count"><strong id="progress-completed">0</strong> of <strong id="progress-total">0</strong> <span id="progress-unit">habits</span></p>
             <div id="progress-ring" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                 <div id="ha-s1-seg-bar" class="ha-s1-seg-bar"></div>
             </div>
             <dl class="express-streaks">
-                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#flame"/></svg>Current streak</dt><dd><strong id="current-streak">0</strong> days</dd></div>
-                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#trophy"/></svg>Best streak</dt><dd><strong id="longest-streak">0</strong> days</dd></div>
+                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#flame"/></svg>Streak</dt><dd><strong id="current-streak">0</strong><span> days</span></dd></div>
+                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#trophy"/></svg>Best</dt><dd><strong id="longest-streak">0</strong><span> days</span></dd></div>
             </dl>
         </div>
         <div id="ha-day-dashboard-peek" class="ha-day-hero-strip sr-only" aria-label="Today at a glance">
@@ -413,29 +416,15 @@
         }
     }
 
-    // Device-local pinned habits (shown first on Today). Frontend only; never synced or sent anywhere.
-    const PIN_KEY = 'habitarc_pinned_habits';
-    function readPins() {
-        try {
-            const raw = JSON.parse(window.localStorage?.getItem?.(PIN_KEY) || '[]');
-            return new Set(Array.isArray(raw) ? raw.map(String) : []);
-        } catch { return new Set(); }
-    }
-    function togglePin(id) {
-        const pins = readPins();
-        const key = String(id);
-        const nowPinned = !pins.has(key);
-        if (nowPinned) pins.add(key); else pins.delete(key);
-        try { window.localStorage?.setItem?.(PIN_KEY, JSON.stringify([...pins])); } catch {}
-        return nowPinned;
-    }
-
     function render(animateTrain = false) {
         renderHeader();
 
         // Progress
         const progress = HabitArc.getTodayProgress();
-        const pct = progress.percentage;
+        const empty = progress.total === 0;
+        const full = !empty && progress.completed === progress.total;
+        // A rounded percentage must not finish the day before the last check-in.
+        const pct = full ? 100 : Math.min(99, progress.percentage);
         if (ribbon) {
             ribbon.hidden = progress.total === 0;
             ribbon.dataset.done = String(progress.total > 0 && progress.completed === progress.total);
@@ -447,25 +436,30 @@
         document.getElementById('progress-completed').textContent = progress.completed;
         document.getElementById('progress-total').textContent = progress.total;
         const donePill = document.getElementById('today-done-pill');
-        if (donePill) donePill.textContent = `${progress.completed} of ${progress.total} done`;
-        const full = progress.total > 0 && progress.completed === progress.total;
         const unit = progress.total === 1 ? 'habit' : 'habits';
+        const description = empty ? 'Nothing scheduled today' : `${progress.completed} of ${progress.total} ${unit} completed`;
+        if (donePill && donePill.textContent !== description) donePill.textContent = description;
         document.getElementById('progress-unit').textContent = unit;
         document.getElementById('progress-title').textContent = full ? 'Day complete' : 'Today’s progress';
+        document.getElementById('progress-count').hidden = empty;
+        document.getElementById('progress-empty').hidden = !empty;
+        document.getElementById('progress-pct').hidden = empty;
         const meter = document.getElementById('progress-ring');
+        meter.hidden = empty;
         meter.setAttribute('aria-valuenow', pct);
-        meter.setAttribute('aria-valuetext', `${progress.completed} of ${progress.total} ${unit} completed`);
+        meter.setAttribute('aria-valuetext', description);
         document.getElementById('progress-pct').textContent = pct + '%';
 
-        // Keep the same segments across renders so check-ins and undo animate in place.
+        // One station per habit. For dense schedules use a continuous route instead.
         const bar = document.getElementById('ha-s1-seg-bar');
-        const segments = progress.total > 20 ? 1 : progress.total || 1;
+        const segments = progress.total > 16 ? 1 : progress.total;
         if (bar.children.length !== segments) {
             bar.innerHTML = '<i class="ha-s1-seg"></i>'.repeat(segments);
         }
+        bar.style.setProperty('--fraction', empty ? 0 : progress.completed / progress.total);
+        bar.dataset.dense = String(segments > 9);
         for (const [index, segment] of Array.from(bar.children).entries()) {
-            const fraction = progress.total > 20 ? progress.completed / progress.total : Number(index < progress.completed);
-            segment.style.setProperty('--fill', fraction);
+            segment.dataset.done = String(full || (segments > 1 && index < progress.completed));
         }
         meter.dataset.complete = String(full);
         window.HabitArcScenery?.setProgress?.(progress, animateTrain === true);
@@ -484,21 +478,19 @@
         for (const [id, days] of [['current-streak', curStreak], ['longest-streak', HabitArc.getOverallLongestStreak()]]) {
             const count = document.getElementById(id);
             count.textContent = days;
-            if (count.nextSibling) count.nextSibling.textContent = days === 1 ? ' day' : ' days';
+            if (count.nextElementSibling) count.nextElementSibling.textContent = days === 1 ? ' day' : ' days';
         }
 
         // Today's Habits
         const container = document.getElementById('habits-container');
         container.innerHTML = '';
-        const pinnedIds = readPins();
-        const todayHabits = [...HabitArc.getTodayHabits()]
-            .sort((a, b) => Number(pinnedIds.has(String(b.id))) - Number(pinnedIds.has(String(a.id))));
+        const todayHabits = HabitArc.getTodayHabits();
 
         if (todayHabits.length === 0) {
             container.innerHTML = `
                 <div class="ha-today-empty">
                     <p class="text-sm text-on-surface-variant">No habits scheduled for today</p>
-                    <a href="Add_Habit.html" class="ha-today-empty-cta">+ Create your first habit</a>
+                    <a href="Add_Habit.html" class="ha-today-empty-cta">+ Add a habit</a>
                 </div>`;
             return;
         }
@@ -519,8 +511,7 @@
             const completedLine = `Completed today · ${safeCategory} habit`;
 
             const card = document.createElement('div');
-            const isPinned = pinnedIds.has(String(habit.id));
-            card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '') + (isPinned ? ' is-pinned' : '');
+            card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '');
             card.style.setProperty('--habit-accent', accent);
 
             // Compact history retains the dates, schedule and completion data.
@@ -550,23 +541,12 @@
                         ${isCompleted ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
                     </button>
                 </div>
-                <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span><button type="button" class="ha-dashboard-pin" data-pin-id="${HabitArc.escapeHTML(habit.id)}" aria-pressed="${isPinned}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${safeName} ${isPinned ? 'from' : 'to'} the top"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z" fill="${isPinned ? 'currentColor' : 'none'}"/></svg></button></div>
+                <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span></div>
             `;
 
             container.appendChild(card);
         });
 
-        // Pin / unpin favourites (re-render keeps them at the top and restores focus).
-        document.querySelectorAll('.ha-dashboard-pin').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const id = this.dataset.pinId;
-                const nowPinned = togglePin(id);
-                render();
-                [...document.querySelectorAll('.ha-dashboard-pin')].find(b => b.dataset.pinId === id)?.focus({ preventScroll: true });
-                window.HabitArcUI?.announce?.(nowPinned ? 'Pinned to the top.' : 'Unpinned.');
-            });
-        });
         window.HabitArcTodayQuote?.refresh?.();
 
         // Attach toggle handlers using explicit button intent so stale tabs never invert another tab's completion.
@@ -581,8 +561,7 @@
                 let didComplete = false;
                 if (shouldComplete) {
                     if (!HabitArc.isCompletedToday(id)) {
-                        HabitArc.completeHabit(id);
-                        didComplete = true;
+                        didComplete = HabitArc.completeHabit(id) !== false;
                     }
                 } else {
                     if (HabitArc.isCompletedToday(id)) {
@@ -608,14 +587,6 @@
                         const r = refocusedBtn.getBoundingClientRect();
                         const cx = r.left + r.width * 0.5;
                         const cy = r.top + r.height * 0.5;
-                        const nowProg = HabitArc.getTodayProgress?.() || {};
-                        const toast = document.createElement('span');
-                        toast.className = 'ha-xp-burst-toast';
-                        toast.textContent = (nowProg.total > 0 && nowProg.completed === nowProg.total) ? '+50 XP CHEST!' : '+15 XP';
-                        toast.style.left = `${cx}px`;
-                        toast.style.top = `${cy - 8}px`;
-                        document.body.appendChild(toast);
-                        setTimeout(() => toast.remove?.(), 780);
                         const sparkCols = ['#47e393', '#ffdc38', '#c5b6ff', '#ffffff'];
                         for (let si = 0; si < 8; si += 1) {
                             const ang = (Math.PI * 2 * si) / 8;
@@ -784,8 +755,14 @@
     };
     window.addEventListener('habitarc:data-changed', (event) => {
         const source = event.detail?.source;
-        lastSig = stateSig();
+        // Let a local button finish its animated render first. Other writers (e.g.
+        // the coach) don't render this page, so reconcile their changes afterwards.
+        if (source === 'local') {
+            queueMicrotask(syncForeground);
+            return;
+        }
         if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility') {
+            syncStateSig();
             render();
             refreshPostObNotifPrompt();
         }

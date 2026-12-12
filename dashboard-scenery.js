@@ -2,8 +2,8 @@ import { createJourney, drawExpress } from './sunset-express.js';
 // Zero account or habit data leaves the device; coordinates are rounded to 0.1 deg and never persisted.
 
 const WEATHER_CACHE_KEY = 'habitarc_local_weather_v1';
-const WEATHER_OVERRIDE_KEY = 'habitarc_weather_override';
-const WEATHER_TTL_MS = 30 * 60 * 1000;
+const WEATHER_TYPES = new Set(['clear', 'cloudy', 'fog', 'rain', 'storm', 'snow']);
+const WEATHER_TTL_MS = 15 * 60 * 1000;
 
 // Warp the existing artwork timeline to the local sunrise and sunset, in epoch seconds.
 // With no fresh solar forecast, keep the offline, device-clock sky.
@@ -54,22 +54,20 @@ export function computeSkyWeights(h) {
 export function classifyWmoWeather(code, precip = 0) {
   const c = Number(code ?? 0);
   const p = Number(precip ?? 0);
+  if (c === 45 || c === 48) return 'fog';
   if (c >= 95) return 'storm';
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
   if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || p > 0.15) return 'rain';
+  if (c === 3) return 'cloudy';
   return 'clear';
 }
 
 function readCachedWeather() {
   try {
-    const ov = localStorage.getItem(WEATHER_OVERRIDE_KEY);
-    if (ov === 'clear' || ov === 'rain' || ov === 'storm' || ov === 'snow') {
-      return { wx: ov, fresh: true };
-    }
     const raw = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
-    if (raw && (raw.wx === 'clear' || raw.wx === 'rain' || raw.wx === 'storm' || raw.wx === 'snow')) {
-      const fresh = (Date.now() - Number(raw.ts || 0)) < WEATHER_TTL_MS;
-      return { wx: raw.wx, fresh, sun: fresh ? raw.sun : null };
+    const age = Date.now() - Number(raw?.ts);
+    if (WEATHER_TYPES.has(raw?.wx) && age >= 0 && age < WEATHER_TTL_MS) {
+      return { wx: raw.wx, fresh: true, sun: raw.sun };
     }
   } catch { /* ignore storage errors */ }
   return { wx: 'clear', fresh: false };
@@ -80,6 +78,7 @@ function fetchPrivacySafe(url, ms) {
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : 0;
   const opts = {
     credentials: 'omit',
+    cache: 'no-store',
     referrerPolicy: 'no-referrer',
     ...(ctrl ? { signal: ctrl.signal } : {}),
   };
@@ -161,8 +160,8 @@ export function mountDashboardScenery() {
     const skyWeights = computeSkyWeights(getEffectiveHour());
     scene = curWeather !== 'clear' ? curWeather[0].toUpperCase() + curWeather.slice(1)
       : skyWeights.night >= 0.5 ? 'Night' : skyWeights.sunset >= 0.5 ? 'Sunset' : 'Day';
-    const precip = (curWeather === 'rain' || curWeather === 'storm' || curWeather === 'snow') ? 1 : 0;
-    const clear = 1 - precip;
+    const overcast = curWeather === 'clear' ? 0 : 1;
+    const clear = 1 - overcast;
 
     const setOp = (sel, val) => {
       const el = skyStage.querySelector(sel);
@@ -174,9 +173,9 @@ export function mountDashboardScenery() {
     setOp('.is-gold', skyWeights.golden * clear);
     setOp('.is-sun', skyWeights.sunset * clear);
     setOp('.is-night', skyWeights.night * clear);
-    setOp('.is-rain-day', precip * (skyWeights.morning + skyWeights.day));
-    setOp('.is-rain-eve', precip * (skyWeights.golden + skyWeights.sunset));
-    setOp('.is-rain-night', precip * skyWeights.night);
+    setOp('.is-rain-day', overcast * (skyWeights.morning + skyWeights.day));
+    setOp('.is-rain-eve', overcast * (skyWeights.golden + skyWeights.sunset));
+    setOp('.is-rain-night', overcast * skyWeights.night);
 
     hero.dataset.s1Weather = curWeather;
     hero.dataset.scene = scene;
@@ -218,20 +217,22 @@ export function mountDashboardScenery() {
       return;
     }
     const cached = readCachedWeather();
-    curWeather = cached.wx;
-    sun = cached.sun;
-    updateSkyLayers();
-    syncLoop();
-    if (!cached.fresh && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+    if (cached.fresh || navigator.onLine === false) {
+      curWeather = cached.wx;
+      sun = cached.sun;
+    } else {
+      // Retain the current scene during a refresh rather than flashing a clear sky.
       void fetchLocalAreaWeather().then(result => {
-        if (!destroyed && result && hero.isConnected && curHourOverride == null) {
-          curWeather = result.wx;
-          sun = result.sun;
+        if (!destroyed && hero.isConnected && curHourOverride == null) {
+          curWeather = result?.wx || 'clear';
+          sun = result?.sun;
           updateSkyLayers();
           syncLoop();
         }
       });
     }
+    updateSkyLayers();
+    syncLoop();
   }
 
   const onReducedMotionChange = () => {
@@ -275,7 +276,7 @@ export function mountDashboardScenery() {
     destroy,
     setPreview({ hour = null, weather = null } = {}) {
       curHourOverride = (typeof hour === 'number' && Number.isFinite(hour)) ? hour : null;
-      if (weather === 'clear' || weather === 'rain' || weather === 'storm' || weather === 'snow') {
+      if (WEATHER_TYPES.has(weather)) {
         curWeather = weather;
       } else {
         curWeather = readCachedWeather().wx;
