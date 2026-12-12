@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { computeSkyWeights, classifyWmoWeather } from '../dashboard-scenery.js';
+import { computeSkyWeights, solarHour, classifyWmoWeather } from '../dashboard-scenery.js';
+import { createJourney } from '../sunset-express.js';
 
 const html = readFileSync(new URL('../Dashboard.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
@@ -168,18 +169,52 @@ test('focused dashboard renders custom AI name pill, level badge, and pixel bann
     assert.match(custom.elements.get('dash-ai-quest-line').textContent, /Quests to LVL 3: 1\/3 done/);
 });
 
-test('S1 Stitch Bento Trio syncs percentage pill, chest tile state, dynamic segment bar, and sky weights', () => {
-    const p3 = dashboard({ count: 4, completed: 3 });
-    assert.equal(p3.elements.get('ha-s1-pct-pill').textContent, '75%');
-    assert.equal(p3.elements.get('ha-s1-chest-tile').dataset.chestState, 'peek');
-    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/class="ha-s1-seg/g) || []).length, 4);
-    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/is-on/g) || []).length, 3);
+test('Sunset Express follows the exact schedule, even beyond eight habits', () => {
+    const page = dashboard({ count: 12, completed: 11 });
+    assert.equal(page.elements.get('progress-pct').textContent, '92%');
+    assert.equal(page.elements.get('progress-ring').dataset.complete, 'false');
+    assert.equal((page.elements.get('ha-s1-seg-bar').innerHTML.match(/class="ha-s1-seg/g) || []).length, 12);
+    const toggle = page.toggles()[11];
+    toggle.handlers.click.call(toggle, { stopPropagation() {} });
+    assert.equal(page.elements.get('progress-title').textContent, 'Day complete');
+    assert.equal(page.elements.get('progress-ring').dataset.complete, 'true');
+    assert.equal(dashboard({ count: 0 }).elements.get('progress-ring').dataset.complete, 'false');
+});
 
-    const complete = p3.toggles()[3];
-    complete.handlers.click.call(complete, { stopPropagation() {} });
-    assert.equal(p3.elements.get('ha-s1-pct-pill').textContent, '100%');
-    assert.equal(p3.elements.get('ha-s1-chest-tile').dataset.chestState, 'open');
-    assert.equal((p3.elements.get('ha-s1-seg-bar').innerHTML.match(/is-all-clear/g) || []).length, 4);
+test('train loads at saved progress, retargets smoothly, and celebrates only a real arrival', () => {
+    const train = createJourney();
+    const go = (completed, now, animate = true) => train.update({completed, total: 7}, now, animate);
+    go(5, 0, false);
+    assert.equal(train.position(0), 5 / 7);
+    go(6, 100);
+    const halfway = train.position(1300);
+    assert.ok(halfway > 5 / 7 && halfway < 6 / 7);
+    go(7, 1300);
+    go(7, 1500, false); // a duplicate cloud render shouldn't restart the journey
+    assert.equal(train.position(1300), halfway);
+    assert.ok(train.effects(3699) < 0);
+    assert.equal(train.position(3700), 1);
+    assert.equal(train.effects(3700), 0);
+    assert.equal(train.rewardDelay(3700), 2000);
+    go(6, 3800);
+    assert.equal(train.effects(3800), -1);
+    assert.equal(train.position(5100), 6 / 7);
+    go(7, 5200);
+    train.settle();
+    assert.equal(train.position(5200), 1);
+    assert.equal(train.rewardDelay(5200), 0);
+    train.update({completed: 0, total: 0}, 5300, false);
+    assert.equal(train.position(5300), 0);
+});
+
+test('Sunset Express follows local sunset and falls back to device time offline', () => {
+    const sun = {rise: 7 * 3600, set: 17.5 * 3600};
+    assert.equal(computeSkyWeights(solarHour(sun.set, sun, 17.5)).sunset, 1);
+    assert.equal(computeSkyWeights(solarHour(21 * 3600, sun, 21)).night, 1);
+    assert.equal(solarHour(sun.set, null, 17.5), 17.5);
+});
+
+test('Sunset Express uses the local clock and weather conditions', () => {
 
     assert.equal(computeSkyWeights(7).morning, 1);
     assert.equal(computeSkyWeights(13).day, 1);

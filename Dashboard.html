@@ -32,10 +32,6 @@
             opacity: 0.4;
         }
 
-        /* Progress Ring Animation */
-        @keyframes dash { 0% { stroke-dasharray: 0, 100; } 100% { stroke-dasharray: var(--target), 100; } }
-        .progress-ring-circle { animation: dash 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-
         /* Immediate first-paint visibility without entry stagger delay */
         .fade-up { opacity: 1; animation: none; }
 
@@ -154,7 +150,7 @@
             <h1 id="greeting" class="ha-today-title text-on-surface"><span id="greeting-time">Good morning,</span> <span id="greeting-name">there.</span></h1>
         </div>
         <div class="ha-today-actions">
-            <span id="today-done-pill" class="ha-today-done-pill" aria-live="polite">0 of 0 done</span>
+            <span id="today-done-pill" class="sr-only" aria-live="polite">0 of 0 done</span>
             <a href="Add_Habit.html" class="ha-dashboard-add-habit"><span aria-hidden="true">+</span> Habit</a>
         </div>
     </section>
@@ -172,12 +168,7 @@
         } catch (e) { /* app.js renderHeader() fills these in */ }
     })();
     </script>
-    <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
-        <span class="ha-today-quote-ghost" aria-hidden="true">Start small. One check-in beats a plan.</span>
-        <span class="ha-today-quote-typed" aria-hidden="true"></span><span class="ha-today-quote-caret" aria-hidden="true"></span>
-    </p>
-
-    <!-- Focused hero: S1 Stitch Bento Trio + Horizon Split, backed by real habit data + live 24h Alpine sky & local weather. -->
+    <!-- Sunset Express: the engine follows the fraction of today’s scheduled habits completed. -->
     <section class="ha-progress-card ha-dashboard-hero ha-s1-card fade-up" aria-labelledby="progress-title">
         <div class="ha-s1-sky-box" aria-hidden="true">
             <div class="ha-s1-sky-stage">
@@ -189,59 +180,23 @@
                 <img class="ha-s1-sky-plate is-rain-day" src="icons/skies/s1-rain-day.webp" alt="" decoding="async"/>
                 <img class="ha-s1-sky-plate is-rain-eve" src="icons/skies/s1-rain-eve.webp" alt="" decoding="async"/>
                 <img class="ha-s1-sky-plate is-rain-night" src="icons/skies/s1-rain-night.webp" alt="" decoding="async"/>
-                <canvas id="ha-s1-sky-canvas" class="ha-s1-sky-canvas" width="280" height="90"></canvas>
+                <canvas id="ha-s1-sky-canvas" class="ha-s1-sky-canvas" width="720" height="348"></canvas>
             </div>
         </div>
-        <div class="ha-s1-body">
-            <div class="ha-s1-top-grid">
-                <div class="ha-s1-tile ha-s1-prog-tile">
-                    <div class="ha-s1-prog-copy">
-                        <div class="ha-rpg-hero-toprow">
-                            <h2 id="progress-title" class="ha-dashboard-eyebrow ha-s1-kicker">TODAY'S PROGRESS</h2>
-                            <span id="dash-ai-pill" class="ha-ai-dash-pill sr-only" aria-label="Open HabitArc AI">
-                                <span id="dash-ai-pill-label">ARC · LVL 1</span>
-                            </span>
-                        </div>
-                        <p class="ha-dashboard-count ha-s1-big"><span id="progress-completed">0</span><span class="ha-dashboard-count-of"> of <span id="progress-total">0</span></span></p>
-                        <p id="progress-msg" class="ha-s1-sub">Start your day strong.</p>
-                    </div>
-                    <div id="ha-s1-seg-bar" class="ha-s1-seg-bar" aria-hidden="true">
-                        <i class="ha-s1-seg"></i><i class="ha-s1-seg"></i><i class="ha-s1-seg"></i><i class="ha-s1-seg"></i>
-                    </div>
-                    <div class="ha-today-hero-bar sr-only" aria-hidden="true">
-                        <div id="progress-bar-fill" class="ha-today-hero-bar-fill" style="width: 0%"></div>
-                    </div>
-                </div>
-                <div id="ha-s1-chest-tile" class="ha-s1-tile ha-s1-chest-tile" data-chest-state="closed">
-                    <span id="ha-s1-pct-pill" class="ha-s1-pill-badge" aria-hidden="true">0%</span>
-                    <div id="progress-ring" class="ha-dashboard-ring ha-s1-chest-pod" data-chest-state="closed" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                        <svg class="ha-ring-svg w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-                            <circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" class="ha-ring-track"/>
-                            <circle id="progress-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.8" stroke-dasharray="0, 100" stroke-linecap="round" class="ha-ring-fill progress-ring-circle"/>
-                        </svg>
-                        <span class="ha-hero-chest-rays" aria-hidden="true"></span>
-                        <div class="ha-dashboard-ring-label">
-                            <span class="ha-hero-chest-stack" aria-hidden="true">
-                                <img id="hero-chest" class="ha-dashboard-hero-chest" src="icons/chests/layers/wood-closed.png" alt=""/>
-                                <img id="hero-chest-hoard" class="ha-dashboard-hero-hoard" src="icons/chests/layers/wood-hoard-float.png" alt=""/>
-                                <img id="hero-chest-sparks" class="ha-dashboard-hero-sparks" src="icons/chests/layers/wood-sparks-a.png" alt=""/>
-                            </span>
-                            <span id="progress-pct" class="ha-dashboard-ring-frac">0%</span>
-                        </div>
-                    </div>
-                    <span class="ha-s1-kicker ha-s1-chest-kicker" aria-hidden="true">CHEST</span>
-                </div>
+        <div class="express-summary">
+            <div class="express-heading">
+                <h2 id="progress-title">Today’s progress</h2>
+                <span id="dash-ai-pill" class="sr-only"><span id="dash-ai-pill-label">ARC · LVL 1</span></span>
+                <span id="progress-pct" aria-hidden="true">0%</span>
             </div>
-            <div class="ha-s1-bot-grid">
-                <div class="ha-s1-tile ha-s1-st-tile">
-                    <h3 class="ha-s1-kicker">CURRENT STREAK</h3>
-                    <p class="ha-s1-val"><span id="current-streak">0</span> days</p>
-                </div>
-                <div class="ha-s1-tile ha-s1-st-tile">
-                    <h3 class="ha-s1-kicker">BEST STREAK</h3>
-                    <p class="ha-s1-val"><span id="longest-streak">0</span> days</p>
-                </div>
+            <p class="express-count"><strong id="progress-completed">0</strong> of <strong id="progress-total">0</strong> <span id="progress-unit">habits</span></p>
+            <div id="progress-ring" role="progressbar" aria-label="Today's habit completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="ha-s1-seg-bar" class="ha-s1-seg-bar"></div>
             </div>
+            <dl class="express-streaks">
+                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#flame"/></svg>Current streak</dt><dd><strong id="current-streak">0</strong> days</dd></div>
+                <div><dt><svg width="18" height="18" aria-hidden="true"><use href="icons/profile-badges.svg#trophy"/></svg>Best streak</dt><dd><strong id="longest-streak">0</strong> days</dd></div>
+            </dl>
         </div>
         <div id="ha-day-dashboard-peek" class="ha-day-hero-strip sr-only" aria-label="Today at a glance">
             <div id="ha-day-dashboard-stats" class="ha-day-hero-stats" aria-live="polite">
@@ -264,6 +219,11 @@
         <p class="ha-dashboard-history-note" aria-hidden="true">Last 7 days · today at right</p>
         <a href="Habits.html" class="ha-dashboard-view-all">View all habits</a>
     </section>
+
+    <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
+        <span class="ha-today-quote-ghost" aria-hidden="true">Start small. One check-in beats a plan.</span>
+        <span class="ha-today-quote-typed" aria-hidden="true"></span><span class="ha-today-quote-caret" aria-hidden="true"></span>
+    </p>
 
     <!-- ─── AI Level State Hook (Accessible / Tests; Visual trigger is Floating Ask ARC) ── -->
     <section id="dash-ai-banner" class="ha-dash-ai-card sr-only" aria-label="HabitArc AI Level and Powers">
@@ -470,7 +430,7 @@
         return nowPinned;
     }
 
-    function render() {
+    function render(animateTrain = false) {
         renderHeader();
 
         // Progress
@@ -488,48 +448,32 @@
         document.getElementById('progress-total').textContent = progress.total;
         const donePill = document.getElementById('today-done-pill');
         if (donePill) donePill.textContent = `${progress.completed} of ${progress.total} done`;
-        const barFill = document.getElementById('progress-bar-fill');
-        if (barFill) {
-            barFill.style.setProperty('width', pct + '%');
-            if (progress.total > 0 && pct === 100) barFill.classList?.add?.('is-all-clear');
-            else barFill.classList?.remove?.('is-all-clear');
-        }
-        const ringEl = document.getElementById('progress-ring');
-        ringEl.setAttribute('aria-valuenow', pct);
-        ringEl.setAttribute('aria-valuetext', `${progress.completed} of ${progress.total} habits completed`);
+        const full = progress.total > 0 && progress.completed === progress.total;
+        const unit = progress.total === 1 ? 'habit' : 'habits';
+        document.getElementById('progress-unit').textContent = unit;
+        document.getElementById('progress-title').textContent = full ? 'Day complete' : 'Today’s progress';
+        const meter = document.getElementById('progress-ring');
+        meter.setAttribute('aria-valuenow', pct);
+        meter.setAttribute('aria-valuetext', `${progress.completed} of ${progress.total} ${unit} completed`);
         document.getElementById('progress-pct').textContent = pct + '%';
-        document.getElementById('progress-arc').setAttribute('stroke-dasharray', pct + ', 100');
 
-        // Sync interactive Opening Pixel Chest + S1 Stitch Bento Trio tiles
-        const chestTier = curStreak >= 30 ? 'ruby' : curStreak >= 14 ? 'gold' : curStreak >= 3 ? 'iron' : 'wood';
-        const chestState = (progress.total > 0 && pct === 100) ? 'open' : (progress.total > 1 && pct >= 65) ? 'peek' : 'closed';
-        if (ringEl?.dataset) ringEl.dataset.chestState = chestState;
-        const s1ChestTile = document.getElementById('ha-s1-chest-tile');
-        if (s1ChestTile?.dataset) s1ChestTile.dataset.chestState = chestState;
-        const s1PctPill = document.getElementById('ha-s1-pct-pill');
-        if (s1PctPill) s1PctPill.textContent = pct + '%';
-        const s1SegBar = document.getElementById('ha-s1-seg-bar');
-        if (s1SegBar) {
-            const segCount = progress.total <= 0 ? 4 : Math.min(8, progress.total);
-            const litCount = progress.total <= 0 ? 0
-                : progress.total <= 8 ? progress.completed
-                : (pct === 100 ? 8 : Math.min(7, Math.round((progress.completed / progress.total) * 8)));
-            const allClearCls = (progress.total > 0 && pct === 100) ? ' is-all-clear' : '';
-            let segHtml = '';
-            for (let si = 0; si < segCount; si += 1) {
-                segHtml += `<i class="ha-s1-seg${si < litCount ? ' is-on' : ''}${allClearCls}"></i>`;
-            }
-            s1SegBar.innerHTML = segHtml;
+        // Keep the same segments across renders so check-ins and undo animate in place.
+        const bar = document.getElementById('ha-s1-seg-bar');
+        const segments = progress.total > 20 ? 1 : progress.total || 1;
+        if (bar.children.length !== segments) {
+            bar.innerHTML = '<i class="ha-s1-seg"></i>'.repeat(segments);
         }
-        const heroChestImg = document.getElementById('hero-chest');
-        const heroHoardImg = document.getElementById('hero-chest-hoard');
-        const heroSparksImg = document.getElementById('hero-chest-sparks');
-        const ribbonImg = ribbon?.querySelector?.('img');
-        const chestFile = `icons/chests/layers/${chestTier}-${chestState}.png`;
-        if (heroChestImg) heroChestImg.setAttribute('src', chestFile);
-        if (heroHoardImg) heroHoardImg.setAttribute('src', `icons/chests/layers/${chestTier}-hoard-float.png`);
-        if (heroSparksImg) heroSparksImg.setAttribute('src', `icons/chests/layers/${chestTier}-sparks-a.png`);
-        if (ribbonImg) ribbonImg.setAttribute('src', chestFile);
+        for (const [index, segment] of Array.from(bar.children).entries()) {
+            const fraction = progress.total > 20 ? progress.completed / progress.total : Number(index < progress.completed);
+            segment.style.setProperty('--fill', fraction);
+        }
+        meter.dataset.complete = String(full);
+        window.HabitArcScenery?.setProgress?.(progress, animateTrain === true);
+
+        // Keep the existing compact ribbon when scrolling past the train.
+        const chestTier = curStreak >= 30 ? 'ruby' : curStreak >= 14 ? 'gold' : curStreak >= 3 ? 'iron' : 'wood';
+        const chestState = full ? 'open' : pct >= 65 ? 'peek' : 'closed';
+        ribbon?.querySelector?.('img')?.setAttribute('src', `icons/chests/layers/${chestTier}-${chestState}.png`);
 
         const remEl = document.getElementById('habits-remaining');
         remEl.textContent = progress.total === 0 ? 'Nothing scheduled'
@@ -537,19 +481,11 @@
         if (progress.total > 0 && progress.completed === progress.total) remEl.classList?.add?.('is-all-done');
         else remEl.classList?.remove?.('is-all-done');
 
-        const leftCount = Math.max(0, progress.total - progress.completed);
-        const msg = progress.total === 0
-            ? 'Add a routine to start your daily rhythm.'
-            : pct === 100
-                ? 'All habits completed · Chest unlocked!'
-                : chestState === 'peek'
-                    ? `${leftCount} item${leftCount === 1 ? '' : 's'} left — chest is peeking!`
-                    : `${leftCount} item${leftCount === 1 ? '' : 's'} left to lock your ${curStreak + 1}-day streak`;
-        document.getElementById('progress-msg').textContent = msg;
-
-        // Streaks
-        document.getElementById('current-streak').textContent = curStreak;
-        document.getElementById('longest-streak').textContent = HabitArc.getOverallLongestStreak();
+        for (const [id, days] of [['current-streak', curStreak], ['longest-streak', HabitArc.getOverallLongestStreak()]]) {
+            const count = document.getElementById(id);
+            count.textContent = days;
+            if (count.nextSibling) count.nextSibling.textContent = days === 1 ? ' day' : ' days';
+        }
 
         // Today's Habits
         const container = document.getElementById('habits-container');
@@ -647,14 +583,14 @@
                     if (!HabitArc.isCompletedToday(id)) {
                         HabitArc.completeHabit(id);
                         didComplete = true;
-                        window.HabitArcChestRise?.onUserHabitCompleted?.(id);
                     }
                 } else {
                     if (HabitArc.isCompletedToday(id)) {
                         HabitArc.uncompleteHabit(id);
                     }
                 }
-                render();
+                render(true);
+                if (didComplete) window.HabitArcChestRise?.onUserHabitCompleted?.(id);
                 if (typeof syncStateSig === 'function') syncStateSig();
                 // Rendering replaces the button; retain keyboard focus on it.
                 const refocusedBtn = [...document.querySelectorAll('.habit-toggle')].find(button => button.dataset.id === id);
@@ -662,12 +598,6 @@
                 if (didComplete && !reducedMotion?.matches) {
                     refocusedBtn?.classList?.add?.('ha-check-settle');
                     refocusedBtn?.closest?.('.ha-dashboard-habit')?.classList?.add?.('ha-check-wash');
-                    const heroPod = document.getElementById('progress-ring');
-                    if (heroPod) {
-                        heroPod.classList?.remove?.('ha-chest-pod-hop');
-                        void heroPod.offsetWidth;
-                        heroPod.classList?.add?.('ha-chest-pod-hop');
-                    }
                     const doneNumEl = document.getElementById('progress-completed');
                     if (doneNumEl) {
                         doneNumEl.classList?.remove?.('ha-count-pop');
@@ -865,6 +795,11 @@
     });
     window.addEventListener?.('focus', syncForeground);
     window.addEventListener?.('pageshow', syncForeground);
+    // A foreground tab can stay open across midnight without a focus or storage event.
+    const rollover = window.setInterval?.(() => {
+        if (!progressHero?.isConnected) window.clearInterval(rollover);
+        else if (!document.hidden && HabitArc.getFormattedToday() !== document.getElementById('today-date').textContent) syncForeground();
+    }, 60000);
     void HabitArc.whenAuthReady().then(applyAuthenticatedUser).catch(() => {
         // Keep the local profile name available when Firebase is offline.
     });

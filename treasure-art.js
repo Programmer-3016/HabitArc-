@@ -1948,7 +1948,7 @@ export function mountDayCompleteChestRise() {
         if (res && res.readyList.length > 0) {
           showRisingDayChestModal(res.readyList);
         }
-      }, onToday && !reduced ? 1250 : 260);
+      }, onToday && !reduced ? (window.HabitArcScenery?.rewardDelay?.() || 1250) : 260);
     },
     showRisingDayChestModal,
   });

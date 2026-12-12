@@ -226,7 +226,7 @@ try {
         })()`);
         assert.equal(scenery.weather, 'rain', 'mock local weather renders rain and survives navigation');
         assert.equal(scenery.loaded, true, 'all S1 Alpine sky plates load');
-        assert.equal(scenery.cardFits, true, 'S1 Bento Trio and sky fit inside the hero');
+        assert.equal(scenery.cardFits, true, 'Sunset Express and summary fit inside the hero');
         assert.deepEqual(Object.keys(scenery.cache).sort(), ['ts', 'wx'], 'weather cache does not retain coordinates');
         if (width === 390) {
           assert.equal(scenery.calls.length, 2);
@@ -938,12 +938,12 @@ try {
             bannerAfterHabits: habits.nextElementSibling === banner,
             firstCheckVisible: habits.querySelector('.habit-toggle').getBoundingClientRect().bottom < nav.top,
             heroHeight: document.querySelector('.ha-dashboard-hero').getBoundingClientRect().height,
-            chestWidth: document.querySelector('#progress-ring').getBoundingClientRect().width,
+            trainWidth: document.querySelector('#ha-s1-sky-canvas').getBoundingClientRect().width,
           };
         })()`);
-        // S1 Stitch Bento Trio + Horizon Split keeps the first check-in visible above bottom navigation.
-        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 275, chestWidth: fold.chestWidth === 60 },
-          { bannerAfterHabits: true, firstCheckVisible: true, heroHeight: true, chestWidth: true }, `Today at ${width}px: ${JSON.stringify(fold)}`);
+        // Keep the train full width without pushing the first check-in behind the dock.
+        assert.deepEqual({ ...fold, heroHeight: fold.heroHeight <= 365, trainWidth: fold.trainWidth >= width - 48 },
+          { bannerAfterHabits: true, firstCheckVisible: true, heroHeight: true, trainWidth: true }, `Today at ${width}px: ${JSON.stringify(fold)}`);
         await saveShot(`today-compact-${width}.png`);
       }
     }
@@ -1455,8 +1455,8 @@ try {
   await go(`${base}/Dashboard.html`);
   await sleep(160);
   await ev(`document.querySelector('.habit-toggle[data-id="h1"]')?.click()`);
-  // Normal motion waits ~1.25s before the earned chest rises; wait for it instead of guessing.
-  for (let waited = 0; waited < 4000; waited += 100) {
+  // On Today the train reaches the far bank and fireworks finish before the earned chest rises.
+  for (let waited = 0; waited < 6000; waited += 100) {
     if (await ev(`Boolean(document.querySelector('dialog.ha-day-chest-modal[open]'))`)) break;
     await sleep(100);
   }
