@@ -153,6 +153,11 @@
             <span id="today-done-pill" class="sr-only" aria-live="polite">0 of 0 done</span>
             <a href="Add_Habit.html" class="ha-dashboard-add-habit"><span aria-hidden="true">+</span> Habit</a>
         </div>
+        <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
+            <img src="icons/habitarc-pixel-bot.svg" width="22" height="22" alt=""/>
+            <span class="ha-today-quote-ghost" aria-hidden="true">Small steps count.</span>
+            <span class="ha-today-quote-typed" aria-hidden="true"></span>
+        </p>
     </section>
     <script>
     // First-paint greeting from cached profile so cold loads never flash "Good morning, there."
@@ -172,14 +177,7 @@
     <section class="ha-progress-card ha-dashboard-hero ha-s1-card fade-up" aria-labelledby="progress-title">
         <div class="ha-s1-sky-box" aria-hidden="true">
             <div class="ha-s1-sky-stage">
-                <img class="ha-s1-sky-plate is-morn" src="icons/skies/s1-morning.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-day" src="icons/skies/s1-day.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-gold" src="icons/skies/s1-golden.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-sun" src="icons/skies/s1-sunset.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-night" src="icons/skies/s1-night.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-rain-day" src="icons/skies/s1-rain-day.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-rain-eve" src="icons/skies/s1-rain-eve.webp" alt="" decoding="async"/>
-                <img class="ha-s1-sky-plate is-rain-night" src="icons/skies/s1-rain-night.webp" alt="" decoding="async"/>
+                <img class="ha-s1-sky-plate" src="icons/skies/blossom-bay.webp" alt="" decoding="async"/>
                 <canvas id="ha-s1-sky-canvas" class="ha-s1-sky-canvas" width="720" height="348"></canvas>
             </div>
         </div>
@@ -222,11 +220,6 @@
         <p class="ha-dashboard-history-note" aria-hidden="true">Last 7 days · today at right</p>
         <a href="Habits.html" class="ha-dashboard-view-all">View all habits</a>
     </section>
-
-    <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
-        <span class="ha-today-quote-ghost" aria-hidden="true">Start small. One check-in beats a plan.</span>
-        <span class="ha-today-quote-typed" aria-hidden="true"></span><span class="ha-today-quote-caret" aria-hidden="true"></span>
-    </p>
 
     <!-- ─── AI Level State Hook (Accessible / Tests; Visual trigger is Floating Ask ARC) ── -->
     <section id="dash-ai-banner" class="ha-dash-ai-card sr-only" aria-label="HabitArc AI Level and Powers">
@@ -486,6 +479,7 @@
         container.innerHTML = '';
         const todayHabits = HabitArc.getTodayHabits();
 
+        window.HabitArcTodayQuote?.refresh?.();
         if (todayHabits.length === 0) {
             container.innerHTML = `
                 <div class="ha-today-empty">
@@ -546,8 +540,6 @@
 
             container.appendChild(card);
         });
-
-        window.HabitArcTodayQuote?.refresh?.();
 
         // Attach toggle handlers using explicit button intent so stale tabs never invert another tab's completion.
         document.querySelectorAll('.habit-toggle').forEach(btn => {

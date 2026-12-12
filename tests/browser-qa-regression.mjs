@@ -225,7 +225,7 @@ try {
           };
         })()`);
         assert.equal(scenery.weather, 'rain', 'mock local weather renders rain and survives navigation');
-        assert.equal(scenery.loaded, true, 'all S1 Alpine sky plates load');
+        assert.equal(scenery.loaded, true, 'Blossom Bay artwork loads');
         assert.equal(scenery.cardFits, true, 'Sunset Express and summary fit inside the hero');
         assert.deepEqual(Object.keys(scenery.cache).sort(), ['ts', 'wx'], 'weather cache does not retain coordinates');
         if (width === 390) {
@@ -244,24 +244,25 @@ try {
           return frame === canvas.toDataURL() && document.querySelector('.ha-s1-card').dataset.s1Weather === 'snow';
         })()`);
         assert.equal(still, true, 'reduced-motion weather is static');
-        const phases = [
-          [7, 'clear', 'is-morn'],
-          [13, 'clear', 'is-day'],
-          [18.8, 'clear', 'is-sun'],
-          [23, 'clear', 'is-night'],
-          [13, 'rain', 'is-rain-day'],
-          [18.8, 'rain', 'is-rain-eve'],
-          [23, 'rain', 'is-rain-night'],
-        ];
-        for (const [hour, weather, layer] of phases) {
-          await ev(`window.HabitArcScenery.setPreview(${JSON.stringify({ hour, weather })})`);
-          const opacity = await ev(`(async () => {
-            const image = document.querySelector('.ha-s1-sky-plate.${layer}');
+        const phases = [[7,'clear'],[13,'clear'],[18.8,'clear'],[23,'clear'],
+          [13,'rain'],[18.8,'rain'],[23,'rain'],[13,'storm'],[13,'snow'],[13,'fog']];
+        const filters = new Set();
+        for (const [hour, weather] of phases) {
+          const frame = await ev(`(async () => {
+            window.HabitArcScenery.setPreview(${JSON.stringify({ hour, weather })});
+            const image = document.querySelector('.ha-s1-sky-plate');
             await image.decode();
-            return +getComputedStyle(image).opacity;
+            const style = getComputedStyle(image);
+            return {filter:style.filter, opacity:style.opacity, src:image.currentSrc,
+              weather:document.querySelector('.ha-s1-card').dataset.s1Weather};
           })()`);
-          assert.equal(opacity, 1, `S1 Alpine ${layer} is shown for ${weather} at ${hour}`);
+          assert.match(frame.src, /blossom-bay\.webp$/);
+          assert.equal(frame.opacity, '1');
+          assert.equal(frame.weather, weather);
+          assert.notEqual(frame.filter, 'none');
+          filters.add(frame.filter);
         }
+        assert.equal(filters.size, phases.length, 'Distinct lighting across weather and solar phases');
         await cdp('Emulation.setEmulatedMedia', { features: [] });
         await ev(`window.HabitArcScenery.setPreview()`);
       }
@@ -2049,6 +2050,8 @@ try {
     return {
       quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || '',
       quoteH: Math.round(document.getElementById('ha-today-quote')?.getBoundingClientRect().height || 0),
+      underGreeting: document.getElementById('ha-today-quote').getBoundingClientRect().top >= document.getElementById('greeting').getBoundingClientRect().bottom,
+      aboveTrain: document.getElementById('ha-today-quote').getBoundingClientRect().bottom <= document.querySelector('.ha-s1-card').getBoundingClientRect().top,
       ids,
       shown: [...document.querySelectorAll('.ha-dashboard-habit .habit-toggle')].map(el => el.dataset.id),
       pins: document.querySelectorAll('.ha-dashboard-pin').length,
@@ -2057,6 +2060,7 @@ try {
   })()`);
   assert.ok(feToday.quoteText.length >= 10, `Today quote bubble should type motivational copy: ${JSON.stringify(feToday)}`);
   assert.ok(feToday.quoteH > 0 && feToday.quoteH <= 64, `Today quote bubble stays compact (${feToday.quoteH}px)`);
+  assert.ok(feToday.underGreeting && feToday.aboveTrain, 'Today quote sits between the greeting and the train');
   assert.ok(feToday.ids.length >= 2);
   assert.deepEqual(feToday.shown, feToday.ids);
   assert.equal(feToday.pins, 0);

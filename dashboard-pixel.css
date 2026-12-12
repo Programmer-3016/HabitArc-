@@ -69,13 +69,11 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 82%;
+  height: 100%;
   image-rendering: pixelated;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 140ms linear;
+  transition: filter 480ms linear;
 }
-.ha-s1-sky-plate.is-day { opacity: 1; }
 .ha-s1-sky-canvas {
   position: absolute;
   inset: 0;
@@ -84,8 +82,6 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
   pointer-events: none;
   image-rendering: pixelated;
 }
-[data-s1-weather="snow"] .ha-s1-sky-plate { filter: brightness(1.34) saturate(.48); }
-[data-s1-weather="storm"] .ha-s1-sky-plate { filter: brightness(.73) saturate(.67); }
 .ha-s1-card .express-summary {
   --accent: var(--ha-s1-seg-on);
   --paper: var(--ha-s1-tile-bg);
@@ -246,15 +242,34 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
 @media (min-width:768px){.ha-dashboard-add-habit{display:none}}
 @media (prefers-reduced-motion:reduce){.ha-s1-sky-plate,.ha-dashboard .habit-toggle,.ha-today-quote[data-typing="true"] .ha-today-quote-typed::after{transition:none!important;animation:none!important}}
 
-/* Today motivational typewriter quote bubble (Programming Hub dashed-quote accent) */
-.ha-today-quote{position:relative;margin:-2px 0 11px;padding:6px 11px;border:1.5px dashed rgb(var(--ha-outline-variant) / 0.45);border-radius:10px;background:rgb(var(--ha-surface-container-low) / 0.72);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:.01em;color:rgb(var(--ha-on-surface-variant))}
-.ha-today-quote::before{content:"";position:absolute;left:18px;top:-5px;width:8px;height:8px;background:rgb(var(--ha-surface-container-low));border-left:1.5px dashed rgb(var(--ha-outline-variant) / 0.45);border-top:1.5px dashed rgb(var(--ha-outline-variant) / 0.45);transform:rotate(45deg)}
-.ha-today-quote-ghost{display:block;visibility:hidden;pointer-events:none;user-select:none;min-height:1.35em}
-.ha-today-quote-typed{position:absolute;inset:6px 11px;color:rgb(var(--ha-on-surface))}
-.ha-today-quote[data-typing="true"] .ha-today-quote-typed::after{content:"";display:inline-block;width:6px;height:.9em;margin-left:3px;vertical-align:-.12em;border-radius:1px;background:var(--rpg-cta,rgb(var(--ha-primary)));animation:haQuoteCaretBlink .72s steps(2,start) infinite}
-.ha-today-quote-caret{display:none}
-@keyframes haQuoteCaretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
-@media (max-width:767px){.ha-today-quote{margin:-6px 0 8px;padding:5px 10px;font-size:10.5px}.ha-today-quote-typed{inset:5px 10px}}
+/* A short line from the conductor belongs to the greeting, not the end of the list. */
+.ha-dashboard .ha-today-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 8px;
+}
+.ha-dashboard .ha-today-title { overflow-wrap: anywhere; }
+.ha-today-quote {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: rgb(var(--ha-on-surface-variant));
+  font: 600 clamp(12px, 3.4vw, 14px)/1.3 'Space Grotesk', sans-serif;
+}
+.ha-today-quote img { image-rendering: pixelated; }
+.ha-today-quote-ghost, .ha-today-quote-typed { grid-area: 1 / 2; }
+.ha-today-quote-ghost { visibility: hidden; user-select: none; }
+.ha-today-quote[data-typing="true"] .ha-today-quote-typed::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 1em;
+  margin: .15em 0 0 3px;
+  background: var(--rpg-text-accent, currentColor);
+}
 
 /* Keep the scroll anchor on the habit, not on changing copy above it. */
 .ha-today-ribbon { display: none; }

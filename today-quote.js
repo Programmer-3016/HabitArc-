@@ -1,27 +1,27 @@
-// Today greeting "typing" quote bubble. Pure line picker + a tiny DOM mount.
+// Short, progress-aware lines for the dashboard greeting.
 // Frontend only: reads real progress from HabitArc, never sends anything anywhere.
 
 const LINES = {
-  empty: ['Add one tiny habit. Momentum starts small.'],
+  empty: ['Every journey starts with one step.'],
   start: [
-    'Start small. One check-in beats a plan.',
-    'First check-in sets the tone for today.',
-    'Pick the easiest one. Begin there.',
+    'Start small. Pick one habit.',
+    'A little today goes a long way.',
+    'Start with the easiest one.',
   ],
   mid: [
-    '{n} more and today is yours.',
-    '{n} to go. You are closer than you think.',
-    'Keep the chain going. {n} left today.',
+    '{n} more to go. Keep rolling.',
+    'One stop at a time. {n} left.',
+    'You’re on track. {n} left today.',
   ],
   late: [
-    'Still time tonight. Save your streak.',
-    'One more before bed keeps the streak alive.',
-    'Night check-in? Your streak says yes.',
+    'There’s still time for a small win.',
+    'One small step before bed.',
+    'Finish the day at your own pace.',
   ],
   done: [
-    'All clear. Chest earned. Rest well.',
-    'Day cleared. Protect it again tomorrow.',
-    'Streak locked in. See you tomorrow.',
+    'All aboard for tomorrow.',
+    'Day cleared. Time to rest.',
+    'Last stop. You did it!',
   ],
 };
 
@@ -85,7 +85,7 @@ export function mountTodayQuote() {
     if (!box.isConnected) { destroy(); return; }
     const p = window.HabitArc.getTodayProgress();
     const now = new Date();
-    const day = Math.floor(now.getTime() / 86400000);
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
     show(pickQuote({
       total: p.total,
       completed: p.completed,

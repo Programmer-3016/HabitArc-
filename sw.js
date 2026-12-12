@@ -1,7 +1,7 @@
 // Offline-capable app-shell service worker for HabitArc PWA.
 // Static shell files return from cache while they refresh; query navigations
 // stay network-first and never replace the public shell with their responses.
-const CACHE_NAME = 'habitarc-shell-v210';
+const CACHE_NAME = 'habitarc-shell-v211';
 const CDN_CACHE_NAME = 'habitarc-cdn-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
@@ -130,14 +130,7 @@ const SHELL_ASSETS = [
   '/icons/chests/layers/ruby-hoard-float.png',
   '/icons/chests/layers/ruby-sparks-a.png',
   '/icons/chests/layers/ruby-sparks-b.png',
-  '/icons/skies/s1-morning.webp',
-  '/icons/skies/s1-day.webp',
-  '/icons/skies/s1-golden.webp',
-  '/icons/skies/s1-sunset.webp',
-  '/icons/skies/s1-night.webp',
-  '/icons/skies/s1-rain-day.webp',
-  '/icons/skies/s1-rain-eve.webp',
-  '/icons/skies/s1-rain-night.webp',
+  '/icons/skies/blossom-bay.webp',
   '/logo.png',
 ];
 const SHELL_ASSET_SET = new Set(SHELL_ASSETS);

@@ -138,6 +138,8 @@ export function mountDashboardScenery() {
   let sun;
   let curHourOverride = null;
   let scene = 'Day';
+  let darkness = 0;
+  const coast = skyStage.querySelector('.ha-s1-sky-plate');
   let frameId = 0;
   let lastPaint = 0;
   let visible = true;
@@ -160,23 +162,18 @@ export function mountDashboardScenery() {
     const skyWeights = computeSkyWeights(getEffectiveHour());
     scene = curWeather !== 'clear' ? curWeather[0].toUpperCase() + curWeather.slice(1)
       : skyWeights.night >= 0.5 ? 'Night' : skyWeights.sunset >= 0.5 ? 'Sunset' : 'Day';
-    const overcast = curWeather === 'clear' ? 0 : 1;
-    const clear = 1 - overcast;
-
-    const setOp = (sel, val) => {
-      const el = skyStage.querySelector(sel);
-      if (el) el.style.opacity = Math.max(0, Math.min(1, val)).toFixed(3);
-    };
-
-    setOp('.is-morn', skyWeights.morning * clear);
-    setOp('.is-day', skyWeights.day * clear);
-    setOp('.is-gold', skyWeights.golden * clear);
-    setOp('.is-sun', skyWeights.sunset * clear);
-    setOp('.is-night', skyWeights.night * clear);
-    setOp('.is-rain-day', overcast * (skyWeights.morning + skyWeights.day));
-    setOp('.is-rain-eve', overcast * (skyWeights.golden + skyWeights.sunset));
-    setOp('.is-rain-night', overcast * skyWeights.night);
-
+    // Use the same shoreline throughout the day. Blend the light continuously
+    // around sunrise and sunset, including in overcast and snowy weather.
+    const { night, day, morning, golden } = skyWeights;
+    darkness = night;
+    const [light, saturation, tint] = ({
+      clear: [1, 1, 0], cloudy: [.92, .49, -9], fog: [1, .26, -12],
+      rain: [.78, .45, -18], storm: [.64, .44, -23], snow: [1.16, .32, -15],
+    })[curWeather] || [1, 1, 0];
+    const brightness = light * (1 + day*.13 + morning*.08 - night*.53);
+    const hue = tint - day*28 - morning*14 + golden*17 - night*27;
+    const chroma = saturation * (1 - day*.16 - night*.2);
+    coast.style.filter = `brightness(${brightness}) saturate(${chroma}) hue-rotate(${hue}deg)`;
     hero.dataset.s1Weather = curWeather;
     hero.dataset.scene = scene;
   }
@@ -185,7 +182,7 @@ export function mountDashboardScenery() {
     if (destroyed || !canvas.isConnected || document.hidden || !visible) return;
     const still = reducedMotion?.matches;
     drawExpress(ctx, scene, journey.position(now), still ? 0 : (now - start) / 1000,
-      still ? -1 : journey.effects(now));
+      still ? -1 : journey.effects(now), darkness);
     lastPaint = now;
   }
 
