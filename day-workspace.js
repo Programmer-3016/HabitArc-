@@ -310,45 +310,57 @@ export function mountDashboard(root=document.getElementById('ha-day-dashboard-pe
  const controller=new AbortController(),signal=controller.signal;
  let mounted=true;
  const taskSlot=document.getElementById('ha-today-tasks-slot');
+ const completedSlot=document.getElementById('completed-tasks');
  const render=()=>{
    if(!mounted||!root.isConnected)return;
-   const day=daySummary(localDay());
+   const tasks=taskStore.getTasks();
+   const day=daySummary(localDay(),[],tasks);
    const el=$('#ha-day-dashboard-stats',root);
    if(el){
      const isHeroStrip=root.classList.contains('ha-day-hero-strip');
      el.innerHTML=(isHeroStrip?'':'<span><strong>'+count(day.habitsDone,day.habits.length)+'</strong> habits</span>')+
       '<span><strong>'+count(day.tasksDone,day.tasks.length)+'</strong> tasks</span><span><strong>'+day.focus+'m</strong> focus</span>';
    }
-   if(taskSlot&&taskSlot.isConnected){
-     const prioRank={high:0,medium:1,low:2,none:3};
-     const sorted=[...day.tasks].sort((a,b)=>Number(a.completed)-Number(b.completed)||((prioRank[a.priority]??3)-(prioRank[b.priority]??3)));
-     taskSlot.innerHTML=sorted.map(t=>{
-       const done=Boolean(t.completed);
-       const isUrgent=!done&&t.priority==='high';
-       const sub=done?'Completed · Task due today':'Task due today'+(t.priority&&t.priority!=='none'?' · '+t.priority[0].toUpperCase()+t.priority.slice(1)+' priority':'');
-       return '<div class="ha-today-task-row'+(done?' is-done-today':'')+'">'+
-         '<button type="button" class="ha-today-task-box'+(done?' is-checked':'')+'" data-today-task-id="'+esc(t.id)+'" aria-label="'+(done?'Reopen ':'Complete ')+esc(t.title)+'" aria-pressed="'+done+'">'+(done?checkSvg:'')+'</button>'+
-         '<a class="ha-today-task-copy" href="Habits.html?section=tasks"><span class="ha-today-task-title">'+esc(t.title)+'</span><span class="ha-today-task-meta'+(isUrgent?' is-urgent':'')+'">'+esc(sub)+'</span></a>'+
-         (!done?'<a class="ha-today-focus-chip" href="Habits.html?section=day&focusTask='+encodeURIComponent(t.id)+'">25m ▶</a>':'')+
-       '</div>';
-     }).join('');
-     if(day.tasks.length>0){
-       const totalAll=day.habits.length+day.tasks.length;
-       const doneAll=day.habitsDone+day.tasksDone;
-       const remAll=Math.max(0,totalAll-doneAll);
-       const pill=document.getElementById('today-done-pill');
-       if(pill)pill.textContent=doneAll+' of '+totalAll+' done';
-       const remEl=document.getElementById('habits-remaining');
-       if(remEl)remEl.textContent=remAll===0?'All done today':remAll+' remaining';
-     }
-   }
+   if(!taskSlot?.isConnected||!completedSlot)return;
+   const overdue=tasks.filter(t=>!t.completed&&t.dueDate&&t.dueDate<day.date).length;
+   const section=document.getElementById('agenda-tasks');
+   const link=document.getElementById('agenda-tasks-link');
+   section.hidden=!day.tasks.length&&!overdue;
+   link.textContent=overdue?overdue+' overdue →':'All tasks →';
+   link.classList.toggle('is-overdue',!!overdue);
+   const ranks={high:0,medium:1,low:2,none:3};
+   const habits=new Map((window.HabitArc?.getHabits?.()||[]).map(h=>[h.id,h]));
+   const pending=day.tasks.filter(t=>!t.completed).sort((a,b)=>(ranks[a.priority]??3)-(ranks[b.priority]??3));
+   const done=day.tasks.filter(t=>t.completed);
+   const row=t=>{
+     const habit=habits.get(t.habitId);
+     const label=habit?.category||'Task';
+     const priority=t.priority&&t.priority!=='none'?' · '+t.priority+' priority':'';
+     const sub=t.completed?label+' · Done':label+priority;
+     const sprite=window.HabitArcIcons?.habitSvg(habit?.icon||'edit_note',23,20)||'';
+     return '<div class="agenda-task ha-dashboard-habit-main">'+
+       '<span class="ha-dashboard-habit-icon" aria-hidden="true">'+sprite+'</span>'+
+       '<a class="ha-dashboard-habit-link" href="Habits.html?section=tasks"><div class="ha-dashboard-habit-copy"><h3>'+esc(t.title)+'</h3><span class="ha-dashboard-habit-meta">'+esc(sub)+'</span></div></a>'+
+       (!t.completed?'<a class="agenda-focus" aria-label="Focus for 25 minutes: '+esc(t.title)+'" href="Habits.html?section=day&focusTask='+encodeURIComponent(t.id)+'">▶ 25m</a>':'')+
+       '<button type="button" class="agenda-toggle" data-today-task-id="'+esc(t.id)+'" aria-label="'+(t.completed?'Reopen ':'Complete ')+esc(t.title)+'" aria-pressed="'+t.completed+'">'+(t.completed?checkSvg:'')+'</button></div>';
+   };
+   taskSlot.innerHTML=pending.map(row).join('')||'<p class="agenda-clear">'+(done.length?'All tasks due today complete.':'Nothing due today.')+'</p>';
+   completedSlot.innerHTML=done.map(row).join('');
+   document.getElementById('done-task-count').textContent=done.length?done.length+' task'+(done.length===1?'':'s'):'';
  };
- taskSlot?.addEventListener('click',event=>{
+ const toggle=event=>{
    const btn=event.target.closest('[data-today-task-id]');
    if(!btn)return;
    const task=taskStore.getTask(btn.dataset.todayTaskId);
-   if(task)taskStore.put(updateTask(task,{completed:!task.completed}));
- },{signal});
+   const completed=btn.getAttribute('aria-pressed')!=='true';
+   if(!task||task.completed===completed)return;
+   if(completed&&event.detail===0)document.getElementById('agenda-completed').open=true;
+   taskStore.put(updateTask(task,{completed}));
+   const moved=[...(completed?completedSlot:taskSlot).querySelectorAll('[data-today-task-id]')].find(el=>el.dataset.todayTaskId===task.id);
+   moved?.focus({preventScroll:event.detail!==0});
+ };
+ taskSlot?.addEventListener('click',toggle,{signal});
+ completedSlot?.addEventListener('click',toggle,{signal});
  const unsubscribe=taskStore.subscribe(render);
  taskStore.start();
  startFocusCloudSync();

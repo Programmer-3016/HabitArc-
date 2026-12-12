@@ -207,18 +207,29 @@
         </div>
     </section>
 
-    <!-- ─── Today's scheduled habits ── -->
-    <section class="ha-dashboard-habits ha-today-surface fade-up" aria-labelledby="today-habits-title" data-dashboard-install>
-        <div class="ha-today-surface-head">
-            <h2 id="today-habits-title">TODAY'S HABITS</h2>
-            <span id="habits-remaining"></span>
-        </div>
-        <div id="ha-today-tasks-slot" class="ha-today-tasks-slot"></div>
-        <div id="habits-container">
-            <!-- Habits rendered dynamically -->
-        </div>
-        <p class="ha-dashboard-history-note" aria-hidden="true">Last 7 days · today at right</p>
-        <a href="Habits.html" class="ha-dashboard-view-all">View all habits</a>
+    <section class="ha-dashboard-habits today-agenda fade-up" aria-label="Today's agenda" data-dashboard-install>
+        <section aria-labelledby="today-habits-title">
+            <div class="agenda-head">
+                <h2 id="today-habits-title">Up next</h2>
+                <a href="Habits.html" id="all-habits-link">All habits →</a>
+            </div>
+            <span id="habits-remaining" class="sr-only"></span>
+            <div class="agenda-list agenda-upcoming"><div id="habits-container"></div></div>
+        </section>
+        <section id="agenda-tasks" aria-labelledby="agenda-tasks-title" hidden>
+            <div class="agenda-head">
+                <h2 id="agenda-tasks-title">Tasks due today</h2>
+                <a id="agenda-tasks-link" href="Habits.html?section=tasks">All tasks →</a>
+            </div>
+            <div class="agenda-list" id="ha-today-tasks-slot"></div>
+        </section>
+        <details id="agenda-completed" open>
+            <summary class="agenda-head">Completed <span><span id="done-habit-count"></span><span id="done-task-count"></span></span></summary>
+            <div class="agenda-list">
+                <div id="completed-habits"></div>
+                <div id="completed-tasks"></div>
+            </div>
+        </details>
     </section>
 
     <!-- ─── AI Level State Hook (Accessible / Tests; Visual trigger is Floating Ask ARC) ── -->
@@ -476,8 +487,14 @@
 
         // Today's Habits
         const container = document.getElementById('habits-container');
+        const completedContainer = document.getElementById('completed-habits');
         container.innerHTML = '';
+        completedContainer.innerHTML = '';
         const todayHabits = HabitArc.getTodayHabits();
+        const total = HabitArc.getHabits().length;
+        document.getElementById('all-habits-link').textContent = total ? `All ${total} habit${total === 1 ? '' : 's'} →` : 'All habits →';
+        document.getElementById('done-habit-count').textContent = progress.completed ? `${progress.completed} habit${progress.completed === 1 ? '' : 's'}` : '';
+        if (full) container.innerHTML = '<p class="agenda-clear">All scheduled habits complete.</p>';
 
         window.HabitArcTodayQuote?.refresh?.();
         if (todayHabits.length === 0) {
@@ -500,9 +517,8 @@
             const safeReminder = habit.reminder ? HabitArc.escapeHTML(habit.reminder) : '';
             const safeIcon = HabitArc.escapeHTML(habit.icon || 'check_circle');
             const habitUrlId = encodeURIComponent(String(habit.id || ''));
-            const previousStreak = Math.max(0, streak - (isCompleted ? 1 : 0));
-            const reminderLine = `${safeReminder ? safeReminder + ' · ' : ''}${safeCategory} habit${previousStreak > 0 ? ' · ' + previousStreak + 'd streak' : ''}`;
-            const completedLine = `Completed today · ${safeCategory} habit`;
+            const reminderLine = [safeReminder || safeCategory, streak > 0 ? `${streak} day streak` : safeCategory && safeReminder ? safeCategory : ''].filter(Boolean).join(' · ');
+            const completedLine = safeReminder || safeCategory;
 
             const card = document.createElement('div');
             card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '');
@@ -527,7 +543,6 @@
                             <h3 class="text-on-surface">${safeName}</h3>
                             <span class="ha-dashboard-habit-meta text-on-surface-variant">
                                 <span>${isCompleted ? completedLine : reminderLine}</span>
-                                <span class="ha-meta-reserve" aria-hidden="true">${isCompleted ? reminderLine : completedLine}</span>
                             </span>
                         </div>
                     </a>
@@ -535,10 +550,10 @@
                         ${isCompleted ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
                     </button>
                 </div>
-                <div class="ha-dashboard-history"><div class="ha-dashboard-week" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div><span class="ha-dashboard-history-caption">Last 7 days</span></div>
+                <div class="sr-only" role="group" aria-label="Last seven days for ${safeName}">${dotsHtml}</div>
             `;
 
-            container.appendChild(card);
+            (isCompleted ? completedContainer : container).appendChild(card);
         });
 
         // Attach toggle handlers using explicit button intent so stale tabs never invert another tab's completion.
@@ -563,9 +578,12 @@
                 render(true);
                 if (didComplete) window.HabitArcChestRise?.onUserHabitCompleted?.(id);
                 if (typeof syncStateSig === 'function') syncStateSig();
-                // Rendering replaces the button; retain keyboard focus on it.
+                // Keep keyboard focus after the row moves between lists.
                 const refocusedBtn = [...document.querySelectorAll('.habit-toggle')].find(button => button.dataset.id === id);
-                refocusedBtn?.focus({ preventScroll: true });
+                const completedList = document.getElementById('agenda-completed');
+                if (didComplete && e.detail === 0) completedList.open = true;
+                if (didComplete && !completedList.open) completedList.querySelector('summary').focus({ preventScroll: true });
+                else refocusedBtn?.focus({ preventScroll: e.detail !== 0 });
                 if (didComplete && !reducedMotion?.matches) {
                     refocusedBtn?.classList?.add?.('ha-check-settle');
                     refocusedBtn?.closest?.('.ha-dashboard-habit')?.classList?.add?.('ha-check-wash');

@@ -2043,11 +2043,12 @@
 }
 #notes-home-view #notes-filter-toggle[aria-expanded="true"] {background:var(--lavender);color:var(--lavender-ink);}
 #notes-home-view .notes-filters {display:flex;}
-#notes-home-view #new-folder-btn {
-  margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;
-  border-radius:7px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);
-  background:transparent;color:var(--ink);padding:0;flex:none;box-shadow:none;
+#notes-home-view #new-folder-btn {color:var(--ink);font:700 13px var(--head);}
+#notes-sort {
+  margin-left:auto;min-height:34px;padding:0 5px;border:0;box-shadow:none;
+  appearance:auto;color:var(--ink);background:transparent;font:650 .78rem var(--head);cursor:pointer;
 }
+#notes-sort option {background:var(--paper);}
 #notes-home-view .notes-subhead h2 {
   color:var(--ink);font:800 clamp(1.16rem,4.8vw,1.35rem)/1.17 var(--head);
   letter-spacing:-.04em;text-transform:none;margin:0;
@@ -2072,7 +2073,7 @@
   --cover-paper:#fbf3e2;--cover-ink:#161518;--cover-meta:#505057;--cover-binding:#202023;
   --cover-layer-one:#f5e2ad;--cover-layer-two:#dfccf4;
   position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;
-  min-height:183px;padding:15px 36px 30px 40px;overflow:visible;
+  min-height:135px;padding:15px 28px 14px 33px;overflow:visible;
   border:1.8px solid var(--cover-ink);border-radius:11px;color:var(--cover-ink);
   background-color:var(--cover-paper);
   background-image:linear-gradient(to right,var(--cover-binding) 0 22px,transparent 22px),
@@ -2099,11 +2100,11 @@
 #notes-pinned-grid .notes-library-cover:hover {transform:translateY(-1px);}
 #notes-pinned-grid .notes-library-cover h3 {
   color:var(--cover-ink);margin:0;max-width:24ch;overflow-wrap:anywhere;
-  font:700 clamp(1.65rem,8.3vw,2.18rem)/.99 Georgia,Cambria,serif;letter-spacing:-.044em;
+  font:700 clamp(18px,5.8vw,24px)/1.03 Georgia,Cambria,serif;letter-spacing:-.035em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 #notes-pinned-grid .notes-library-cover p {
-  margin:0;color:var(--cover-meta);font-size:.85rem;font-weight:600;line-height:1.32;max-width:32rem;
+  margin:0;color:var(--cover-meta);font-size:.85rem;font-weight:600;line-height:1.32;max-width:min(82%,32rem);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
 }
 .notes-cover-kicker {color:var(--cover-meta);font:800 .69rem/1.1 var(--mono);text-transform:uppercase;letter-spacing:.13em;}
@@ -2115,7 +2116,7 @@
 .notes-cover-pin svg,.notes-cover-arrow svg {width:21px;height:21px;}
 
 #notes-grid .notes-library-row {
-  display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;
+  display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;
   min-height:52px;padding:6px 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 24%,transparent);
   border-radius:0;background:transparent;color:var(--ink);box-shadow:none;transform:none;
 }
@@ -2124,14 +2125,14 @@
   font:800 .93rem/1.2 var(--head);letter-spacing:-.015em;margin:0;color:var(--ink);overflow-wrap:anywhere;
 }
 #notes-grid .notes-library-row p {font-size:.82rem;line-height:1.25;margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere;}
-.notes-library-row-icon {display:grid;place-items:center;width:24px;height:24px;}
-.notes-library-row-icon svg {width:21px;height:21px;}
+.notes-library-row-icon {display:grid;place-items:center;width:34px;height:34px;color:#18171c;border-radius:8px;}
+.notes-library-row-icon svg {width:22px;height:22px;}
 #notes-home-view .note-card-date {white-space:nowrap;color:var(--muted);letter-spacing:.03em;font:650 .69rem/1.2 var(--mono);}
 @media (max-width:767px) {
   #notes-pinned-grid:has(> :nth-child(2)) {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:92%;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;}
   #notes-pinned-grid .notes-library-cover {scroll-snap-align:start;}
-  #notes-pinned-grid .notes-library-cover h3 {max-width:15ch;}
-  #notes-grid .notes-library-row {grid-template-columns:24px minmax(0,1fr);}
+  #notes-pinned-grid .notes-library-cover h3 {max-width:100%;}
+  #notes-grid .notes-library-row {grid-template-columns:40px minmax(0,1fr);}
   #notes-grid .notes-library-row .note-card-date {display:none;}
 }
 /* Cozy Ruled Paper Empty Starter */
@@ -2201,10 +2202,10 @@
   box-shadow: none;
 }
 
-/* Compact index tabs: fit three across on phones; scroll for more collections. */
+/* Keep collections and the New folder action visible on narrow screens. */
 #notes-home-view .notes-folders-grid {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
-  padding:2px 1px 3px;overflow-x:auto;scrollbar-width:thin;
+  padding:2px 1px 3px;grid-auto-flow:row;overflow:visible;
 }
 #notes-home-view .notes-folder-slot {width:100%;min-width:0;}
 .neo-manila-folder {width:100%;min-width:0;}
@@ -2227,10 +2228,6 @@
 .neo-manila-title {min-width:0;text-align:left;overflow-wrap:anywhere;font:800 clamp(.66rem,3.1vw,.81rem)/1.08 var(--head);letter-spacing:-.023em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .neo-manila-unsealed {display:grid;place-items:center;flex:none;}
-@media (max-width:767px) {
-  #notes-home-view .notes-folders-grid {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 14px)/3);scrollbar-width:none;}
-  #notes-home-view .notes-folders-grid:has(> :nth-child(4)) {grid-auto-columns:calc((100% - 30px)/3);}
-}
 @media (min-width:768px) {
   #notes-home-view {padding-top:8px;}
   #notes-pinned-grid:has(> :nth-child(2)) {grid-template-columns:repeat(2,minmax(0,1fr));}

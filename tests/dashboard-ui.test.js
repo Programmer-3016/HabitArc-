@@ -17,7 +17,7 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
     function element() {
         let markup = '';
         return {
-            textContent: '', children: [], attrs: {}, handlers: {}, dataset: {},
+            textContent: '', children: [], attrs: {}, handlers: {}, dataset: {}, open: true,
             style: { setProperty() {} }, classList: { add() {}, remove() {} },
             setAttribute(name, value) { this.attrs[name] = String(value); },
             removeAttribute(name) { delete this.attrs[name]; },
@@ -39,7 +39,8 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
     }
     for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) elements.set(id, element());
     const habits = Array.from({ length: count }, (_, index) => ({ id: `habit-${index}`, name: index === 0 ? 'Read <20> pages' : `Habit ${index}`, category: 'Learning', icon: 'book', completed: index < completed }));
-    const toggles = () => elements.get('habits-container').children.flatMap(card => card.toggle ? [card.toggle] : []);
+    const toggles = () => ['habits-container', 'completed-habits'].flatMap(id => elements.get(id).children)
+        .flatMap(card => card.toggle ? [card.toggle] : []);
     const app = {
         getAuthUser: () => null,
         getSettings: () => ({ userName: 'Sarthak Chauhan', ...(aiName ? { aiName } : {}) }),
@@ -47,7 +48,7 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
         getGreeting: () => 'Good morning', getFormattedToday: () => 'Sunday, November 15',
         getOverallCurrentStreak: () => 12, getOverallLongestStreak: () => 28,
         getTodayProgress: () => ({ total: habits.length, completed: habits.filter(h => h.completed).length, percentage: habits.length ? Math.round(habits.filter(h => h.completed).length / habits.length * 100) : 0 }),
-        getTodayHabits: () => habits,
+        getTodayHabits: () => habits, getHabits: () => habits,
         isCompletedToday: id => habits.find(h => h.id === id).completed,
         completeHabit: id => { habits.find(h => h.id === id).completed = true; },
         uncompleteHabit: id => { habits.find(h => h.id === id).completed = false; },
@@ -71,7 +72,9 @@ test('focused dashboard reads real progress, streaks and escaped habit content',
     assert.equal(page.elements.get('progress-ring').attrs['aria-valuenow'], '75');
     assert.equal(page.elements.get('current-streak').textContent, 12);
     assert.equal(page.elements.get('habits-remaining').textContent, '1 remaining');
-    const card = page.elements.get('habits-container').children[0].innerHTML;
+    assert.equal(page.toggles()[0].dataset.id, 'habit-3');
+    assert.equal(page.elements.get('done-habit-count').textContent, '3 habits');
+    const card = page.elements.get('completed-habits').children[0].innerHTML;
     assert.match(card, /Read &lt;20&gt; pages/);
     assert.match(card, /Habit_Detail.html\?id=habit-0/);
     assert.equal((card.match(/role="img"/g) || []).length, 7);
@@ -80,7 +83,7 @@ test('focused dashboard reads real progress, streaks and escaped habit content',
 
 test('focused dashboard completion and undo update counts and retain keyboard focus', () => {
     const page = dashboard();
-    const complete = page.toggles()[3];
+    const complete = page.toggles()[0];
     complete.handlers.click.call(complete, { stopPropagation() {} });
     assert.equal(page.elements.get('progress-ring').attrs['aria-valuenow'], '100');
     assert.equal(page.elements.get('habits-remaining').textContent, 'All done today');
@@ -88,7 +91,8 @@ test('focused dashboard completion and undo update counts and retain keyboard fo
     const undo = page.toggles()[3];
     undo.handlers.click.call(undo, { stopPropagation() {} });
     assert.equal(page.elements.get('progress-pct').textContent, '75%');
-    assert.equal(page.focused, page.toggles()[3]);
+    assert.equal(page.focused, page.toggles()[0]);
+    assert.equal(page.focused.dataset.id, 'habit-3');
 });
 
 test('focused dashboard handles empty schedules without inventing progress', () => {
@@ -133,7 +137,10 @@ test('compact Today progress follows real schedule totals, completion and undo',
     const ribbon = page.elements.get('today-ribbon');
     assert.equal(ribbon.hidden, false);
     assert.equal(count.textContent, '5 / 6');
-    const tapLast = () => { const btn = page.toggles()[5]; btn.handlers.click.call(btn, { stopPropagation() {} }); };
+    const tapLast = () => {
+        const btn = page.toggles().find(toggle => toggle.dataset.id === 'habit-5');
+        btn.handlers.click.call(btn, { stopPropagation() {} });
+    };
     tapLast();
     assert.equal(count.textContent, '6 / 6');
     assert.equal(ribbon.dataset.done, 'true');
@@ -159,7 +166,9 @@ test('focused dashboard retains the four mobile navigation destinations and top-
     assert.ok(mobileHeader.includes('href="Profile.html"'));
     assert.ok(!mobileHeader.includes('href="Settings.html"'));
     assert.ok(mobileHeader.includes('>HabitArc<'));
-    assert.ok(html.indexOf('class="ha-dashboard-view-all"') > html.indexOf('id="habits-container"'));
+    assert.match(html, /href="Habits.html" id="all-habits-link"/);
+    assert.ok(html.indexOf('id="habits-container"') < html.indexOf('id="ha-today-tasks-slot"'));
+    assert.ok(html.indexOf('id="agenda-completed"') > html.indexOf('id="ha-today-tasks-slot"'));
     assert.doesNotMatch(html, /DAY AT A GLANCE|fadeUp|animation-delay/, 'duplicate Day At A Glance card and fade lag removed');
     const heroMatch = html.match(/<section class="ha-progress-card[\s\S]*?<\/section>/);
     assert.ok(heroMatch && heroMatch[0].includes('id="ha-day-dashboard-peek"'), 'Day summary strip lives inside unified hero card');
@@ -201,7 +210,7 @@ test('Sunset Express follows the exact schedule, even beyond eight habits', () =
     assert.equal(page.elements.get('progress-pct').textContent, '92%');
     assert.equal(page.elements.get('progress-ring').dataset.complete, 'false');
     assert.equal((page.elements.get('ha-s1-seg-bar').innerHTML.match(/class="ha-s1-seg/g) || []).length, 12);
-    const toggle = page.toggles()[11];
+    const toggle = page.toggles().find(button => button.dataset.id === 'habit-11');
     toggle.handlers.click.call(toggle, { stopPropagation() {} });
     assert.equal(page.elements.get('progress-title').textContent, 'Day complete');
     assert.equal(page.elements.get('progress-ring').dataset.complete, 'true');

@@ -387,8 +387,8 @@ try {
   assert.equal(await ev(`document.getElementById('ha-day-v1-focus-title').textContent`), 'Focus Mode');
   assert.ok(await ev(`document.getElementById('ha-day-unified-card').getBoundingClientRect().bottom <= document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().top`));
   assert.ok(await ev(`document.querySelector('.ha-day-v1-row .ha-day-v1-item-icon').getBoundingClientRect().left < document.querySelector('.ha-day-v1-row .ha-day-v1-box').getBoundingClientRect().left`));
-  assert.ok(await ev(`document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().bottom <= document.getElementById('ha-arc-fab').getBoundingClientRect().top`), 'Focus Mode card stays completely clear above the mobile ARC shortcut');
-  assert.ok(await ev(`document.getElementById('ha-arc-fab').getBoundingClientRect().right < document.getElementById('ha-day-v1-focus-btn').getBoundingClientRect().left`), 'ARC shortcut and Calendar completion controls sit on separate sides');
+  assert.ok(await ev(`document.getElementById('ha-day-v1-focus-banner').getBoundingClientRect().bottom <= document.querySelector('.ha-dock-arc').getBoundingClientRect().top`), 'Focus Mode stays clear of the mobile ARC tab');
+  assert.ok(await ev(`!document.getElementById('ha-arc-fab').getBoundingClientRect().width && document.querySelector('.ha-dock-arc').getBoundingClientRect().width >= 44`), 'ARC uses the dock instead of covering Calendar controls');
   await saveShot('v171-calendar-390.png');
   await go(base + '/Leaderboard.html');
   assert.equal(await ev(`document.getElementById('league-view').dataset.solo`), 'true');
@@ -1280,12 +1280,14 @@ try {
     assert.deepEqual(await ev(`(() => {
       const time = document.getElementById('reminder-time-input');
       const remove = document.getElementById('reminder-clear-btn');
+      const toggle = document.getElementById('reminder-toggle');
+      if (!toggle.checked) toggle.click();
       time.value = '09:00';
       time.dispatchEvent(new Event('input', {bubbles:true}));
       const before = [remove.textContent.trim(),remove.hidden,remove.getBoundingClientRect().height >= 44];
       remove.click();
       return [...before,time.value,remove.hidden,document.activeElement.id,document.getElementById('reminder-status-hint').textContent];
-    })()`),['Remove reminder',false,true,'',true,'reminder-time-input','No reminder time set for this habit.']);
+    })()`),['Remove reminder',false,true,'',true,'reminder-toggle','No reminder time set for this habit.']);
     const glyph = await ev(`(() => {
       document.getElementById('more-icons-btn').click();
       const option = document.querySelector('#habit-icon-grid [data-icon="bolt"]');
@@ -1630,10 +1632,10 @@ try {
     const title = document.getElementById('ha-notif-perm-title')?.textContent.trim();
     const liveBuddy = backdrop?.querySelector('.ha-notif-perm-avatar .ha-live-buddy')?.getAttribute('data-buddy');
     const heroPillSrOnly = Boolean(document.getElementById('dash-ai-pill')?.classList.contains('sr-only'));
-    const fabBuddy = document.querySelector('#ha-arc-fab .ha-live-buddy')?.getAttribute('data-buddy');
-    const fabW = Math.round(document.querySelector('#ha-arc-fab .ha-live-buddy .is-base')?.getBoundingClientRect().width || 0);
+    const dockBuddy = document.querySelector('.ha-dock-arc .ha-live-buddy')?.getAttribute('data-buddy');
+    const dockW = Math.round(document.querySelector('.ha-dock-arc .ha-live-buddy .is-base')?.getBoundingClientRect().width || 0);
     const notifW = Math.round(backdrop?.querySelector('.ha-notif-perm-avatar .ha-live-buddy .is-base')?.getBoundingClientRect().width || 0);
-    return { isOpen, title, liveBuddy, heroPillSrOnly, fabBuddy, fabW, notifW };
+    return { isOpen, title, liveBuddy, heroPillSrOnly, dockBuddy, dockW, notifW };
   })()`);
   await sleep(120);
   await saveShot('dashboard-post-ob-notif-390.png');
@@ -1645,8 +1647,8 @@ try {
   assert.equal(postObSheet.title, 'Allow NOVA to send reminders?');
   assert.equal(postObSheet.liveBuddy, 'winky', 'Dashboard notification sheet renders unified live buddy');
   assert.equal(postObSheet.heroPillSrOnly, true, 'Daily Progress card hides AI pill visually cleanly');
-  assert.equal(postObSheet.fabBuddy, 'winky', 'Dashboard floating Ask FAB renders identical unified live buddy');
-  assert.equal(postObSheet.fabW >= 20 && postObSheet.notifW >= 40, true, 'Dashboard live buddy layers render non-zero visible boxes');
+  assert.equal(postObSheet.dockBuddy, 'winky', 'Dashboard ARC tab renders identical unified live buddy');
+  assert.equal(postObSheet.dockW >= 20 && postObSheet.notifW >= 40, true, 'Dashboard live buddy layers render non-zero visible boxes');
   assert.equal(closedAfterTap, true, 'Dismissing notification sheet hides it cleanly');
   const dashBottomScrollGap = await ev(`(async () => {
     const addedIds = [
@@ -1930,7 +1932,7 @@ try {
       }
     });
     window.__haObs.observe(document.body, { childList: true, subtree: true, attributes: true });
-    document.getElementById('ha-arc-fab')?.click();
+    document.querySelector('.ha-dock-arc').click();
     window.__haSheetOpened = Boolean(document.getElementById('ha-arc-sheet')?.hasAttribute('open'));
     window.__haInputFocusedOnOpen = document.activeElement?.id === 'ha-arc-sheet-input';
     await wait(260);
@@ -1957,7 +1959,7 @@ try {
     arcInput?.blur();
     document.getElementById('ha-arc-sheet-close')?.click();
     await wait(60);
-    document.getElementById('ha-arc-fab')?.click();
+    document.querySelector('.ha-dock-arc').click();
     window.__haSheetReopened = Boolean(document.getElementById('ha-arc-sheet')?.hasAttribute('open'));
     window.__haInputFocusedOnReopen = document.activeElement?.id === 'ha-arc-sheet-input';
     await wait(260);
@@ -2045,7 +2047,9 @@ try {
       if (q?.dataset.typing === 'false' && txt.length >= 10) break;
       await new Promise(r => setTimeout(r, 60));
     }
-    const ids = HabitArc.getTodayHabits().map(h => String(h.id));
+    const ids = HabitArc.getTodayHabits().slice()
+      .sort((a,b) => Number(HabitArc.isCompletedToday(a.id)) - Number(HabitArc.isCompletedToday(b.id)))
+      .map(h => String(h.id));
     localStorage.setItem('habitarc_pinned_habits', JSON.stringify(ids.slice(-1)));
     return {
       quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || '',

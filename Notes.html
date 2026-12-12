@@ -132,18 +132,27 @@
     <section class="notes-collections-sec" aria-labelledby="notes-collections-title">
       <div class="notes-subhead">
         <h2 id="notes-collections-title">Collections</h2>
-        <button id="new-folder-btn" class="notes-sq-btn notes-add-col-btn" type="button" aria-label="Create collection folder" title="New collection folder">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>
-        </button>
         <span id="notes-collections-hint" class="notes-subhint">TAP TO OPEN</span>
       </div>
-      <div id="notes-folders-grid" class="notes-folders-grid"></div>
+      <div id="notes-folders-grid" class="notes-folders-grid">
+        <button id="new-folder-btn" class="neo-manila-stage" type="button" aria-label="Create collection folder">
+          <svg class="neo-manila-svg" viewBox="0 0 144 58" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 14Q2 11 5 8L11 3Q13 1.5 16 1.5H60Q63 1.5 65 4L77 13H133Q142 13 142 22V49Q142 56 135 56H9Q2 56 2 49Z" fill="var(--paper)" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="neo-manila-content">+ New</span>
+        </button>
+      </div>
     </section>
     <div class="notes-subhead notes-recent-head">
       <div class="notes-recent-title-wrap">
         <h2 id="notes-list-heading">Recent</h2>
         <button id="notes-clear-folder-filter" type="button" class="notes-folder-filter-chip" hidden>All collections ✕</button>
       </div>
+      <select id="notes-sort" aria-label="Sort notes">
+        <option value="recent">By date</option>
+        <option value="title">By title</option>
+        <option value="oldest">Oldest first</option>
+      </select>
       <span id="notes-saved-badge" class="notes-subhint sr-only">0 SAVED</span>
     </div>
     <section id="notes-grid" class="notes-grid" aria-live="polite"></section>

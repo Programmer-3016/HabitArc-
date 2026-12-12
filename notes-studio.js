@@ -1173,6 +1173,8 @@
 
     /* ══════════ 240Hz MATRIX3D 3D SPRING FOLDER ENGINE ══════════ */
     const foldersGrid = $('#notes-folders-grid');
+    const addFolder = $('#new-folder-btn');
+    const sortNotes = $('#notes-sort');
     const folderInstances = [];
     let folderRaf = 0;
     let lastRafNow = 0;
@@ -1263,18 +1265,16 @@
       syncCollectionSelectAndPill(cols);
 
       folderInstances.length = 0;
-      const scroll = foldersGrid.scrollLeft;
-      foldersGrid.replaceChildren();
+      foldersGrid.replaceChildren(addFolder);
 
       cols.forEach((colDef) => {
         const slot = document.createElement('div');
         slot.className = 'notes-folder-slot';
-        foldersGrid.appendChild(slot);
+        foldersGrid.insertBefore(slot, addFolder);
         const totalInCol = rawNotes.filter((n) => resolveCollectionForNote(n, cols, colMap) === colDef.id).length;
         const inst = createFolderWidget(slot, colDef, totalInCol);
         folderInstances.push(inst);
       });
-      foldersGrid.scrollLeft = scroll;
       wakeFolders();
     }
 
@@ -1335,7 +1335,9 @@
         const collection = colObj?.title || 'Unsorted';
         const kind = chk.total > 0 ? ` · ${chk.done}/${chk.total} done` : n.audio ? ' · Voice memo' : n.photo ? ' · Photo' : '';
         card.classList.add('notes-library-row');
-        card.innerHTML = `<span class="notes-library-row-icon" aria-hidden="true">${LIBRARY_DOCUMENT}</span>
+        const color = rgbStr(mixRgb(hexToRgb(colObj?.hex || '#c4b5fd'), [255, 255, 255], 0.57));
+        const glyph = chk.total ? LIBRARY_DOCUMENT : collectionIconSvg(colObj?.icon, 22);
+        card.innerHTML = `<span class="notes-library-row-icon" style="background:${color}" aria-hidden="true">${glyph || LIBRARY_DOCUMENT}</span>
           <div class="notes-library-row-copy"><h3>${escape(n.title)}</h3><p>${escape(collection + kind)}</p></div>
           <span class="note-card-date">${escape(displayStamp)}</span>`;
       }
@@ -1436,7 +1438,7 @@
         if (listHeading) listHeading.textContent = colById.get(folderFilter).title;
         if (clearChip) clearChip.hidden = false;
       } else {
-        if (listHeading) listHeading.textContent = 'Recent';
+        if (listHeading) listHeading.textContent = sortNotes.value === 'recent' ? 'Recent' : 'Notes';
         if (clearChip) clearChip.hidden = true;
       }
 
@@ -1456,7 +1458,11 @@
           const matchesTerm = !term || (n.title + ' ' + htmlToPlainText(n.body)).toLowerCase().includes(term);
           return matchesType && matchesFolder && matchesTerm;
         })
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+        .sort((a, b) => {
+          if (sortNotes.value === 'title') return String(a.title).localeCompare(String(b.title));
+          const order = String(b.updatedAt).localeCompare(String(a.updatedAt));
+          return sortNotes.value === 'oldest' ? -order : order;
+        });
 
       const pinnedGrid = $('#notes-pinned-grid');
       grid.replaceChildren();
@@ -2473,6 +2479,7 @@
     }, { signal: sig });
 
     // Search stays visible. Small screens can expand the type filters.
+    sortNotes.addEventListener('change', renderNotesListOnly, { signal: sig });
     const toggleSearchBtn = $('#notes-filter-toggle');
     const toolbarEl = $('#notes-toolbar');
     toggleSearchBtn?.addEventListener('click', () => {

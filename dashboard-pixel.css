@@ -319,3 +319,88 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
 @keyframes haCountPop { 0% { transform: scale(1) } 45% { transform: translateY(-3px) scale(1.13) } 100% { transform: scale(1) } }
 .ha-xp-spark-px{position:fixed;width:6px;height:6px;border-radius:1.5px;border:1px solid #121215;pointer-events:none;z-index:159;animation:haXpSparkOut .48s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes haXpSparkOut{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+
+/* Up next uses the habit progress denominator; due tasks have their own list. */
+.ha-dashboard .today-agenda {
+  display:grid; gap:18px; margin-top:18px; min-width:0;
+  color:rgb(var(--ha-on-surface)); --ink:var(--rpg-dock-border);
+}
+.today-agenda > * { min-width:0; }
+.today-agenda .agenda-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px;
+  font:700 20px/1.15 'Space Grotesk',sans-serif; letter-spacing:-.035em;
+}
+.agenda-head h2 { font:inherit; }
+.agenda-head a,.agenda-head > span {
+  font:750 13px/1.3 'Hanken Grotesk',sans-serif; letter-spacing:0; padding:8px 0;
+}
+.agenda-head a.is-overdue { color:rgb(var(--ha-error,170 58 42)); }
+.today-agenda .agenda-list {
+  margin-top:6px; overflow:hidden; background:rgb(var(--ha-surface)); border:2px solid var(--ink);
+  border-radius:17px; box-shadow:3px 4px 0 var(--rpg-shadow-ink);
+}
+.today-agenda .agenda-upcoming { background:color-mix(in srgb,var(--ha-hero-bg) 47%,rgb(var(--ha-surface))); }
+.today-agenda .agenda-clear { padding:16px; font-size:14px; font-weight:600; }
+.ha-dashboard .today-agenda #habits-container { padding:0; }
+body main.ha-dashboard .today-agenda .ha-dashboard-habit,.today-agenda .agenda-task {padding:11px 15px;}
+.today-agenda .ha-dashboard-habit-icon {
+  width:40px; height:40px; border-color:var(--ink); box-shadow:1.5px 2px var(--rpg-shadow-ink);
+}
+.today-agenda .agenda-upcoming .ha-dashboard-habit-icon { background:rgb(var(--ha-surface)); }
+.today-agenda .ha-dashboard-habit-copy { overflow-wrap:anywhere; }
+.ha-dashboard .today-agenda h3 {font:700 16px/1.2 'Space Grotesk',sans-serif; letter-spacing:-.03em;}
+.ha-dashboard .today-agenda .ha-dashboard-habit-meta {font:500 13px/1.3 'Hanken Grotesk',sans-serif;}
+.today-agenda :is(.habit-toggle,.agenda-toggle) {
+  position:relative; flex:none; display:grid; place-items:center; width:34px; height:34px;
+  border:1.8px solid var(--ink)!important; border-radius:10px!important;
+  background:rgb(var(--ha-surface))!important; box-shadow:2px 2px var(--rpg-shadow-ink)!important;
+}
+.today-agenda :is(.habit-toggle,.agenda-toggle)::after {content:''; position:absolute; inset:-6px;}
+.ha-dashboard .today-agenda :is(.habit-toggle,.agenda-toggle)[aria-pressed=true] {
+  border-color:var(--ink)!important;
+  background:var(--rpg-mint,#47e393)!important; color:#121215!important; box-shadow:none!important;
+}
+.today-agenda #agenda-completed:not(:has(.is-done-today,.agenda-task)){ display:none; }
+.today-agenda summary {cursor:pointer; list-style:none;}
+.today-agenda summary::-webkit-details-marker {display:none;}
+.today-agenda summary > span::after { content:' ›'; display:inline-block; margin-left:8px; }
+.today-agenda [open] summary > span::after {transform:rotate(90deg)}
+#done-habit-count:not(:empty) + #done-task-count:not(:empty)::before {content:' · ';}
+#agenda-completed .ha-dashboard-habit-icon,.today-agenda .agenda-task .ha-dashboard-habit-icon {
+  width:33px; height:33px; border-radius:8px; box-shadow:none;
+}
+#agenda-completed .ha-dashboard-habit-copy {opacity:1;color:rgb(var(--ha-on-surface-variant))}
+.today-agenda .agenda-task {gap:10px;padding-inline:12px}
+.today-agenda .agenda-task + .agenda-task,#completed-habits:not(:empty) + #completed-tasks:not(:empty) {
+  border-top:1px dashed rgb(var(--ha-on-surface)/.23);
+}
+.today-agenda .agenda-focus {
+  flex:none; padding:7px; border-radius:7px; font:700 11px monospace;
+  background:rgb(var(--ha-on-surface)/.07);
+}
+
+@media(max-width:470px){
+  .today-agenda .agenda-task h3 {font:750 15px/1.2 'Hanken Grotesk',sans-serif;letter-spacing:-.015em}
+}
+@media(max-width:375px){
+  .today-agenda .agenda-task .ha-dashboard-habit-icon {display:none}
+  .today-agenda .agenda-head {font-size:18px}
+  .today-agenda .agenda-head a {font-size:12px}
+}
+@media(max-width:350px){
+  .ha-dashboard #greeting {font-size:19px!important}
+}
+@media(min-width:960px){
+  body main#main-content.ha-dashboard {
+    display:grid!important; grid-template-columns:minmax(0,1.19fr) minmax(0,1fr); align-items:start; align-content:start;
+    gap:22px 48px; max-width:1176px!important; padding:42px 28px 40px!important; margin:0 auto!important;
+  }
+  .ha-dashboard > .ha-dashboard-greeting {grid-column:1/-1;margin:0}
+  .ha-dashboard > .ha-dashboard-hero {grid-column:1;grid-row:2;margin:0;width:100%}
+  .ha-dashboard > .today-agenda {grid-column:2; grid-row:2; margin:0; gap:24px}
+  .today-agenda .agenda-head {font-size:23px}
+  .today-agenda .agenda-head a {font-size:14px}
+  .ha-dashboard .today-agenda h3 {font-size:17px}
+  .today-agenda .agenda-task,body main.ha-dashboard .today-agenda .ha-dashboard-habit {padding:15px 18px}
+  #agenda-completed .agenda-task,body main.ha-dashboard #agenda-completed .ha-dashboard-habit {padding:8px 18px}
+}

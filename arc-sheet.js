@@ -2084,6 +2084,7 @@ export function syncArcFab() {
   const aiName = getAiName();
   const fabText = aiName === 'ARC' ? 'Ask ARC' : `Ask ${aiName}`;
   const curAvatar = window.HabitArc?.normaliseAiAvatar?.(window.HabitArc?.getSettings?.()?.aiAvatar) || 'beam';
+  window.HabitArc?.mountLiveBuddy?.(document.querySelector('.ha-dock-buddy'), curAvatar, 28);
   const existingBuddy = fab.querySelector('.ha-live-buddy');
   if (!existingBuddy || existingBuddy.getAttribute('data-buddy') !== curAvatar) {
     fab.innerHTML = `${getBuddyAvatarImg(24, BUDDY_FAB_SVG)}<span class="ha-arc-fab-label">${esc(fabText)}</span>`;

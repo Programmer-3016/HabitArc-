@@ -265,16 +265,21 @@ export function buildHabitCoachContext({ habits = [], completionHistory = [], se
         result.insightPeriods = Object.fromEntries([7, 30].map(length => {
             const dates = overviewDates.slice(-length);
             const days = overviewDays.slice(-length);
+            // Only the local, seven-day Insights screen needs day-level cells.
+            // null = a rest day (including dates before the habit was adopted).
+            const rows = [];
             const habits = safeHabits.flatMap(habit => {
                 const scheduled = dates.filter(date => isScheduled(habit, date));
                 if (!scheduled.length) return [];
+                if (length === 7) rows.push(dates.map(date => scheduled.includes(date)
+                    ? completionIndex.has(habit.id + '_' + date) : null));
                 const completed = scheduled.filter(date => completionIndex.has(habit.id + '_' + date)).length;
                 return [{ id: habit.id, name: habit.name, completed, scheduled: scheduled.length, rate: percentage(completed, scheduled.length) }];
             });
             return [length, {
                 ...totalForDays(days),
                 activeDays: days.filter(day => day.completed > 0).length,
-                days, habits
+                days, habits, ...(length === 7 ? { rows } : {})
             }];
         }));
     }

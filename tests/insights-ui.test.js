@@ -86,6 +86,13 @@ function insights({ empty = false, unlogged = false, signedIn = false } = {}) {
 
 test('Insights switches between real 7 and 30 day metrics and shows the applicable comparison', () => {
     const page = insights();
+    assert.equal(page.elements.get('week-view').hidden, false);
+    assert.equal(page.elements.get('week-title').textContent, 'Five clear days in a row.');
+    assert.equal(page.elements.get('week-count').textContent, '10 / 14 check-ins');
+    const matrix = page.elements.get('week-matrix').innerHTML;
+    assert.equal((matrix.match(/data-state="Logged"/g) || []).length, 10);
+    assert.equal((matrix.match(/data-state="Unlogged"/g) || []).length, 4);
+    assert.match(matrix, /Read &lt;20&gt; pages/);
     assert.equal(page.elements.get('metric-progress').textContent, '71%');
     assert.equal(page.elements.get('insights-active-count').textContent, '5 / 7');
     assert.equal(page.elements.get('insights-habit-count').textContent, '2');
@@ -101,6 +108,8 @@ test('Insights switches between real 7 and 30 day metrics and shows the applicab
     // Equal completion rates do not fabricate an arbitrary "strongest" habit.
     assert.match(page.elements.get('todays-story-list').innerHTML, /scheduled habits completed today/);
     page.elements.get('insights-range-30').handlers.click();
+    assert.equal(page.elements.get('week-view').hidden, true);
+    assert.equal(page.elements.get('period-overview').hidden, false);
     assert.equal(page.elements.get('metric-progress').textContent, '27%');
     assert.equal(page.elements.get('insights-active-count').textContent, '8 / 30');
     assert.equal(page.elements.get('insights-range-30').attrs['aria-pressed'], 'true');
@@ -167,5 +176,7 @@ test('30-day Insights respects schedule changes and undo without changing the Co
     assert.equal(overview.insightPeriods[30].scheduled, 6);
     assert.equal(overview.insightPeriods[30].activeDays, 2);
     assert.equal(overview.insightPeriods[7].completed, 1);
+    assert.deepEqual(overview.insightPeriods[7].rows, [[null, true, null, null, null, null, null]]);
+    assert.equal(overview.insightPeriods[30].rows, undefined);
     assert.deepEqual(overview.insightPeriods[30].habits[0], { id: 'reading', name: 'Read', completed: 2, scheduled: 6, rate: 33 });
 });

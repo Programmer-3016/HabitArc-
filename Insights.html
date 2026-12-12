@@ -122,7 +122,23 @@
   </div>
   <p id="hero-title" class="sr-only">Your Journey</p>
 </header>
-<section class="ha-insights-v1-hero" aria-label="Progress overview">
+<section id="week-view" aria-label="Weekly review" hidden>
+  <div class="ha-insights-v1-hero week-hero">
+    <div class="week-heading"><span id="week-dates"></span><span id="week-count"></span></div>
+    <div class="week-copy-row">
+      <div><h2 id="week-title"></h2><p id="week-copy"></p></div>
+      <strong id="week-rate"></strong>
+    </div>
+  </div>
+  <div class="week-heading"><h2>Your week</h2><span id="week-habit-count"></span></div>
+  <div id="week-matrix"></div>
+  <p id="week-key" hidden>✓ Logged · − Unlogged · Dots mark rest days</p>
+  <a id="week-ask" href="Arc_AI.html">
+    <img src="icons/habitarc-pixel-bot.svg" alt="" width="28" height="28"/>
+    Ask ARC about this week <span aria-hidden="true">→</span>
+  </a>
+</section>
+<section class="ha-insights-v1-hero" id="period-overview" aria-label="Progress overview">
   <div class="ha-insights-v1-hero-top">
     <span id="insights-period-label" class="ha-insights-v1-eyebrow">CONSISTENCY OVER 7 DAYS</span>
     <span class="ha-insights-v1-trend-pill" id="metric-trend-pill" hidden><span id="metric-trend">—</span><span class="material-symbols-outlined sr-only" aria-hidden="true">trending_flat</span></span>
@@ -339,7 +355,57 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     let range = 7;
     const rangeButtons = [7, 30].map(days => [days, document.getElementById('insights-range-' + days)]);
 
+    function renderWeek(period, habits, escape) {
+        const view = document.getElementById('week-view');
+        const showWeek = range === 7 && period.scheduled > 0 && period.rows;
+        view.hidden = !showWeek;
+        document.getElementById('period-overview').hidden = Boolean(showWeek);
+        if (!showWeek) return;
+
+        const dateAt = i => new Date(period.days[i].date + 'T12:00:00');
+        const dayName = i => dateAt(i).toLocaleDateString('en-US', { weekday:'long' });
+        const label = i => dateAt(i).toLocaleDateString('en-US', { day:'numeric', month:'short' });
+        document.getElementById('week-dates').textContent = label(0) + ' – ' + label(6);
+        document.getElementById('week-count').textContent = period.completed + ' / ' + period.scheduled + ' check-ins';
+        document.getElementById('week-rate').innerHTML = period.rate + '<span>%</span>';
+        const clear = day => day.scheduled > 0 && day.completed === day.scheduled;
+        let run = 0;
+        while (run < 7 && clear(period.days[6 - run])) run++;
+        const total = period.days.filter(clear).length;
+        const numbers = ['Zero','One','Two','Three','Four','Five','Six','Seven'];
+        const headline = run > 1 ? numbers[run] + ' clear days in a row.'
+            : total ? numbers[total] + ' clear day' + (total === 1 ? '' : 's') + ' this week.'
+            : period.completed ? 'Your week so far.' : 'A fresh start.';
+        document.getElementById('week-title').textContent = headline;
+        document.getElementById('week-copy').textContent = run > 1
+            ? 'You finished every habit ' + dayName(7 - run) + ' through ' + dayName(6) + '.'
+            : period.completed ? 'Check-ins on ' + period.activeDays + ' of the last 7 finished days.'
+            : 'Check-ins appear here after the day ends.';
+        const icons = new Map(habits.map(h => [h.id, h.icon]));
+        document.getElementById('week-habit-count').textContent = period.habits.length + (period.habits.length === 1 ? ' habit' : ' habits');
+        const labels = period.days.map((day,i) => '<span>' + dayName(i).slice(0,2) + '</span>').join('');
+        const rows = period.habits.map((h,i) => {
+            const checks = period.rows[i].map((hit,j) => {
+                const state = hit === null ? 'Rest' : hit ? 'Logged' : 'Unlogged';
+                const text = period.days[j].date + ': ' + state;
+                return `<span class="week-cell" data-state="${state}" role="img" aria-label="${text}" title="${text}">${hit === null ? '·' : hit ? '✓' : '−'}</span>`;
+            }).join('');
+            return `<div class="week-row"><a href="Habit_Detail.html?id=${encodeURIComponent(h.id)}">
+                <span class="week-icon" aria-hidden="true">${window.HabitArcIcons.habitSvg(icons.get(h.id) || 'track_changes', 22)}</span>
+                ${escape(h.name)}</a><div class="week-days">${checks}</div></div>`;
+        });
+        document.getElementById('week-matrix').innerHTML = '<div class="week-days week-labels">' + labels + '</div>' + rows.join('');
+        document.getElementById('week-key').hidden = !period.rows.some(row => row.includes(null));
+    }
+
+    document.getElementById('week-ask').addEventListener('click', event => {
+        if (!window.HabitArcSheet?.open || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.HabitArcSheet.open('What patterns stand out in my last 7 finished days?');
+    });
+
     function renderPeriod(period, habits, escape, todayCompleted = false) {
+        renderWeek(period, habits, escape);
         const rate = document.getElementById('metric-progress');
         rate.textContent = period.rate === null ? '—' : period.rate + '%';
         document.getElementById('insights-active-count').textContent = period.activeDays + ' / ' + range;

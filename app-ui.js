@@ -525,18 +525,26 @@
                 'Insights.html': 'Insights'
             };
             document.querySelectorAll('body > nav.fixed').forEach(nav => {
-                // Normalize an older cached dock as well as fresh pages to
-                // the clean four-tab dock (Today, Plan, Notes, Insights) with inline SVGs.
+                // Normalize cached four-link docks before enabling the fifth column.
                 nav.classList.add('ha-bottom-nav');
                 nav.style.removeProperty('grid-template-columns');
                 nav.querySelector('a[href="Add_Habit.html"]')?.remove();
-                nav.querySelector('a[href="Arc_AI.html"]')?.remove();
                 if (!nav.querySelector('a[href="Notes.html"]')) {
                     const link = document.createElement('a');
                     link.href = 'Notes.html';
                     link.innerHTML = DOCK_SVGS['Notes.html'] + '<span class="ha-bottom-nav-label">Notes</span>';
                     nav.insertBefore(link, nav.querySelector('a[href="Insights.html"]'));
                 }
+                let arc = nav.querySelector('a[href="Arc_AI.html"]');
+                if (!arc) {
+                    arc = document.createElement('a');
+                    arc.href = 'Arc_AI.html';
+                }
+                arc.className = 'ha-bottom-nav-link ha-dock-arc';
+                arc.innerHTML = '<span class="ha-dock-buddy" aria-hidden="true"><img src="icons/habitarc-pixel-bot.svg" width="24" height="24" alt=""></span><span class="ha-bottom-nav-label">ARC</span>';
+                window.HabitArc?.mountLiveBuddy?.(arc.firstElementChild, undefined, 28);
+                nav.insertBefore(arc, nav.querySelector('a[href="Notes.html"]'));
+                nav.classList.add('ha-dock-five');
                 nav.querySelectorAll('a').forEach(link => {
                     const href = link.getAttribute('href') || '';
                     link.classList.add('ha-bottom-nav-link');
@@ -878,6 +886,13 @@
             if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const target = navigationLink(event);
             if (!target) return;
+            // Keep the current tab and any unsaved work behind the assistant.
+            // The normal link still works before the sheet module has loaded.
+            if (target.link.classList.contains('ha-dock-arc') && window.HabitArcSheet?.open) {
+                event.preventDefault();
+                if (target.url.pathname !== location.pathname) window.HabitArcSheet.open();
+                return;
+            }
             event.preventDefault();
             if (target.url.pathname === location.pathname && target.url.search === location.search) return;
             void navigateInPlace(target.url, { pushState: true });

@@ -34,25 +34,6 @@
             box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.05);
         }
 
-        .input-elegant {
-            border: none;
-            border-bottom: 1px solid rgb(var(--ha-outline-variant, 193 200 194));
-            border-radius: 0;
-            background: transparent;
-            padding: 8px 0;
-            transition: all 0.2s ease;
-        }
-        
-        .input-elegant:focus,
-        .input-elegant:focus-visible {
-            outline: none !important;
-            box-shadow: none !important;
-            --tw-ring-shadow: 0 0 #0000 !important;
-            --tw-ring-offset-shadow: 0 0 #0000 !important;
-            --tw-ring-color: transparent !important;
-            border-bottom-color: rgb(var(--ha-primary, 1 45 29));
-        }
-
         .input-boxed {
             border: 1px solid rgb(var(--ha-outline-variant, 193 200 194));
             border-radius: 0.5rem;
@@ -165,56 +146,64 @@
   <button id="habit-form-cancel" class="ha-add-cancel-pill" type="button">Cancel</button>
 </div>
 
-<!-- Live Habit Preview Strip -->
-<div id="habit-live-preview" class="ha-habit-live-preview" aria-hidden="true">
-  <span id="habit-preview-icon-box" class="ha-habit-preview-ico"></span>
-  <div class="min-w-0 flex-1">
-    <div id="habit-preview-title" class="ha-habit-preview-title">Morning Meditation</div>
-    <div id="habit-preview-meta" class="ha-habit-preview-meta">Daily · Focus</div>
-  </div>
-  <span class="ha-habit-preview-check">✓</span>
-</div>
-
-<form id="add-habit-form" class="space-y-3.5">
-<!-- Unified Habit Builder Sheet -->
+<form id="add-habit-form">
 <div class="ha-habit-builder-card">
-  <div>
-    <label class="ha-builder-lbl" for="habit-name-input">Habit Name</label>
-    <input class="input-elegant w-full font-headline-md text-xl font-bold text-on-surface placeholder-outline" id="habit-name-input" placeholder="e.g. Read 20 pages, Morning Run" required="" type="text" autocomplete="off"/>
+  <label class="ha-builder-lbl" for="habit-name-input">Habit name</label>
+  <div class="builder-name">
+    <button type="button" id="choose-habit-icon" aria-label="Choose habit icon" aria-controls="habit-options">
+      <span id="habit-preview-icon-box" aria-hidden="true"></span>
+      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 5 6 6 6-6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+    <input id="habit-name-input" placeholder="e.g. Read 20 pages" required type="text" autocomplete="off"/>
   </div>
-
-  <!-- Compact Schedule Pills + Reminder -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-    <div>
-      <label for="repeat-select" class="ha-builder-lbl">Schedule</label>
-      <div id="repeat-pill-group" class="ha-repeat-seg" role="group" aria-label="Repeat frequency">
-        <button type="button" class="ha-repeat-pill is-active" data-repeat-val="daily">Daily</button>
-        <button type="button" class="ha-repeat-pill" data-repeat-val="weekdays">Weekdays</button>
-        <button type="button" class="ha-repeat-pill" data-repeat-val="weekends">Weekends</button>
-      </div>
-      <select id="repeat-select" class="sr-only">
-        <option value="daily">Daily</option>
+  <div class="builder-section">
+    <div class="builder-row">
+      <label for="repeat-select">Repeat</label>
+      <select id="repeat-select">
+        <option value="daily">Every day</option>
         <option value="weekdays">Weekdays</option>
         <option value="weekends">Weekends</option>
+        <option value="custom" disabled>Custom</option>
       </select>
     </div>
-
-    <div>
-      <label for="reminder-time-input" class="ha-builder-lbl">Reminder</label>
-      <div class="relative">
-        <input id="reminder-time-input" class="input-boxed w-full py-2 px-3 text-sm text-on-surface pl-10 !min-h-[42px]" type="time" value="08:00" aria-describedby="reminder-status-hint"/>
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none" aria-hidden="true">notifications</span>
-      </div>
+    <div id="repeat-pill-group" role="group" aria-label="Repeat on these days">
+      <button type="button" data-day="mon" aria-label="Monday" aria-pressed="true">M</button>
+      <button type="button" data-day="tue" aria-label="Tuesday" aria-pressed="true">T</button>
+      <button type="button" data-day="wed" aria-label="Wednesday" aria-pressed="true">W</button>
+      <button type="button" data-day="thu" aria-label="Thursday" aria-pressed="true">T</button>
+      <button type="button" data-day="fri" aria-label="Friday" aria-pressed="true">F</button>
+      <button type="button" data-day="sat" aria-label="Saturday" aria-pressed="true">S</button>
+      <button type="button" data-day="sun" aria-label="Sunday" aria-pressed="true">S</button>
+    </div>
+  </div>
+  <div class="builder-section">
+    <label class="builder-row" for="reminder-toggle">
+      <span>Reminder<small>Optional notification</small></span>
+      <input id="reminder-toggle" type="checkbox" role="switch" aria-controls="reminder-fields"/>
+    </label>
+    <div id="reminder-fields" hidden>
+      <input id="reminder-time-input" aria-label="Reminder time" class="input-boxed w-full py-2 px-3 text-sm text-on-surface" type="time" aria-describedby="reminder-status-hint" disabled/>
       <div class="ha-reminder-actions">
         <p id="reminder-status-hint" class="mt-1 text-[11px] text-on-surface-variant leading-snug" role="status" aria-live="polite"></p>
         <button id="reminder-clear-btn" type="button" class="text-xs font-bold text-on-surface-variant hover:text-primary cursor-pointer">Remove reminder</button>
       </div>
     </div>
   </div>
-
-  <!-- Personalize: icon, category, accent and motivation (nothing removed, just out of the way) -->
-  <details class="ha-habit-more-details ha-habit-personalize">
-    <summary>Personalize <span>(icon, color, category, why)</span></summary>
+</div>
+<section id="habit-starters" aria-label="Quick start">
+  <div class="builder-row"><h2>Quick start</h2><small>Tap to fill in</small></div>
+  <div class="starter-grid">
+    <button type="button" data-icon="water_drop" data-category="Health"><span aria-hidden="true"></span>Drink water</button>
+    <button type="button" data-icon="menu_book" data-category="Learning"><span aria-hidden="true"></span>Read a book</button>
+    <button type="button" data-icon="fitness_center" data-category="Health"><span aria-hidden="true"></span>Exercise</button>
+    <button type="button" data-icon="edit_note" data-category="Mindfulness"><span aria-hidden="true"></span>Journal</button>
+  </div>
+</section>
+<details class="ha-habit-more-details ha-habit-personalize" id="habit-options">
+  <summary>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h8m4 0h4M4 17h3m4 0h9M12 4v6h4V4zm-5 10v6h4v-6z"/></svg>
+    More options <small>Color, category, why</small>
+  </summary>
     <div class="pt-3 space-y-4">
       <!-- Quick 7 Icons + More -->
       <div>
@@ -281,11 +270,10 @@
 
     </div>
   </details>
-</div>
 
 <!-- Crisp Neo-Brutalist Submit CTA -->
 <button id="habit-form-submit" class="ha-habit-submit-cta w-full" type="submit">
-  <span>Create Habit</span>
+  <span>Create habit</span>
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
 </button>
 </form>
@@ -312,7 +300,7 @@
 <script src="app.js"></script>
 <script>
 (async function() {
-    let selectedIcon = 'self_improvement';
+    let selectedIcon = 'menu_book';
     let selectedCategory = 'Focus';
     let selectedAccentColor = '';
     const editHabitId = new URLSearchParams(window.location.search).get('edit');
@@ -416,30 +404,24 @@
     }
 
     const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-    const DAY_SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
-    function customDaysLabel(repeat) {
-        const days = DAY_ORDER.filter((day) => Array.isArray(repeat) && repeat.includes(day));
-        return days.length ? days.map((day) => DAY_SHORT[day]).join(' · ') : 'No days selected';
-    }
-    function syncLivePreview() {
-        const nameVal = (document.getElementById('habit-name-input')?.value || '').trim() || 'Morning Meditation';
-        const titleEl = document.getElementById('habit-preview-title');
-        const metaEl = document.getElementById('habit-preview-meta');
-        const icoBox = document.getElementById('habit-preview-icon-box');
-        const repVal = document.getElementById('repeat-select')?.value || 'daily';
-        const repLabel = repVal === 'weekdays' ? 'Weekdays' : repVal === 'weekends' ? 'Weekends' : repVal === 'custom' ? customDaysLabel(editingHabit?.repeat) : 'Daily';
-        const remVal = (document.getElementById('reminder-time-input')?.value || '').trim();
-        const col = selectedAccentColor || '#0e8f63';
-        if (titleEl) titleEl.textContent = nameVal;
-        if (metaEl) metaEl.textContent = `${repLabel} · ${selectedCategory}${remVal ? ' · ' + remVal : ''}`;
-        if (icoBox) {
-            icoBox.style.backgroundColor = col + '24';
-            icoBox.style.color = col;
-            paintHabitIcon(icoBox, selectedIcon, 26);
-        }
-        document.querySelectorAll('#repeat-pill-group .ha-repeat-pill').forEach((btn) => {
-            btn.classList.toggle('is-active', btn.dataset.repeatVal === repVal);
+    const repeatSelect = document.getElementById('repeat-select');
+    const dayButtons = document.querySelectorAll('#repeat-pill-group [data-day]');
+    let repeatDays = DAY_ORDER.filter(day => editingHabit?.repeat?.includes(day));
+    if (!repeatDays.length) repeatDays = DAY_ORDER.slice();
+
+    function syncDays() {
+        repeatSelect.value = repeatValueFromDays(repeatDays);
+        dayButtons.forEach(button => {
+            const selected = repeatDays.includes(button.dataset.day);
+            button.setAttribute('aria-pressed', String(selected));
+            button.disabled = selected && repeatDays.length === 1;
         });
+    }
+
+    function syncLivePreview() {
+        const icoBox = document.getElementById('habit-preview-icon-box');
+        icoBox.style.backgroundColor = selectedAccentColor ? selectedAccentColor + '34' : '#e5ebff';
+        paintHabitIcon(icoBox, selectedIcon, 25);
     }
 
     function setSelectedIcon(icon) {
@@ -486,14 +468,38 @@
         syncLivePreview();
     }
 
-    document.querySelectorAll('#repeat-pill-group .ha-repeat-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const sel = document.getElementById('repeat-select');
-            if (sel) sel.value = btn.dataset.repeatVal;
-            syncLivePreview();
+    dayButtons.forEach(button => button.addEventListener('click', () => {
+        const selected = new Set(repeatDays);
+        const day = button.dataset.day;
+        if (selected.has(day)) selected.delete(day);
+        else selected.add(day);
+        if (!selected.size) return;
+        repeatDays = DAY_ORDER.filter(d => selected.has(d));
+        syncDays();
+    }));
+    repeatSelect.addEventListener('change', () => {
+        if (repeatSelect.value === 'daily') repeatDays = DAY_ORDER.slice();
+        if (repeatSelect.value === 'weekdays') repeatDays = DAY_ORDER.slice(0, 5);
+        if (repeatSelect.value === 'weekends') repeatDays = DAY_ORDER.slice(5);
+        syncDays();
+    });
+    syncDays();
+
+    document.getElementById('choose-habit-icon').addEventListener('click', () => {
+        const options = document.getElementById('habit-options');
+        options.open = true;
+        options.querySelector('.icon-btn[aria-pressed="true"]')?.focus();
+    });
+    document.querySelectorAll('#habit-starters button').forEach(button => {
+        paintHabitIcon(button.querySelector('span'), button.dataset.icon, 23);
+        button.addEventListener('click', () => {
+            const name = document.getElementById('habit-name-input');
+            name.value = button.lastChild.textContent.trim();
+            setSelectedIcon(button.dataset.icon);
+            setSelectedCategory(button.dataset.category);
+            name.focus();
         });
     });
-    document.getElementById('habit-name-input')?.addEventListener('input', syncLivePreview);
 
     // Icon buttons click
     document.querySelectorAll('.icon-btn').forEach(btn => {
@@ -600,14 +606,6 @@
         renderIconCatalog(iconSearch.value);
     });
 
-    if (!editingHabit) {
-        const defaultReminder = HabitArc.getSettings?.()?.defaultReminderTime;
-        const reminderEl = document.getElementById('reminder-time-input');
-        if (reminderEl && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(defaultReminder || ''))) {
-            reminderEl.value = defaultReminder;
-        }
-    }
-
     // Category buttons click
     document.querySelectorAll('.cat-pill').forEach(pill => {
         pill.addEventListener('click', function() {
@@ -648,33 +646,15 @@
         document.getElementById('habit-form-description').textContent = 'Fine-tune the routine you are building.';
         document.getElementById('habit-name-input').value = editingHabit.name || '';
         document.getElementById('reminder-time-input').value = editingHabit.reminder ?? '';
-        const repeatSelect = document.getElementById('repeat-select');
-        const repeatValue = repeatValueFromDays(editingHabit.repeat);
-        if (repeatValue === 'custom') {
-            const option = document.createElement('option');
-            option.value = 'custom';
-            option.textContent = customDaysLabel(editingHabit.repeat);
-            repeatSelect.appendChild(option);
-            // Show the real days as the selected schedule, next to the presets.
-            const group = document.getElementById('repeat-pill-group');
-            const customPill = document.createElement('button');
-            customPill.type = 'button';
-            customPill.className = 'ha-repeat-pill ha-repeat-pill-custom';
-            customPill.dataset.repeatVal = 'custom';
-            customPill.textContent = customDaysLabel(editingHabit.repeat);
-            customPill.addEventListener('click', () => {
-                repeatSelect.value = 'custom';
-                syncLivePreview();
-            });
-            group?.appendChild(customPill);
-        }
-        repeatSelect.value = repeatValue;
+        document.getElementById('habit-starters').hidden = true;
         document.getElementById('why-input').value = editingHabit.why || '';
         document.getElementById('motivation-input').value = editingHabit.motivation || '';
         document.getElementById('habit-form-submit').innerHTML = 'Save Changes <span class="material-symbols-outlined text-sm">check</span>';
         setSelectedIcon(editingHabit.icon || selectedIcon);
         setSelectedCategory(editingHabit.category || selectedCategory);
         setSelectedAccentColor(editingHabit.accentColor || '');
+    } else {
+        setSelectedIcon(selectedIcon);
     }
 
     const reminderInputEl = document.getElementById('reminder-time-input');
@@ -705,15 +685,29 @@
         }
     }
 
-    reminderInputEl?.addEventListener('input', () => { syncReminderHintUI(); syncLivePreview(); });
-    reminderInputEl?.addEventListener('change', () => { syncReminderHintUI(); syncLivePreview(); });
-    reminderClearBtn?.addEventListener('click', () => {
-        if (reminderInputEl) reminderInputEl.value = '';
+    const reminderToggle = document.getElementById('reminder-toggle');
+    const reminderFields = document.getElementById('reminder-fields');
+    const defaultTime = HabitArc.getSettings?.()?.defaultReminderTime;
+    let lastReminder = reminderInputEl.value || (/^([01]\d|2[0-3]):[0-5]\d$/.test(defaultTime) ? defaultTime : '09:00');
+
+    function setReminderEnabled(on) {
+        if (reminderInputEl.value) lastReminder = reminderInputEl.value;
+        reminderToggle.checked = on;
+        reminderFields.hidden = !on;
+        reminderInputEl.disabled = !on;
+        reminderInputEl.required = on;
+        reminderInputEl.value = on ? lastReminder : '';
         syncReminderHintUI();
-        syncLivePreview();
-        reminderInputEl?.focus({ preventScroll: true });
+    }
+
+    setReminderEnabled(Boolean(reminderInputEl.value));
+    reminderToggle.addEventListener('change', () => setReminderEnabled(reminderToggle.checked));
+    reminderInputEl.addEventListener('input', syncReminderHintUI);
+    reminderInputEl.addEventListener('change', syncReminderHintUI);
+    reminderClearBtn.addEventListener('click', () => {
+        setReminderEnabled(false);
+        reminderToggle.focus({ preventScroll: true });
     });
-    syncLivePreview();
 
     document.getElementById('habit-form-cancel').addEventListener('click', function() {
         window.location.href = editingHabit
@@ -721,21 +715,13 @@
             : 'Habits.html';
     });
 
-    syncReminderHintUI();
-
     // Form submit
     document.getElementById('add-habit-form').addEventListener('submit', async function(e) {
         e.preventDefault();
         const name = document.getElementById('habit-name-input').value.trim();
         if (!name) return;
 
-        const repeatVal = document.getElementById('repeat-select').value;
-        let repeatDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-        if (repeatVal === 'weekdays') repeatDays = ['mon', 'tue', 'wed', 'thu', 'fri'];
-        if (repeatVal === 'weekends') repeatDays = ['sat', 'sun'];
-        if (repeatVal === 'custom' && editingHabit) repeatDays = [...editingHabit.repeat];
-
-        const reminder = document.getElementById('reminder-time-input').value.trim();
+        const reminder = reminderToggle.checked ? reminderInputEl.value.trim() : '';
         const why = document.getElementById('why-input').value.trim();
         const motivation = document.getElementById('motivation-input').value.trim();
 
