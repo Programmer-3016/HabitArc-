@@ -838,7 +838,13 @@ function mountTreasureRoom(root, find, redrawLeague) {
       dialog.remove();
       if (!root.isConnected || !active) return;
       const tile = find('treasure-cards').querySelector('[data-tier="' + chest.id + '"]');
-      (trigger?.isConnected && !trigger.disabled ? trigger : tile)?.focus({preventScroll:true});
+      const replacement = (!trigger?.isConnected && trigger?.dataset?.chestControl)
+        ? find('treasure-spotlight')?.querySelector('[data-chest-control="' + trigger.dataset.chestControl + '"]')
+        : null;
+      const focusTarget = (trigger?.isConnected && !trigger.disabled)
+        ? trigger
+        : (replacement && !replacement.disabled ? replacement : tile);
+      focusTarget?.focus({preventScroll:true});
     }, {once:true});
     done.addEventListener('click', event => {
       event.stopPropagation();

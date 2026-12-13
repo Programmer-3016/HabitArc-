@@ -7012,6 +7012,118 @@ body main.ha-habits .ha-library-card {
   font-size: 12.5px;
   font-weight: 700;
 }
+.ha-builder-scene-stage {
+  margin: -16px -16px 14px;
+  border-bottom: 2px solid var(--rpg-shadow-ink, #161518);
+  background: rgb(var(--ha-surface-container-low));
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+}
+.ha-builder-scene-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(94px, 27vw, 134px);
+  overflow: hidden;
+  background: #171522;
+}
+#habit-builder-scene-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: filter 220ms ease;
+}
+:is(#habit-scene, #habit-builder-scene-img)[data-phase="night"]:is([data-world="sunrise-trail"], [data-world="crystal-spring"], [data-world="zen-garden"], [data-world="blossom-bay"]) {
+  filter: brightness(0.86) saturate(0.92) hue-rotate(-10deg);
+}
+.ha-builder-scene-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgb(var(--ha-surface-container-lowest));
+  border-top: 1.5px solid var(--rpg-shadow-ink, #161518);
+}
+.ha-builder-scene-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 10.5px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--ha-on-surface));
+}
+.ha-builder-scene-btn {
+  flex: none;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ha-hero-bg, #c4b5fd);
+  color: var(--ha-hero-fg, #161518);
+  border: 1.6px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 1.5px 1.5px 0 var(--rpg-shadow-ink, #161518);
+  font: 800 11px/1 'Space Grotesk', 'Hanken Grotesk', sans-serif;
+  cursor: pointer;
+}
+.ha-builder-scene-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+.ha-builder-scene-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding: 10px 12px 12px;
+  border-top: 1.2px dashed rgb(var(--ha-on-surface) / 0.18);
+  background: rgb(var(--ha-surface-container-low));
+}
+.ha-builder-scene-picker[hidden] { display: none !important; }
+.ha-scene-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgb(var(--ha-surface-container-lowest));
+  color: rgb(var(--ha-on-surface));
+  border: 1.6px solid rgb(var(--ha-on-surface) / 0.22);
+  cursor: pointer;
+  text-align: center;
+}
+.ha-scene-choice img,
+.ha-scene-choice-auto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border: 1px solid rgba(22, 21, 24, 0.2);
+}
+.ha-scene-choice-auto {
+  background: var(--ha-hero-bg, #c4b5fd);
+  color: var(--ha-hero-fg, #161518);
+  font-size: 15px;
+}
+.ha-scene-choice-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 750 10.5px/1.2 'Space Grotesk', 'Hanken Grotesk', sans-serif;
+}
+.ha-scene-choice[aria-checked="true"] {
+  border: 2px solid var(--rpg-shadow-ink, #161518);
+  box-shadow: 2px 2px 0 var(--rpg-shadow-ink, #161518);
+  background: var(--rpg-mint, #47e393);
+  color: #121215;
+}
 .ha-habit-builder-card {
   padding: 16px;
   border-radius: 20px;
@@ -7094,6 +7206,8 @@ body main.ha-habits .ha-library-card {
 #habit-options[open] {padding-bottom:18px;}
 @media(max-width:355px){
   #add-habit-form .ha-habit-builder-card {padding:11px;}
+  .ha-builder-scene-stage {margin:-11px -11px 10px;}
+  .ha-builder-scene-picker {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;}
   #repeat-pill-group {gap:4px;margin-top:7px;}
   .builder-section {margin-top:10px;padding-top:8px;}
   .builder-name {margin-top:4px;}

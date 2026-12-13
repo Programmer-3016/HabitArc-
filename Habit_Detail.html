@@ -279,13 +279,19 @@
 
         isReading = /\b(read|reading|books?|pages?|novels?)\b/i.test(habit.name);
         const library = isReading || ['menu_book', 'auto_stories', 'book'].includes(habit.icon);
-        const sky = hour < 5 || hour >= 20 ? 'night' : hour < 10 ? 'morning' : hour < 17 ? 'day' : 'sunset';
-        const scene = library ? 'reading-library' : 's1-' + sky;
+        const fallbackSky = hour < 5 || hour >= 20 ? 'night' : hour < 10 ? 'morning' : hour < 17 ? 'day' : 'sunset';
+        const fallbackScene = library ? 'reading-library' : 's1-' + fallbackSky;
+        const resolvedScene = typeof HabitArc.resolveHabitScenery === 'function'
+            ? HabitArc.resolveHabitScenery(habit, hour)
+            : { scene: fallbackScene, worldId: fallbackScene, phase: fallbackSky, src: 'icons/skies/' + fallbackScene + '.webp' };
+        const scene = resolvedScene.scene;
         const art = document.getElementById('habit-scene');
-        if (art.dataset.scene !== scene) {
+        if (art.dataset.scene !== scene || art.src !== resolvedScene.src) {
             art.dataset.scene = scene;
-            art.src = 'icons/skies/' + scene + '.webp';
+            art.src = resolvedScene.src;
         }
+        art.dataset.world = resolvedScene.worldId;
+        art.dataset.phase = resolvedScene.phase;
         const style = HabitArc.getCategoryStyle(habit.category);
         habitAccent = HabitArc.getHabitAccentColor(habit);
         const glyph = window.HabitArcIcons?.habitSvg?.(habit.icon, 32, 28);

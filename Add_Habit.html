@@ -148,6 +148,16 @@
 
 <form id="add-habit-form">
 <div class="ha-habit-builder-card">
+  <div class="ha-builder-scene-stage" id="habit-builder-scene-stage">
+    <div class="ha-builder-scene-frame">
+      <img id="habit-builder-scene-img" src="icons/skies/reading-library.webp" alt="" width="960" height="356" fetchpriority="high"/>
+    </div>
+    <div class="ha-builder-scene-bar">
+      <span id="habit-scene-status" class="ha-builder-scene-status" aria-live="polite">AUTO &middot; Cozy Library</span>
+      <button type="button" id="habit-scene-picker-toggle" class="ha-builder-scene-btn" aria-expanded="false" aria-controls="habit-scene-picker">Scenery &#9662;</button>
+    </div>
+    <div id="habit-scene-picker" class="ha-builder-scene-picker" hidden role="radiogroup" aria-label="Choose habit scenery"></div>
+  </div>
   <label class="ha-builder-lbl" for="habit-name-input">Habit name</label>
   <div class="builder-name">
     <button type="button" id="choose-habit-icon" aria-label="Choose habit icon" aria-controls="habit-options">
@@ -303,6 +313,7 @@
     let selectedIcon = 'menu_book';
     let selectedCategory = 'Focus';
     let selectedAccentColor = '';
+    let selectedScene = 'auto';
     const editHabitId = new URLSearchParams(window.location.search).get('edit');
     const form = document.getElementById('add-habit-form');
     const description = document.getElementById('habit-form-description');
@@ -418,11 +429,84 @@
         });
     }
 
+    const sceneImgEl = document.getElementById('habit-builder-scene-img');
+    const sceneStatusEl = document.getElementById('habit-scene-status');
+    const scenePickerEl = document.getElementById('habit-scene-picker');
+    const sceneToggleBtn = document.getElementById('habit-scene-picker-toggle');
+    const nameInputEl = document.getElementById('habit-name-input');
+
+    function renderScenePicker() {
+        if (!scenePickerEl || scenePickerEl.childElementCount > 0) return;
+        const catalog = HabitArc.getHabitSceneryCatalog?.() || [];
+        const options = [
+            { id: 'auto', label: 'Auto Match', tag: 'Smart', src: '' },
+            ...catalog
+        ];
+        options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ha-scene-choice';
+            btn.dataset.sceneChoice = opt.id;
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('aria-checked', String(selectedScene === opt.id));
+            if (opt.id === 'auto') {
+                btn.innerHTML = '<span class="ha-scene-choice-auto" aria-hidden="true">&#10024;</span><span class="ha-scene-choice-label">Auto Match</span>';
+            } else {
+                btn.innerHTML = `<img src="${opt.src}" alt="" width="96" height="36" loading="lazy"/><span class="ha-scene-choice-label">${HabitArc.escapeHTML(opt.label)}</span>`;
+            }
+            btn.addEventListener('click', () => {
+                selectedScene = opt.id;
+                syncLivePreview();
+            });
+            scenePickerEl.appendChild(btn);
+        });
+    }
+
     function syncLivePreview() {
         const icoBox = document.getElementById('habit-preview-icon-box');
         icoBox.style.backgroundColor = selectedAccentColor ? selectedAccentColor + '34' : '#e5ebff';
         paintHabitIcon(icoBox, selectedIcon, 25);
+
+        if (typeof HabitArc.resolveHabitScenery === 'function') {
+            const reminderToggleEl = document.getElementById('reminder-toggle');
+            const reminderValEl = document.getElementById('reminder-time-input');
+            const draftReminder = (reminderToggleEl?.checked && reminderValEl?.value) ? reminderValEl.value : '';
+            const resolved = HabitArc.resolveHabitScenery({
+                name: nameInputEl?.value || '',
+                icon: selectedIcon,
+                category: selectedCategory,
+                reminder: draftReminder,
+                scene: selectedScene
+            });
+            if (sceneImgEl) {
+                if (sceneImgEl.dataset.src !== resolved.src) {
+                    sceneImgEl.dataset.src = resolved.src;
+                    sceneImgEl.src = resolved.src;
+                }
+                sceneImgEl.dataset.scene = resolved.scene;
+                sceneImgEl.dataset.world = resolved.worldId;
+                sceneImgEl.dataset.phase = resolved.phase;
+            }
+            if (sceneStatusEl) {
+                sceneStatusEl.textContent = (resolved.isAuto ? 'AUTO \u00b7 ' : 'CUSTOM \u00b7 ') + resolved.label;
+            }
+            scenePickerEl?.querySelectorAll('[data-scene-choice]').forEach((btn) => {
+                const active = btn.dataset.sceneChoice === selectedScene;
+                btn.setAttribute('aria-checked', String(active));
+                btn.classList.toggle('is-selected', active);
+            });
+        }
     }
+
+    renderScenePicker();
+    nameInputEl?.addEventListener('input', syncLivePreview);
+    sceneToggleBtn?.addEventListener('click', () => {
+        if (!scenePickerEl) return;
+        const nextOpen = scenePickerEl.hidden;
+        scenePickerEl.hidden = !nextOpen;
+        sceneToggleBtn.setAttribute('aria-expanded', String(nextOpen));
+        sceneToggleBtn.textContent = nextOpen ? 'Scenery \u25b4' : 'Scenery \u25be';
+    });
 
     function setSelectedIcon(icon) {
         ensureIconButtonInRow(icon);
@@ -650,6 +734,7 @@
         document.getElementById('why-input').value = editingHabit.why || '';
         document.getElementById('motivation-input').value = editingHabit.motivation || '';
         document.getElementById('habit-form-submit').innerHTML = 'Save Changes <span class="material-symbols-outlined text-sm">check</span>';
+        selectedScene = editingHabit.scene || 'auto';
         setSelectedIcon(editingHabit.icon || selectedIcon);
         setSelectedCategory(editingHabit.category || selectedCategory);
         setSelectedAccentColor(editingHabit.accentColor || '');
@@ -662,6 +747,7 @@
     const reminderHintEl = document.getElementById('reminder-status-hint');
 
     function syncReminderHintUI() {
+        syncLivePreview();
         const val = String(reminderInputEl?.value || '').trim();
         if (reminderClearBtn) reminderClearBtn.hidden = !val;
         if (!reminderHintEl) return;
@@ -750,6 +836,7 @@
             icon: selectedIcon,
             category: selectedCategory,
             accentColor: selectedAccentColor || undefined,
+            scene: selectedScene,
             reminder,
             repeat: repeatDays,
             why,

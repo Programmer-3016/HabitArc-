@@ -566,6 +566,7 @@ const HabitArc = (() => {
                     )
                 );
                 habit.accentColor = _normaliseHabitAccent(habit.accentColor, habit.category);
+                habit.scene = _normaliseHabitScene(habit.scene);
                 return habit;
             });
     }
@@ -575,6 +576,87 @@ const HabitArc = (() => {
             return value.trim().toLowerCase();
         }
         return DEFAULT_HABIT_ACCENTS[category] || DEFAULT_HABIT_ACCENTS.General;
+    }
+
+    const HABIT_SCENERY_CATALOG = [
+        { id: 'reading-library', label: 'Cozy Library', tag: 'Reading & Study', src: 'icons/skies/reading-library.webp' },
+        { id: 'zen-garden', label: 'Zen Sanctuary', tag: 'Mindfulness & Calm', src: 'icons/skies/zen-garden.webp' },
+        { id: 'sunrise-trail', label: 'Sunrise Trail', tag: 'Fitness & Outdoor', src: 'icons/skies/sunrise-trail.webp' },
+        { id: 'crystal-spring', label: 'Crystal Spring', tag: 'Hydrate & Health', src: 'icons/skies/crystal-spring.webp' },
+        { id: 'lofi-desk', label: 'Focus Studio', tag: 'Deep Work & Journal', src: 'icons/skies/lofi-desk.webp' },
+        { id: 'starlit-rooftop', label: 'Starlit Night', tag: 'Sleep & Wind-Down', src: 'icons/skies/starlit-rooftop.webp' },
+        { id: 'blossom-bay', label: 'Blossom Bay', tag: 'Sakura Coast', src: 'icons/skies/blossom-bay.webp' },
+        { id: 'alpine-sky', label: 'Alpine Sky', tag: 'Time-Live Sky', src: 'icons/skies/s1-day.webp', dynamicSky: true }
+    ];
+    const VALID_HABIT_SCENES = new Set(['auto', ...HABIT_SCENERY_CATALOG.map(item => item.id)]);
+
+    function _normaliseHabitScene(value) {
+        if (typeof value === 'string') {
+            const cleaned = value.trim().toLowerCase();
+            if (VALID_HABIT_SCENES.has(cleaned)) return cleaned;
+        }
+        return 'auto';
+    }
+
+    function getHabitSceneryCatalog() {
+        return HABIT_SCENERY_CATALOG.map(item => ({ ...item }));
+    }
+
+    function _inferHabitSceneId({ name = '', icon = '', category = '' } = {}) {
+        const text = String(name || '').trim();
+        const ico = String(icon || '').trim();
+        const cat = String(category || '').trim();
+
+        if (text) {
+            if (/\b(read|reading|books?|pages?|novels?|study|studying|exam|chapters?|vocab|audiobook|course|lecture)\b/i.test(text)) return 'reading-library';
+            if (/\b(sleep|bedtime|bed|nap|slumber|rest|wind[\s-]?down|melatonin|night\s*routine)\b/i.test(text)) return 'starlit-rooftop';
+            if (/\b(hydrate|water|drink|h2o|electrolyte|tea|vitamins?|supplements?|fruits?|veggies|healthy\s*meal|protein|nutrition|diet|no\s*sugar|detox|sober)\b/i.test(text)) return 'crystal-spring';
+            if (/\b(run|running|jog|sprint|gym|workout|exercise|lift|weights|pushups?|pullups?|squats?|cardio|walk|steps|hike|hiking|cycle|cycling|bike|swim|sport|athlet\w*|hiit|plank)\b/i.test(text)) return 'sunrise-trail';
+            if (/\b(meditat\w*|mindful\w*|yoga|breath\w*|calm|zen|gratitude|pray\w*|affirmation|stretch\w*|skincare|self[\s-]?care|spa|relax)\b/i.test(text)) return 'zen-garden';
+            if (/\b(journal\w*|diary|write|writing|reflect\w*|code|coding|program\w*|leetcode|dev|build|deep\s*work|focus|pomodoro|design|sketch|draw|music|piano|guitar|budget|save\s*money|finance|clean|tidy|no\s*phone|no\s*social|screen\s*detox)\b/i.test(text)) return 'lofi-desk';
+            if (/\b(sakura|blossom|coast|ocean|sea)\b/i.test(text)) return 'blossom-bay';
+        }
+
+        if (['menu_book', 'auto_stories', 'book', 'school', 'language', 'podcasts'].includes(ico)) return 'reading-library';
+        if (ico === 'bedtime') return 'starlit-rooftop';
+        if (['water_drop', 'local_drink', 'restaurant', 'no_drinks', 'favorite'].includes(ico)) return 'crystal-spring';
+        if (['directions_run', 'fitness_center', 'pedal_bike', 'hiking', 'bolt'].includes(ico)) return 'sunrise-trail';
+        if (['self_improvement', 'spa', 'volunteer_activism'].includes(ico)) return 'zen-garden';
+        if (['edit_note', 'code', 'work', 'timer', 'psychology', 'lightbulb', 'target', 'brush', 'music_note', 'phone_disabled', 'savings', 'cleaning_services', 'folder', 'shield'].includes(ico)) return 'lofi-desk';
+        if (ico === 'wb_sunny') return 'alpine-sky';
+
+        if (cat === 'Learning') return 'reading-library';
+        if (cat === 'Mindfulness') return 'zen-garden';
+        if (cat === 'Fitness') return 'sunrise-trail';
+        if (cat === 'Health' || cat === 'Wellness') return 'crystal-spring';
+        if (cat === 'Focus' || cat === 'Productivity') return 'lofi-desk';
+
+        return 'alpine-sky';
+    }
+
+    function resolveHabitScenery(habitOrDraft = {}, fallbackHour = null) {
+        const reminderMatch = /^(\d|[01]\d|2[0-3]):([0-5]\d)$/.exec(String(habitOrDraft?.reminder || '').trim());
+        const hour = reminderMatch
+            ? Number(reminderMatch[1])
+            : (typeof fallbackHour === 'number' && Number.isFinite(fallbackHour) ? fallbackHour : new Date().getHours());
+        const phase = (hour < 5 || hour >= 20) ? 'night' : hour < 10 ? 'morning' : hour < 17 ? 'day' : 'sunset';
+        const preferred = _normaliseHabitScene(habitOrDraft?.scene);
+        const isAuto = preferred === 'auto';
+        const worldId = isAuto ? _inferHabitSceneId(habitOrDraft) : preferred;
+        const entry = HABIT_SCENERY_CATALOG.find(item => item.id === worldId) || HABIT_SCENERY_CATALOG[0];
+        const sceneKey = entry.dynamicSky ? ('s1-' + phase) : entry.id;
+        const src = entry.dynamicSky ? ('icons/skies/s1-' + phase + '.webp') : entry.src;
+        return {
+            mode: preferred,
+            isAuto,
+            worldId: entry.id,
+            scene: sceneKey,
+            label: entry.label,
+            tag: entry.tag,
+            phase,
+            hour,
+            src
+        };
     }
 
     function _applyCompletionHistoryToHabits(habits, completionHistory) {
@@ -853,7 +935,7 @@ const HabitArc = (() => {
         return getHabits().find(h => h.id === id) || null;
     }
 
-    function addHabit({ name, icon, category, reminder, repeat, why, motivation, accentColor }) {
+    function addHabit({ name, icon, category, reminder, repeat, why, motivation, accentColor, scene }) {
         const data = _getData();
         if (data.habits.length >= 20) {
             return { success: false, message: 'Maximum 20 habits allowed' };
@@ -867,6 +949,7 @@ const HabitArc = (() => {
             icon: icon || 'check_circle',
             category: category || 'General',
             accentColor: _normaliseHabitAccent(accentColor, category || 'General'),
+            scene: _normaliseHabitScene(scene),
             reminder: resolvedReminder,
             repeat: repeat || ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
             why: why || '',
@@ -925,6 +1008,7 @@ const HabitArc = (() => {
                 { from: today, days: [...updates.repeat] }];
         }
         nextHabit.accentColor = _normaliseHabitAccent(nextHabit.accentColor, nextHabit.category);
+        nextHabit.scene = _normaliseHabitScene(nextHabit.scene);
         data.habits[idx] = nextHabit;
         _save(data);
         return true;
@@ -3403,6 +3487,8 @@ const HabitArc = (() => {
         escapeHTML,
         getCategoryStyle,
         getHabitAccentColor,
+        getHabitSceneryCatalog,
+        resolveHabitScenery,
         today: _today
     };
 })();

@@ -221,3 +221,38 @@ test('custom aiName sanitizes safely, quests unlock Level 2 cleanly, and restore
     assert.equal(app.getHabitById(h3.id)?.name, 'Hydrate');
     assert.equal(app.isCompletedToday(h3.id), true);
 });
+
+test('Habit Worlds auto-match name/icon/category, persist manual scene overrides, and precache all sky assets', () => {
+    const { app } = application();
+    const catalog = app.getHabitSceneryCatalog();
+    const swSource = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+    const skyFiles = new Set(readdirSync(new URL('../icons/skies', import.meta.url)));
+
+    assert.equal(catalog.length, 8);
+    for (const world of catalog) {
+        const file = world.src.split('/').pop();
+        assert.ok(skyFiles.has(file), `Missing sky file ${file}`);
+        assert.ok(swSource.includes('/' + world.src), `sw.js should precache /${world.src}`);
+    }
+
+    assert.equal(app.resolveHabitScenery({ name: 'Read 20 pages', icon: 'check_circle' }).scene, 'reading-library');
+    assert.equal(app.resolveHabitScenery({ name: 'Morning Run', icon: 'menu_book' }).scene, 'sunrise-trail');
+    assert.equal(app.resolveHabitScenery({ name: 'Drink 3L water', icon: 'check_circle' }).scene, 'crystal-spring');
+    assert.equal(app.resolveHabitScenery({ name: '10m Yoga & Breathe', icon: 'check_circle' }).scene, 'zen-garden');
+    assert.equal(app.resolveHabitScenery({ name: 'LeetCode & Journal', icon: 'check_circle' }).scene, 'lofi-desk');
+    assert.equal(app.resolveHabitScenery({ name: 'Sleep before 11pm', icon: 'check_circle' }).scene, 'starlit-rooftop');
+    assert.equal(app.resolveHabitScenery({ name: 'Morning light', icon: 'wb_sunny', category: 'General', reminder: '07:30' }).scene, 's1-morning');
+    assert.equal(app.resolveHabitScenery({ name: 'Night check', icon: 'wb_sunny', category: 'General', reminder: '22:15' }).scene, 's1-night');
+
+    const { habit } = app.addHabit({ name: 'Hydrate', icon: 'water_drop', category: 'Health', scene: 'starlit-rooftop' });
+    assert.equal(habit.scene, 'starlit-rooftop');
+    const customResolved = app.resolveHabitScenery(app.getHabitById(habit.id));
+    assert.equal(customResolved.isAuto, false);
+    assert.equal(customResolved.scene, 'starlit-rooftop');
+
+    app.updateHabit(habit.id, { scene: 'invalid-unknown-scene' });
+    assert.equal(app.getHabitById(habit.id).scene, 'auto');
+    const autoResolved = app.resolveHabitScenery(app.getHabitById(habit.id));
+    assert.equal(autoResolved.isAuto, true);
+    assert.equal(autoResolved.scene, 'crystal-spring');
+});
