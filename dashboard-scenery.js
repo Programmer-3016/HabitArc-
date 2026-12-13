@@ -182,7 +182,7 @@ export function mountDashboardScenery() {
     if (destroyed || !canvas.isConnected || document.hidden || !visible) return;
     const still = reducedMotion?.matches;
     drawExpress(ctx, scene, journey.position(now), still ? 0 : (now - start) / 1000,
-      still ? -1 : journey.effects(now), darkness);
+      still ? -1 : journey.effects(now), darkness, journey.exitProgress(now));
     lastPaint = now;
   }
 

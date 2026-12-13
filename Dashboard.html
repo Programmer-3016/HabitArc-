@@ -185,7 +185,7 @@
             <div class="express-heading">
                 <div>
                     <h2 id="progress-title">Today’s progress</h2>
-                    <p class="express-count" id="progress-count"><strong id="progress-completed">0</strong> of <strong id="progress-total">0</strong> <span id="progress-unit">habits</span></p>
+                    <p class="express-count" id="progress-count"><strong id="progress-completed">0</strong> of <strong id="progress-total">0</strong> <span id="progress-unit">habits</span><span class="compact-done"> done</span></p>
                     <p class="express-count" id="progress-empty" hidden>Nothing scheduled</p>
                 </div>
                 <span id="dash-ai-pill" class="sr-only"><span id="dash-ai-pill-label">ARC · LVL 1</span></span>
@@ -208,9 +208,10 @@
     </section>
 
     <section class="ha-dashboard-habits today-agenda fade-up" aria-label="Today's agenda" data-dashboard-install>
-        <section aria-labelledby="today-habits-title">
+        <section id="agenda-habits" aria-labelledby="today-habits-title">
             <div class="agenda-head">
-                <h2 id="today-habits-title">Up next</h2>
+                <h2 id="today-habits-title">Today’s habits</h2>
+                <button type="button" id="quick-undo" hidden>Undo</button>
                 <a href="Habits.html" id="all-habits-link">All habits →</a>
             </div>
             <span id="habits-remaining" class="sr-only"></span>
@@ -223,7 +224,7 @@
             </div>
             <div class="agenda-list" id="ha-today-tasks-slot"></div>
         </section>
-        <details id="agenda-completed" open>
+        <details id="agenda-completed">
             <summary class="agenda-head">Completed <span><span id="done-habit-count"></span><span id="done-task-count"></span></span></summary>
             <div class="agenda-list">
                 <div id="completed-habits"></div>
@@ -420,7 +421,34 @@
         }
     }
 
+    const undoButton = document.getElementById('quick-undo');
+    let undoTimer;
+    function clearUndo() {
+        if (undoTimer) clearTimeout(undoTimer);
+        undoButton.hidden = true;
+        undoButton.onclick = null;
+        undoButton.onblur = null;
+    }
+    function offerUndo(id) {
+        const day = HabitArc.today?.();
+        const owner = HabitArc.getAuthUser()?.uid;
+        undoButton.hidden = false;
+        undoButton.setAttribute('aria-label', 'Undo ' + (HabitArc.getHabitById?.(id)?.name || 'habit completion'));
+        undoButton.onclick = () => {
+            if (day !== HabitArc.today?.() || owner !== HabitArc.getAuthUser()?.uid) return clearUndo();
+            // Reuse the completed row's explicit intent, including stale-tab protection.
+            const row = [...document.querySelectorAll('#completed-habits .habit-toggle')].find(btn => btn.dataset.id === id);
+            if (row?.getAttribute('aria-pressed') === 'true') row.click();
+            else clearUndo();
+        };
+        undoTimer = setTimeout(() => {
+            if (document.activeElement === undoButton) undoButton.onblur = clearUndo;
+            else clearUndo();
+        }, 6500);
+    }
+
     function render(animateTrain = false) {
+        clearUndo();
         renderHeader();
 
         // Progress
@@ -490,35 +518,27 @@
         const completedContainer = document.getElementById('completed-habits');
         container.innerHTML = '';
         completedContainer.innerHTML = '';
-        const todayHabits = HabitArc.getTodayHabits();
-        const total = HabitArc.getHabits().length;
-        document.getElementById('all-habits-link').textContent = total ? `All ${total} habit${total === 1 ? '' : 's'} →` : 'All habits →';
+        const todayHabits = HabitArc.getTodayHabits().slice().sort((a, b) =>
+            (a.reminder || '99:99').localeCompare(b.reminder || '99:99'));
+        document.getElementById('agenda-habits').hidden = full || empty;
         document.getElementById('done-habit-count').textContent = progress.completed ? `${progress.completed} habit${progress.completed === 1 ? '' : 's'}` : '';
-        if (full) container.innerHTML = '<p class="agenda-clear">All scheduled habits complete.</p>';
 
         window.HabitArcTodayQuote?.refresh?.();
         if (todayHabits.length === 0) {
-            container.innerHTML = `
-                <div class="ha-today-empty">
-                    <p class="text-sm text-on-surface-variant">No habits scheduled for today</p>
-                    <a href="Add_Habit.html" class="ha-today-empty-cta">+ Add a habit</a>
-                </div>`;
+            document.getElementById('progress-empty').innerHTML = HabitArc.getHabits().length
+                ? 'No habits due today'
+                : '<a href="Add_Habit.html">Add your first habit</a>';
             return;
         }
 
         todayHabits.forEach(habit => {
             const isCompleted = HabitArc.isCompletedToday(habit.id);
-            const streak = HabitArc.getCurrentStreak(habit.id);
-            const style = HabitArc.getCategoryStyle(habit.category);
             const accent = HabitArc.getHabitAccentColor(habit);
             const last7 = HabitArc.getLast7Days(habit.id);
             const safeName = HabitArc.escapeHTML(habit.name);
             const safeCategory = HabitArc.escapeHTML(habit.category || 'Daily');
             const safeReminder = habit.reminder ? HabitArc.escapeHTML(habit.reminder) : '';
-            const safeIcon = HabitArc.escapeHTML(habit.icon || 'check_circle');
             const habitUrlId = encodeURIComponent(String(habit.id || ''));
-            const reminderLine = [safeReminder || safeCategory, streak > 0 ? `${streak} day streak` : safeCategory && safeReminder ? safeCategory : ''].filter(Boolean).join(' · ');
-            const completedLine = safeReminder || safeCategory;
 
             const card = document.createElement('div');
             card.className = 'ha-habit-card ha-dashboard-habit' + (isCompleted ? ' is-done-today' : '');
@@ -542,7 +562,7 @@
                         <div class="ha-dashboard-habit-copy">
                             <h3 class="text-on-surface">${safeName}</h3>
                             <span class="ha-dashboard-habit-meta text-on-surface-variant">
-                                <span>${isCompleted ? completedLine : reminderLine}</span>
+                                <span>${safeReminder || safeCategory}</span>
                             </span>
                         </div>
                     </a>
@@ -576,6 +596,7 @@
                     }
                 }
                 render(true);
+                if (didComplete && !document.getElementById('agenda-habits').hidden) offerUndo(id);
                 if (didComplete) window.HabitArcChestRise?.onUserHabitCompleted?.(id);
                 if (typeof syncStateSig === 'function') syncStateSig();
                 // Keep keyboard focus after the row moves between lists.
@@ -593,7 +614,7 @@
                         void doneNumEl.offsetWidth;
                         doneNumEl.classList?.add?.('ha-count-pop');
                     }
-                    if (refocusedBtn?.getBoundingClientRect && document.body?.appendChild) {
+                    if (completedList.open && refocusedBtn?.getBoundingClientRect && document.body?.appendChild) {
                         const r = refocusedBtn.getBoundingClientRect();
                         const cx = r.left + r.width * 0.5;
                         const cy = r.top + r.height * 0.5;
@@ -797,8 +818,15 @@ if (window.HabitArc?.getHabits && document.getElementById('ha-day-dashboard-peek
 if (window.HabitArc?.getHabits && document.getElementById('ha-s1-sky-canvas')) {
     import('./dashboard-scenery.js').then(mod => mod.mountDashboardScenery()).catch(error => console.warn('Dashboard scenery unavailable:', error));
 }
-if (window.HabitArc?.getHabits && document.getElementById('ha-today-quote')) {
-    import('./today-quote.js').then(mod => mod.mountTodayQuote()).catch(error => console.warn('Today quote unavailable:', error));
+if (window.HabitArc?.getHabits && document.getElementById('ha-today-quote') && window.matchMedia) {
+    const wide = window.matchMedia('(min-width: 960px)');
+    const showQuote = () => {
+        if (!wide.matches) return;
+        wide.removeEventListener?.('change', showQuote);
+        import('./today-quote.js').then(mod => mod.mountTodayQuote()).catch(error => console.warn('Today quote unavailable:', error));
+    };
+    wide.addEventListener?.('change', showQuote);
+    showQuote();
 }
 </script>
 </body></html>

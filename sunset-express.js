@@ -65,24 +65,29 @@ function coast(box, line, snow, t) {
 
 // The front uses a 76 × 88 sprite grid. The carriages are rendered as
 // perspective strips so they foreshorten instead of stretching like a decal.
-function train(box, line, glow, p, dark, snow) {
-  const depth = 19 + p*23;
-  const front = vx + direction*depth;
-  const base = vy+depth;
+function train(box, line, glow, p, dark, snow, exit) {
+  if (exit >= 1) return;
+  // Coach lengths are constant in inverse depth. Drive the tail past the
+  // right edge too, clipping each carriage before it crosses the camera.
+  const length = .035, coaches = 3;
+  const edgeDepth = (direction - 1) / (360 - vx);
+  const camera = 1 / (19 + p*23) - exit * (1/42 + coaches*length - edgeDepth);
+  const depthAt = i => 1 / Math.max(edgeDepth, camera + i*length);
+  const depth = depthAt(0);
   const plum = '#44205f', purple = '#713078', edge = '#bf6094';
   const trim = snow ? '#fff5fa' : '#ffbfa6';
   const sideX = d => vx + (direction-1)*d;
   const rib = (d,top,bottom,w,color) => box(sideX(d),vy+top*d,w,(bottom-top)*d,color);
 
-  for(let y=2; y<depth; y++) {
+  for(let y=floor(depthAt(coaches)); y<Math.min(depth,174-vy); y++) {
     box(vx+2.65*y,vy+y,2.42*y,1,'#150f27cf');
   }
-  for(let c=2;c>=0;c--){
-    const near = depth / (1 + c*depth*.035);
-    const far = depth / (1 + (c+1)*depth*.035);
+  for(let c=coaches-1;c>=0;c--){
+    const near = depthAt(c), far = depthAt(c+1);
+    if (near === far) continue;
     for(let x=round(sideX(far));x<sideX(near);x++) {
       const d=(x-vx)/(direction-1);
-      const part = (1/d-1/near)/(1/far-1/near);
+      const part = (1/d-camera)/length-c;
       const slot = part*8, h = slot-floor(slot);
       rib(d,-1.15,.93,2,ink);
       if(part>.92) continue;
@@ -99,6 +104,9 @@ function train(box, line, glow, p, dark, snow) {
     rib(far,-1,.87,2,ink);
   }
 
+  if (camera <= edgeDepth) return;
+  const front = vx + direction*depth;
+  const base = vy+depth;
   const scale = depth/38;
   const X = x => front+(x-38)*scale, Y = y => base+(y-88)*scale;
   function rect(x,y,w,h,color) {
@@ -185,7 +193,7 @@ function foreground(box,line,t,snow) {
   }
 }
 
-export function drawExpress(g, mode, p, t, fx, darkness = mode === 'Night' ? 1 : 0) {
+export function drawExpress(g, mode, p, t, fx, darkness = mode === 'Night' ? 1 : 0, exit = 0) {
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 360, 174);
   const box = (x, y, w, h, c) => {
@@ -254,7 +262,7 @@ export function drawExpress(g, mode, p, t, fx, darkness = mode === 'Night' ? 1 :
     }
   }
   coast(box, line, snow, t);
-  train(box, line, glow, p, wet || darkness>.5, snow);
+  train(box, line, glow, p, wet || darkness>.5, snow, exit);
   foreground(box,line,t,snow);
   if (darkness) box(0,0,360,174,'rgba(16,13,67,' + darkness*.25 + ')');
   if (wet || snow)
@@ -287,6 +295,7 @@ export function drawExpress(g, mode, p, t, fx, darkness = mode === 'Night' ? 1 :
 
 export function createJourney() {
   let from = 0,
+    exitFrom = 0,
     target = 0,
     departure = 0,
     arrival = 0,
@@ -296,10 +305,20 @@ export function createJourney() {
     const phase = cl((now - departure) / (arrival - departure));
     return from + (target - from) * (0.5 - 0.5 * cos(PI * phase));
   }
+  function exitProgress(now) {
+    const end = target === 1 ? 1 : 0;
+    if (now >= arrival || end === exitFrom) return end;
+    const phase = cl((now - departure) / (arrival - departure));
+    // Approach first, then let the coaches pass. Undo reverses from the
+    // current frame, even if the engine has already gone out of sight.
+    const t = end ? cl((phase - .27) / .73) : phase;
+    return exitFrom + (end - exitFrom) * (.5 - .5 * cos(PI * t));
+  }
   function update({ completed, total }, now, animate) {
     const next = total > 0 ? cl(completed / total) : 0;
     if (next === target) return;
     from = position(now);
+    exitFrom = exitProgress(now);
     target = next;
     departure = now;
     arrival = now + (animate ? (target > from ? 2400 : 1300) : 0);
@@ -312,6 +331,7 @@ export function createJourney() {
   return {
     update,
     position,
+    exitProgress,
     settle,
     effects: (now) => (celebrate ? (now - arrival) / 1000 : -1),
     rewardDelay: (now) => (celebrate ? Math.max(0, arrival + 2000 - now) : 0),

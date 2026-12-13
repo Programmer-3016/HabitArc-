@@ -105,7 +105,8 @@ test('focused dashboard handles empty schedules without inventing progress', () 
     assert.equal(page.elements.get('progress-ring').hidden, true);
     assert.equal(page.elements.get('habits-remaining').textContent, 'Nothing scheduled');
     assert.equal(page.elements.get('today-ribbon').hidden, true);
-    assert.match(page.elements.get('habits-container').innerHTML, /No habits scheduled for today/);
+    assert.equal(page.elements.get('agenda-habits').hidden, true);
+    assert.match(page.elements.get('progress-empty').innerHTML, /Add_Habit.html/);
 });
 
 test('a local change outside the Today list updates the ticket without echoing a button render', async () => {
@@ -241,6 +242,29 @@ test('train loads at saved progress, retargets smoothly, and celebrates only a r
     assert.equal(train.rewardDelay(5200), 0);
     train.update({completed: 0, total: 0}, 5300, false);
     assert.equal(train.position(5300), 0);
+});
+
+test('the entire train exits only on a clear day and reverses smoothly on undo', () => {
+    const train = createJourney();
+    const set = (completed, now, animate = true) => train.update({completed, total: 5}, now, animate);
+    set(4, 0, false);
+    assert.equal(train.exitProgress(0), 0);
+    set(5, 100);
+    const passing = train.exitProgress(1700);
+    assert.ok(passing > 0 && passing < 1);
+    set(4, 1700);
+    assert.equal(train.exitProgress(1700), passing);
+    assert.equal(train.rewardDelay(1700), 0);
+    assert.equal(train.exitProgress(3000), 0);
+    set(5, 3100);
+    set(5, 3300, false);
+    assert.equal(train.exitProgress(5500), 1);
+    const reload = createJourney();
+    reload.update({completed: 5, total: 5}, 0, false);
+    assert.equal(reload.exitProgress(0), 1);
+    assert.equal(reload.effects(0), -1);
+    reload.update({completed: 0, total: 0}, 1, false);
+    assert.equal(reload.exitProgress(1), 0);
 });
 
 test('Sunset Express follows local sunset and falls back to device time offline', () => {

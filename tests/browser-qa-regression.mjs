@@ -2035,36 +2035,30 @@ try {
   assert.equal(spaSwitch.histOpened, true, 'History drawer works cleanly after SPA navigation to Arc_AI.html');
   assert.equal(spaSwitch.hubOpened, true, 'Quest hub drawer works cleanly after SPA navigation to Arc_AI.html');
 
-  // 14) Today quote bubble, natural habit order, and Plan/Settings accordions
+  // 14) Compact Today, reminders in time order, and Plan/Settings accordions
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await go(`${base}/Dashboard.html`);
   await ev(`localStorage.removeItem('habitarc_pinned_habits'); localStorage.removeItem('habitarc_collapsed_sections'); HabitArc.setTheme('light');`);
   await go(`${base}/Dashboard.html`);
-  const feToday = await ev(`(async () => {
-    for (let i = 0; i < 40; i++) {
-      const q = document.getElementById('ha-today-quote');
-      const txt = q?.querySelector('.ha-today-quote-typed')?.textContent || '';
-      if (q?.dataset.typing === 'false' && txt.length >= 10) break;
-      await new Promise(r => setTimeout(r, 60));
-    }
+  const feToday = await ev(`(() => {
     const ids = HabitArc.getTodayHabits().slice()
-      .sort((a,b) => Number(HabitArc.isCompletedToday(a.id)) - Number(HabitArc.isCompletedToday(b.id)))
+      .sort((a,b) => Number(HabitArc.isCompletedToday(a.id)) - Number(HabitArc.isCompletedToday(b.id))
+        || (a.reminder || '99:99').localeCompare(b.reminder || '99:99'))
       .map(h => String(h.id));
     localStorage.setItem('habitarc_pinned_habits', JSON.stringify(ids.slice(-1)));
     return {
-      quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || '',
-      quoteH: Math.round(document.getElementById('ha-today-quote')?.getBoundingClientRect().height || 0),
-      underGreeting: document.getElementById('ha-today-quote').getBoundingClientRect().top >= document.getElementById('greeting').getBoundingClientRect().bottom,
-      aboveTrain: document.getElementById('ha-today-quote').getBoundingClientRect().bottom <= document.querySelector('.ha-s1-card').getBoundingClientRect().top,
+      quoteH: document.getElementById('ha-today-quote').offsetHeight,
+      cardH: document.querySelector('.ha-s1-card').offsetHeight,
+      collapsed: !document.getElementById('agenda-completed').open,
       ids,
       shown: [...document.querySelectorAll('.ha-dashboard-habit .habit-toggle')].map(el => el.dataset.id),
       pins: document.querySelectorAll('.ha-dashboard-pin').length,
       overflow: document.documentElement.scrollWidth > innerWidth
     };
   })()`);
-  assert.ok(feToday.quoteText.length >= 10, `Today quote bubble should type motivational copy: ${JSON.stringify(feToday)}`);
-  assert.ok(feToday.quoteH > 0 && feToday.quoteH <= 64, `Today quote bubble stays compact (${feToday.quoteH}px)`);
-  assert.ok(feToday.underGreeting && feToday.aboveTrain, 'Today quote sits between the greeting and the train');
+  assert.equal(feToday.quoteH, 0, 'Mobile greeting leads straight into the train');
+  assert.ok(feToday.cardH > 100 && feToday.cardH <= 190, 'Mobile progress stays compact');
+  assert.equal(feToday.collapsed, true, 'Completed habits start collapsed');
   assert.ok(feToday.ids.length >= 2);
   assert.deepEqual(feToday.shown, feToday.ids);
   assert.equal(feToday.pins, 0);
@@ -2075,8 +2069,9 @@ try {
   await go(`${base}/Dashboard.html`);
   const feTodayReload = await ev(`({
     shown: [...document.querySelectorAll('.ha-dashboard-habit .habit-toggle')].map(el => el.dataset.id),
-    quoteText: document.querySelector('#ha-today-quote .ha-today-quote-typed')?.textContent || ''
+    quoteH: document.getElementById('ha-today-quote').offsetHeight
   })`);
+  assert.equal(feTodayReload.quoteH, 0);
   assert.deepEqual(feTodayReload.shown, feToday.ids, 'Legacy pins no longer reorder Today on reload');
   await saveShot('fe-today-dark.png');
   await ev(`localStorage.removeItem('habitarc_pinned_habits'); HabitArc.setTheme('light');`);
