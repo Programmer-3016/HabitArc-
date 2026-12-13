@@ -158,7 +158,7 @@
 .ha-task-status {font-size:11px;color:var(--task-muted);line-height:1.5;}
 .ha-task-status:not(.sr-only) {margin-top:12px;}
 .ha-task-save,
-.ha-task-empty button {
+.ha-task-empty button:not(.ha-task-starter-chip) {
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   background:rgb(var(--ha-on-surface,18 18 21));color:rgb(var(--ha-surface,255 255 255));
   border:2px solid rgb(var(--ha-outline-variant,18 18 21));border-radius:12px;padding:10px 15px;
@@ -232,17 +232,84 @@ button.ha-task-date-tile {cursor:pointer;}
 .ha-task-step.is-done span{text-decoration:line-through;color:rgb(var(--ha-on-surface-variant,82 82 91));}
 .ha-task-step-summary{font-size:11px;color:rgb(var(--ha-on-surface-variant,82 82 91));}
 .ha-task-empty {
-  border:2px dashed rgb(var(--ha-outline-variant,18 18 21));
+  position:relative;
+  border:2px solid var(--rpg-shadow-ink,#161518);
   border-radius:18px;
-  min-height:240px;
-  padding:35px 22px;
+  box-shadow:3.5px 4px 0 var(--rpg-shadow-ink,#161518);
+  background-color:rgb(var(--ha-surface-container-lowest,255 255 255));
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgb(var(--ha-on-surface,18 18 21) / .045) 27px 28px);
+  padding:16px 18px 20px;
   text-align:center;
-  display:grid;justify-items:center;align-content:center;gap:10px;
+  display:grid;justify-items:center;align-content:start;gap:10px;
+}
+.ha-task-empty-top {
+  width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:10px;margin-bottom:2px;
+  border-bottom:1.5px dashed rgb(var(--ha-on-surface,18 18 21) / .14);
+}
+.ha-task-empty-kicker {
+  font:800 10px/1.2 'JetBrains Mono',monospace;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:rgb(var(--ha-on-surface-variant,82 82 91));
+}
+.ha-task-empty-pill {
+  padding:3px 8px;border-radius:999px;
+  background:var(--ha-hero-bg,#c5b6ff);color:var(--ha-hero-fg,#161518);
+  border:1.5px solid #161518;
+  font:800 9.5px/1.1 'JetBrains Mono',monospace;letter-spacing:.04em;
+}
+.ha-task-empty-art {
+  width:52px;height:52px;
+  display:grid;place-items:center;
+  border-radius:14px;
+  background:var(--ha-hero-bg,#dcd3ff);
+  border:2px solid #161518;
+  box-shadow:2.5px 2.5px 0 #161518;
+  margin-top:2px;
 }
 .ha-task-empty>.material-symbols-outlined {font-size:42px;color:rgb(var(--ha-primary,124 58 237));}
-.ha-task-empty h3{margin:0;font-size:20px;font-weight:800;}
-.ha-task-empty p{margin:0 0 8px;max-width:320px;font-size:13px;line-height:1.5;color:rgb(var(--ha-on-surface-variant,82 82 91));}
-.ha-task-empty button {font-size:12px;}
+.ha-task-empty h3{
+  margin:2px 0 0;
+  font-family:'Space Grotesk','Hanken Grotesk',sans-serif;
+  font-size:clamp(19px,5.2vw,22px);font-weight:800;letter-spacing:-.035em;line-height:1.15;
+}
+.ha-task-empty p{
+  margin:0;max-width:330px;
+  font-size:13px;line-height:1.45;
+  color:rgb(var(--ha-on-surface-variant,82 82 91));
+}
+.ha-task-empty-cta {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:8px 18px;margin-top:2px;
+  border-radius:11px;
+  background:var(--rpg-mint,#47e393);color:#121215;
+  border:2px solid #161518;box-shadow:3px 3px 0 var(--rpg-shadow-ink,#161518);
+  font-family:'Space Grotesk','Hanken Grotesk',sans-serif;
+  font-size:13.5px;font-weight:800;letter-spacing:-.015em;
+  cursor:pointer;transition:transform 120ms ease,box-shadow 120ms ease;
+}
+.ha-task-empty-cta .material-symbols-outlined {font-size:18px;}
+.ha-task-empty-cta:active {transform:translate(1.5px,1.5px);box-shadow:1.5px 1.5px 0 var(--rpg-shadow-ink,#161518);}
+.ha-task-empty-starters {
+  width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;
+  margin-top:4px;padding-top:10px;
+  border-top:1px dashed rgb(var(--ha-on-surface,18 18 21) / .12);
+}
+.ha-task-starter-chip {
+  display:inline-flex;align-items:center;
+  min-height:32px;padding:5px 10px;
+  border-radius:999px;
+  background:rgb(var(--ha-surface-container,238 235 227));
+  color:rgb(var(--ha-on-surface,18 18 21));
+  border:1.5px solid var(--rpg-shadow-ink,#161518);
+  box-shadow:1.5px 1.5px 0 var(--rpg-shadow-ink,#161518);
+  font-family:'Space Grotesk','Hanken Grotesk',sans-serif;
+  font-size:11.5px;font-weight:750;line-height:1.15;
+  cursor:pointer;transition:transform 110ms ease,background-color 110ms ease;
+}
+.ha-task-starter-chip:hover {background:var(--ha-hero-bg,#dcd3ff);color:var(--ha-hero-fg,#161518);}
+.ha-task-starter-chip:active {transform:translate(1px,1px);box-shadow:none;}
 .ha-task-dialog {background:rgb(var(--ha-surface-container-lowest,255 255 255));color:rgb(var(--ha-on-surface,18 18 21));border:2px solid rgb(var(--ha-outline-variant,18 18 21));border-radius:18px;box-shadow:5px 5px 0 var(--rpg-shadow-ink,#121215);width:min(calc(100% - 28px),560px);max-height:min(90dvh,780px);overflow:auto;padding:23px;}
 .ha-task-dialog::backdrop{background:rgb(17 17 20 / .6);backdrop-filter:blur(3px);}
 .ha-task-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px;}

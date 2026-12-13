@@ -112,7 +112,33 @@ export function groupTaskRail(tasks, today = localDay()) {
 }
 
 function renderTaskRail(tasks, today) {
-  if (!tasks.length) return '<div class="ha-task-empty"><span class="material-symbols-outlined">checklist</span><h3>Make room for what matters.</h3><p>Add a task to start your date rail.</p><button type="button" data-task-action="new"><span class="material-symbols-outlined">add</span> Add your first task</button></div>';
+  if (!tasks.length) {
+    return '<div class="ha-task-empty">' +
+      '<div class="ha-task-empty-top">' +
+        '<span class="ha-task-empty-kicker">DUE-DATE RAIL &middot; CLEAR DESK</span>' +
+        '<span class="ha-task-empty-pill">0 QUEUED</span>' +
+      '</div>' +
+      '<div class="ha-task-empty-art" aria-hidden="true">' +
+        '<svg width="30" height="30" viewBox="0 0 24 24" shape-rendering="crispEdges">' +
+          '<path fill="#161518" d="M7 2h10v2h3v18H4V4h3V2zm2 1v2h6V3H9zM6 6v14h12V6H6z"/>' +
+          '<path fill="#ffffff" d="M6 6h12v14H6z"/>' +
+          '<path fill="#ffda4b" d="M9 3h6v2H9z"/>' +
+          '<path fill="#47e393" d="M7 8h3v3H7zm0 5h3v3H7z"/>' +
+          '<path fill="#161518" d="M8 9h1v1H8zm4 0h5v1h-5zm-4 5h1v1H8zm4 0h4v1h-4z"/>' +
+        '</svg>' +
+      '</div>' +
+      '<h3>Make room for what matters.</h3>' +
+      '<p>Queue one-off deadlines alongside your recurring habits, or tap a quick starter to begin.</p>' +
+      '<button type="button" class="ha-task-empty-cta" data-task-action="new">' +
+        '<span class="material-symbols-outlined" aria-hidden="true">add</span> Add your first task' +
+      '</button>' +
+      '<div class="ha-task-empty-starters" role="group" aria-label="Quick starter tasks">' +
+        '<button type="button" class="ha-task-starter-chip" data-task-action="starter" data-starter-title="Plan tomorrow\'s top 3" data-starter-priority="medium">+ Tomorrow\'s top 3</button>' +
+        '<button type="button" class="ha-task-starter-chip" data-task-action="starter" data-starter-title="15-minute desk reset" data-starter-priority="low">+ 15m desk reset</button>' +
+        '<button type="button" class="ha-task-starter-chip" data-task-action="starter" data-starter-title="Review weekly goals" data-starter-priority="medium">+ Weekly review</button>' +
+      '</div>' +
+    '</div>';
+  }
   const tomorrow = adjacentDate(today, 1), yesterday = adjacentDate(today, -1);
   let hasReschedule = false;
   return '<div class="ha-task-rail">' + groupTaskRail(tasks, today).map(({date, type, title, tasks: list}) => {
@@ -326,6 +352,17 @@ export function mount() {
     }
     if (action === 'new') {
       openEditor(null, target.dataset.dueDate || '');
+      return;
+    }
+    if (action === 'starter') {
+      const starterTitle = (target.dataset.starterTitle || '').trim();
+      if (starterTitle) {
+        taskStore.put(newTask({
+          title: starterTitle,
+          dueDate: localDay(),
+          priority: target.dataset.starterPriority || 'none'
+        }));
+      }
       return;
     }
     const task = taskStore.getTask(target.dataset.taskId);

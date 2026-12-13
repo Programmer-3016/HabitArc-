@@ -150,13 +150,21 @@
             const banner = document.createElement('section');
             banner.id = 'ha-pwa-install-banner';
             banner.className = 'ha-pwa-banner';
+            if (!state.available && state.isIOS) banner.dataset.ios = 'true';
             banner.setAttribute('aria-label', 'Install HabitArc app');
             banner.innerHTML = `
                 <div class="ha-pwa-banner-info">
-                    <img class="ha-pwa-banner-icon" src="icons/icon-192.png" alt="HabitArc icon" width="34" height="34"/>
+                    <span class="ha-pwa-banner-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                            <path fill="#121215" d="M4 1h8v1h1v12h-1v1H4v-1H3V2h1V1zm0 2v9h8V3H4zm3 10h2v1H7v-1z"/>
+                            <path fill="#ffffff" d="M4 3h8v9H4z"/>
+                            <path fill="#47e393" d="M5 4h6v5H5z"/>
+                            <path fill="#121215" d="M7 5h2v1h1v1H9v1H7V7H6V6h1V5zm-1 5h4v1H6z"/>
+                        </svg>
+                    </span>
                     <div class="min-w-0">
-                        <div class="ha-pwa-banner-title">Install HabitArc App</div>
-                        <div class="ha-pwa-banner-sub">${state.available ? 'Quick home-screen launch & offline habit check-ins.' : state.instructions}</div>
+                        <div class="ha-pwa-banner-title">Get HabitArc App</div>
+                        <div class="ha-pwa-banner-sub">${state.available ? 'Offline check-ins &amp; home launch' : state.instructions}</div>
                     </div>
                 </div>
                 <div class="ha-pwa-banner-actions">
