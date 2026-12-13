@@ -17,140 +17,72 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500;600&amp;family=Press+Start+2P&amp;family=Silkscreen:wght@400;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">window.tailwind = window.tailwind || { config: { darkMode: "class" } };</script>
-<style>
-    body { font-family: 'Hanken Grotesk', sans-serif; }
-    .geist { font-family: 'Geist', sans-serif; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-
-    /* GitHub Contribution Calendar */
-    .cal-cell {
-        width: 13px; height: 13px; border-radius: 3px;
-        transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s ease;
-    }
-    .cal-cell:hover { transform: scale(1.4); z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-    .cal-completed { background-color: #1b4332; }
-    .cal-missed { background-color: #ffdad6; border: 1px solid #f5b7b4; }
-    .cal-rest { background-color: #f3f4f5; }
-    .cal-none { background-color: #edeeef; }
-    .cal-today { outline: 2px solid #012d1d; outline-offset: 1px; }
-
-    .dark .cal-completed { background-color: #a5d0b9; }
-    .dark .cal-missed { background-color: #93000a; border-color: #ba1a1a; }
-    .dark .cal-rest { background-color: #2e3132; }
-    .dark .cal-none { background-color: #1e2122; }
-
-    /* Stat bar animation */
-    .stat-bar { transition: width 1s ease-out; }
-
-    /* Fade in animation */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-in { animation: fadeInUp 0.4s ease-out forwards; }
-    .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
-    .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
-    .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
-    :where(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-    @media (prefers-reduced-motion: reduce) {
-        .animate-in { animation: none; opacity: 1; }
-        .stat-bar, .cal-cell { transition: none; }
-    }
-</style>
 <link rel="stylesheet" href="app-ui.css"/>
 <script src="app-ui.js"></script>
 </head>
 <body class="bg-background text-on-background antialiased min-h-screen flex flex-col">
 
-<!-- Top Bar -->
-<header class="w-full sticky top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-surface-container/70 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-    <div class="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
-        <a href="Habits.html" aria-label="Back to habits" class="w-9 h-9 rounded-full bg-surface-container-low border border-surface-container flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-all shadow-2xs">
-            <span class="material-symbols-outlined text-lg">arrow_back</span>
-        </a>
-        <div class="flex items-center gap-2.5">
-            <span class="ha-brand-badge" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="square" stroke-linejoin="miter">
-                    <path d="M4 17l5.5-5.5 3.5 3.5L20 7"/>
-                    <path d="M14.5 7H20v5.5"/>
-                </svg>
-            </span>
-            <h1 class="font-headline-md text-base text-on-surface font-bold" id="habit-name-title">Habit Detail</h1>
-        </div>
-        <div class="flex items-center gap-2">
-            <a id="edit-habit-btn" href="Add_Habit.html" class="w-9 h-9 rounded-full bg-surface-container-low border border-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-all shadow-2xs" aria-label="Edit habit" title="Edit Habit">
-                <span class="material-symbols-outlined text-lg">edit</span>
-            </a>
-            <button id="delete-btn" class="w-9 h-9 rounded-full bg-error-container/20 border border-error/20 flex items-center justify-center text-error hover:bg-error-container active:scale-95 transition-all shadow-2xs" aria-label="Delete habit" title="Delete Habit">
-                <span class="material-symbols-outlined text-lg">delete</span>
-            </button>
-        </div>
+<header class="ha-log-header sticky top-0 z-50">
+    <div>
+        <a href="Habits.html" aria-label="Back to habits"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+        <p id="habit-name-title">Habit details</p>
+        <a id="edit-habit-btn" href="Add_Habit.html" aria-label="Edit habit"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
     </div>
 </header>
 
-<main class="ha-detail flex-1 w-full max-w-3xl mx-auto px-container-padding pb-32 md:pb-12 pt-2 space-y-section-margin">
-
-    <!-- Habit Header Card (Look A · Arcade Quest Cartridge) -->
-    <section class="ha-detail-summary ha-quest-cartridge animate-in" aria-labelledby="habit-name">
-        <div class="ha-detail-cart-head">
-            <div class="ha-detail-cart-eyebrow">
-                <span>ROUTINE CARTRIDGE · <span id="habit-category">Category</span></span>
-                <span id="habit-since">Since --</span>
+<main class="ha-log">
+    <h1 id="habit-name">Loading…</h1>
+    <p class="log-meta">
+        <span><i class="material-symbols-outlined" aria-hidden="true">repeat</i><span id="habit-schedule"></span></span>
+        <span id="habit-time"><span aria-hidden="true">·</span><i class="material-symbols-outlined" aria-hidden="true">notifications</i><span id="habit-reminder"></span></span>
+    </p>
+    <section class="log-scene" aria-labelledby="log-state">
+        <img id="habit-scene" alt="" width="960" height="356" fetchpriority="high"/>
+        <div class="log-tray">
+            <div aria-live="polite">
+                <h2 id="log-state">Today’s check-in</h2>
+                <p id="log-date"></p>
             </div>
-            <div class="ha-detail-identity">
-                <div id="habit-icon-wrap" class="ha-detail-pedestal">
-                    <span id="habit-icon" class="material-symbols-outlined fill text-primary-container text-[28px]" aria-hidden="true">check_circle</span>
-                </div>
-                <div class="ha-detail-title-wrap">
-                    <h2 id="habit-name" class="font-headline-md text-headline-md">Loading...</h2>
-                    <span id="habit-cue-pill" class="ha-detail-cue-pill">☀ DAILY</span>
-                </div>
-                <button id="complete-today-btn" type="button" aria-label="Mark habit complete for today" aria-pressed="false" class="ha-detail-checkin-btn">
-                    <span aria-hidden="true">Check in</span>
-                </button>
-            </div>
+            <button type="button" id="complete-today-btn" aria-pressed="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+                    <path class="log-check" d="m5 12 4 4L19 6"/><path class="log-undo" d="M3 10h11a6 6 0 1 1 0 12h-2M9 4l-6 6 6 6"/>
+                </svg>
+                <span>Check in</span>
+            </button>
         </div>
-        <!-- 4-Column Tabular Cartridge Scoreboard -->
-        <div class="ha-detail-stats" aria-label="Habit statistics">
-            <div class="ha-detail-score-cell">
-                <span class="ha-detail-score-lbl">Streak</span>
-                <strong id="stat-current-streak" class="ha-detail-score-val">0</strong>
-                <span class="ha-detail-score-unit">days</span>
-            </div>
-            <div class="ha-detail-score-cell">
-                <span class="ha-detail-score-lbl">Best</span>
-                <strong id="stat-longest-streak" class="ha-detail-score-val">0</strong>
-                <span class="ha-detail-score-unit">days</span>
-            </div>
-            <div class="ha-detail-score-cell">
-                <span class="ha-detail-score-lbl">30-Day</span>
-                <span class="ha-detail-score-num"><strong id="stat-completion" class="ha-detail-score-val">0</strong><b class="ha-detail-score-pct">%</b></span>
-                <span class="ha-detail-score-unit">rate</span>
-            </div>
-            <div class="ha-detail-score-cell">
-                <span class="ha-detail-score-lbl">Clears</span>
-                <strong id="stat-total-done" class="ha-detail-score-val">0</strong>
-                <span class="ha-detail-score-unit">total</span>
-            </div>
-        </div>
-        <!-- 4-Stage Shield Milestone Ribbon -->
-        <div id="habit-milestone-stepper" class="ha-detail-stepper" aria-label="Streak milestones"></div>
     </section>
+    <section aria-labelledby="log-week-title">
+        <div class="log-title">
+            <h2 id="log-week-title">This week</h2>
+            <button id="open-history" type="button" aria-haspopup="dialog" aria-controls="habit-history">History <i class="material-symbols-outlined" aria-hidden="true">arrow_forward</i></button>
+        </div>
+        <div id="habit-week" role="group" aria-label="View a day"></div>
+        <div class="log-story" aria-live="polite"><span id="week-note"></span><strong id="week-count"></strong></div>
+    </section>
+    <div class="log-stats">
+        <div>
+            <strong><i class="material-symbols-outlined" aria-hidden="true">local_fire_department</i><span id="stat-current-streak"></span></strong>
+            <p>Current streak</p>
+        </div>
+        <div>
+            <strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 15v5m-4 1h8"/><path fill="#ffb04e" d="M7 3h10v7a5 5 0 0 1-10 0Z"/></svg><span id="stat-longest-streak"></span></strong>
+            <p>Best streak</p>
+        </div>
+    </div>
+    <a id="edit-reminder" class="log-reminder" href="Add_Habit.html">
+        <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M2 5l3-3m14 0 3 3M5 22l2-3m10 0 2 3"/></svg>Reminder</span>
+        <span><span id="reminder-value"></span><i class="material-symbols-outlined" aria-hidden="true">chevron_right</i></span>
+    </a>
 
-    <!-- Circuit Pipeline Activity Calendar -->
-    <section class="ha-detail-calendar animate-in animate-delay-1" aria-labelledby="activity-title">
-        <div class="ha-detail-cal-card bg-surface-container-lowest border border-surface-container rounded-xl p-card-padding">
-            <!-- Halftone Top Strip (Clean Activity Eyebrow + Non-Yellow Streak Pill) -->
-            <div class="ha-detail-cal-top">
-                <span class="ha-detail-cal-eyebrow">ACTIVITY</span>
-                <span id="activity-streak-pill" class="ha-detail-streak-pill" hidden>
-                    <span class="material-symbols-outlined fill ha-detail-streak-flame" aria-hidden="true">local_fire_department</span>
-                    <span id="activity-streak-text">0D STREAK</span>
-                </span>
-            </div>
-
-            <div class="ha-detail-cal-body">
+    <dialog id="habit-history" class="ha-detail" aria-labelledby="history-label">
+        <div class="log-history-head">
+            <span id="habit-icon" aria-hidden="true"></span>
+            <h2 id="history-label">Habit history</h2>
+            <form method="dialog"><button type="submit" aria-label="Close history" autofocus><span class="material-symbols-outlined" aria-hidden="true">close</span></button></form>
+        </div>
+        <div class="log-history-body">
+            <p class="log-about"><span id="habit-category"></span> · <span id="habit-since"></span></p>
+            <section class="ha-detail-calendar" aria-labelledby="activity-title">
                 <!-- Header: Title + Generous Inline Month Switcher -->
                 <div class="ha-detail-calendar-heading flex items-center justify-between mb-3">
                     <div>
@@ -182,30 +114,23 @@
 
                 <!-- Days Grid (7 Columns) -->
                 <div id="monthly-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+            </section>
+            <div class="log-totals">
+                <span><strong id="stat-completion"></strong>% last 30 days</span>
+                <span><strong id="stat-total-done"></strong> total check-ins</span>
             </div>
-        </div>
-    </section>
-
-    <!-- Monthly Activity Bars -->
-    <section class="ha-detail-history animate-in animate-delay-2">
-        <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-card-padding">
-            <h3 class="font-headline-md text-headline-md text-on-surface mb-4">Monthly Activity</h3>
+            <h3>Streak milestones</h3>
+            <div id="habit-milestone-stepper" class="ha-detail-stepper" aria-label="Streak milestones"></div>
+            <h3>Monthly activity</h3>
             <div id="monthly-bars" class="space-y-3"></div>
+            <section id="motivation-section" class="hidden">
+                <h3>Your why</h3>
+                <p id="habit-why"></p>
+                <p id="habit-motivation"></p>
+            </section>
+            <button id="delete-btn" type="button">Delete habit</button>
         </div>
-    </section>
-
-    <!-- Motivation Section -->
-    <section id="motivation-section" class="ha-detail-why hidden animate-in">
-        <div class="bg-surface-container-lowest border border-surface-container rounded-xl p-card-padding">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="material-symbols-outlined text-secondary fill">auto_awesome</span>
-                <h3 class="font-headline-md text-headline-md text-on-surface">Your Why</h3>
-            </div>
-            <p id="habit-why" class="font-body-lg text-body-lg text-on-surface-variant"></p>
-            <p id="habit-motivation" class="font-body-md text-body-md text-on-surface-variant mt-2 italic"></p>
-        </div>
-    </section>
-
+    </dialog>
 </main>
 
 <!-- Floating Glassmorphism Bottom Nav Bar (Mobile Only) -->
@@ -231,6 +156,7 @@
 <script src="app.js"></script>
 <script>
 (async function() {
+    window.HabitArcIcons?.upgrade?.(document);
     // Get habit ID from URL
     const params = new URLSearchParams(window.location.search);
     const habitId = params.get('id');
@@ -314,42 +240,54 @@
         document.getElementById('delete-btn').disabled = false;
     }
 
-    document.getElementById('edit-habit-btn').href = `Add_Habit.html?edit=${encodeURIComponent(habitId)}`;
+    const editUrl = 'Add_Habit.html?edit=' + encodeURIComponent(habitId);
+    document.getElementById('edit-habit-btn').href = editUrl;
+    document.getElementById('edit-reminder').href = editUrl + '#reminder-toggle';
+    const historyDialog = document.getElementById('habit-history');
+    document.getElementById('open-history').addEventListener('click', () => {
+        historyDialog.showModal();
+        historyDialog.scrollTop = 0;
+    });
 
-    let habitAccent = HabitArc.getHabitAccentColor(habit);
-    const iconWrap = document.getElementById('habit-icon-wrap');
+    const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const weekDays = [...days.slice(1), 'sun'];
+    let habitAccent;
+    let isReading;
     const iconEl = document.getElementById('habit-icon');
-    function formatHabitCue(item) {
-        const rep = Array.isArray(item.repeat) && item.repeat.length ? item.repeat : ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-        const set = new Set(rep);
-        const sched = rep.length >= 7 ? 'DAILY'
-            : (rep.length === 5 && ['mon', 'tue', 'wed', 'thu', 'fri'].every(d => set.has(d))) ? 'WEEKDAYS'
-            : (rep.length === 2 && set.has('sat') && set.has('sun')) ? 'WEEKENDS'
-            : `${rep.length}D / WK`;
-        const m = typeof item.reminder === 'string' && item.reminder.match(/^(\d{1,2}):(\d{2})$/);
-        if (!m) return `☀ ${sched}`;
-        const h24 = Number(m[1]), mins = m[2];
-        if (!Number.isInteger(h24) || h24 < 0 || h24 > 23) return `☀ ${sched}`;
-        const sym = h24 >= 18 ? '☾' : '☀';
-        const period = h24 >= 12 ? 'PM' : 'AM';
-        const h12 = String(h24 % 12 || 12).padStart(2, '0');
-        return `${sym} ${sched} · ${h12}:${mins} ${period}`;
+
+    function formatSchedule(repeat) {
+        const active = weekDays.filter(d => repeat?.includes(d));
+        if (!active.length || active.length === 7) return 'Every day';
+        if (active.join() === 'mon,tue,wed,thu,fri') return 'Weekdays';
+        if (active.join() === 'sat,sun') return 'Weekends';
+        return active.map(d => d[0].toUpperCase() + d.slice(1)).join(', ');
     }
 
     function renderHabitMetadata() {
-        document.getElementById('habit-name-title').textContent = habit.name;
         document.getElementById('habit-name').textContent = habit.name;
         document.getElementById('habit-category').textContent = habit.category || 'Routine';
-        const createdDate = habit.createdAt ? new Date(`${habit.createdAt}T12:00:00`) : null;
-        document.getElementById('habit-since').textContent = createdDate && !Number.isNaN(createdDate.getTime())
-            ? 'Since ' + createdDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-            : 'Active Routine';
-        const cueEl = document.getElementById('habit-cue-pill');
-        if (cueEl) cueEl.textContent = formatHabitCue(habit);
+        const created = new Date(habit.createdAt + 'T12:00:00');
+        document.getElementById('habit-since').textContent = Number.isNaN(created.getTime())
+            ? 'Active routine' : 'Since ' + created.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        document.getElementById('habit-schedule').textContent = formatSchedule(habit.repeat);
+        const time = /^(\d|[01]\d|2[0-3]):([0-5]\d)$/.exec(habit.reminder);
+        const hour = time ? Number(time[1]) : new Date().getHours();
+        const label = time ? (hour % 12 || 12) + ':' + time[2] + (hour < 12 ? ' AM' : ' PM') : 'Off';
+        document.getElementById('habit-time').hidden = !time;
+        document.getElementById('habit-reminder').textContent = label;
+        document.getElementById('reminder-value').textContent = label;
+
+        isReading = /\b(read|reading|books?|pages?|novels?)\b/i.test(habit.name);
+        const library = isReading || ['menu_book', 'auto_stories', 'book'].includes(habit.icon);
+        const sky = hour < 5 || hour >= 20 ? 'night' : hour < 10 ? 'morning' : hour < 17 ? 'day' : 'sunset';
+        const scene = library ? 'reading-library' : 's1-' + sky;
+        const art = document.getElementById('habit-scene');
+        if (art.dataset.scene !== scene) {
+            art.dataset.scene = scene;
+            art.src = 'icons/skies/' + scene + '.webp';
+        }
         const style = HabitArc.getCategoryStyle(habit.category);
         habitAccent = HabitArc.getHabitAccentColor(habit);
-        iconWrap.className = 'ha-detail-pedestal';
-        iconWrap.style.backgroundColor = '';
         const glyph = window.HabitArcIcons?.habitSvg?.(habit.icon, 32, 28);
         if (glyph) {
             iconEl.className = style.text;
@@ -366,20 +304,85 @@
     }
     renderHabitMetadata();
 
-    // ─── Complete Today Button ──────────────────
+    // Use local noon so the week stays anchored to Monday across clock changes.
+    const dateKey = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+    const shortDate = date => date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+    function dayRecord(date, today) {
+        const key = dateKey(date);
+        const period = habit.scheduleHistory?.findLast(p => p.from <= key && Array.isArray(p.days));
+        const repeat = period?.days ?? habit.repeat;
+        const started = !habit.createdAt || key >= habit.createdAt;
+        const scheduled = started && (!repeat?.length || repeat.includes(days[date.getDay()]));
+        const done = started && key <= today && Boolean(habit.completions?.[key]);
+        const status = !started ? 'none' : done ? 'completed' : !scheduled ? 'rest'
+            : key === today ? 'pending' : key > today ? 'future' : 'missed';
+        return { key, date, scheduled, done, status };
+    }
+
+    const statusText = {
+        none: 'Before start', completed: 'Checked in', rest: 'Rest day',
+        pending: 'Still open', future: 'Upcoming', missed: 'Missed'
+    };
+    const week = document.getElementById('habit-week');
+    let selectedDay;
+    let renderedToday;
+    const weekButtons = weekDays.map(() => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => {
+            selectedDay = button.dataset.date;
+            renderWeek();
+        });
+        week.appendChild(button);
+        return button;
+    });
+
+    function renderWeek() {
+        const today = HabitArc.today();
+        if (today !== renderedToday) selectedDay = today;
+        renderedToday = today;
+        const monday = new Date(today + 'T12:00:00');
+        monday.setDate(monday.getDate() - (monday.getDay()+6)%7);
+        let total = 0, count = 0;
+        weekButtons.forEach((button, i) => {
+            const date = new Date(monday);
+            date.setDate(date.getDate() + i);
+            const { key, status, scheduled, done } = dayRecord(date, today);
+            if (scheduled) {
+                total++;
+                if (done) count++;
+            }
+            button.dataset.date = key;
+            button.dataset.status = status;
+            const selected = key === selectedDay;
+            const note = shortDate(date) + ' · ' + (done && !scheduled ? 'Extra check-in' : statusText[status]);
+            button.setAttribute('aria-label', note);
+            button.setAttribute('aria-pressed', String(selected));
+            button.setAttribute('aria-current', key === today ? 'date' : 'false');
+            const day = weekDays[i];
+            button.innerHTML = day[0].toUpperCase() + day.slice(1) + '<span aria-hidden="true">' +
+                (done ? window.HabitArcIcons?.svg?.('check', 16) || '✓' : date.getDate()) + '</span>';
+            if (selected) document.getElementById('week-note').textContent = note;
+        });
+        document.getElementById('week-count').textContent = total ? count + ' of ' + total + ' done' : 'No days due';
+    }
+
     function updateCompleteButton() {
         const btn = document.getElementById('complete-today-btn');
         const isCompleted = HabitArc.isCompletedToday(habitId);
         btn.setAttribute('aria-pressed', String(isCompleted));
         btn.setAttribute('aria-label', isCompleted ? 'Undo today’s completion' : 'Mark habit complete for today');
-        const labelSpan = btn.querySelector('span');
-        labelSpan.setAttribute('aria-hidden', 'true');
-        btn.className = 'ha-detail-checkin-btn';
-        btn.style.backgroundColor = '';
-        btn.style.borderColor = '';
-        labelSpan.className = '';
-        labelSpan.style.color = '';
-        labelSpan.textContent = isCompleted ? '✓ Done' : 'Check in';
+        btn.querySelector('span').textContent = isCompleted ? 'Undo' : 'Check in';
+        const today = HabitArc.today();
+        const date = new Date(today + 'T12:00:00');
+        const scheduled = dayRecord(date, today).scheduled;
+        document.getElementById('log-state').textContent = isCompleted ? 'Checked in'
+            : !scheduled ? 'Rest day' : isReading ? 'Today’s reading' : 'Today’s check-in';
+        document.getElementById('log-date').textContent = isCompleted
+            ? 'Saved for ' + date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            : date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+        renderWeek();
     }
 
     document.getElementById('complete-today-btn').addEventListener('click', function() {
@@ -395,6 +398,7 @@
         // The store returns snapshots. Refresh ours before rendering totals
         // and calendar dates, including when the browser is offline.
         habit = HabitArc.getHabitById(habitId) || habit;
+        selectedDay = HabitArc.today();
         updateCompleteButton();
         renderStats();
         renderCalendar();
@@ -403,7 +407,7 @@
 
     updateCompleteButton();
 
-    // ─── Stats & Milestone Stepper (Badge 3 · 4-Tier Shield Ribbon) ─────
+    // Streaks and history
     function getMilestoneTiers(streak) {
         if (streak < 14) return [3, 7, 14, 30];
         if (streak < 30) return [7, 14, 30, 60];
@@ -412,15 +416,13 @@
 
     function renderStats() {
         const currentStreak = HabitArc.getCurrentStreak(habitId);
-        document.getElementById('stat-current-streak').textContent = currentStreak;
-        document.getElementById('stat-longest-streak').textContent = HabitArc.getLongestStreak(habitId);
+        const duration = n => n + (n === 1 ? ' day' : ' days');
+        document.getElementById('stat-current-streak').textContent = duration(currentStreak);
+        document.getElementById('stat-longest-streak').textContent = duration(HabitArc.getLongestStreak(habitId));
         document.getElementById('stat-completion').textContent = HabitArc.getCompletionRate(habitId);
 
         const totalDone = Object.values(habit.completions || {}).filter(Boolean).length;
         document.getElementById('stat-total-done').textContent = totalDone;
-
-        const streakPillText = document.getElementById('activity-streak-text');
-        if (streakPillText) streakPillText.textContent = `${currentStreak}D STREAK`;
 
         const stepper = document.getElementById('habit-milestone-stepper');
         if (stepper) {
@@ -452,7 +454,7 @@
         const grid = document.getElementById('monthly-calendar-grid');
         grid.innerHTML = '';
 
-        const today = new Date();
+        const today = new Date(HabitArc.today() + 'T12:00:00');
         const viewDate = new Date(today.getFullYear(), today.getMonth() + currentMonthOffset, 1);
         const year = viewDate.getFullYear();
         const month = viewDate.getMonth();
@@ -466,7 +468,6 @@
         let firstDayIndex = new Date(year, month, 1).getDay() - 1;
         if (firstDayIndex === -1) firstDayIndex = 6;
 
-        const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
         const todayStr = HabitArc.today();
         let monthCompletedCount = 0;
         let monthScheduledCount = 0;
@@ -474,30 +475,12 @@
         const dayRecords = [];
         for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
             const dateObj = new Date(year, month, dayNum);
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-            const dayName = dayNames[dateObj.getDay()];
-
-            const isBeforeCreation = dateStr < habit.createdAt;
-            const isFuture = dateStr > todayStr;
-            const isScheduled = !habit.repeat || habit.repeat.includes(dayName);
-            const isCompleted = habit.completions && habit.completions[dateStr];
-            const isToday = dateStr === todayStr;
-
-            let status = 'none';
-            if (!isBeforeCreation && !isFuture && isScheduled) {
-                if (isCompleted) {
-                    status = 'completed';
-                    monthCompletedCount++;
-                    monthScheduledCount++;
-                } else {
-                    status = isToday ? 'pending' : 'missed';
-                    monthScheduledCount++;
-                }
-            } else if (!isBeforeCreation && !isFuture && !isScheduled) {
-                status = 'rest';
+            const { key, scheduled, status, done } = dayRecord(dateObj, todayStr);
+            if (scheduled && key <= todayStr) {
+                monthScheduledCount++;
+                if (done) monthCompletedCount++;
             }
-
-            dayRecords.push({ dayNum, dateObj, isBeforeCreation, isFuture, status, isToday });
+            dayRecords.push({ dayNum, dateObj, status, isToday: key === todayStr });
         }
 
         // Empty padding cells before the 1st of month
@@ -509,19 +492,13 @@
 
         // Render dated tiles with Circuit Pipeline bridge between consecutive completed days in each week row
         dayRecords.forEach((rec, idx) => {
-            const { dayNum, dateObj, isBeforeCreation, isFuture, status, isToday } = rec;
+            const { dayNum, dateObj, status, isToday } = rec;
             const colIndex = (firstDayIndex + idx) % 7;
             const nextRec = dayRecords[idx + 1];
             const isLinkedNext = status === 'completed' && colIndex < 6 && nextRec && nextRec.status === 'completed';
 
             const cell = document.createElement('div');
-            let stateClass = 'is-future';
-            if (status === 'completed') stateClass = 'is-completed';
-            else if (status === 'missed') stateClass = 'is-missed';
-            else if (status === 'rest') stateClass = 'is-rest';
-            else if (status === 'pending') stateClass = 'is-pending';
-            else if (isFuture) stateClass = 'is-future';
-
+            const stateClass = status === 'none' ? 'is-future' : 'is-' + status;
             cell.className = `ha-cal-cell ${stateClass}${isToday ? ' is-today' : ''}${isLinkedNext ? ' is-linked-next' : ''}`;
             cell.dataset.status = status;
             if (isToday) cell.setAttribute('aria-current', 'date');
@@ -529,8 +506,8 @@
             const subMark = isToday ? 'NOW' : status === 'completed' ? '✓' : status === 'missed' ? '×' : '';
             cell.innerHTML = `<span class="ha-cal-num">${dayNum}</span>${subMark ? `<span class="ha-cal-sub" aria-hidden="true">${subMark}</span>` : ''}`;
 
-            const formattedText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-            const statusLabel = status === 'completed' ? 'Completed' : status === 'missed' ? 'Missed' : status === 'rest' ? 'Rest Day' : status === 'pending' ? 'Not marked yet' : isBeforeCreation ? 'Before habit started' : 'Upcoming';
+            const formattedText = shortDate(dateObj);
+            const statusLabel = status === 'pending' ? 'Not marked yet' : statusText[status];
             cell.title = `${formattedText}: ${statusLabel}`;
             cell.setAttribute('role', 'img');
             cell.setAttribute('aria-label', cell.title);

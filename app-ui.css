@@ -1200,8 +1200,7 @@ body main .ha-insights-calendar,
 body main .ha-insights-achievements,
 body main .ha-insights-note,
 body main .ha-insights-spotlight,
-body main .ha-insights-recap,
-body main .ha-detail-summary {
+body main .ha-insights-recap {
     border-radius: var(--ha-card-radius, 16px) !important;
     border: 2px solid rgb(var(--ha-outline-variant)) !important;
     background-color: rgb(var(--ha-surface-container-lowest)) !important;
@@ -2038,19 +2037,7 @@ body .accent-color-btn:focus-visible {
     box-shadow: 3px 3px 0 var(--rpg-shadow-ink) !important;
 }
 
-/* Habit Detail */
-body > main.ha-detail { max-width: 760px; padding-inline: 20px; }
-.ha-detail > section + section { margin-top: 20px; }
-.ha-detail .ha-detail-summary { padding: 20px 22px; }
-.ha-detail .ha-detail-identity { margin-bottom: 16px !important; }
-.ha-detail #habit-icon-wrap { width: 56px; height: 56px; border-radius: 14px !important; border: 2px solid rgb(var(--ha-outline-variant)); }
-.ha-detail #habit-name { font-family: 'Space Grotesk', sans-serif; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 700; text-wrap: initial; }
-.ha-detail #complete-today-btn { width: 48px; height: 48px; border-radius: 12px !important; border: 2px solid var(--ha-toggle-idle-border) !important; }
-.ha-detail #complete-today-btn[aria-pressed="true"] { background: var(--ha-toggle-done-bg) !important; color: var(--ha-toggle-done-fg) !important; border-color: var(--ha-toggle-done-border) !important; box-shadow: 2px 2px 0 var(--rpg-shadow-ink); }
-body main.ha-detail .ha-detail-stats > div { min-width: 0; padding: 13px 14px !important; border: 2px solid rgba(var(--ha-outline-variant) / 0.28) !important; border-radius: 12px !important; background: rgb(var(--ha-surface-container-low)) !important; box-shadow: none !important; }
-.ha-detail .ha-detail-stats [id^="stat-"] { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2; }
-
-/* Badge 3: 3-Stage Milestone Stepper */
+/* Habit history */
 .ha-detail-stepper {
     display: flex;
     align-items: center;
@@ -2096,48 +2083,7 @@ body main.ha-detail .ha-detail-stats > div { min-width: 0; padding: 13px 14px !i
 .ha-step-line.is-done { background: #15803d; }
 :root:not([data-theme="light"]):not([data-theme="sage"]) .ha-step-line.is-done { background: #47e393; }
 
-/* Circuit Pipeline Activity Card */
-body main.ha-detail .ha-detail-cal-card {
-    padding: 0 !important;
-    overflow: hidden;
-}
-.ha-detail-cal-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 18px;
-    border-bottom: 1.5px solid rgba(var(--ha-outline-variant) / 0.22);
-    background:
-        radial-gradient(rgba(var(--ha-outline-variant) / 0.14) 1px, transparent 1px) 0 0 / 5px 5px,
-        rgb(var(--ha-surface-container-low));
-}
-.ha-detail-cal-eyebrow {
-    font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgb(var(--ha-on-surface-variant));
-}
-.ha-detail-streak-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border-radius: 7px;
-    border: 1.5px solid var(--rpg-shadow-ink, #121215);
-    background: var(--ha-hero-bg, #c4b5fd);
-    color: var(--ha-hero-fg, #121215);
-    font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    line-height: 1.2;
-}
-.ha-detail-streak-flame {
-    font-size: 14px !important;
-    color: var(--rpg-hdr-streak-flame, #f97316) !important;
-}
-.ha-detail-cal-body { padding: 16px 20px 20px; }
+/* Monthly calendar */
 
 .ha-detail :is(#prev-month-btn, #next-month-btn) { border-radius: 10px !important; }
 .ha-detail-calendar-heading { gap: 14px; flex-wrap: nowrap; align-items: center; }
@@ -2242,16 +2188,10 @@ body main.ha-detail .ha-detail-cal-card {
     z-index: 3;
 }
 .ha-detail .ha-cal-cell.is-today.is-completed { background-color: #0f7648; }
-.ha-detail .cal-cell,
 .ha-detail #calendar-done-key { width: 13px; height: 13px; border-radius: 4px !important; }
 .ha-detail #calendar-done-key { background-color: #15803d !important; border: 1px solid #121215; }
 :root:not([data-theme="light"]):not([data-theme="sage"]) .ha-detail #calendar-done-key { background-color: #0e8f5b !important; }
 .ha-detail .ha-cal-key-miss { background-color: rgb(var(--ha-error-container) / 0.75) !important; border: 1px dashed rgb(var(--ha-error) / 0.75) !important; }
-.ha-detail .ha-cal-key-rest { background-color: rgb(var(--ha-surface-container-low)) !important; border: 1px solid rgba(var(--ha-outline-variant) / 0.22) !important; }
-.ha-detail .cal-completed { background-color: rgb(var(--ha-primary)); }
-.ha-detail .cal-missed { background-color: rgb(var(--ha-error-container)); border: 1px solid rgb(var(--ha-error) / 0.45); }
-.ha-detail .cal-rest { background-color: rgb(var(--ha-surface-container-low)); }
-.ha-detail .cal-none { background-color: rgb(var(--ha-surface-container-high)); }
 .ha-detail .cal-today { outline: 2px solid rgb(var(--ha-on-surface)) !important; outline-offset: 1px; }
 
 /* Profile & Settings */
@@ -2305,9 +2245,6 @@ body > main:has(#theme-selector-grid) #restore-backup-file { max-width: 100%; ov
     color: var(--ha-hero-fg) !important;
 }
 .theme-select-btn > div { border-radius: 7px !important; }
-body main.ha-detail .ha-detail-stats > div {
-    height: 100%;
-}
 .toggle-checkbox {
     position: absolute !important;
     inset: 0 !important;
@@ -2854,14 +2791,7 @@ body.ha-arc-body > main.ha-arc-ai {
     .ha-insights-main { order: 1; }
     .ha-insights-aside { order: 2; }
 
-    body > main.ha-detail { padding-top: 14px; }
-    body > main:is(.ha-habits, .ha-detail) { padding-inline: 16px; }
-    .ha-detail > section + section { margin-top: 16px; }
-    .ha-detail .ha-detail-summary { padding: 16px; }
-    .ha-detail .ha-detail-identity { margin-bottom: 14px !important; }
-    body main.ha-detail .ha-detail-stats > div { padding: 10px 12px !important; }
-    .ha-detail-cal-top { padding: 8px 14px; }
-    .ha-detail-cal-body { padding: 13px 14px 16px; }
+    body > main.ha-habits { padding-inline: 16px; }
     .ha-detail #monthly-calendar-grid { --ha-cal-gap: 5px; gap: var(--ha-cal-gap) !important; }
     .ha-detail #monthly-calendar-grid > .ha-cal-empty,
     .ha-detail .ha-cal-cell { height: 38px; padding-block: 3px; }
@@ -2910,7 +2840,6 @@ body.ha-arc-body > main.ha-arc-ai {
     .ha-dashboard-history { gap: 8px; }
     .ha-dashboard-week { gap: 4px; }
     .ha-dashboard-day { width: 14px; }
-    .ha-detail #habit-name-title { max-width: 120px; }
     .ha-detail-stepper { flex-wrap: wrap; }
     .ha-detail-calendar-heading { flex-wrap: wrap; }
 }
@@ -7674,197 +7603,168 @@ main.ha-settings {
     }
 }
 
-/* ─── Habit Detail · Look A Arcade Quest Cartridge (Calendar untouched) ──── */
-body main.ha-detail .ha-detail-summary.ha-quest-cartridge {
-    --ha-cart-edge: var(--rpg-shadow-ink, #121215);
-    padding: 0 !important;
-    border-radius: 20px !important;
-    border: 2px solid var(--ha-cart-edge) !important;
-    background-color: rgb(var(--ha-surface-container-lowest)) !important;
-    box-shadow: var(--ha-card-shadow, 4px 4px 0 #121215) !important;
-    overflow: hidden;
-    position: relative;
-}
-:root:not([data-theme="light"]):not([data-theme="sage"]) body main.ha-detail .ha-detail-summary.ha-quest-cartridge {
-    --ha-cart-edge: rgba(255, 255, 255, 0.24);
-}
-.ha-detail .ha-detail-cart-head {
-    padding: 13px 16px 15px;
-    background-color: var(--ha-hero-bg, #c4b5fd);
-    background-image: radial-gradient(var(--ha-hero-divider, rgba(18, 18, 21, 0.14)) 1.4px, transparent 1.4px);
-    background-size: 11px 11px;
-    color: var(--ha-hero-fg, #121215);
-    border-bottom: 2px dashed var(--ha-cart-edge);
-    position: relative;
-}
-.ha-detail .ha-detail-cart-head::before,
-.ha-detail .ha-detail-cart-head::after {
-    content: "";
-    position: absolute;
-    bottom: -8px;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background: rgb(var(--ha-background));
-    border: 2px solid var(--ha-cart-edge);
-    pointer-events: none;
-}
-.ha-detail .ha-detail-cart-head::before { left: -8px; }
-.ha-detail .ha-detail-cart-head::after { right: -8px; }
-.ha-detail .ha-detail-cart-eyebrow {
+/* Habit detail: today first, monthly activity in the history dialog. */
+.ha-log-header > div {
+    max-width: 680px;
+    min-height: 59px;
+    margin-inline: auto;
+    padding: 8px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 9px;
-    font: 800 9.5px/1.2 'JetBrains Mono', monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ha-hero-fg, #121215);
-    opacity: 0.86;
 }
-.ha-detail .ha-quest-cartridge .ha-detail-identity {
+.ha-log-header a, .log-history-head button { display: grid; place-items: center; }
+.ha-log-header #habit-name-title { font-size: 18px; letter-spacing: -.04em; }
+body > main.ha-log {
+    --log-heading: 'Space Grotesk', 'Hanken Grotesk', sans-serif;
+    --log-soft: rgb(var(--ha-on-surface-variant));
+    --log-line: 1px solid rgb(var(--ha-on-surface) / .13);
+    width: min(680px, 100%);
+    margin-inline: auto;
+    padding: 23px 16px calc(108px + env(safe-area-inset-bottom, 0px));
+    overflow-wrap: anywhere;
+    font: 500 15px/1.32 'Hanken Grotesk', sans-serif;
+    letter-spacing: -.012em;
+}
+.ha-log :is(h1,h2,h3,strong) { font: 700 17px/1.13 var(--log-heading); letter-spacing: -.04em; }
+.ha-log h1 { font-size: clamp(27px, 8.3vw, 34px); letter-spacing: -.06em; }
+.ha-log :is(.log-meta, .log-meta > span, .log-stats strong, .log-reminder > span, .log-tray button, #open-history) {
     display: flex;
     align-items: center;
-    gap: 11px;
-    margin-bottom: 0 !important;
+    gap: 7px;
 }
-.ha-detail .ha-quest-cartridge #habit-icon-wrap.ha-detail-pedestal {
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
-    border-radius: 14px !important;
-    background: #fffdf8 !important;
-    border: 2px solid #121215 !important;
-    box-shadow: 0 4px 0 #121215;
-    display: grid;
-    place-items: center;
+.ha-log .log-meta { flex-wrap: wrap; margin: 7px 0 20px; font-size: 14px; color: var(--log-soft); }
+.ha-log .log-meta [hidden] { display: none; }
+.ha-log :is(.log-meta, .log-reminder, #open-history) i { font-size: 16px; font-style: normal; }
+.ha-log .log-scene {
+    overflow: hidden;
+    border-radius: 17px;
+    background: rgb(var(--ha-surface));
+    border: 2px solid rgb(var(--ha-outline-variant));
+    box-shadow: 1px 3px var(--rpg-shadow-ink, #121215);
 }
-.ha-detail .ha-quest-cartridge .ha-detail-title-wrap {
-    flex: 1;
-    min-width: 0;
-}
-.ha-detail .ha-quest-cartridge #habit-name {
-    margin: 0;
-    font: 800 clamp(18px, 4.8vw, 23px)/1.14 'Space Grotesk', sans-serif;
-    letter-spacing: -0.03em;
-    color: var(--ha-hero-fg, #121215);
-    overflow-wrap: anywhere;
-}
-.ha-detail .ha-detail-cue-pill {
-    display: inline-flex;
+#habit-scene { display: block; width: 100%; height: auto; aspect-ratio: 960 / 356; object-fit: cover; image-rendering: pixelated; }
+.ha-log :is(.log-tray,.log-story,.log-title,.log-reminder,.log-history-head,.log-totals) {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    margin-top: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.88);
+    justify-content: space-between;
+    gap: 9px;
+}
+.log-tray { padding: 13px 14px 15px; }
+.log-tray p { color: var(--log-soft); font-size: 13px; margin-top: 4px; }
+.ha-log #complete-today-btn {
+    flex: none;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 12px;
+    background: #ffde49;
+    border: 2px solid #121215;
     color: #121215;
-    border: 1.4px solid #121215;
-    font: 800 9.5px/1.15 'JetBrains Mono', monospace;
-    letter-spacing: 0.02em;
-    max-width: 100%;
+    box-shadow: 1.5px 2px #121215;
+    font: 700 16px/1.15 var(--log-heading);
+    letter-spacing: -.025em;
 }
-.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn {
-    width: auto !important;
-    min-width: 78px;
-    height: 44px !important;
-    padding: 0 13px !important;
-    flex-shrink: 0;
-    border-radius: 12px !important;
-    border: 2px solid #121215 !important;
-    background: #ffffff !important;
-    color: #121215 !important;
-    box-shadow: 0 3px 0 #121215 !important;
-    font: 800 12.5px/1 'Space Grotesk', sans-serif;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
-}
-.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn[aria-pressed="true"] {
-    background: #47e393 !important;
-    color: #052e16 !important;
-    border-color: #121215 !important;
-    box-shadow: 0 3px 0 #121215 !important;
-}
-.ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #121215 !important;
-}
-body main.ha-detail .ha-quest-cartridge .ha-detail-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    padding: 12px 6px 11px;
-    border-bottom: 1.5px solid rgb(var(--ha-on-surface) / 0.11);
-}
-body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell {
+.ha-log #complete-today-btn[aria-pressed="true"] { background: #47e399; }
+#complete-today-btn[aria-pressed="true"] .log-check, #complete-today-btn[aria-pressed="false"] .log-undo { display: none; }
+.log-title { margin-top: 13px; }
+.log-title h2, #history-label { font-size: 21px; }
+#open-history { min-height: 44px; font: 700 14px var(--log-heading); color: var(--rpg-text-accent); }
+#open-history i { transform: rotate(-45deg); }
+#habit-week { display:grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+#habit-week button {
     min-width: 0;
-    height: auto;
-    padding: 0 10px !important;
-    border: 0 !important;
-    border-left: 1.5px solid rgb(var(--ha-on-surface) / 0.12) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    padding: 7px 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    gap: 7px;
+    font: 700 13px/1.15 var(--log-heading);
 }
-body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell:first-child {
-    border-left: 0 !important;
+#habit-week span {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: min(100%,36px);
+    aspect-ratio: 1;
+    background: rgb(var(--ha-surface-container));
+    font-size: 14px;
 }
-.ha-detail .ha-detail-score-lbl {
-    font: 800 9px/1.15 'JetBrains Mono', monospace;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: rgb(var(--ha-on-surface-variant));
+#habit-week :is([data-status="rest"], [data-status="none"]) span {
+    color: var(--log-soft);
+    background: transparent;
+    border: 1px dashed rgb(var(--ha-on-background) / .3);
 }
-.ha-detail .ha-detail-score-num {
-    display: inline-flex;
-    align-items: baseline;
+#habit-week [data-status="pending"] span { background: rgb(var(--ha-primary-container)); color: rgb(var(--ha-on-primary-container)); }
+#habit-week [data-status="completed"] span { background: #47e399; color: #121215; font: bold 16px sans-serif; }
+#habit-week [aria-pressed="true"] span { box-shadow: 0 0 0 2px rgb(var(--ha-background)), 0 0 0 3.6px currentColor; }
+.ha-log .log-story {
+    margin-top: 12px;
+    min-height: 42px;
+    padding: 0 2px 10px;
+    color: var(--log-soft);
+    border-bottom: var(--log-line);
+    font-size: 14px;
 }
-.ha-detail .ha-quest-cartridge .ha-detail-stats .ha-detail-score-val {
-    margin-top: 3px;
-    font: 800 clamp(17px, 4.5vw, 22px)/1.08 'Space Grotesk', sans-serif;
-    letter-spacing: -0.03em;
+.log-story strong { flex: none; font-size: 14px; }
+.log-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+.log-stats strong { font-size: clamp(20px,6.4vw,25px); }
+.log-stats p { margin-top: 2px; color: var(--log-soft); font-size: 14px; }
+.log-stats i { font-size: 19px; font-style: normal; }
+.log-stats i svg { fill: #ffb04e; }
+.log-stats > div + div { border-left: var(--log-line); padding-left: 18px; }
+.log-reminder { border-top: var(--log-line); min-height: 52px; font: 600 15px var(--log-heading); }
+.log-reminder > span + span { color: var(--log-soft); font: 500 14px 'Hanken Grotesk', sans-serif; }
+body:has(#habit-history[open]) { overflow: hidden; }
+#habit-history {
+    position: fixed;
+    inset: 0;
+    width: min(calc(100% - 24px),520px);
+    max-height: 86dvh;
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgb(var(--ha-surface));
     color: rgb(var(--ha-on-surface));
-    font-variant-numeric: tabular-nums;
+    border: 2px solid rgb(var(--ha-outline-variant));
+    border-radius: 18px;
+    box-shadow: var(--ha-card-shadow);
 }
-.ha-detail .ha-detail-score-pct {
-    font: 800 clamp(14px, 3.6vw, 18px)/1.08 'Space Grotesk', sans-serif;
-    color: rgb(var(--ha-on-surface));
+#habit-history::backdrop { background: #12121588; }
+.log-history-head {
+    position: sticky;
+    top: 0;
+    padding: 6px 8px 6px 15px;
+    z-index: 5;
+    background: rgb(var(--ha-surface));
+    border-bottom: var(--log-line);
 }
-.ha-detail .ha-detail-score-unit {
-    margin-top: 2px;
-    font: 600 10.5px/1.15 'Hanken Grotesk', sans-serif;
-    color: rgb(var(--ha-on-surface-variant));
+.log-history-head h2 { flex: 1; }
+.log-history-head button { width: 44px; height: 44px; }
+.log-history-body { padding: 14px; }
+.log-about { color: var(--log-soft); font-size: 14px; margin-bottom: 12px; }
+.log-history-body h3 { margin: 18px 0 10px; }
+.log-history-body .ha-detail-calendar-heading { display: grid; gap: 8px; }
+.log-history-body .ha-detail-month-nav { grid-area: 1/1; width: 100%; justify-content: space-between; }
+.log-history-body #activity-title { display: none; }
+.log-history-body #month-stat-subtitle { font-size: 14px; }
+.log-history-body #current-month-title { font: 700 16px var(--log-heading); }
+#habit-history :is(#prev-month-btn,#next-month-btn) { width: 42px; height: 42px; }
+.log-history-body .ha-detail-stepper { flex-wrap: wrap; margin-top: 0; border-top: none; padding-top: 0; }
+.log-history-body .log-totals { flex-wrap: wrap; margin-top: 18px; font-size: 14px; }
+.log-history-body #delete-btn { margin-top: 18px; border-top: var(--log-line); width: 100%; min-height: 48px; color: rgb(var(--ha-error)); font-weight: 700; }
+@media (max-width: 359px) {
+    .ha-log .log-tray { padding: 10px; }
+    .ha-log #complete-today-btn { padding: 0 9px; font-size: 14px; }
+    .log-tray h2 { font-size: 15px; }
+    .log-stats { gap: 8px; }
+    .log-stats > div + div { padding-left: 10px; }
+    .log-story strong, .ha-log .log-story { font-size: 13px; }
 }
-.ha-detail .ha-quest-cartridge .ha-detail-stepper {
-    margin-top: 0 !important;
-    padding: 9px 14px 11px !important;
-    border-top: 0 !important;
-    background: rgb(var(--ha-surface-container-low));
-    gap: 6px;
-}
-@media (max-width: 420px) {
-    .ha-detail .ha-detail-cart-head { padding: 12px 13px 14px; }
-    .ha-detail .ha-quest-cartridge #habit-icon-wrap.ha-detail-pedestal { width: 46px; height: 46px; }
-    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { min-width: 72px; padding: 0 10px !important; font-size: 11.5px; }
-    body main.ha-detail .ha-quest-cartridge .ha-detail-stats > .ha-detail-score-cell { padding: 0 7px !important; }
-    .ha-detail .ha-quest-cartridge .ha-detail-stepper { padding: 8px 11px 10px !important; gap: 4px; }
-    .ha-detail .ha-quest-cartridge .ha-step-node { padding: 4px 7px; font-size: 9px; gap: 3px; }
-    .ha-detail .ha-quest-cartridge .ha-step-line { min-width: 4px; }
-}
-@media (max-width: 345px) {
-    .ha-detail .ha-quest-cartridge .ha-detail-identity { flex-wrap: wrap; }
-    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn { width: 100% !important; margin-top: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .ha-log #complete-today-btn, #habit-week span { transition: background-color .2s, transform .15s; }
+    .ha-log #complete-today-btn:active, #habit-week button:active span { transform: translateY(2px) scale(.97); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ha-detail .ha-quest-cartridge #complete-today-btn.ha-detail-checkin-btn,
     .ha-acc-btn,
     .ha-acc-chev { transition: none; }
 }

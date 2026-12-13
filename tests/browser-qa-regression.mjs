@@ -897,26 +897,34 @@ try {
       }
       const railGlyph = await ev(`document.querySelector('.ha-plan-rail-link[href$="id=reading"] use').getAttribute('href')`);
       await go(`${base}/Habit_Detail.html?id=reading`);
-      const detailCartridge = await ev(`(() => {
-        const card = document.querySelector('.ha-detail-summary.ha-quest-cartridge');
-        const head = card?.querySelector('.ha-detail-cart-head');
-        const cal = document.getElementById('monthly-calendar-grid');
-        const cells = card ? [...card.querySelectorAll('.ha-detail-score-cell')] : [];
-        return {
-          hasCartridge: Boolean(card && head),
-          scoreCols: cells.length,
-          sameRow: cells.length === 4 && Math.max(...cells.map(c => c.getBoundingClientRect().top)) - Math.min(...cells.map(c => c.getBoundingClientRect().top)) <= 2,
-          cueText: document.getElementById('habit-cue-pill')?.textContent.trim(),
-          calendarIntact: Boolean(cal && cal.querySelectorAll('.ha-cal-cell').length >= 28),
+      const detailLog = await ev(`(async () => {
+        const art = document.getElementById('habit-scene');
+        await art.decode();
+        const days = [...document.querySelectorAll('#habit-week button')];
+        const history = document.getElementById('habit-history');
+        const result = {
+          scene: art.dataset.scene, loaded: art.naturalWidth > 0,
+          days: days.length,
+          sameRow: new Set(days.map(d => Math.round(d.getBoundingClientRect().top))).size === 1,
+          selected: days.filter(d => d.getAttribute('aria-pressed') === 'true' && d.getAttribute('aria-current') === 'date').length,
+          cueText: document.getElementById('habit-schedule').textContent.trim(),
           noOverflow: document.documentElement.scrollWidth <= innerWidth,
+          initiallyClosed: !history.open
         };
+        document.getElementById('open-history').click();
+        result.hasHistory = history.open && history.scrollWidth <= history.clientWidth &&
+          history.querySelectorAll('.ha-cal-cell').length >= 28;
+        history.close();
+        return result;
       })()`);
-      assert.equal(detailCartridge.hasCartridge, true, 'Habit Detail renders the Quest Cartridge header');
-      assert.equal(detailCartridge.scoreCols, 4, 'Quest Cartridge renders 4 scoreboard columns');
-      assert.equal(detailCartridge.sameRow, true, 'All 4 Quest Cartridge scoreboard cells align on one horizontal row');
-      assert.match(detailCartridge.cueText || '', /DAILY|WK|WEEK/i, 'Quest Cartridge displays schedule cue pill');
-      assert.equal(detailCartridge.calendarIntact, true, 'Existing Habit Detail monthly calendar stays intact');
-      assert.equal(detailCartridge.noOverflow, true, 'Habit Detail Quest Cartridge fits viewport without overflow');
+      assert.equal(detailLog.scene, 'reading-library');
+      assert.ok(detailLog.loaded, 'Reading art renders');
+      assert.equal(detailLog.days, 7);
+      assert.equal(detailLog.sameRow, true, 'All seven days fit on one horizontal row');
+      assert.equal(detailLog.selected, 1, 'Selected day starts on today');
+      assert.match(detailLog.cueText, /every day|mon|week/i);
+      assert.ok(detailLog.initiallyClosed && detailLog.hasHistory, 'History opens with a full calendar that fits');
+      assert.ok(detailLog.noOverflow, 'Habit Detail fits the viewport');
       assert.equal(await ev(`document.querySelector('#habit-icon use').getAttribute('href')`), railGlyph, 'Detail uses the Plan glyph');
       await go(`${base}/Add_Habit.html?edit=reading`);
       assert.equal(await ev(`document.querySelector('#habit-preview-icon-box use').getAttribute('href')`), railGlyph, 'Edit preview uses the Plan glyph');

@@ -157,9 +157,19 @@ test('empty habit library shows a useful existing create-habit destination', () 
 test('focused detail retains real statistics, dated calendar, accent legend and edit route', () => {
     const view = page('Habit_Detail');
     assert.equal(view.elements.get('habit-name').textContent, 'Read <20> pages');
-    assert.equal(view.elements.get('habit-cue-pill').textContent, '☾ DAILY · 09:00 PM');
-    assert.equal(view.elements.get('stat-current-streak').textContent, 2);
-    assert.equal(view.elements.get('stat-longest-streak').textContent, 5);
+    assert.equal(view.elements.get('habit-schedule').textContent, 'Every day');
+    assert.equal(view.elements.get('habit-reminder').textContent, '9:00 PM');
+    assert.equal(view.elements.get('habit-scene').src, 'icons/skies/reading-library.webp');
+    assert.equal(view.elements.get('stat-current-streak').textContent, '2 days');
+    assert.equal(view.elements.get('stat-longest-streak').textContent, '5 days');
+    assert.equal(view.elements.get('week-count').textContent, '2 of 7 done');
+    const week = view.elements.get('habit-week').children;
+    assert.equal(week.length, 7);
+    assert.equal(week[0].dataset.date, '2026-11-09');
+    assert.equal(week[6].attrs['aria-current'], 'date');
+    week[4].handlers.click();
+    assert.equal(view.elements.get('week-note').textContent, 'Fri, Nov 13 · Checked in');
+    assert.deepEqual(Object.keys(view.habits[0].completions), ['2026-11-13', '2026-11-14']);
     assert.equal(view.elements.get('stat-completion').textContent, 70);
     assert.equal(view.elements.get('stat-total-done').textContent, 2);
     assert.equal(view.elements.get('edit-habit-btn').href, 'Add_Habit.html?edit=habit-0');
@@ -176,7 +186,8 @@ test('detail completion, undo, month navigation and cloud updates remain reactiv
     assert.equal(button.querySelector('span').textContent, 'Check in');
     button.handlers.click();
     assert.equal(button.attrs['aria-pressed'], 'true');
-    assert.equal(button.querySelector('span').textContent, '✓ Done');
+    assert.equal(button.querySelector('span').textContent, 'Undo');
+    assert.equal(view.elements.get('week-count').textContent, '3 of 7 done');
     assert.equal(view.elements.get('stat-total-done').textContent, 3);
     button.handlers.click();
     assert.equal(view.elements.get('stat-total-done').textContent, 2);
@@ -187,6 +198,25 @@ test('detail completion, undo, month navigation and cloud updates remain reactiv
     view.habits[0].name = 'Updated name';
     view.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
     assert.equal(view.elements.get('habit-name').textContent, 'Updated name');
+});
+
+test('week and calendar respect past schedules, creation dates and extra rest-day check-ins', () => {
+    const view = page('Habit_Detail');
+    const habit = view.habits[0];
+    habit.createdAt = '2026-11-10';
+    habit.repeat = ['sat'];
+    habit.scheduleHistory = [{ from: '2026-11-10', days: ['tue','fri'] }, { from: '2026-11-14', days: ['sat'] }];
+    habit.reminder = '';
+    view.events.get('habitarc:data-changed')({ detail: { source: 'storage' } });
+    const week = view.elements.get('habit-week').children;
+    assert.deepEqual(week.map(b => b.dataset.status), ['none','missed','rest','rest','completed','completed','rest']);
+    assert.equal(view.elements.get('week-count').textContent, '2 of 3 done');
+    assert.equal(view.elements.get('habit-time').hidden, true);
+    assert.equal(view.elements.get('log-state').textContent, 'Rest day');
+    view.elements.get('complete-today-btn').handlers.click();
+    assert.equal(view.elements.get('week-count').textContent, '2 of 3 done');
+    assert.match(view.elements.get('week-note').textContent, /Extra check-in/);
+    assert.match(view.elements.get('month-stat-subtitle').textContent, /^2 of 3 days/);
 });
 
 test('detail retains its guarded delete and invalid-habit recovery behavior', async () => {
