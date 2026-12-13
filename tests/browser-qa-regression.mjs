@@ -1507,6 +1507,20 @@ try {
   }
   await sleep(150);
   for (let i = 0; i < 4; i++) {
+    if (i === 2) {
+      assert.ok(await ev(`(() => {
+        const [first, second] = document.querySelectorAll('#challenge-options button');
+        const top = second.offsetTop;
+        first.click();
+        second.click();
+        return second.offsetTop === top && document.querySelectorAll('.challenge-opt[aria-pressed="true"]').length === 2;
+      })()`), 'Picking more than one challenge leaves the checklist stable');
+    }
+    if (i === 3) {
+      assert.equal(await ev(`document.querySelectorAll('#theme-grid .theme-btn').length`), 8);
+      await ev(`document.querySelector('#theme-grid [data-theme="dark"]').click()`);
+      assert.equal(await ev(`document.querySelector('#theme-grid [aria-pressed="true"]').dataset.theme`), 'dark');
+    }
     await ev(`document.getElementById('next-step-btn')?.click()`);
     await sleep(180);
   }
@@ -1565,10 +1579,15 @@ try {
   assert.equal(obWake.step6Active, true, 'Onboarding Step 6 Wake-Up Time activates cleanly');
   assert.equal(obWake.indicator, '6 / 8');
   assert.equal(obWake.wakeInputVal, '06:00', 'Wake-up time preset syncs custom time input');
+  assert.equal(await ev(`document.getElementById('wake-sky').dataset.sky`), 'morning');
+  assert.match(await ev(`document.getElementById('ob-lock-hdr').textContent`), /6:30 AM/);
   assert.equal(obWake.hasGentleReminders, false, 'Gentle reminders step is removed from Onboarding');
   assert.equal(obWake.overflow, false, 'Onboarding Step 6 fits 390px without horizontal overflow');
 
+  const beforePractice = await ev(`JSON.stringify(HabitArc.getHabits())`);
   await ev(`document.getElementById('next-step-btn').click(); document.getElementById('ob-d1-check-btn').click();`);
+  assert.equal(await ev(`JSON.stringify(HabitArc.getHabits())`), beforePractice, 'Practice must not change real habits');
+  assert.equal(await ev(`document.getElementById('ob-d1-check-btn').getAttribute('aria-pressed')`), 'true');
   assert.match(await ev(`document.getElementById('ob-d1-habit-sub').textContent`), /No XP awarded/);
   await ev(`document.getElementById('next-step-btn').click()`);
   assert.equal(await ev(`document.getElementById('ob-s8-practice').hidden`), false, 'Step 8 labels the check-in as practice');
@@ -1576,7 +1595,12 @@ try {
   assert.equal(await ev(`getComputedStyle(document.getElementById('ob-ready-summary')).display`), 'grid', 'The recap keeps its two-column visual layout');
   assert.equal(await ev(`document.querySelectorAll('.ob-xp-pop,.ob-spark-px').length`), 0, 'Practice particles do not carry onto the sign-in step');
   await sleep(850);
-  assert.ok(await ev(`(async () => { const bot = document.getElementById('ob-s8-buddy'); await bot.decode(); return bot.src.endsWith('/icons/habitarc-pixel-bot.svg') && bot.getBoundingClientRect().height >= 64; })()`), 'Onboarding recap uses the same full-body mascot, independent of the selected chat avatar');
+  assert.ok(await ev(`(async () => {
+    const runner = document.getElementById('ob-s8-runner');
+    await runner.decode();
+    return runner.naturalWidth === 56 && runner.getBoundingClientRect().height >= 80;
+  })()`), 'Onboarding recap shows the pixel runner independently of the chat avatar');
+  assert.match(await ev(`document.getElementById('ob-s8-sub').textContent`), /6:30 AM/);
   const authKeycaps = await ev(`['google-signin-btn','email-toggle-btn','guest-signin-btn'].every(id => { const css = getComputedStyle(document.getElementById(id)); return css.borderTopWidth === '2px' && css.borderTopLeftRadius === '18px' && css.boxShadow !== 'none'; })`);
   assert.equal(authKeycaps, true, 'Onboarding auth buttons share the original border, radius, and shadow');
   assert.ok(await ev(`parseFloat(getComputedStyle(document.getElementById('auth-tabs')).paddingLeft) > 0 && getComputedStyle(document.getElementById('tab-register')).borderTopLeftRadius !== '0px'`), 'Auth tabs keep their inset keycap styling');
