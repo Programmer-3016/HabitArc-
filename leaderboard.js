@@ -255,10 +255,12 @@ export async function mountLeaderboard(root) {
         bannerTitle.textContent = `⚡ ${format.format(selfMember?.weekly || 0)} wk pts ready`;
         bannerSub.textContent = activeScope === 'squad'
           ? 'Create or join a 6-digit friend squad'
-          : 'Join live league · Habit names stay private';
+          : 'Compete live or race friends in a 6-char squad';
         bannerPrimary.textContent = activeScope === 'squad' ? 'Squad Setup' : 'Join Live';
         bannerPrimary.dataset.action = activeScope === 'squad' ? 'open-squad' : 'open-join';
-        bannerSecondary.hidden = true;
+        bannerSecondary.hidden = activeScope === 'squad';
+        bannerSecondary.textContent = 'Squad';
+        bannerSecondary.dataset.action = 'open-squad';
       } else if (activeScope === 'squad' && !profile.squadCode) {
         bannerTitle.textContent = 'No squad joined yet';
         bannerSub.textContent = 'Create a 6-char code or enter a friend code';
@@ -308,7 +310,7 @@ export async function mountLeaderboard(root) {
     const bannerEl = find('league-banner');
 
     if (hubEl && hasApp) hubEl.hidden = true;
-    if (bannerEl && hasApp) bannerEl.hidden = true;
+    if (bannerEl && hasApp) bannerEl.hidden = false;
 
     if (showLeagueBtn && hasApp) {
       showLeagueBtn.textContent = 'League';
@@ -579,7 +581,9 @@ export async function mountLeaderboard(root) {
   });
 
   find('league-banner-secondary')?.addEventListener('click', () => {
-    openSheet('', activeScope === 'squad' ? 'squad' : 'profile');
+    const action = find('league-banner-secondary')?.dataset?.action;
+    if (action === 'open-squad') openSheet('squad-name-input', 'squad');
+    else openSheet('', activeScope === 'squad' ? 'squad' : 'profile');
   });
 
   root.querySelectorAll('[data-sheet-tab]').forEach((btn) => {
@@ -989,7 +993,11 @@ function mountTreasureRoom(root, find, redrawLeague) {
     }
     find('treasures').hidden = !treasure;
     find('treasure-clears').hidden = !treasure;
-    find('treasure-eyebrow').hidden = !treasure;
+    const eyebrowEl = find('treasure-eyebrow');
+    if (eyebrowEl) {
+      eyebrowEl.hidden = false;
+      eyebrowEl.textContent = treasure ? 'Reward trail' : 'Compete & collect';
+    }
     if (soundBtn) soundBtn.hidden = !treasure;
     find('show-treasures').setAttribute('aria-pressed', String(treasure));
     find('show-league').setAttribute('aria-pressed', String(!treasure));

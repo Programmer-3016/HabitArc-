@@ -194,7 +194,7 @@ export function startFocusCloudSync(){
     // subscribe() delivers the initial identity too.
     focusAuthUnsubscribe=client.subscribe(user=>{
       if(!user?.uid&&navigator.onLine===false){
-        const cachedUid=scope();
+        const cachedUid=owner();
         if(cachedUid&&cachedUid!=='local')return;
       }
       void activateFocus(user?.uid||'local');

@@ -356,6 +356,7 @@
                 } else {
                     if (!HabitArc.isCompletedToday(id)) {
                         HabitArc.completeHabit(id);
+                        try { if (!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) navigator.vibrate?.(10); } catch {}
                         window.HabitArcChestRise?.onUserHabitCompleted?.(id);
                     }
                 }

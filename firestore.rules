@@ -127,13 +127,26 @@ service cloud.firestore {
     // 6-character Friends Squad invite rooms (max 30 members).
     match /leagueRooms/{roomCode} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && roomCode.matches('^[A-Z0-9]{6}$')
         && request.resource.data.code == roomCode
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 28
-        && request.resource.data.createdBy is string
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() <= 30
+        && request.resource.data.updatedAt is string
+        && request.resource.data.keys().hasOnly([
+          'code', 'name', 'createdBy', 'memberUids', 'updatedAt', '_updatedAt'
+        ]);
+      allow update: if request.auth != null
+        && roomCode.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.code == roomCode
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 28
+        && request.resource.data.createdBy == resource.data.createdBy
         && request.resource.data.memberUids is list
         && request.resource.data.memberUids.size() <= 30
         && request.resource.data.updatedAt is string

@@ -416,12 +416,12 @@ body main.ha-dashboard .today-agenda .ha-dashboard-habit,.today-agenda .agenda-t
   .compact-done {display:inline}
   .ha-dashboard .express-heading #progress-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .ha-dashboard .ha-dashboard-add-habit:before {content:"";position:absolute;inset:-5px}
-  .ha-dashboard #ha-s1-seg-bar {margin:0;gap:4px;height:8px;background:none;border-radius:2px;overflow:hidden}
+  .ha-dashboard #ha-s1-seg-bar {margin:0;gap:5px;height:9px;background:none;border-radius:999px;overflow:visible}
   .ha-dashboard #ha-s1-seg-bar::after,
   .ha-dashboard #ha-s1-seg-bar:not(:has(:only-child))::before,
   .ha-dashboard #ha-s1-seg-bar i::before,
   .ha-dashboard #ha-s1-seg-bar i::after {display:none}
-  .ha-dashboard #ha-s1-seg-bar::before {z-index:1;inset:0;height:100%;transform:scaleX(var(--fraction));transform-origin:left}
+  .ha-dashboard #ha-s1-seg-bar::before {z-index:1;inset:0;height:100%;border-radius:999px;transform:scaleX(var(--fraction));transform-origin:left}
   .ha-dashboard .today-agenda :is(.habit-toggle,.agenda-toggle)::after {inset:-7px}
   .ha-dashboard .today-agenda .agenda-focus::after {content:"";position:absolute;inset:-8px -4px}
   .ha-dashboard {
@@ -442,20 +442,21 @@ body main.ha-dashboard .today-agenda .ha-dashboard-habit,.today-agenda .agenda-t
   .ha-dashboard .ha-s1-card .express-count strong {font-weight:700}
   .ha-dashboard #progress-ring {flex:1; max-width:43%; min-width:0}
   .ha-dashboard #ha-s1-seg-bar[data-dense=true] {gap:2px}
-  .ha-dashboard #ha-s1-seg-bar i {height:100%; background:var(--ha-s1-seg-off); border-radius:2px}
-  .ha-dashboard #ha-s1-seg-bar i[data-done=true] {background:var(--accent)}
-  @media(prefers-reduced-motion:no-preference) {.ha-dashboard #ha-s1-seg-bar i{transition:background-color .3s}}
+  .ha-dashboard #ha-s1-seg-bar i {height:100%; background:var(--ha-s1-seg-off); border:1.25px solid rgb(var(--ha-on-surface)/.24); border-radius:999px; box-sizing:border-box}
+  .ha-dashboard #ha-s1-seg-bar i[data-done=true] {background:var(--accent); border-color:rgb(var(--ha-on-surface)/.75)}
+  @media(prefers-reduced-motion:no-preference) {.ha-dashboard #ha-s1-seg-bar i{transition:background-color .3s,border-color .3s}}
   .ha-dashboard .ha-s1-card:has(#progress-empty:not([hidden])) .express-summary {justify-content:center}
   .ha-dashboard .express-heading #progress-pct,.ha-dashboard .express-streaks,.ha-dashboard .ha-today-quote {display:none}
   .ha-dashboard .today-agenda {gap:13px; margin-top:19px}
   .ha-dashboard .today-agenda .agenda-head {min-height:35px; align-items:center; letter-spacing:-.04em}
   .ha-dashboard .today-agenda .agenda-head a:not(.is-overdue) {font-size:13px; font-weight:650; color:var(--dim)}
-  .ha-dashboard .today-agenda .agenda-list {background:var(--paper); border:1.5px solid var(--ink); box-shadow:0 2px 0 var(--ink); margin-top:5px; border-radius:15px}
+  .ha-dashboard .today-agenda .agenda-list {background:var(--paper); border:1.8px solid var(--ink); box-shadow:2px 3px 0 var(--rpg-shadow-ink); margin-top:5px; border-radius:16px}
   .ha-dashboard .today-agenda :is(.ha-dashboard-habit-main,.agenda-task) {gap:12px}
-  .ha-dashboard .today-agenda .ha-dashboard-habit-icon {box-shadow:none; border:0; width:38px; height:38px; border-radius:10px; background:color-mix(in srgb,var(--habit-accent,#b391f2) 35%,var(--paper))}
+  .ha-dashboard .today-agenda .ha-dashboard-habit-icon {box-shadow:1.5px 1.5px 0 var(--rpg-shadow-ink); border:1.5px solid rgb(var(--ha-on-surface)/.78); width:39px; height:39px; border-radius:10px; background:color-mix(in srgb,var(--habit-accent,#b391f2) 32%,var(--paper))}
   .ha-dashboard .today-agenda .ha-dashboard-habit-copy {gap:2px}
-  .ha-dashboard .today-agenda .ha-dashboard-habit-meta {color:var(--dim); font-size:13px}
-  .ha-dashboard .today-agenda :is(.habit-toggle,.agenda-toggle) {width:30px; height:30px; border:1.6px solid rgb(var(--ha-on-surface)/.52)!important; box-shadow:none!important; border-radius:10px!important}
+  .ha-dashboard .today-agenda .ha-dashboard-habit-meta {color:var(--dim); font-size:12.5px}
+  .ha-dashboard .today-agenda :is(.habit-toggle,.agenda-toggle) {width:32px; height:32px; border:1.8px solid var(--ink)!important; box-shadow:2px 2px 0 var(--rpg-shadow-ink)!important; border-radius:10px!important; transition:transform .1s ease,box-shadow .1s ease}
+  .ha-dashboard .today-agenda :is(.habit-toggle,.agenda-toggle):active {transform:translate(1.5px,1.5px); box-shadow:.5px .5px 0 var(--rpg-shadow-ink)!important}
   body main.ha-dashboard .today-agenda .ha-dashboard-habit+.ha-dashboard-habit {border-top:1px solid var(--rule)!important}
   body main.ha-dashboard .today-agenda .ha-dashboard-habit,.ha-dashboard .today-agenda .agenda-task {padding:10px 14px}
   .ha-dashboard .today-agenda #agenda-completed .agenda-head {border-top:1px solid var(--rule); min-height:46px; font-size:16px; color:var(--dim); padding-top:6px}

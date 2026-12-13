@@ -1427,6 +1427,24 @@ html.lb-reveal-active body::-webkit-scrollbar {
 .lb-grid[data-solo="true"] .lb-standings,
 .lb-grid[data-solo="true"] .lb-personal,
 .lb-grid[data-solo="true"] .lb-personal-card:has(#league-banner[hidden]) { display: none; }
+.lb-grid[data-solo="true"] .lb-personal-card {
+  border: 2px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: var(--ha-card-shadow);
+  background: var(--paper);
+  overflow: hidden;
+}
+.lb-grid[data-solo="true"] .lb-personal-bar {
+  border-top: 0;
+  padding: 12px 14px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  background: var(--paper);
+}
+.lb-grid[data-solo="true"] .lb-banner-copy strong,
+.lb-grid[data-solo="true"] .lb-banner-copy span {
+  white-space: normal;
+}
 .ha-leaderboard:has(#league-view[data-solo="true"]:not([hidden])) #lb-intro-text { display: none; }
 .ha-leaderboard :is(.lb-solo-chests, .lb-view-switch) {
   border: 2px solid var(--edge);

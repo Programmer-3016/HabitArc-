@@ -391,7 +391,10 @@
             ? pressedAttr !== 'true'
             : !HabitArc.isCompletedToday(habitId);
         if (shouldComplete) {
-            if (!HabitArc.isCompletedToday(habitId)) HabitArc.completeHabit(habitId);
+            if (!HabitArc.isCompletedToday(habitId)) {
+                HabitArc.completeHabit(habitId);
+                try { if (!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) navigator.vibrate?.(10); } catch {}
+            }
         } else {
             if (HabitArc.isCompletedToday(habitId)) HabitArc.uncompleteHabit(habitId);
         }
