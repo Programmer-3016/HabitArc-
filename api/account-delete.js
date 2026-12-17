@@ -106,25 +106,79 @@ async function deleteRestPath(baseDocsUrl, relPath, idToken, fetchImpl) {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${idToken}` },
   });
-  return res.ok || res.status === 404;
+  if (!res.ok && res.status !== 404) {
+    throw Object.assign(new Error(`Could not delete Firestore document: ${relPath}`), { status: 502, code: 'firestore-delete-failed' });
+  }
 }
 
 async function deleteRestSubcollection(baseDocsUrl, uid, subName, idToken, fetchImpl) {
-  const listRes = await fetchImpl(`${baseDocsUrl}/users/${encodeURIComponent(uid)}/${subName}?pageSize=200`, {
-    headers: { Authorization: `Bearer ${idToken}` },
-  });
-  if (!listRes.ok) return;
-  const payload = await listRes.json().catch(() => ({}));
-  const docs = Array.isArray(payload?.documents) ? payload.documents : [];
-  await Promise.all(
-    docs.map((d) => {
-      const fullName = String(d?.name || '');
+  let pageToken = '';
+  do {
+    const query = new URLSearchParams({ pageSize: '200' });
+    if (pageToken) query.set('pageToken', pageToken);
+    const listRes = await fetchImpl(`${baseDocsUrl}/users/${encodeURIComponent(uid)}/${subName}?${query}`, {
+      headers: { Authorization: `Bearer ${idToken}` },
+    });
+    if (!listRes.ok) {
+      throw Object.assign(new Error(`Could not list account data in ${subName}.`), { status: 502, code: 'firestore-list-failed' });
+    }
+    const payload = await listRes.json();
+    const docs = Array.isArray(payload?.documents) ? payload.documents : [];
+    for (const doc of docs) {
+      const fullName = String(doc?.name || '');
       const marker = '/documents/';
       const idx = fullName.indexOf(marker);
-      if (idx === -1) return Promise.resolve();
-      return deleteRestPath(baseDocsUrl, fullName.slice(idx + marker.length), idToken, fetchImpl);
-    }),
-  );
+      if (idx === -1) {
+        throw Object.assign(new Error(`Invalid Firestore document reference in ${subName}.`), { status: 502, code: 'firestore-invalid-document' });
+      }
+      await deleteRestPath(baseDocsUrl, fullName.slice(idx + marker.length), idToken, fetchImpl);
+    }
+    pageToken = String(payload?.nextPageToken || '');
+  } while (pageToken);
+}
+
+async function removeRestSquadMembership(baseDocsUrl, uid, idToken, fetchImpl) {
+  const memberRes = await fetchImpl(`${baseDocsUrl}/leagueMembers/${encodeURIComponent(uid)}`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (memberRes.status !== 404 && !memberRes.ok) {
+    throw Object.assign(new Error('Could not read League membership for account deletion.'), { status: 502, code: 'league-read-failed' });
+  }
+  if (memberRes.status === 404) return;
+  const memberDoc = await memberRes.json();
+  const code = String(memberDoc?.fields?.squadCode?.stringValue || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (/^[A-Z0-9]{6}$/.test(code)) {
+    const roomRes = await fetchImpl(`${baseDocsUrl}/leagueRooms/${code}`, {
+      headers: { Authorization: `Bearer ${idToken}` },
+    });
+    if (roomRes.status !== 404 && !roomRes.ok) {
+      throw Object.assign(new Error('Could not read Squad membership for account deletion.'), { status: 502, code: 'squad-read-failed' });
+    }
+    if (roomRes.ok) {
+      const room = await roomRes.json();
+      const current = room?.fields?.memberUids?.arrayValue?.values || [];
+      const remaining = current.filter((entry) => entry?.stringValue !== uid);
+      if (remaining.length !== current.length) {
+        const patchUrl = new URL(`${baseDocsUrl}/leagueRooms/${code}`);
+        patchUrl.searchParams.append('updateMask.fieldPaths', 'memberUids');
+        patchUrl.searchParams.append('updateMask.fieldPaths', 'updatedAt');
+        const patchRes = await fetchImpl(patchUrl, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              memberUids: { arrayValue: { values: remaining } },
+              updatedAt: { stringValue: new Date().toISOString() },
+            },
+          }),
+        });
+        if (!patchRes.ok) {
+          throw Object.assign(new Error('Could not remove Squad membership during account deletion.'), { status: 502, code: 'squad-update-failed' });
+        }
+      }
+    }
+  }
+  await deleteRestPath(baseDocsUrl, `leagueMembers/${encodeURIComponent(uid)}`, idToken, fetchImpl);
 }
 
 export async function executeRestAccountDeletion({ idToken, uid, deleteAuthOnServer = false, env = process.env, fetchImpl = fetch }) {
@@ -132,11 +186,11 @@ export async function executeRestAccountDeletion({ idToken, uid, deleteAuthOnSer
   const apiKey = env.FIREBASE_WEB_API_KEY || DEFAULT_FIREBASE_WEB_API_KEY;
   const baseDocsUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
 
-  await deleteRestPath(baseDocsUrl, `leagueMembers/${encodeURIComponent(uid)}`, idToken, fetchImpl).catch(() => {});
-  for (const subName of ['habits', 'habitCompletions', 'tasks', 'notes', 'focusSessions', 'pushDevices']) {
-    await deleteRestSubcollection(baseDocsUrl, uid, subName, idToken, fetchImpl).catch(() => {});
+  await removeRestSquadMembership(baseDocsUrl, uid, idToken, fetchImpl);
+  for (const subName of ['habits', 'habitCompletions', 'tasks', 'notes', 'focusSessions', 'pushDevices', 'coachUsage']) {
+    await deleteRestSubcollection(baseDocsUrl, uid, subName, idToken, fetchImpl);
   }
-  await deleteRestPath(baseDocsUrl, `users/${encodeURIComponent(uid)}`, idToken, fetchImpl).catch(() => {});
+  await deleteRestPath(baseDocsUrl, `users/${encodeURIComponent(uid)}`, idToken, fetchImpl);
 
   if (deleteAuthOnServer) {
     const authRes = await fetchImpl(
