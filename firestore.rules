@@ -126,33 +126,76 @@ service cloud.firestore {
 
     // 6-character Friends Squad invite rooms (max 30 members).
     match /leagueRooms/{roomCode} {
+      function validRoomShape() {
+        return roomCode.matches('^[A-Z0-9]{6}
+  }
+}
+)
+          && request.resource.data.code == roomCode
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 28
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.size() <= 30
+          && request.resource.data.memberUids.size() == request.resource.data.memberUids.toSet().size()
+          && request.resource.data.updatedAt is string
+          && request.resource.data.keys().hasOnly([
+            'code', 'name', 'createdBy', 'memberUids', 'updatedAt', '_updatedAt'
+          ]);
+      }
+
+      function isOwnerMetadataUpdate() {
+        return request.auth.uid == resource.data.createdBy
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'updatedAt', '_updatedAt'])
+          && request.resource.data.memberUids == resource.data.memberUids;
+      }
+
+      function isSelfMembershipChange() {
+        let oldMembers = resource.data.memberUids.toSet();
+        let newMembers = request.resource.data.memberUids.toSet();
+        let added = newMembers.difference(oldMembers);
+        let removed = oldMembers.difference(newMembers);
+        return request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['memberUids', 'updatedAt', '_updatedAt'])
+          && (
+            (added.size() == 1
+              && request.auth.uid in added
+              && removed.size() == 0
+              && newMembers.size() <= 30)
+            ||
+            (removed.size() == 1
+              && request.auth.uid in removed
+              && added.size() == 0)
+            ||
+            (added.size() == 0
+              && removed.size() == 0
+              && request.auth.uid in oldMembers)
+          );
+      }
+
       allow read: if request.auth != null;
       allow create: if request.auth != null
-        && roomCode.matches('^[A-Z0-9]{6}$')
+        && roomCode.matches('^[A-Z0-9]{6}
+  }
+}
+)
         && request.resource.data.code == roomCode
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 28
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.memberUids is list
-        && request.resource.data.memberUids.size() <= 30
+        && request.resource.data.memberUids.size() == 1
+        && request.resource.data.memberUids[0] == request.auth.uid
         && request.resource.data.updatedAt is string
         && request.resource.data.keys().hasOnly([
           'code', 'name', 'createdBy', 'memberUids', 'updatedAt', '_updatedAt'
         ]);
       allow update: if request.auth != null
-        && roomCode.matches('^[A-Z0-9]{6}$')
-        && request.resource.data.code == roomCode
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1
-        && request.resource.data.name.size() <= 28
-        && request.resource.data.createdBy == resource.data.createdBy
-        && request.resource.data.memberUids is list
-        && request.resource.data.memberUids.size() <= 30
-        && request.resource.data.updatedAt is string
-        && request.resource.data.keys().hasOnly([
-          'code', 'name', 'createdBy', 'memberUids', 'updatedAt', '_updatedAt'
-        ]);
+        && validRoomShape()
+        && (isOwnerMetadataUpdate() || isSelfMembershipChange());
     }
   }
 }
