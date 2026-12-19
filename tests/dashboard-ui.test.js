@@ -20,6 +20,7 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
             textContent: '', children: [], attrs: {}, handlers: {}, dataset: {}, open: true,
             style: { setProperty() {} }, classList: { add() {}, remove() {} },
             setAttribute(name, value) { this.attrs[name] = String(value); },
+            getAttribute(name) { return this.attrs[name]; },
             removeAttribute(name) { delete this.attrs[name]; },
             appendChild(child) { this.children.push(child); },
             addEventListener(name, callback) { this.handlers[name] = callback; },
@@ -33,11 +34,16 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
                 if (button) {
                     this.toggle = element();
                     this.toggle.dataset.id = button[1];
+                    this.toggle.setAttribute('aria-pressed', button[0].match(/aria-pressed="(true|false)"/)[1]);
+                    this.toggle.matches = selector => selector === '.ha-dashboard-habit .habit-toggle';
+                    this.toggle.click = () => this.toggle.handlers.click.call(this.toggle, { detail: 0, stopPropagation() {} });
                 }
             },
         };
     }
     for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) elements.set(id, element());
+    const summary = element();
+    elements.get('agenda-completed').querySelector = selector => selector === 'summary' ? summary : null;
     const habits = Array.from({ length: count }, (_, index) => ({ id: `habit-${index}`, name: index === 0 ? 'Read <20> pages' : `Habit ${index}`, category: 'Learning', icon: 'book', completed: index < completed }));
     const toggles = () => ['habits-container', 'completed-habits'].flatMap(id => elements.get(id).children)
         .flatMap(card => card.toggle ? [card.toggle] : []);
@@ -49,6 +55,7 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
         getOverallCurrentStreak: () => 12, getOverallLongestStreak: () => 28,
         getTodayProgress: () => ({ total: habits.length, completed: habits.filter(h => h.completed).length, percentage: habits.length ? Math.round(habits.filter(h => h.completed).length / habits.length * 100) : 0 }),
         getTodayHabits: () => habits, getHabits: () => habits,
+        getHabitById: id => habits.find(h => h.id === id),
         isCompletedToday: id => habits.find(h => h.id === id).completed,
         completeHabit: id => { habits.find(h => h.id === id).completed = true; },
         uncompleteHabit: id => { habits.find(h => h.id === id).completed = false; },
@@ -60,9 +67,14 @@ function dashboard({ count = 4, completed = 3, aiName = undefined, progression =
     vm.runInNewContext(script, {
         HabitArc: app, queueMicrotask, setTimeout() {},
         window: { addEventListener: (name, handler) => events.set(name, handler) },
-        document: { getElementById: id => elements.get(id), createElement: element, querySelectorAll: selector => selector === '.habit-toggle' ? toggles() : [] },
+        document: {
+            get activeElement() { return focused; },
+            getElementById: id => elements.get(id), createElement: element,
+            querySelectorAll: selector => selector === '.habit-toggle' ? toggles()
+                : selector === '#completed-habits .habit-toggle' ? elements.get('completed-habits').children.map(card => card.toggle) : [],
+        },
     });
-    return { elements, habits, events, toggles, get focused() { return focused; } };
+    return { app, elements, habits, events, toggles, get focused() { return focused; } };
 }
 
 test('focused dashboard reads real progress, streaks and escaped habit content', () => {
@@ -93,6 +105,62 @@ test('focused dashboard completion and undo update counts and retain keyboard fo
     assert.equal(page.elements.get('progress-pct').textContent, '75%');
     assert.equal(page.focused, page.toggles()[0]);
     assert.equal(page.focused.dataset.id, 'habit-3');
+});
+
+test('keyboard check-in and Quick Undo announce the habit and focus its new row', () => {
+    const page = dashboard({ count: 2, completed: 0 });
+    const completed = page.elements.get('agenda-completed');
+    const status = page.elements.get('today-done-pill');
+    completed.open = false;
+    page.toggles()[0].click();
+    assert.equal(completed.open, true);
+    assert.equal(page.focused, page.toggles()[1]);
+    assert.equal(status.textContent, 'Read <20> pages completed. 1 of 2 habits completed');
+    const undo = page.elements.get('quick-undo');
+    undo.focus();
+    undo.onclick();
+    assert.equal(undo.hidden, true);
+    assert.equal(page.focused, page.toggles()[0]);
+    assert.equal(status.textContent, 'Read <20> pages incomplete. 0 of 2 habits completed');
+});
+
+test('background changes restore the focused habit without opening Completed or stealing focus', () => {
+    const page = dashboard();
+    const refresh = () => page.events.get('habitarc:data-changed')({ detail: { source: 'cloud' } });
+    const completed = page.elements.get('agenda-completed');
+    completed.open = false;
+    page.toggles()[0].focus();
+    refresh();
+    assert.equal(page.focused, page.toggles()[0]);
+    page.habits[3].completed = true;
+    refresh();
+    assert.equal(completed.open, false);
+    assert.equal(page.focused, completed.querySelector('summary'));
+    refresh();
+    assert.equal(page.focused, completed.querySelector('summary'));
+});
+
+test('expired Quick Undo restores focus without modifying another day', () => {
+    const page = dashboard({ count: 2, completed: 0 });
+    page.toggles()[0].click();
+    const undo = page.elements.get('quick-undo');
+    undo.focus();
+    page.app.today = () => '2026-11-16';
+    undo.onclick();
+    assert.equal(undo.hidden, true);
+    assert.equal(page.habits[0].completed, true);
+    assert.equal(page.focused, page.toggles()[1]);
+    assert.match(page.elements.get('today-done-pill').textContent, /Undo is no longer available/);
+});
+
+test('stale keyboard check-in focuses an already completed habit without offering undo', () => {
+    const page = dashboard({ count: 2, completed: 0 });
+    page.elements.get('agenda-completed').open = false;
+    page.habits[0].completed = true;
+    page.toggles()[0].click();
+    assert.equal(page.elements.get('agenda-completed').open, true);
+    assert.equal(page.focused, page.toggles()[1]);
+    assert.equal(page.elements.get('quick-undo').hidden, true);
 });
 
 test('focused dashboard handles empty schedules without inventing progress', () => {

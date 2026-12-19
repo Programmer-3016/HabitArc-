@@ -150,7 +150,7 @@
             <h1 id="greeting" class="ha-today-title text-on-surface"><span id="greeting-time">Good morning,</span> <span id="greeting-name">there.</span></h1>
         </div>
         <div class="ha-today-actions">
-            <span id="today-done-pill" class="sr-only" aria-live="polite">0 of 0 done</span>
+            <span id="today-done-pill" class="sr-only" role="status" aria-atomic="true">0 of 0 done</span>
             <a href="Add_Habit.html" class="ha-dashboard-add-habit"><span aria-hidden="true">+</span> Habit</a>
         </div>
         <p id="ha-today-quote" class="ha-today-quote" role="note" data-typing="false">
@@ -422,6 +422,18 @@
     }
 
     const undoButton = document.getElementById('quick-undo');
+    function focusHabit(id, keyboard = false) {
+        const button = [...document.querySelectorAll('.habit-toggle')].find(btn => btn.dataset.id === id);
+        const completed = document.getElementById('agenda-completed');
+        let target = button || document.querySelector('.ha-dashboard-add-habit');
+        if (button?.getAttribute('aria-pressed') === 'true' && !completed.open) {
+            if (keyboard) completed.open = true;
+            else target = completed.querySelector('summary');
+        }
+        target?.focus({ preventScroll: !keyboard });
+        return button;
+    }
+
     let undoTimer;
     function clearUndo() {
         if (undoTimer) clearTimeout(undoTimer);
@@ -432,14 +444,17 @@
     function offerUndo(id) {
         const day = HabitArc.today?.();
         const owner = HabitArc.getAuthUser()?.uid;
+        undoButton.dataset.id = id;
         undoButton.hidden = false;
         undoButton.setAttribute('aria-label', 'Undo ' + (HabitArc.getHabitById?.(id)?.name || 'habit completion'));
         undoButton.onclick = () => {
-            if (day !== HabitArc.today?.() || owner !== HabitArc.getAuthUser()?.uid) return clearUndo();
+            if (day !== HabitArc.today?.() || owner !== HabitArc.getAuthUser()?.uid) {
+                return render(false, 'Undo is no longer available.');
+            }
             // Reuse the completed row's explicit intent, including stale-tab protection.
             const row = [...document.querySelectorAll('#completed-habits .habit-toggle')].find(btn => btn.dataset.id === id);
             if (row?.getAttribute('aria-pressed') === 'true') row.click();
-            else clearUndo();
+            else render(false, 'Undo is no longer available.');
         };
         undoTimer = setTimeout(() => {
             if (document.activeElement === undoButton) undoButton.onblur = clearUndo;
@@ -447,7 +462,12 @@
         }, 6500);
     }
 
-    function render(animateTrain = false) {
+    function render(animateTrain = false, feedback = '') {
+        // Background refreshes replace the rows and dismiss Undo. Keep focus on
+        // the same habit, without pulling it away from another part of the page.
+        const active = document.activeElement;
+        const restoreId = !animateTrain && (active === undoButton || active?.matches?.('.ha-dashboard-habit .habit-toggle'))
+            ? active.dataset.id : null;
         clearUndo();
         renderHeader();
 
@@ -470,7 +490,8 @@
         const donePill = document.getElementById('today-done-pill');
         const unit = progress.total === 1 ? 'habit' : 'habits';
         const description = empty ? 'Nothing scheduled today' : `${progress.completed} of ${progress.total} ${unit} completed`;
-        if (donePill && donePill.textContent !== description) donePill.textContent = description;
+        const status = feedback ? feedback + ' ' + description : description;
+        if (donePill && donePill.textContent !== status) donePill.textContent = status;
         document.getElementById('progress-unit').textContent = unit;
         document.getElementById('progress-title').textContent = full ? 'Day complete' : 'Today’s progress';
         document.getElementById('progress-count').hidden = empty;
@@ -528,6 +549,7 @@
             document.getElementById('progress-empty').innerHTML = HabitArc.getHabits().length
                 ? 'No habits due today'
                 : '<a href="Add_Habit.html">Add your first habit</a>';
+            if (restoreId) focusHabit(restoreId);
             return;
         }
 
@@ -595,7 +617,10 @@
                         HabitArc.uncompleteHabit(id);
                     }
                 }
-                render(true);
+                const habit = HabitArc.getHabitById(id);
+                const feedback = !habit ? 'Habit no longer available.'
+                    : HabitArc.isCompletedToday(id) ? habit.name + ' completed.' : habit.name + ' incomplete.';
+                render(true, feedback);
                 if (didComplete && !document.getElementById('agenda-habits').hidden) offerUndo(id);
                 if (didComplete) {
                     try { if (!reducedMotion?.matches) navigator.vibrate?.(10); } catch {}
@@ -603,11 +628,8 @@
                 }
                 if (typeof syncStateSig === 'function') syncStateSig();
                 // Keep keyboard focus after the row moves between lists.
-                const refocusedBtn = [...document.querySelectorAll('.habit-toggle')].find(button => button.dataset.id === id);
+                const refocusedBtn = focusHabit(id, e.detail === 0);
                 const completedList = document.getElementById('agenda-completed');
-                if (didComplete && e.detail === 0) completedList.open = true;
-                if (didComplete && !completedList.open) completedList.querySelector('summary').focus({ preventScroll: true });
-                else refocusedBtn?.focus({ preventScroll: e.detail !== 0 });
                 if (didComplete && !reducedMotion?.matches) {
                     refocusedBtn?.classList?.add?.('ha-check-settle');
                     refocusedBtn?.closest?.('.ha-dashboard-habit')?.classList?.add?.('ha-check-wash');
@@ -639,6 +661,7 @@
                 }
             });
         });
+        if (restoreId) focusHabit(restoreId);
     }
 
     render();

@@ -666,6 +666,12 @@
         // Instant in-place shell router: pre-caches app pages in memory and swaps
         // <header>/<main> without full browser page reloads or top loading bars.
         let navSequence = 0;
+        let waitingForTab = false;
+        function cancelPendingTab() {
+            if (!waitingForTab) return;
+            waitingForTab = false;
+            navSequence++;
+        }
 
         function ensureAnalyticsModule() {
             if (window.__haAnalyticsModule) return Promise.resolve(window.__haAnalyticsModule);
@@ -751,6 +757,7 @@
             }
             if (typeof DOMParser !== 'undefined') {
                 const seq = ++navSequence;
+                waitingForTab = pushState;
                 const targetPage = targetUrl.pathname.split('/').pop();
                 const [html] = await Promise.all([
                     fetchPageHtml(targetUrl.pathname),
@@ -776,10 +783,12 @@
                         if (targetPage === 'Leaderboard.html') await Promise.all([ensureLeaderboardStyles(), ensureLeaderboardModule()]);
                         if (seq !== navSequence) return;
                     } catch {
+                        if (seq !== navSequence) return;
                         location.href = targetUrl.href;
                         return;
                     }
                 }
+                waitingForTab = false;
                 try {
                     const nextDoc = new DOMParser().parseFromString(html, 'text/html');
                     const nextMain = nextDoc.querySelector('body > main');
@@ -879,6 +888,7 @@
                     window.HabitArcAccordion?.sync?.();
                     return;
                 } catch (err) {
+                    if (seq !== navSequence) return;
                     console.warn('In-place navigation fallback:', err);
                     location.href = targetUrl.href;
                     return;
@@ -898,11 +908,16 @@
             // The normal link still works before the sheet module has loaded.
             if (target.link.classList.contains('ha-dock-arc') && window.HabitArcSheet?.open) {
                 event.preventDefault();
+                cancelPendingTab();
                 if (target.url.pathname !== location.pathname) window.HabitArcSheet.open();
                 return;
             }
             event.preventDefault();
-            if (target.url.pathname === location.pathname && target.url.search === location.search) return;
+            if (target.url.pathname === location.pathname && target.url.search === location.search) {
+                // Tapping Today while another page is loading means stay on Today.
+                cancelPendingTab();
+                return;
+            }
             void navigateInPlace(target.url, { pushState: true });
         });
         window.addEventListener('popstate', () => {

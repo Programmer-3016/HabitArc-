@@ -96,7 +96,7 @@ export function buildNativeNotificationSpecs({
     const specs = [];
 
     for (const habit of habits) {
-        if (!habit?.id) continue;
+        if (!habit?.id || (habit.starterHabit && !habit.starterAdoptedOn)) continue;
         const parsed = parseReminderTime(habit.reminder);
         const rawDays = Array.isArray(habit.repeat) ? habit.repeat : ALL_DAYS;
         const days = rawDays.filter((d) => d in DAY_TO_CAPACITOR_WEEKDAY);

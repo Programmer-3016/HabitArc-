@@ -1,7 +1,7 @@
 // Offline-capable app-shell service worker for HabitArc PWA.
 // Static shell files return from cache while they refresh; query navigations
 // stay network-first and never replace the public shell with their responses.
-const CACHE_NAME = 'habitarc-shell-v218';
+const CACHE_NAME = 'habitarc-shell-v219';
 const CDN_CACHE_NAME = 'habitarc-cdn-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
@@ -62,6 +62,7 @@ const SHELL_ASSETS = [
   '/ai-buddy.css',
   '/ai-buddy.js',
   '/app.js',
+  '/habit-schedule.js',
   '/habit-analytics.js',
   '/firebase-auth.js',
   '/pwa-register.js',

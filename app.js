@@ -365,7 +365,7 @@ const HabitArc = (() => {
             why: 'Stay healthy and energized throughout the day',
             motivation: 'Water is the foundation of life',
             createdAt: _daysAgo(30),
-            completions: _generateSeedCompletions(30, 0.85)
+            completions: {}
         },
         {
             id: _generateId(),
@@ -377,7 +377,7 @@ const HabitArc = (() => {
             why: 'Calm my mind and build mental resilience',
             motivation: 'Peace begins from within',
             createdAt: _daysAgo(25),
-            completions: _generateSeedCompletions(25, 0.72)
+            completions: {}
         },
         {
             id: _generateId(),
@@ -389,7 +389,7 @@ const HabitArc = (() => {
             why: 'Read 20 pages every day to grow intellectually',
             motivation: 'Knowledge compounds over time',
             createdAt: _daysAgo(20),
-            completions: _generateSeedCompletions(20, 0.60)
+            completions: {}
         },
         {
             id: _generateId(),
@@ -401,7 +401,7 @@ const HabitArc = (() => {
             why: 'Build strength and discipline',
             motivation: 'The body achieves what the mind believes',
             createdAt: _daysAgo(28),
-            completions: _generateSeedCompletions(28, 0.78)
+            completions: {}
         },
         {
             id: _generateId(),
@@ -413,7 +413,7 @@ const HabitArc = (() => {
             why: 'Reflect on my day and track my thoughts',
             motivation: 'Writing is thinking on paper',
             createdAt: _daysAgo(15),
-            completions: _generateSeedCompletions(15, 0.65)
+            completions: {}
         },
         {
             id: _generateId(),
@@ -425,7 +425,7 @@ const HabitArc = (() => {
             why: 'Reduce screen time and focus on real life',
             motivation: 'Attention is the new currency',
             createdAt: _daysAgo(12),
-            completions: _generateSeedCompletions(12, 0.55)
+            completions: {}
         }
     ];
 
@@ -470,16 +470,6 @@ const HabitArc = (() => {
         return dates;
     }
 
-    function _generateSeedCompletions(daysBack, probability) {
-        const completions = {};
-        for (let i = daysBack; i >= 1; i--) {
-            const date = _daysAgo(i);
-            if (Math.random() < probability) {
-                completions[date] = true;
-            }
-        }
-        return completions;
-    }
 
     function _getDayName(dateStr) {
         const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -668,11 +658,16 @@ const HabitArc = (() => {
         Object.values(completionHistory).forEach((record) => {
             const habit = habitsById.get(record.habitId);
             if (!habit) return;
+            // Keep imported demo records in the archive, never in the user's check-in map.
+            if (habit.starterHabit && record.status === 'completed' &&
+                record.updatedAt === _legacyCompletionTimestamp(record.date) && record.completedAt === record.updatedAt) {
+                delete habit.completions[record.date];
+                return;
+            }
             // Remember the earliest real check-in (or undo) even after it
             // ages out of the Coach's bounded cloud query.
             if (habit.starterHabit && record.date >= habit.createdAt && record.date <= today &&
                 Number.isFinite(Date.parse(record.updatedAt)) &&
-                !(record.status === 'completed' && record.updatedAt === _legacyCompletionTimestamp(record.date) && record.completedAt === record.updatedAt) &&
                 (!_isDateKey(habit.starterAdoptedOn) || record.date < habit.starterAdoptedOn)) {
                 habit.starterAdoptedOn = record.date;
             }
@@ -964,6 +959,7 @@ const HabitArc = (() => {
 
     function deleteHabit(id) {
         const data = _getData();
+        const history = [];
         data.habits = data.habits.filter(h => h.id !== id);
 
         // Keep cloud history private and tidy when a habit is deleted. The
@@ -971,22 +967,25 @@ const HabitArc = (() => {
         // an offline edit reconnects.
         Object.entries(data.completionHistory || {}).forEach(([recordId, record]) => {
             if (record?.habitId !== id) return;
+            history.push(record);
             delete data.completionHistory[recordId];
             _queueCompletionHistoryOperation(recordId, 'delete');
         });
         _save(data);
+        return history;
     }
 
-    function restoreHabit(backup) {
+    function restoreHabit(backup, history = []) {
         if (!backup || !backup.id) return false;
         const data = _getData();
         if (data.habits.length >= 20 || data.habits.some(h => h.id === backup.id)) return false;
         const restored = _cloneData(backup);
         data.habits.push(restored);
-        const completions = restored.completions && typeof restored.completions === 'object' ? restored.completions : {};
-        Object.entries(completions).forEach(([dateKey, done]) => {
-            if (!done || !_isDateKey(dateKey)) return;
-            const rec = _createCompletionHistoryRecord(restored.id, dateKey, true);
+        // Keep original check-in times and explicit undos. Map-only backups
+        // use the same legacy timestamps as initial migration, not "now".
+        const snapshot = _normaliseData({ habits: [restored], completionHistory: history });
+        Object.values(snapshot.completionHistory).forEach(rec => {
+            if (rec.habitId !== restored.id) return;
             data.completionHistory[rec.id] = rec;
             _queueCompletionHistoryOperation(rec.id, 'upsert');
         });
@@ -1001,6 +1000,9 @@ const HabitArc = (() => {
         const nextHabit = { ...data.habits[idx], ...updates };
         // A schedule change takes effect today, not on already tracked days.
         const prior = data.habits[idx];
+        if (prior.starterHabit && !prior.starterAdoptedOn && (updates.name || Array.isArray(updates.repeat))) {
+            nextHabit.starterAdoptedOn = _today();
+        }
         if (Array.isArray(updates.repeat) && JSON.stringify(prior.repeat) !== JSON.stringify(updates.repeat)) {
             const today = _today();
             const initial = { from: prior.createdAt, days: prior.repeat ?? ['sun','mon','tue','wed','thu','fri','sat'] };
@@ -1082,126 +1084,55 @@ const HabitArc = (() => {
     }
 
     // ─── Streak Calculations ────────────────────────
+    // Synchronous counterpart of habit-schedule.js for the classic app bootstrap.
+    function isScheduledOn(habit, date, adoptedOn = habit.starterAdoptedOn) {
+        if (habit.createdAt > date || (habit.starterHabit && (!adoptedOn || adoptedOn > date))) return false;
+        const history = Array.isArray(habit.scheduleHistory) ? habit.scheduleHistory : [];
+        const period = history.findLast(p => p?.from <= date && Array.isArray(p.days));
+        const repeat = period?.days ?? habit.repeat;
+        return !Array.isArray(repeat) || repeat.includes(_getDayName(date));
+    }
+
+    function _trackedHabits() {
+        return getHabits().filter(h => !h.starterHabit || _isDateKey(h.starterAdoptedOn));
+    }
+
+    function _streak(habits, longest = false) {
+        const today = _today();
+        let start = today;
+        for (const habit of habits) {
+            const since = habit.starterHabit ? habit.starterAdoptedOn : habit.createdAt;
+            if (_isDateKey(since) && since < start) start = since;
+        }
+        let run = 0;
+        let best = 0;
+        for (const cursor = _dateFromKey(today); ; cursor.setDate(cursor.getDate() - 1)) {
+            const date = _localDateKey(cursor);
+            if (date < start) break;
+            const scheduled = habits.filter(h => isScheduledOn(h, date));
+            if (!scheduled.length) continue;
+            if (scheduled.every(h => h.completions?.[date])) {
+                best = Math.max(best, ++run);
+            } else if (date !== today) {
+                if (!longest) break;
+                run = 0;
+            }
+        }
+        return best;
+    }
+
     function getCurrentStreak(id) {
         const habit = getHabitById(id);
-        if (!habit || !habit.completions) return 0;
-
-        let streak = 0;
-        const today = new Date();
-        const checkDate = new Date(today);
-
-        // If not completed today, start checking from yesterday
-        if (!habit.completions[_today()]) {
-            checkDate.setDate(checkDate.getDate() - 1);
-        }
-
-        while (true) {
-            const dateStr = _localDateKey(checkDate);
-            if (dateStr < habit.createdAt) break;
-
-            // Skip days when habit isn't scheduled
-            const dayName = _getDayName(dateStr);
-            if (habit.repeat && !habit.repeat.includes(dayName)) {
-                checkDate.setDate(checkDate.getDate() - 1);
-                continue;
-            }
-
-            if (habit.completions[dateStr]) {
-                streak++;
-                checkDate.setDate(checkDate.getDate() - 1);
-            } else {
-                break;
-            }
-        }
-        return streak;
+        return habit ? _streak([habit]) : 0;
     }
 
     function getLongestStreak(id) {
         const habit = getHabitById(id);
-        if (!habit || !habit.completions) return 0;
-
-        let longest = 0;
-        let current = 0;
-        const dates = _dateRange(habit.createdAt, _today());
-
-        for (const date of dates) {
-            const dayName = _getDayName(date);
-            if (habit.repeat && !habit.repeat.includes(dayName)) continue;
-
-            if (habit.completions[date]) {
-                current++;
-                longest = Math.max(longest, current);
-            } else {
-                current = 0;
-            }
-        }
-        return longest;
+        return habit ? _streak([habit], true) : 0;
     }
 
-    function getOverallCurrentStreak() {
-        const habits = getHabits();
-        if (habits.length === 0) return 0;
-
-        let streak = 0;
-        const today = new Date();
-        const checkDate = new Date(today);
-
-        for (let i = 0; i < 365; i++) {
-            const dateStr = _localDateKey(checkDate);
-            const scheduledHabits = habits.filter(h => {
-                if (dateStr < h.createdAt) return false;
-                const dayName = _getDayName(dateStr);
-                return !h.repeat || h.repeat.includes(dayName);
-            });
-
-            if (scheduledHabits.length === 0) {
-                checkDate.setDate(checkDate.getDate() - 1);
-                continue;
-            }
-
-            const allCompleted = scheduledHabits.every(h => h.completions && h.completions[dateStr]);
-            if (allCompleted) {
-                streak++;
-                checkDate.setDate(checkDate.getDate() - 1);
-            } else if (i === 0) {
-                // Today not complete yet, check from yesterday
-                checkDate.setDate(checkDate.getDate() - 1);
-                continue;
-            } else {
-                break;
-            }
-        }
-        return streak;
-    }
-
-    function getOverallLongestStreak() {
-        const habits = getHabits();
-        if (habits.length === 0) return 0;
-
-        let longest = 0;
-        let current = 0;
-        const earliest = habits.reduce((min, h) => h.createdAt < min ? h.createdAt : min, _today());
-        const dates = _dateRange(earliest, _today());
-
-        for (const date of dates) {
-            const scheduledHabits = habits.filter(h => {
-                if (date < h.createdAt) return false;
-                const dayName = _getDayName(date);
-                return !h.repeat || h.repeat.includes(dayName);
-            });
-
-            if (scheduledHabits.length === 0) continue;
-
-            const allCompleted = scheduledHabits.every(h => h.completions && h.completions[date]);
-            if (allCompleted) {
-                current++;
-                longest = Math.max(longest, current);
-            } else {
-                current = 0;
-            }
-        }
-        return longest;
-    }
+    function getOverallCurrentStreak() { return _streak(_trackedHabits()); }
+    function getOverallLongestStreak() { return _streak(_trackedHabits(), true); }
 
     // ─── Daily Progress ─────────────────────────────
     function getTodayProgress() {
@@ -1217,57 +1148,31 @@ const HabitArc = (() => {
     }
 
     function getTodayHabits() {
-        const dayName = _getDayName(_today());
-        return getHabits().filter(h => !h.repeat || h.repeat.includes(dayName));
+        const today = _today();
+        return getHabits().filter(h => isScheduledOn(h, today));
     }
 
-    // ─── Completion Rate ────────────────────────────
-    function getCompletionRate(id, days = 30) {
-        const habit = getHabitById(id);
-        if (!habit) return 0;
-
+    function _completionRate(habits, days) {
         let scheduled = 0;
         let completed = 0;
-
         for (let i = 0; i < days; i++) {
             const date = _daysAgo(i);
-            if (date < habit.createdAt) break;
-
-            const dayName = _getDayName(date);
-            if (habit.repeat && !habit.repeat.includes(dayName)) continue;
-
-            scheduled++;
-            if (habit.completions && habit.completions[date]) {
-                completed++;
+            for (const habit of habits) {
+                if (!isScheduledOn(habit, date)) continue;
+                scheduled++;
+                if (habit.completions?.[date]) completed++;
             }
         }
+        return scheduled ? Math.round(completed / scheduled * 100) : 0;
+    }
 
-        return scheduled === 0 ? 0 : Math.round((completed / scheduled) * 100);
+    function getCompletionRate(id, days = 30) {
+        const habit = getHabitById(id);
+        return habit ? _completionRate([habit], days) : 0;
     }
 
     function getOverallCompletionRate(days = 30) {
-        const habits = getHabits();
-        if (habits.length === 0) return 0;
-
-        let totalScheduled = 0;
-        let totalCompleted = 0;
-
-        for (const habit of habits) {
-            for (let i = 0; i < days; i++) {
-                const date = _daysAgo(i);
-                if (date < habit.createdAt) break;
-
-                const dayName = _getDayName(date);
-                if (habit.repeat && !habit.repeat.includes(dayName)) continue;
-
-                totalScheduled++;
-                if (habit.completions && habit.completions[date]) {
-                    totalCompleted++;
-                }
-            }
-        }
-
-        return totalScheduled === 0 ? 0 : Math.round((totalCompleted / totalScheduled) * 100);
+        return _completionRate(_trackedHabits(), days);
     }
 
     // ─── Last 7 Days ────────────────────────────────
@@ -1286,7 +1191,7 @@ const HabitArc = (() => {
                 label: dayLabels[d.getDay()],
                 completed: !!(habit.completions && habit.completions[date]),
                 isToday: i === 0,
-                isScheduled: !habit.repeat || habit.repeat.includes(_getDayName(date))
+                isScheduled: isScheduledOn(habit, date)
             });
         }
         return days;
@@ -1294,7 +1199,7 @@ const HabitArc = (() => {
 
     // ─── Insights ───────────────────────────────────
     function getBestHabit() {
-        const habits = getHabits();
+        const habits = _trackedHabits();
         if (habits.length === 0) return null;
 
         let best = null;
@@ -1311,7 +1216,7 @@ const HabitArc = (() => {
     }
 
     function getWeakestHabit() {
-        const habits = getHabits();
+        const habits = _trackedHabits();
         if (habits.length === 0) return null;
 
         let worst = null;
@@ -1353,8 +1258,7 @@ const HabitArc = (() => {
                 const date = _daysAgo(i);
                 if (date < habit.createdAt) break;
                 const dayIdx = _dateFromKey(date).getDay();
-                const dayName = dayNames[dayIdx];
-                if (habit.repeat && !habit.repeat.includes(dayName)) continue;
+                if (!isScheduledOn(habit, date)) continue;
 
                 dayStats[dayIdx].scheduled++;
                 if (habit.completions && habit.completions[date]) {
@@ -1388,8 +1292,7 @@ const HabitArc = (() => {
         const dates = _dateRange(_localDateKey(start), _today());
 
         return dates.map(date => {
-            const dayName = _getDayName(date);
-            const isScheduled = !habit.repeat || habit.repeat.includes(dayName);
+            const isScheduled = isScheduledOn(habit, date);
             const isBeforeCreation = date < habit.createdAt;
             const isFuture = date > _today();
 
@@ -1428,8 +1331,7 @@ const HabitArc = (() => {
             let completed = 0;
             for (const date of dates) {
                 if (date < habit.createdAt) continue;
-                const dayName = _getDayName(date);
-                if (habit.repeat && !habit.repeat.includes(dayName)) continue;
+                if (!isScheduledOn(habit, date)) continue;
                 scheduled++;
                 if (habit.completions && habit.completions[date]) completed++;
             }
@@ -2015,11 +1917,7 @@ const HabitArc = (() => {
             // When running inside Capacitor native Android/iOS, OS LocalNotifications
             // handle exact per-habit alarms even when closed, so avoid double-firing.
             if (!preferences.nativeSupported && preferences.dailyReminder) {
-                const dayName = _getDayName(today);
-                const todayHabits = getHabits().filter((habit) =>
-                    (!habit.repeat || habit.repeat.includes(dayName))
-                    && !Boolean(habit.completions?.[today])
-                );
+                const todayHabits = getTodayHabits().filter(habit => !habit.completions?.[today]);
 
                 for (const habit of todayHabits) {
                     const reminderMinutes = _timeToMinutes(habit.reminder);
@@ -2212,8 +2110,7 @@ const HabitArc = (() => {
                 if (date < habit.createdAt) {
                     row.push('-');
                 } else {
-                    const dayName = _getDayName(date);
-                    if (habit.repeat && !habit.repeat.includes(dayName)) {
+                    if (!isScheduledOn(habit, date)) {
                         row.push('rest');
                     } else {
                         row.push(habit.completions && habit.completions[date] ? '1' : '0');
@@ -2366,7 +2263,7 @@ const HabitArc = (() => {
 
     // ─── Gamification & Badges Engine (Option 5) ─────
     function getBadges() {
-        const habits = getHabits();
+        const habits = _trackedHabits();
         const streak = getOverallCurrentStreak();
         const longestStreak = getOverallLongestStreak();
         const totalCompletions = habits.reduce((acc, h) => {
@@ -2994,9 +2891,14 @@ const HabitArc = (() => {
         }
 
         const authClient = await authReadyPromise;
-        await authClient?.waitForInitialAuthState?.().catch(() => {});
-        const currentUser = authClient?.getPublicUser?.() || getAuthUser();
-        const targetUid = currentUser?.uid || activeUserId || 'local';
+        await authClient?.waitForInitialAuthState?.();
+        // A cached identity is fine for viewing, never for destructive actions.
+        const currentUser = authClient?.getCurrentUser?.();
+        if (!currentUser?.uid || currentUser.uid !== activeUserId ||
+            !authClient?.deleteAccountAndCloudData || navigator.onLine === false) {
+            throw new Error('Reconnect and sign in to the same account before deleting it.');
+        }
+        const targetUid = currentUser.uid;
 
         // Stop background push subscription first while auth session is still valid
         try {
@@ -3016,8 +2918,12 @@ const HabitArc = (() => {
 
         explicitSignOutInProgress = true;
         try {
-            if (currentUser?.uid && authClient?.deleteAccountAndCloudData) {
-                await authClient.deleteAccountAndCloudData();
+            if (authClient.getCurrentUser()?.uid !== targetUid) {
+                throw new Error('Account changed. Please try again.');
+            }
+            const result = await authClient.deleteAccountAndCloudData(currentUser);
+            if (!result?.deleted || result.uid !== targetUid) {
+                throw new Error('Account deletion could not be confirmed.');
             }
         } catch (error) {
             explicitSignOutInProgress = false;
@@ -3253,12 +3159,7 @@ const HabitArc = (() => {
         }
         let clearCount = 0;
         for (const [date, completed] of done) {
-            const day = weekdayFor(date);
-            const scheduled = habits.filter(h => {
-                if (!h.createdAt || h.createdAt > date || (h.starterHabit && !(adopted.get(h.id) <= date))) return false;
-                const period = Array.isArray(h.scheduleHistory) && h.scheduleHistory.findLast(s => s.from <= date && Array.isArray(s.days));
-                return (period?.days ?? h.repeat ?? _aiDays).includes(day);
-            });
+            const scheduled = habits.filter(h => h.createdAt && isScheduledOn(h, date, h.starterAdoptedOn || adopted.get(h.id)));
             if (scheduled.length > 0 && scheduled.every(h => completed.has(h.id))) clearCount++;
         }
         const tasksDone = Math.max(stats.tasksDone, device.tasksDone);
@@ -3430,6 +3331,7 @@ const HabitArc = (() => {
         // Progress
         getTodayProgress,
         getTodayHabits,
+        isScheduledOn,
         getCompletionRate,
         getOverallCompletionRate,
         getLast7Days,

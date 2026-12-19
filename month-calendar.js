@@ -1,6 +1,6 @@
 /* Pure monthly schedule metadata for HabitArc's Day Workspace. */
 import { localDay, safeDate } from './task-store.js';
-const DAYS=['sun','mon','tue','wed','thu','fri','sat'];
+import { isScheduledOn } from './habit-schedule.js';
 export function monthInfo(dateKey,startWeekOn='monday'){
  const match=/^(\d{4})-(\d{2})$/.exec(String(dateKey||''));
  if(!match)throw new RangeError('Invalid calendar month');
@@ -24,10 +24,8 @@ export function buildMonthCells(monthKey,tasks=[],habits=[],completed=[],startWe
  for(let i=0;i<leading;i++)days.push(null);
  for(let day=1;day<=count;day++){
    const date=localDay(new Date(year,month-1,day,12));
-   const dayCode=DAYS[new Date(year,month-1,day,12).getDay()];
    const due=(tasks||[]).filter(t=>safeDate(t.dueDate)===date);
-   const scheduled=(habits||[]).filter(h=>
-     (!h.createdAt||h.createdAt<=date)&&(!h.repeat||h.repeat.includes(dayCode)));
+   const scheduled=(habits||[]).filter(h=>isScheduledOn(h,date));
    const complete=scheduled.filter(h=>h.completions?.[date]||done.has(h.id+'|'+date)).length;
    days.push({date,day,taskCount:due.length,tasksDone:due.filter(t=>t.completed).length,
      habitCount:scheduled.length,habitsDone:complete});

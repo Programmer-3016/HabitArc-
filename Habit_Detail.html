@@ -316,10 +316,9 @@
 
     function dayRecord(date, today) {
         const key = dateKey(date);
-        const period = habit.scheduleHistory?.findLast(p => p.from <= key && Array.isArray(p.days));
-        const repeat = period?.days ?? habit.repeat;
-        const started = !habit.createdAt || key >= habit.createdAt;
-        const scheduled = started && (!repeat?.length || repeat.includes(days[date.getDay()]));
+        const started = (!habit.createdAt || key >= habit.createdAt) &&
+            (!habit.starterHabit || Boolean(habit.starterAdoptedOn && key >= habit.starterAdoptedOn));
+        const scheduled = HabitArc.isScheduledOn(habit, key);
         const done = started && key <= today && Boolean(habit.completions?.[key]);
         const status = !started ? 'none' : done ? 'completed' : !scheduled ? 'rest'
             : key === today ? 'pending' : key > today ? 'future' : 'missed';

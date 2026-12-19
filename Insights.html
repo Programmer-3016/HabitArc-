@@ -465,7 +465,8 @@ import { buildHabitCoachContext } from './habit-analytics.js';
     document.getElementById('hero-title').textContent = firstName ? `${firstName}'s Journey` : 'Your Journey';
     const habits = HabitArc.getHabits();
     const { snapshot, insightPeriods } = buildHabitCoachContext({
-        habits, completionHistory: HabitArc.getCompletionHistory(), settings,
+        // The analytics window is bounded. Local history arrives oldest first.
+        habits, completionHistory: HabitArc.getCompletionHistory().reverse(), settings,
         now: new Date(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, includeInsights: true
     });
     const period = insightPeriods[range];

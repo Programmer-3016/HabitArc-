@@ -875,9 +875,14 @@ body > header nav a {
     opacity: 0.85;
     white-space: nowrap;
 }
-body > header nav a:hover {
+body > header nav a:is(:hover, :active, :focus-visible) {
     opacity: 1;
     background: rgba(128, 128, 128, 0.14) !important;
+}
+/* Keep the ring inside the horizontally scrolling header at tablet widths. */
+body > header nav a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
 }
 body > header nav a[aria-current="page"] {
     opacity: 1;
@@ -3286,6 +3291,17 @@ html.ha-spa-navigated .animate-in {
     outline:2px solid rgb(var(--ha-primary,124 58 237)) !important;
     outline-offset:2px;
   }
+  body > nav.ha-bottom-nav > a.ha-bottom-nav-link:not([aria-current="page"]):active {
+    background-color:rgb(var(--ha-primary) / .14) !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ha-bottom-nav-link > :is(svg, .material-symbols-outlined, .ha-dock-buddy) {
+      transition:translate 100ms ease-out;
+    }
+    .ha-bottom-nav-link:active > :is(svg, .material-symbols-outlined, .ha-dock-buddy) {
+      translate:0 2px;
+    }
+  }
   .ha-habits-heading-top {
     display:flex;
     align-items:flex-end;
@@ -3310,6 +3326,11 @@ html.ha-spa-navigated .animate-in {
     text-decoration:none;
   }
   .ha-habits-create-btn .material-symbols-outlined {font-size:19px;line-height:1;}
+}
+.ha-habits-create-btn:focus-visible,
+.ha-plan-v1-add:focus-visible {
+  outline:2px solid rgb(var(--ha-primary));
+  outline-offset:3px;
 }
 @media(min-width:768px){
   body > nav.ha-bottom-nav {display:none !important;}
@@ -3363,7 +3384,7 @@ html.ha-spa-navigated .animate-in {
     bottom:calc(95px + env(safe-area-inset-bottom,0px));
     z-index:48;
     flex:0 0 auto;
-    margin-inline:-2px;
+    margin-inline:0;
     padding:6px 2px 4px;
     background:rgb(var(--ha-background,246 244 239));
   }
@@ -8031,10 +8052,6 @@ body:has(#habit-history[open]) { overflow: hidden; }
     .ha-log #complete-today-btn, #habit-week span { transition: background-color .2s, transform .15s; }
     .ha-log #complete-today-btn:active, #habit-week button:active span { transform: translateY(2px) scale(.97); }
 }
-@media (prefers-reduced-motion: reduce) {
-    .ha-acc-btn,
-    .ha-acc-chev { transition: none; }
-}
 
 /* ─── Collapsible Sections (Plan & Settings Accordions) ─────────────────── */
 .ha-acc-head {
@@ -8054,9 +8071,9 @@ body:has(#habit-history[open]) { overflow: hidden; }
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 .ha-acc-btn:hover,
+.ha-acc-btn:active,
 .ha-acc-btn:focus-visible {
     color: rgb(var(--ha-on-surface));
     border-color: rgb(var(--ha-outline-variant) / 0.72);
@@ -8067,9 +8084,6 @@ body:has(#habit-history[open]) { overflow: hidden; }
     outline: 2px solid rgb(var(--ha-primary));
     outline-offset: 2px;
 }
-.ha-acc-btn:active {
-    transform: scale(0.93);
-}
 .ha-acc-btn-compact {
     width: 24px;
     height: 24px;
@@ -8077,7 +8091,13 @@ body:has(#habit-history[open]) { overflow: hidden; }
 }
 .ha-acc-chev {
     display: block;
-    transition: transform 160ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ha-acc-btn {
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .ha-acc-btn:active { transform: scale(0.93); }
+    .ha-acc-chev { transition: transform 160ms ease; }
 }
 .is-acc-collapsed .ha-acc-chev {
     transform: rotate(-90deg);

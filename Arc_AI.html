@@ -1406,14 +1406,14 @@ import {
                 || (HabitArc.getHabits?.() || []).find(h => normaliseHabitKey(h?.name) === normaliseHabitKey(action.habitName));
             if (!targetHabit?.id) return { ok: false, message: 'Could not find that habit to delete.' };
             const backup = JSON.parse(JSON.stringify(targetHabit));
-            HabitArc.deleteHabit(targetHabit.id);
+            const history = HabitArc.deleteHabit(targetHabit.id);
             action.habitId = targetHabit.id;
             action.habitName = targetHabit.name || action.habitName || 'Habit';
             syncAiLevelAfterAction('manage', beforeLevel);
             return {
                 ok: true,
                 applied: true,
-                undoData: { kind: 'delete_habit', backup },
+                undoData: { kind: 'delete_habit', backup, history },
                 message: `Deleted "${action.habitName}" from HabitArc.`,
             };
         }
@@ -1510,7 +1510,7 @@ import {
         const undo = activeActionUndo;
         if (!undo) return '';
         if (undo.kind === 'delete_habit' && undo.backup && typeof HabitArc.restoreHabit === 'function') {
-            HabitArc.restoreHabit(undo.backup);
+            HabitArc.restoreHabit(undo.backup, undo.history);
             HabitArc.recordAiAction?.('undo_manage');
         } else if (undo.kind === 'complete_habit' && undo.habitId && typeof HabitArc.uncompleteHabit === 'function') {
             HabitArc.uncompleteHabit(undo.habitId);

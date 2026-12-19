@@ -10,11 +10,11 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
     ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = process.env.UI_SCREENSHOT_DIR;
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = createServer(async (req, res) => {
     try {
         const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1);
-        if (!/^(?:icons\/)?[A-Za-z0-9_-]+\.(html|css|js|png|webmanifest)$/.test(name)) throw new Error('Not found');
+        if (!/^(?:icons\/(?:[\w-]+\/)*)?[\w-]+(?:\.[\w-]+)*\.(html|css|js|png|svg|webp|webmanifest)$/.test(name)) throw new Error('Not found');
         res.writeHead(200, { 'Content-Type': types[extname(name)] });
         res.end(await readFile(resolve(root, name)));
     } catch { res.writeHead(404); res.end('Not found'); }
@@ -92,10 +92,23 @@ try {
 
         await page.goto(base + '/Habits.html', {waitUntil:'networkidle'});
         await page.locator('[data-plan-mode="day"]').click();
-        const dayDate=await page.locator('#ha-day-date').boundingBox();
-        assert(dayDate && dayDate.width>=108 && dayDate.x>=-1 && dayDate.x+dayDate.width<=width+1,
-            'My Day date input clips at '+width);
+        const calendar=page.locator('#ha-month-calendar');
+        await calendar.waitFor({state:'visible'});
+        const dates=calendar.locator('.ha-month-cell');
+        await dates.first().waitFor({state:'visible'});
+        assert(await dates.count()>=28);
+        assert(await calendar.locator('button').evaluateAll(buttons=>buttons.every(button=>{
+            const r=button.getBoundingClientRect();
+            return r.width>=24 && r.height>=24 && r.left>=-1 && r.right<=innerWidth+1;
+        })), 'Calendar controls clip at '+width);
+        await dates.first().click();
+        assert.equal(await dates.first().getAttribute('aria-pressed'),'true');
         await page.locator('[data-plan-mode="tasks"]').click();
+        // The reschedule control belongs to the overdue group, absent on a fresh account.
+        await page.evaluate(async () => {
+            const { taskStore, newTask } = await import('./task-store.js');
+            if (!taskStore.getTasks().length) taskStore.put(newTask({ title: 'Test backlog', dueDate: '2024-01-01' }));
+        });
         await page.locator('#ha-rescue-open').click();
         const rescue=await page.locator('#ha-rescue-dialog').boundingBox();
         assert(rescue && rescue.x>=-1 && rescue.x+rescue.width<=width+1,
@@ -108,12 +121,18 @@ try {
 
         await page.goto(base + '/Notes.html', {waitUntil:'networkidle'});
         await page.locator('#new-note').click();
-        const note=await page.locator('#note-dialog').boundingBox();
+        const editor=page.locator('#notes-pad-workspace');
+        await editor.waitFor({state:'visible'});
+        const note=await editor.boundingBox();
         assert(note && note.x>=-1 && note.x+note.width<=width+1,
-            'Notes dialog horizontal overflow at '+width);
-        assert.equal(await page.locator('.notes-dialog-actions').evaluate(el => getComputedStyle(el).position),
-            'sticky','Notes save should stick inside editor');
-        await page.locator('#close-note').click();
+            'Notes editor horizontal overflow at '+width);
+        await page.locator('#np-editor').fill('Line of text\n'.repeat(60));
+        await page.locator('#np-editor').press('Control+End');
+        const back=await page.locator('#np-back-btn').boundingBox();
+        assert(back && back.y>=0 && back.y+back.height<=height && back.x>=0 && back.x+back.width<=width,
+            'Back and save must stay visible when editing a long note at '+width);
+        await page.locator('#np-back-btn').click();
+        await editor.waitFor({state:'hidden'});
     }
     await page.setViewportSize({width:1366,height:900});
     await page.goto(`${base}/Settings.html`, { waitUntil: 'networkidle' });

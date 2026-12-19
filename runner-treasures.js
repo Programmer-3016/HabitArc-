@@ -1,3 +1,4 @@
+import { isScheduledOn } from './habit-schedule.js';
 // Private progression. Standings, preview points and other users are never inputs.
 export const CHESTS = Object.freeze([
   { id: 'wood', name: 'Spark chest', days: 1, xp: 30, power: 'First Clear', description: 'Unlocked on your first cleared day.' },
@@ -28,12 +29,7 @@ export function clearedDays(habits, records, today) {
     done.get(r.date).add(h.id);
   }
   return [...done].filter(([date, completed]) => {
-    const day = weekday(date);
-    const scheduled = habits.filter(h => {
-      if (h.createdAt > date || !h.createdAt || (h.starterHabit && !(adopted.get(h.id) <= date))) return false;
-      const period = Array.isArray(h.scheduleHistory) && h.scheduleHistory.findLast(s => s.from <= date && Array.isArray(s.days));
-      return (period?.days ?? h.repeat ?? days).includes(day);
-    });
+    const scheduled = habits.filter(h => h.createdAt && isScheduledOn(h, date, h.starterAdoptedOn || adopted.get(h.id)));
     return scheduled.length > 0 && scheduled.every(h => completed.has(h.id));
   }).map(([date]) => date).sort();
 }

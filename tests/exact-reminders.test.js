@@ -156,6 +156,7 @@ test('Capacitor LocalNotifications bridge schedules pure exact weekday alarms an
     const specs = buildNativeNotificationSpecs({
         habits: [
             { id: 'h_open', name: 'Workout', reminder: '08:00', repeat: ['mon', 'fri'], completions: {} },
+            { id: 'h_sample', name: 'Example', starterHabit: true, reminder: '08:00', repeat: ['fri'] },
             { id: 'h_done_today', name: 'Hydrate', reminder: '08:00', repeat: ['fri'], completions: { '2026-11-13': true } },
         ],
         dailyReminder: true,

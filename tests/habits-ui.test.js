@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { isScheduledOn } from '../habit-schedule.js';
 
 const pages = Object.fromEntries(['Habits', 'Habit_Detail'].map(name => [name, readFileSync(new URL(`../${name}.html`, import.meta.url), 'utf8')]));
 const uiSource = readFileSync(new URL('../app-ui.js', import.meta.url), 'utf8');
@@ -57,6 +58,7 @@ function page(name, { empty = false, query = '?id=habit-0', confirmDelete = fals
     const cards = () => railGroups().flatMap(group => group.children);
     const toggles = () => cards().flatMap(card => card.toggle ? [card.toggle] : []);
     const app = {
+        isScheduledOn,
         getHabits: () => habits, getHabitById: id => getHabit(id) ? structuredClone(getHabit(id)) : null,
         getCloudSyncStatus: () => ({ connected: true }),
         escapeHTML, getCategoryStyle: () => ({ bg: '', text: '', iconFill: false }),

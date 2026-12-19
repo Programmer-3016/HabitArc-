@@ -292,6 +292,8 @@
         }
 
         function formatSchedule(habit) {
+            if (habit.starterHabit && !habit.starterAdoptedOn) return 'Starter · Check in to start';
+            if (Array.isArray(habit.repeat) && !habit.repeat.length) return 'No days scheduled';
             const rep = Array.isArray(habit.repeat) && habit.repeat.length ? habit.repeat : ['mon','tue','wed','thu','fri','sat','sun'];
             const map = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
             if (rep.length >= 7) return 'Every day';

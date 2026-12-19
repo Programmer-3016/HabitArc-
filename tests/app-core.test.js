@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import { readFileSync, readdirSync } from 'node:fs';
+import { clearedDays } from '../runner-treasures.js';
+import { buildMonthCells } from '../month-calendar.js';
+import { buildHabitCoachContext } from '../habit-analytics.js';
+import { isScheduledOn } from '../habit-schedule.js';
 
 process.env.TZ = 'Asia/Kolkata';
 const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
@@ -88,6 +92,67 @@ test('local midnight completion, edit and undo retain canonical daily history', 
     assert.equal(app.getTodayProgress().percentage, 0);
 });
 
+test('demo check-ins stay archived without granting badges, streaks or chest credit', () => {
+    const { app, storage } = application();
+    storage.delete('habitarc_data');
+    const starters = app.getHabits();
+    assert.equal(app.getCompletionHistory().length, 0);
+    const sample = starters[0];
+    sample.completions['2026-11-12'] = true;
+    storage.set('habitarc_data', JSON.stringify({ habits: starters }));
+    assert.equal(app.getCompletionHistory(sample.id).length, 1);
+    assert.equal(app.getTodayProgress().total, 0);
+    assert.equal(app.getBadges().some(b => b.unlocked), false);
+    assert.equal(app.getOverallCurrentStreak(), 0);
+    assert.equal(app.isCompletedOn(sample.id, '2026-11-12'), false);
+    app.updateHabit(sample.id, {name: 'Morning water', repeat: ['fri']});
+    const { habit } = app.addHabit({ name: 'Stretch' });
+    app.completeHabit(habit.id);
+    for (const expected of [1, 2]) {
+        if (expected === 2) app.completeHabit(sample.id);
+        const habits = app.getHabits(), completionHistory = app.getCompletionHistory();
+        const { snapshot } = buildHabitCoachContext({ habits, completionHistory,
+            now: new Date('2026-11-13T06:00:00Z'), timeZone: 'Asia/Kolkata' });
+        assert.equal(snapshot.today.scheduled, 2);
+        assert.equal(snapshot.today.completed, expected);
+        assert.equal(app.getTodayProgress().total, 2);
+        assert.equal(app.getTodayProgress().completed, expected);
+        assert.equal(clearedDays(habits, completionHistory, app.today()).length, expected - 1);
+        assert.equal(app.getAiProgression().clearDays, expected - 1);
+    }
+});
+
+test('schedule edits keep previous check-ins on the correct days across calendar and streaks', () => {
+    const { app, storage } = application();
+    storage.set('habitarc_data', JSON.stringify({ habits: [{ id: 'walk', name: 'Walk',
+        createdAt: '2026-11-11', repeat: ['wed','thu','fri'],
+        completions: { '2026-11-11': true, '2026-11-12': true } }] }));
+    app.updateHabit('walk', { repeat: ['sat','sun'] });
+    const habit = app.getHabitById('walk');
+    assert.equal(app.getCurrentStreak('walk'), 2);
+    assert.equal(app.getOverallLongestStreak(), 2);
+    assert.equal(app.getOverallCompletionRate(), 100);
+    assert.equal(app.getTodayHabits().length, 0);
+    const month = buildMonthCells('2026-11', [], [habit]).filter(Boolean);
+    assert.equal(month[11].habitsDone, 1);
+    assert.equal(month[12].habitCount, 0);
+    assert.equal(month[13].habitCount, 1);
+    for (const {date, habitCount} of month) {
+        assert.equal(app.isScheduledOn(habit, date), Boolean(habitCount));
+        assert.equal(isScheduledOn(habit, date), app.isScheduledOn(habit, date));
+    }
+});
+
+test('today still pending does not truncate a streak longer than one year', () => {
+    const { app, storage } = application();
+    const dates = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2026, 10, 12-i)).toISOString().slice(0,10));
+    storage.set('habitarc_data', JSON.stringify({ habits: [{ id: 'a', name: 'Read',
+        createdAt: dates.at(-1), completions: Object.fromEntries(dates.map(date => [date, true])) }] }));
+    assert.equal(app.getCurrentStreak('a'), 400);
+    assert.equal(app.getOverallCurrentStreak(), 400);
+    assert.equal(app.getOverallLongestStreak(), 400);
+});
+
 test('starter keeps earliest real use through undo, reload and backfill without adopting seed entries', () => {
     const { app, storage } = application();
     storage.delete('habitarc_data');
@@ -101,6 +166,34 @@ test('starter keeps earliest real use through undo, reload and backfill without 
     assert.equal(app.completeHabit(template.id,earlier), true);
     const persisted = JSON.parse(storage.get('habitarc_data')).habits.find(h => h.id === template.id);
     assert.equal(persisted.starterAdoptedOn, earlier);
+});
+
+test('delete and undo preserve starter provenance, real check-ins and explicit undos', () => {
+    const { app, storage } = application();
+    storage.delete('habitarc_data');
+    const sample = app.getHabits()[0];
+    const seeded = app.getCompletionHistory(sample.id);
+    const original = app.deleteHabit(sample.id);
+    assert.equal(app.restoreHabit(sample, original), true);
+    assert.deepEqual(app.getCompletionHistory(sample.id), seeded);
+    assert.equal(app.getHabitById(sample.id).starterAdoptedOn, undefined);
+    assert.equal(app.getAiProgression().clearDays, 0);
+    app.completeHabit(sample.id, '2026-11-12');
+    app.uncompleteHabit(sample.id, '2026-11-13');
+    const backup = app.getHabitById(sample.id);
+    const records = app.getCompletionHistory(sample.id);
+    assert.equal(app.restoreHabit(backup, app.deleteHabit(sample.id)), true);
+    assert.deepEqual(app.getCompletionHistory(sample.id), records);
+    assert.equal(app.getHabitById(sample.id).starterAdoptedOn, '2026-11-12');
+});
+
+test('missing auth client never signals deletion or wipes device state', async () => {
+    const { app, storage, dispatched } = application();
+    storage.set('habitarc_auth_user_cache', JSON.stringify({ uid: 'cached' }));
+    const before = new Map(storage);
+    await assert.rejects(app.deleteAccount({ confirmText: 'DELETE' }), /Reconnect/);
+    assert.deepEqual(storage, before);
+    assert.ok(!dispatched.some(event => event.detail?.source === 'account-deleted'));
 });
 
 test('empty schedules remain unscheduled and accent/HTML input is safe', () => {

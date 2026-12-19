@@ -1175,14 +1175,14 @@ function executeActionNow(action, { auto = false } = {}) {
       || (app.getHabits?.() || []).find((h) => normaliseHabitKey(h?.name) === normaliseHabitKey(action.habitName || action.name));
     if (!targetHabit?.id) return { ok: false, message: 'Could not find that habit to delete.' };
     const backup = JSON.parse(JSON.stringify(targetHabit));
-    app.deleteHabit(targetHabit.id);
+    const history = app.deleteHabit(targetHabit.id);
     action.habitId = targetHabit.id;
     action.habitName = targetHabit.name || action.habitName || 'Habit';
     recordActionProgression('manage', beforeLevel);
     return {
       ok: true,
       applied: true,
-      undoData: { kind: 'delete_habit', backup },
+      undoData: { kind: 'delete_habit', backup, history },
       message: `Deleted "${action.habitName}".`,
     };
   }
@@ -1279,7 +1279,7 @@ function undoActiveActionNow() {
   const undo = activeActionUndo;
   if (!undo) return '';
   if (undo.kind === 'delete_habit' && undo.backup && typeof app.restoreHabit === 'function') {
-    app.restoreHabit(undo.backup);
+    app.restoreHabit(undo.backup, undo.history);
     app.recordAiAction?.('undo_manage');
   } else if (undo.kind === 'complete_habit' && undo.habitId && typeof app.uncompleteHabit === 'function') {
     app.uncompleteHabit(undo.habitId);

@@ -400,8 +400,7 @@
         const goalPill = document.getElementById('profile-goal-pill');
         if (goalPill) {
             const scheduledToday = HabitArc.getTodayHabits?.() || [];
-            const allHabits = HabitArc.getHabits?.() || [];
-            const targetCount = scheduledToday.length || allHabits.length;
+            const targetCount = scheduledToday.length;
             goalPill.textContent = `${targetCount} ${targetCount === 1 ? 'Habit' : 'Habits'}`;
         }
 

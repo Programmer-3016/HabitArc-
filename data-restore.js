@@ -35,7 +35,9 @@ export function validateArchive(archive,uid) {
  }
  for(const n of archive.notes){
    if(!validId(n?.id)||typeof n.title!=='string'||n.title.length>100||
-      typeof n.body!=='string'||n.body.length>10000)throw new Error('Invalid note in archive.');
+      typeof n.body!=='string')throw new Error('Invalid note in archive.');
+   // Local text and vault ciphertext are bounded by the full archive size,
+   // not the smaller cloud sync threshold.
    for(const kind of ['photo','audio']){
      const file=n[kind];
      if(file===null||file===undefined)continue;
@@ -93,13 +95,23 @@ async function appendNotes(entries,uid) {
    });
  }finally{db.close();}
 }
+function focusAdditions(existing,incoming) {
+ const ids=new Set(existing.map(s=>s.id));
+ const additions=incoming.filter(s=>{
+   if(ids.has(s.id))return false;
+   ids.add(s.id);
+   return true;
+ });
+ if(existing.length+additions.length>MAX_SESSIONS)throw new Error('Restore exceeds the 500-session Focus limit. Existing sessions must be preserved.');
+ return additions;
+}
 async function prepare(archive,uid) {
  validateArchive(archive,uid);
  taskStore.start();
  if(taskStore.getStatus().owner!==uid)throw new Error('Task store is still changing accounts; try again.');
  const existingNotes=await existingNoteIds(uid);
  const existingTasks=new Set(taskStore.getTasks().map(t=>t.id));
- const existingSessions=new Set(getJson('habitarc_focus_v1:'+uid,{sessions:[]}).sessions?.map(s=>s.id)||[]);
+ const existingSessions=getJson('habitarc_focus_v1:'+uid,{}).sessions||[];
  const notes=[];
  for(const n of archive.notes){
    if(existingNotes.has(n.id))continue;
@@ -113,7 +125,7 @@ async function prepare(archive,uid) {
    });
  }
  const tasks=archive.tasks.filter(t=>!existingTasks.has(t.id)).map(normalizeTask);
- const sessions=archive.focus.sessions.filter(s=>!existingSessions.has(s.id)).map(s=>({
+ const sessions=focusAdditions(existingSessions,archive.focus.sessions).map(s=>({
    id:s.id,date:s.date,minutes:Number(s.minutes),taskId:String(s.taskId||'').slice(0,90),
    completedAt:String(s.completedAt||'')
  }));
@@ -157,11 +169,14 @@ export async function restoreArchive(staged){
  }
  const focusKey='habitarc_focus_v1:'+uid;
  const focus=getJson(focusKey,{active:null,sessions:[]});
- const allSessions=[...(Array.isArray(focus.sessions)?focus.sessions:[]),...next.sessions].slice(-MAX_SESSIONS);
+ // Focus may have changed in another tab while the notes transaction ran.
+ const existing=focus.sessions||[];
+ const additions=focusAdditions(existing,next.sessions);
+ const allSessions=[...existing,...additions];
  localStorage.setItem(focusKey,JSON.stringify({active:focus.active||null,sessions:allSessions}));
- if(uid!=='local'&&next.sessions.length){
+ if(uid!=='local'&&additions.length){
    const key='habitarc_focus_pending_v1:'+uid,queue=getJson(key,{});
-   for(const session of next.sessions)queue[session.id]=session;
+   for(const session of additions)queue[session.id]=session;
    localStorage.setItem(key,JSON.stringify(queue));
  }
  verifyOwner();
@@ -170,7 +185,7 @@ export async function restoreArchive(staged){
  const habits=window.HabitArc.restoreArchiveHabits(staged.archive.habits);
  window.dispatchEvent(new CustomEvent('habitarc:focus-changed'));
  window.dispatchEvent(new CustomEvent('habitarc:data-changed',{detail:{source:'restore'}}));
- return {habits:habits.habits,tasks:next.tasks.length,notes:next.notes.length,focus:next.sessions.length,completions:habits.completions};
+ return {habits:habits.habits,tasks:next.tasks.length,notes:next.notes.length,focus:additions.length,completions:habits.completions};
 }
 export function mountRestore(root=document){
  const input=root.getElementById('restore-backup-file'),preview=root.getElementById('restore-backup-preview'),

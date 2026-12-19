@@ -2,13 +2,12 @@
 import { taskStore, localDay, updateTask } from './task-store.js';
 import { getFocusState, startFocus, pauseFocus, resumeFocus, cancelFocus, minutesOn, startFocusCloudSync, getFocusSyncStatus } from './focus-store.js';
 import { buildMonthCells, addMonths } from './month-calendar.js';
+import { isScheduledOn, isLoggedOn } from './habit-schedule.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(selector,root=document)=>root.querySelector(selector);
-const codes=['sun','mon','tue','wed','thu','fri','sat'];
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&localDay(new Date(date+'T12:00:00'))===date;
 const shifted=(date,days)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);return localDay(d);};
-const dayCode=date=>codes[new Date(date+'T12:00:00').getDay()];
 const dayLabel=date=>new Date(date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',weekday:'short'});
 const selectedKey='habitarc:workspace-date';
 const getSavedDate=()=>{try {const d=sessionStorage.getItem(selectedKey);return validDay(d)?d:localDay();}catch{return localDay();}};
@@ -17,15 +16,14 @@ const getOwner=()=>taskStore.getStatus().owner;
 let active=null,activeDashboard=null;
 let notesCache={owner:'',timestamp:0,notes:[]};
 
-function scheduledHabits(date,history=null) {
- const app=window.HabitArc;
- const recordSet=history||new Set((app?.getCompletionHistory?.()||[]).filter(r=>r.status==='completed').map(r=>r.habitId+'|'+r.date));
- return (app?.getHabits?.()||[])
-   .filter(h=>(!h.createdAt||h.createdAt<=date)&&(!h.repeat||h.repeat.includes(dayCode(date))))
+// The projected maps already reconcile undos and exclude legacy sample records.
+function scheduledHabits(date, habits=window.HabitArc?.getHabits?.()||[]) {
+ return habits
+   .filter(h=>isScheduledOn(h,date))
    .map(h=>({
      id:h.id,title:h.name||'Habit',category:h.category||'',icon:h.icon||'check_circle',
      reminder:h.reminder||h.reminderTime||'',
-     done:Boolean(app.isCompletedOn?.(h.id,date)||recordSet.has(h.id+'|'+date))
+     done:h.completions ? isLoggedOn(h,date) : Boolean(window.HabitArc?.isCompletedOn?.(h.id,date))
    }));
 }
 function noteDate(note) {
@@ -66,11 +64,11 @@ export function daySummary(date,notes=[],tasks=taskStore.getTasks()) {
 }
 export function weeklySummary(end,notes=[],tasks=taskStore.getTasks()) {
  const begin=shifted(end,-6);
- const history=new Set((window.HabitArc?.getCompletionHistory?.()||[]).filter(r=>r.status==='completed').map(r=>r.habitId+'|'+r.date));
+ const routines=window.HabitArc?.getHabits?.()||[];
  let habitsTotal=0,habitsDone=0,tasksTotal=0,tasksDone=0,focus=0;
  for(let n=0;n<7;n++){
    const date=shifted(begin,n);
-   const habits=scheduledHabits(date,history);
+   const habits=scheduledHabits(date,routines);
    habitsTotal+=habits.length;habitsDone+=habits.filter(h=>h.done).length;
    const due=tasks.filter(t=>t.dueDate===date);
    tasksTotal+=due.length;tasksDone+=due.filter(t=>t.completed).length;
@@ -186,8 +184,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
       const labels=startWeekOn==='sunday'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
       weekdaysEl.innerHTML=labels.map(d=>'<span>'+d+'</span>').join('');
     }
-    const history=window.HabitArc?.getCompletionHistory?.()||[];
-    const cells=buildMonthCells(calendarMonth,taskStore.getTasks(),window.HabitArc?.getHabits?.()||[],history,startWeekOn);
+    const cells=buildMonthCells(calendarMonth,taskStore.getTasks(),window.HabitArc?.getHabits?.()||[],[],startWeekOn);
     while(cells.length%7)cells.push(null);
     const firstCell=cells.findIndex(Boolean);
     $('#ha-month-days',root).innerHTML=cells.map((cell,index)=>!cell?
