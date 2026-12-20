@@ -1485,7 +1485,7 @@
                   <h3>Your notebook is ready.</h3>
                   <p>Jot a quick thought, reading note, or checklist anytime.</p>
                 </div>
-                <svg class="notes-ruled-book" aria-hidden="true" viewBox="0 0 28 22" shape-rendering="crispEdges"><path fill="#211e28" d="M1 3h3V1h7v1h3v1h2V2h3V1h6v2h2v16h-3v1h-8v1h-4v-1H3v-2H1z"/><path fill="#f8c847" d="M3 5h21v12h2v1H15v1h-2v-1H3z"/><path fill="#fff9e8" d="M4 3h6v1h3v12h-3v-1H4zm12 1h3V3h5v12h-6v1h-3V5h1z"/><path fill="#a999e1" d="M6 6h5v1H6zm0 3h5v1H6zm11-2h5v1h-5zm0 3h5v1h-5z"/></svg>
+                <img class="notes-ruled-arc" src="icons/arc-face.png" width="30" height="40" alt=""/>
               </div>
               <div class="notes-ruled-pad">
                 <button type="button" class="notes-starter-chip" data-starter-title="Morning reflection" data-starter-col="sparks">+ Morning reflection</button>

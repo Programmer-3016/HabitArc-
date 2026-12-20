@@ -241,3 +241,15 @@
   #ha-plan-day .ha-day-v1-focus { padding: 9px 12px; margin-bottom: 64px; }
   body:has(#ha-plan-day:not([hidden])) #ha-arc-fab { left: 12px; right: auto; }
 }
+
+/* Shared look: a clear day has one mark everywhere, ARC says what is next, the count of what is left is a win. */
+@font-face{font-family:"Jersey 10";src:url(landing/assets/jersey-10.woff2) format("woff2");font-display:swap}
+#ha-plan-day .ha-month-cell.is-clear,.ha-month-cell.is-clear{background:#47e393;border:1.6px solid #121215;color:#121215}
+#ha-plan-day .ha-month-cell.is-clear.is-selected{background:var(--ha-hero-bg);color:var(--ha-hero-fg);border:2px solid #121215;box-shadow:inset 0 -4px 0 #47e393}
+.ha-month-cell.is-clear .ha-month-habitdot{display:none}
+.ha-month-clearmark{display:inline-block;width:10px;height:10px;border-radius:3px;background:#47e393;border:1.5px solid #121215;vertical-align:-1px}
+#ha-month-clear-count{font-weight:700;color:rgb(var(--ha-on-surface,18 18 21));margin-right:4px}
+.ha-plan-arc{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#ece6ff;border:1.5px solid #d6cbff;color:#3d3164;font-size:13.5px;font-weight:600}
+.ha-plan-arc[hidden]{display:none}
+.ha-plan-arc img{width:18px;height:24px;flex:none;image-rendering:pixelated}
+.ha-day-v1-left{font:400 17px/1 "Jersey 10","Space Grotesk",sans-serif;letter-spacing:.03em;padding:3px 8px 4px}

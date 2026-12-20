@@ -2862,3 +2862,6 @@ body:has(#notes-pad-workspace:not([hidden])) #ha-arc-fab {
   background: #161518; color: #fff; font: 700 0.74rem/1 var(--head);
 }
 .notes-backup-retry[hidden] { display: none !important; }
+
+/* Shared look: ARC is the face on the empty notebook. */
+.notes-ruled-arc{width:30px;height:40px;flex-shrink:0;image-rendering:pixelated}

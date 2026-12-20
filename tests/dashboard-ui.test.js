@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { computeSkyWeights, solarHour, classifyWmoWeather } from '../dashboard-scenery.js';
+import { computeSkyWeights, solarHour, classifyWmoWeather, stormIsComing } from '../dashboard-scenery.js';
 import { createJourney } from '../sunset-express.js';
 
 const html = readFileSync(new URL('../Dashboard.html', import.meta.url), 'utf8');
@@ -355,4 +355,32 @@ test('Sunset Express uses the local clock and weather conditions', () => {
     assert.equal(classifyWmoWeather(3), 'cloudy');
     assert.equal(classifyWmoWeather(2), 'clear');
     assert.equal(classifyWmoWeather(0, 0), 'clear');
+});
+
+test('Today weather shows snow, rain and storms, including a storm on its way', () => {
+    // Snowfall wins over a vague code, and over the precipitation total.
+    assert.equal(classifyWmoWeather(3, 0.3, { snowfall: 0.2 }), 'snow');
+    assert.equal(classifyWmoWeather(45, 0, { snowfall: 0.1 }), 'snow');
+    // Measured rain or showers count even when the code says only clouds.
+    assert.equal(classifyWmoWeather(3, 0, { rain: 0.2 }), 'rain');
+    assert.equal(classifyWmoWeather(2, 0, { showers: 0.4 }), 'rain');
+    // Thunder now, thunder within the next hour, or gale-force gusts are a storm.
+    assert.equal(classifyWmoWeather(61, 1, {}, { code: 95 }), 'storm');
+    assert.equal(classifyWmoWeather(3, 0, { gusts: 70 }), 'storm');
+    assert.equal(classifyWmoWeather(3, 0, { gusts: 40 }), 'cloudy');
+    assert.equal(stormIsComing(3, {}, { code: 96 }), true);
+    assert.equal(stormIsComing(95, {}, { code: 95 }), false);
+    assert.equal(stormIsComing(3, { gusts: 80 }, { code: 95 }), false);
+    // Bad or missing numbers never invent weather.
+    assert.equal(classifyWmoWeather(1, 0, { rain: null, snowfall: 'x', gusts: undefined }, {}), 'clear');
+});
+
+test('Today weather prefers the device location, keeps the last weather on failure, and stores no coordinates', () => {
+    const src = readFileSync(new URL('../dashboard-scenery.js', import.meta.url), 'utf8');
+    assert.match(src, /navigator\.permissions\?\.query\?\.\(\{ name: 'geolocation' \}\)/);
+    assert.match(src, /state\.state === 'granted' \? read\(\)/, 'never asks for location without a tap');
+    assert.match(src, /lat\.toFixed\(1\)/, 'coordinates are rounded before they leave the device');
+    assert.match(src, /if \(result && !destroyed/, 'a failed refresh keeps the scene');
+    assert.match(src, /WEATHER_STALE_MS = 3 \* 60 \* 60 \* 1000/);
+    assert.doesNotMatch(src, /JSON\.stringify\(\{[^}]*\blat\b/, 'coordinates are not stored');
 });

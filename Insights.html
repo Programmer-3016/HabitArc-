@@ -45,6 +45,13 @@
 <link rel="stylesheet" href="app-ui.css"/>
 <script src="app-ui.js"></script>
 <link rel="stylesheet" href="consistency-shield.css"/>
+<style>
+    /* Shared look: the weekly win is in the town's pixel font, ARC is the face. */
+    @font-face{font-family:"Jersey 10";src:url(landing/assets/jersey-10.woff2) format("woff2");font-display:swap}
+    #week-rate { font: 400 clamp(52px, 17vw, 78px)/.8 "Jersey 10", "Space Grotesk", sans-serif; letter-spacing: .01em; }
+    #week-rate span { font-size: .62em; margin-left: 1px; }
+    .week-ask-arc { width: 21px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+</style>
 </head>
 <body class="bg-background text-on-background font-body-lg antialiased min-h-screen flex flex-col pb-24 md:pb-8 relative overflow-x-hidden">
 
@@ -134,7 +141,7 @@
   <div id="week-matrix"></div>
   <p id="week-key" hidden>✓ Logged · − Unlogged · Dots mark rest days</p>
   <a id="week-ask" href="Arc_AI.html">
-    <img src="icons/habitarc-pixel-bot.svg" alt="" width="28" height="28"/>
+    <img class="week-ask-arc" src="icons/arc-face.png" alt="" width="21" height="28"/>
     Ask ARC about this week <span aria-hidden="true">→</span>
   </a>
 </section>

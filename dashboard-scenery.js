@@ -4,6 +4,10 @@ import { createJourney, drawExpress } from './sunset-express.js';
 const WEATHER_CACHE_KEY = 'habitarc_local_weather_v1';
 const WEATHER_TYPES = new Set(['clear', 'cloudy', 'fog', 'rain', 'storm', 'snow']);
 const WEATHER_TTL_MS = 15 * 60 * 1000;
+// When a refresh fails, the last known weather is closer to the truth than a clear sky.
+const WEATHER_STALE_MS = 3 * 60 * 60 * 1000;
+// Gusts from Beaufort 8 (a gale) upward read as a storm even with no thunder.
+const STORM_GUST_KMH = 62;
 
 // Warp the existing artwork timeline to the local sunrise and sunset, in epoch seconds.
 // With no fresh solar forecast, keep the offline, device-clock sky.
@@ -51,26 +55,59 @@ export function computeSkyWeights(h) {
   return w;
 }
 
-export function classifyWmoWeather(code, precip = 0) {
+// `now` holds the measured amounts (mm, cm, km/h); `soon` the forecast for the next hour.
+// A storm on its way shows as a storm, because that is what people want to know.
+export function classifyWmoWeather(code, precip = 0, now = {}, soon = {}) {
   const c = Number(code ?? 0);
   const p = Number(precip ?? 0);
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const soonCode = Number(soon.code ?? -1);
+  if (c >= 95 || soonCode >= 95 || num(now.gusts) >= STORM_GUST_KMH) return 'storm';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86 || num(now.snowfall) > 0) return 'snow';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || num(now.rain) + num(now.showers) > 0.05 || p > 0.15) return 'rain';
   if (c === 45 || c === 48) return 'fog';
-  if (c >= 95) return 'storm';
-  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
-  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || p > 0.15) return 'rain';
   if (c === 3) return 'cloudy';
   return 'clear';
 }
+
+// Says whether the storm is here or only on its way, for the label on the card.
+export function stormIsComing(code, now = {}, soon = {}) {
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  return Number(code ?? 0) < 95 && num(now.gusts) < STORM_GUST_KMH && Number(soon.code ?? -1) >= 95;
+}
+
+export const WEATHER_LABELS = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Storm', snow: 'Snow' };
 
 function readCachedWeather() {
   try {
     const raw = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
     const age = Date.now() - Number(raw?.ts);
-    if (WEATHER_TYPES.has(raw?.wx) && age >= 0 && age < WEATHER_TTL_MS) {
-      return { wx: raw.wx, fresh: true, sun: raw.sun };
+    if (WEATHER_TYPES.has(raw?.wx) && age >= 0 && age < WEATHER_STALE_MS) {
+      return { wx: raw.wx, fresh: age < WEATHER_TTL_MS, known: true, sun: raw.sun, coming: !!raw.coming, exact: !!raw.exact };
     }
   } catch { /* ignore storage errors */ }
-  return { wx: 'clear', fresh: false };
+  return { wx: 'clear', fresh: false, known: false };
+}
+
+// The exact area, only when the person has already allowed location. Never asks on its own.
+function exactPosition(ask = false) {
+  return new Promise(resolve => {
+    const geo = typeof navigator !== 'undefined' ? navigator.geolocation : null;
+    if (!geo) return resolve(null);
+    const read = () => geo.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: false, maximumAge: 30 * 60 * 1000, timeout: ask ? 15000 : 5000 });
+    if (ask) return read();
+    const query = navigator.permissions?.query?.({ name: 'geolocation' });
+    if (!query) return resolve(null);
+    query.then(state => (state.state === 'granted' ? read() : resolve(null)), () => resolve(null));
+  });
+}
+
+async function locationPermission() {
+  try { return (await navigator.permissions?.query?.({ name: 'geolocation' }))?.state || 'prompt'; }
+  catch { return 'prompt'; }
 }
 
 function fetchPrivacySafe(url, ms) {
@@ -88,30 +125,45 @@ function fetchPrivacySafe(url, ms) {
 }
 
 let inflightWeatherPromise = null;
-async function fetchLocalAreaWeather() {
-  if (inflightWeatherPromise) return inflightWeatherPromise;
+async function fetchLocalAreaWeather({ ask = false } = {}) {
+  if (inflightWeatherPromise && !ask) return inflightWeatherPromise;
   inflightWeatherPromise = (async () => {
-    const gRes = await fetchPrivacySafe('https://get.geojs.io/v1/ip/geo.json', 2600);
-    if (!gRes.ok) return null;
-    const location = await gRes.json();
-    const lat = Number.parseFloat(location?.latitude);
-    const lon = Number.parseFloat(location?.longitude);
+    // An internet address often points to another city, so the device's own location comes first.
+    const exact = await exactPosition(ask);
+    let lat = exact?.lat;
+    let lon = exact?.lon;
+    if (!exact) {
+      const gRes = await fetchPrivacySafe('https://get.geojs.io/v1/ip/geo.json', 2600);
+      if (!gRes.ok) return null;
+      const location = await gRes.json();
+      lat = Number.parseFloat(location?.latitude);
+      lon = Number.parseFloat(location?.longitude);
+    }
     // A time zone can span many climates. Don't show another city's weather on lookup failure.
     if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}`
-      + '&current=weather_code,precipitation&daily=sunrise,sunset&timezone=auto&timeformat=unixtime&forecast_days=1';
+      + '&current=weather_code,precipitation,rain,showers,snowfall,wind_gusts_10m'
+      + '&hourly=weather_code&forecast_hours=2'
+      + '&daily=sunrise,sunset&timezone=auto&timeformat=unixtime&forecast_days=1';
     const wRes = await fetchPrivacySafe(url, 3400);
     if (!wRes.ok) return null;
     const data = await wRes.json();
     if (!Number.isFinite(data?.current?.weather_code)) return null;
-    const wx = classifyWmoWeather(data.current.weather_code, data.current.precipitation);
+    const cur = data.current;
+    const measured = { rain: cur.rain, showers: cur.showers, snowfall: cur.snowfall, gusts: cur.wind_gusts_10m };
+    // The next full hour after now; the first hourly slot is the current one.
+    const times = data.hourly?.time || [];
+    const next = times.findIndex(t => t > cur.time);
+    const soon = { code: next >= 0 ? data.hourly.weather_code?.[next] : undefined };
+    const wx = classifyWmoWeather(cur.weather_code, cur.precipitation, measured, soon);
+    const coming = wx === 'storm' && stormIsComing(cur.weather_code, measured, soon);
     const rise = data.daily?.sunrise?.[0];
     const set = data.daily?.sunset?.[0];
     const sun = Number.isFinite(rise) && Number.isFinite(set) && set > rise ? { rise, set } : undefined;
     try {
-      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ wx, ts: Date.now(), sun }));
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ wx, ts: Date.now(), sun, coming, exact: !!exact }));
     } catch { /* ignore quota errors */ }
-    return { wx, sun };
+    return { wx, sun, coming, exact: !!exact };
   })().catch(() => null).finally(() => {
     inflightWeatherPromise = null;
   });
@@ -135,7 +187,44 @@ export function mountDashboardScenery() {
   const journey = createJourney();
   const start = performance.now();
   let curWeather = 'clear';
+  let coming = false;
+  let exact = false;
   let sun;
+  // A small label says which weather the scene shows. While the area is only a guess from the
+  // internet address, tapping it asks for the device's location.
+  const tag = document.createElement('button');
+  tag.type = 'button';
+  tag.className = 'ha-s1-weather';
+  tag.hidden = true;
+  hero.append(tag);
+  tag.addEventListener('click', async () => {
+    if (exact || tag.dataset.busy) return;
+    tag.dataset.busy = '1';
+    const result = await fetchLocalAreaWeather({ ask: true });
+    delete tag.dataset.busy;
+    if (result && !destroyed && curHourOverride == null) apply(result);
+    else void showTag();
+  });
+  async function showTag() {
+    const label = curWeather === 'storm' && coming ? 'Storm coming' : WEATHER_LABELS[curWeather];
+    const askable = !exact && (await locationPermission()) !== 'denied';
+    tag.hidden = !weatherKnown;
+    tag.textContent = label;
+    tag.classList.toggle('is-askable', askable);
+    tag.disabled = !askable;
+    tag.setAttribute('aria-label', askable ? `Weather: ${label}, based on your rough area. Use my exact location` : `Weather here: ${label}`);
+  }
+  let weatherKnown = false;
+  function apply(result) {
+    curWeather = result.wx;
+    coming = !!result.coming;
+    exact = !!result.exact;
+    sun = result.sun;
+    weatherKnown = true;
+    updateSkyLayers();
+    syncLoop();
+    void showTag();
+  }
   let curHourOverride = null;
   let scene = 'Day';
   let darkness = 0;
@@ -214,22 +303,22 @@ export function mountDashboardScenery() {
       return;
     }
     const cached = readCachedWeather();
-    if (cached.fresh || navigator.onLine === false) {
+    if (cached.known && curHourOverride == null) {
       curWeather = cached.wx;
+      coming = cached.coming;
+      exact = cached.exact;
       sun = cached.sun;
-    } else {
-      // Retain the current scene during a refresh rather than flashing a clear sky.
+      weatherKnown = true;
+    }
+    if (!cached.fresh && navigator.onLine !== false) {
+      // Retain the current scene during a refresh, and keep it if the refresh fails.
       void fetchLocalAreaWeather().then(result => {
-        if (!destroyed && hero.isConnected && curHourOverride == null) {
-          curWeather = result?.wx || 'clear';
-          sun = result?.sun;
-          updateSkyLayers();
-          syncLoop();
-        }
+        if (result && !destroyed && hero.isConnected && curHourOverride == null) apply(result);
       });
     }
     updateSkyLayers();
     syncLoop();
+    void showTag();
   }
 
   const onReducedMotionChange = () => {
@@ -259,6 +348,7 @@ export function mountDashboardScenery() {
     cancelAnimationFrame(frameId);
     observer?.disconnect();
     window.removeEventListener('online', refresh);
+    tag.remove();
     clearInterval(clockTimer);
     reducedMotion?.removeEventListener?.('change', onReducedMotionChange);
     document.removeEventListener('visibilitychange', onVisibility);
@@ -275,11 +365,14 @@ export function mountDashboardScenery() {
       curHourOverride = (typeof hour === 'number' && Number.isFinite(hour)) ? hour : null;
       if (WEATHER_TYPES.has(weather)) {
         curWeather = weather;
+        coming = false;
+        weatherKnown = true;
       } else {
         curWeather = readCachedWeather().wx;
       }
       updateSkyLayers();
       syncLoop();
+      void showTag();
     },
   };
 

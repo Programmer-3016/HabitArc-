@@ -160,6 +160,16 @@ function renderFocus(root) {
  $('#ha-focus-message',root).textContent=(a?(a.status==='running'?'Focus running · stays active across tabs.':'Paused · resume when ready.'):'Only finished sessions count towards your review.')
   +' · '+sync.message;
 }
+// ARC says, in one line, which of today's habits comes next.
+function renderArcNext(root){
+  const el=$('#ha-plan-arc-next',root),text=el&&$('span',el);
+  if(!text)return;
+  const app=window.HabitArc,habits=app?.getTodayHabits?.()||[];
+  const open=habits.filter(h=>!app.isCompletedToday?.(h.id)).sort((a,b)=>(a.reminder||'99:99').localeCompare(b.reminder||'99:99'));
+  el.hidden=!habits.length;
+  text.textContent=!open.length?'Every habit is done today.':open[0].name+' is next'+(open[0].reminder?', at '+open[0].reminder:'')+'.';
+}
+
 export function mountDay(root=document.getElementById('ha-plan-day')) {
  if(!root||!root.isConnected)return;
  if(active?.root===root){active.render();return;}
@@ -187,11 +197,15 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
     const cells=buildMonthCells(calendarMonth,taskStore.getTasks(),window.HabitArc?.getHabits?.()||[],[],startWeekOn);
     while(cells.length%7)cells.push(null);
     const firstCell=cells.findIndex(Boolean);
+    // A clear day (every scheduled habit done) gets the same mint mark as the train card.
+    const today=localDay(),isClear=c=>Boolean(c&&c.habitCount&&c.habitsDone>=c.habitCount&&c.date<=today);
+    const clearEl=$('#ha-month-clear-count',root);
+    if(clearEl){const n=cells.filter(isClear).length;clearEl.textContent=n+' clear day'+(n===1?'':'s');}
     $('#ha-month-days',root).innerHTML=cells.map((cell,index)=>!cell?
       '<span class="ha-month-spacer" aria-hidden="true">'+new Date(monthDate.getFullYear(),monthDate.getMonth(),index-firstCell+1).getDate()+'</span>':
       '<button type="button" data-day-action="calendar-day" data-date="'+cell.date+'"'+
-      ' aria-label="'+cell.date+', '+cell.taskCount+' tasks, '+cell.habitCount+' habits"'+
-      ' aria-pressed="'+(cell.date===chosen)+'" class="ha-month-cell'+(cell.date===localDay()?' is-today':'')+
+      ' aria-label="'+cell.date+', '+cell.taskCount+' tasks, '+cell.habitCount+' habits'+(isClear(cell)?', all done':'')+'"'+
+      ' aria-pressed="'+(cell.date===chosen)+'" class="ha-month-cell'+(cell.date===localDay()?' is-today':'')+(isClear(cell)?' is-clear':'')+
       (cell.date===chosen?' is-selected':'')+'">'+
       '<span class="ha-month-number">'+cell.day+'</span><span class="ha-month-indicators">'+
       (cell.taskCount?'<i class="ha-month-taskdot"></i>':'')+
@@ -199,6 +213,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
     ).join('');
   }
 
+  renderArcNext(root);
   const all=taskStore.getTasks(),day=daySummary(chosen,notes,all),week=weeklySummary(chosen,notes,all);
   const unifiedEl=$('#ha-day-unified-card',root);
   if(unifiedEl)unifiedEl.innerHTML=unifiedChecklistCard(day,chosen);

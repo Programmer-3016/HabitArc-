@@ -473,3 +473,12 @@ body main.ha-dashboard .today-agenda .ha-dashboard-habit,.today-agenda .agenda-t
 .ha-dashboard .ha-today-title #greeting-name{color:inherit!important}
 .ha-dashboard .ha-s1-card .express-count,.ha-dashboard .ha-s1-card .express-count strong{font:400 clamp(26px,8.4cqw,34px)/1 "Jersey 10","Space Grotesk",sans-serif;letter-spacing:.01em}
 .ha-today-quote img.ha-arc-face{width:20px;height:27px;object-fit:contain;image-rendering:pixelated}
+
+/* The weather the train card shows, in words. While the area is a guess, it asks for the exact one. */
+.ha-s1-weather{position:absolute;z-index:2;top:9px;left:9px;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border:1.5px solid #121215;border-radius:999px;background:rgb(255 253 248/.9);color:#121215;font:700 12px/1 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:1px 2px 0 #121215;cursor:default}
+.ha-s1-weather[hidden]{display:none}
+.ha-s1-weather.is-askable{cursor:pointer}
+.ha-s1-weather.is-askable::before{content:"";width:9px;height:11px;flex:none;background:currentColor;clip-path:path("M4.5 0C2 0 0 2 0 4.5 0 7.6 4.5 11 4.5 11S9 7.6 9 4.5C9 2 7 0 4.5 0Zm0 6.3a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Z")}
+.ha-s1-weather.is-askable::after{content:"";position:absolute;inset:-8px -6px}
+.ha-s1-weather.is-askable:hover{background:#fff}
+.ha-s1-weather[data-busy]{opacity:.7}
