@@ -97,17 +97,17 @@ const agendaIcon=(symbol,task=false)=>'<span class="ha-day-v1-item-icon'+(task?'
 function unifiedChecklistCard(day,chosen) {
  const isToday=chosen===localDay();
  const dObj=new Date(chosen+'T12:00:00');
- const shortMD=dObj.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
- const headLeft=dObj.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase()+' · '+shortMD;
+ const shortMD=dObj.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const headLeft=dObj.toLocaleDateString('en-US',{weekday:'long'})+' · '+shortMD;
  const prioRank={high:0,medium:1,low:2,none:3};
  const items=[
    ...day.tasks.map(t=>({kind:'task',done:Boolean(t.completed),rank:prioRank[t.priority]??3,t})),
    ...day.habits.map(h=>({kind:'habit',done:Boolean(h.done),rank:2,h}))
  ].sort((a,b)=>Number(a.done)-Number(b.done)||(a.rank-b.rank));
  const leftCount=items.filter(x=>!x.done).length;
- const headRight=items.length?(leftCount?leftCount+' LEFT':'ALL DONE ✓'):'0 SCHEDULED';
+ const headRight=items.length?(leftCount?leftCount+' left':'all done'):'nothing yet';
  if(!items.length){
-   return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span class="ha-day-v1-left">0 LEFT</span></div>'+
+   return '<div class="ha-day-v1-card-head"><span>'+esc(headLeft)+'</span><span class="ha-day-v1-left">nothing yet</span></div>'+
      '<div class="ha-day-v1-empty"><p>Nothing scheduled for this day yet.</p><div class="ha-day-v1-empty-links"><a href="Add_Habit.html">+ Add habit</a><a href="Habits.html?section=tasks&new=1&date='+encodeURIComponent(chosen)+'">+ Add task</a></div></div>';
  }
  const rows=items.map(entry=>{
@@ -201,6 +201,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
     const today=localDay(),isClear=c=>Boolean(c&&c.habitCount&&c.habitsDone>=c.habitCount&&c.date<=today);
     const clearEl=$('#ha-month-clear-count',root);
     if(clearEl){const n=cells.filter(isClear).length;clearEl.textContent=n+' clear day'+(n===1?'':'s');}
+    const someDone=c=>Boolean(c&&c.habitsDone>0&&c.date<=today&&!isClear(c));
     $('#ha-month-days',root).innerHTML=cells.map((cell,index)=>!cell?
       '<span class="ha-month-spacer" aria-hidden="true">'+new Date(monthDate.getFullYear(),monthDate.getMonth(),index-firstCell+1).getDate()+'</span>':
       '<button type="button" data-day-action="calendar-day" data-date="'+cell.date+'"'+
@@ -209,7 +210,7 @@ export function mountDay(root=document.getElementById('ha-plan-day')) {
       (cell.date===chosen?' is-selected':'')+'">'+
       '<span class="ha-month-number">'+cell.day+'</span><span class="ha-month-indicators">'+
       (cell.taskCount?'<i class="ha-month-taskdot"></i>':'')+
-      (cell.habitCount?'<i class="ha-month-habitdot"></i>':'')+'</span></button>'
+      (someDone(cell)?'<i class="ha-month-habitdot"></i>':'')+'</span></button>'
     ).join('');
   }
 

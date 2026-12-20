@@ -8209,6 +8209,11 @@ body:has(#habit-history[open]) { overflow: hidden; }
 @media(max-width:365px){.week-icon{display:none}.week-row a{font-size:12px}#week-matrix{padding-inline:10px}.week-hero{padding:14px}.week-hero .week-heading{letter-spacing:0}}
 @media(min-width:600px){.week-row a {font-size:15px}.week-cell{aspect-ratio:auto;height:34px}}
 
-
-
-
+/* Shared look on Insights. Kept here, not in the page head, because a tab switch swaps only <main>.
+   The weekly win is in the town's pixel font; a logged day uses the same mint mark as a clear day in Plan. */
+@font-face{font-family:"Jersey 10";src:url(landing/assets/jersey-10.woff2) format("woff2");font-display:swap}
+#week-rate {font:400 clamp(52px,17vw,78px)/.8 "Jersey 10","Space Grotesk",sans-serif;letter-spacing:.01em}
+#week-rate span {font-size:.62em;margin-left:1px;letter-spacing:0}
+.week-ask-arc {width:21px;height:28px;object-fit:contain;image-rendering:pixelated}
+#week-matrix .week-cell[data-state=Logged] {background:#47e393;color:#121215;border:1.6px solid #121215;border-radius:6px;box-shadow:none}
+#week-matrix .week-cell[data-state=Unlogged] {border-radius:6px;box-shadow:none}
