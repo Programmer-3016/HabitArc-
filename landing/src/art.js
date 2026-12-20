@@ -48,7 +48,7 @@ export function grass(seed = 1) { const P = new PX(32, 22), C = ramp(['#1b3342',
 
 // ── signs: lettering in the same 5×7 face as the film ──
 export function sign(label, on, o = {}) { const k = o.k ?? 2, w = textW(label, k) + 16 * 1, h = 7 * k + 14, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = INK; g.fillRect(0, 0, w, h); g.fillStyle = on ? (o.bg ?? '#ffda4b') : '#3d3162'; g.fillRect(2, 2, w - 4, h - 4); g.fillStyle = on ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.12)'; g.fillRect(2, 2, w - 4, 1); text(g, label, w / 2 + 1, 7, { k, al: 'c', c: on ? INK : '#9b8fc4' }); return c; }
-export function signBoard(label, width, o = {}) { const a = texOf(sign(label, false, o)), b = texOf(sign(label, true, o)), r = a.image.height / a.image.width, m = new THREE.MeshLambertMaterial({ map: a, emissive: new THREE.Color('#ffffff'), emissiveMap: a, emissiveIntensity: .25 }), e = new THREE.Mesh(new THREE.PlaneGeometry(width, width * r), m); e.userData.set = on => { m.map = m.emissiveMap = on ? b : a; m.emissiveIntensity = on ? .24 : .25; m.needsUpdate = true; }; return e; }
+export function signBoard(label, width, o = {}) { const a = texOf(sign(label, false, o)), b = texOf(sign(label, true, o)), r = a.image.height / a.image.width, m = new THREE.MeshLambertMaterial({ map: a, emissive: new THREE.Color('#ffffff'), emissiveMap: a, emissiveIntensity: .25 }), e = new THREE.Mesh(new THREE.PlaneGeometry(width, width * r), m); e.userData.set = on => { m.map = m.emissiveMap = on ? b : a; m.emissiveIntensity = on ? .2 : .25; m.color.set(on ? '#bdb4c6' : '#ffffff'); m.needsUpdate = true; }; return e; }
 
 // ── phones as tall as a house, showing the real app ──
 export function phone(img, h = 6.2) {

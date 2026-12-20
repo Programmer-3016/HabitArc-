@@ -23,7 +23,7 @@ function ride() {
 const TALK = [
   [0, 'The student', 'I couldn’t focus. One video became ten.', 'Focus for 25 minutes', 'Pick one task and start a Focus block. Everything else waits until the timer ends.', 'distracted'],
   [3, 'The night owl', 'I forgot today. Again.', 'A reminder at your time', 'Every habit gets its own reminder, at the hour you would really do it.', 'forget'],
-  [4, 'The traveller', 'I missed a whole week. So I gave up.', 'Your good days still count', 'Every day you finish is a clear day, and a gap takes none of them away.', 'miss'],
+  [4, 'The app hopper', 'I quit five habit apps. Yours is next.', 'Quit, then come back', 'Your clear days are still counted after a gap, and a 2-minute version gets you moving again.', 'miss'],
 ];
 const go = k => document.querySelector(`[data-shot=${k}]`).scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
 let door = 0; const bubble = $('#bubble');
