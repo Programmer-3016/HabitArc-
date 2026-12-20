@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/landing/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HabitArc: a habit tracker for people who always start tomorrow</title>
+<meta name="description" content="HabitArc is a habit tracker for people who always start tomorrow. Tick a habit and your train moves. Miss a day, and the days you finished still count.">
+<meta name="theme-color" content="#1c1533">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="canonical" href="https://habit-arc.vercel.app/landing/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://habit-arc.vercel.app/landing/">
+<meta property="og:title" content="HabitArc: a habit tracker for people who always start tomorrow">
+<meta property="og:description" content="Tick a habit and your train moves. Miss a day, and the days you finished still count.">
+<meta property="og:image" content="https://habit-arc.vercel.app/landing/art/scene-town.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="art/scene-station.jpg" as="image">
+<style>
+@font-face{font-family:"Jersey 10";src:url(assets/jersey-10.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Hanken Grotesk Variable";src:url(assets/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#1c1533;--plate:#191130;--line:#8f7cc9;--cream:#fff4d8;--sun:#ffda4b;--mint:#62e2a2;--dim:#cbc2e4;--side:clamp(16px,4vw,72px);
+  --dot:'Jersey 10','Trebuchet MS',sans-serif;--sans:'Hanken Grotesk Variable',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;font:500 18px/1.5 var(--sans);color:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}
+img,canvas,video{display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+#world{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;background:var(--ink) url(art/scene-station.jpg) center/cover}
+h1,h2{font-family:var(--dot);font-weight:400;line-height:.88;text-wrap:balance}
+h1{font-size:clamp(58px,4.8vw,84px)}
+h2{font-size:clamp(50px,4vw,70px)}
+
+/* cards: cream paper, a thick ink edge and a warm lip at the bottom. Words live here, never on the scene */
+.plate{position:relative;background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:inset 0 -5px 0 #e9bf8b,0 8px 0 var(--ink);margin-bottom:8px}
+.plate>div{padding:22px 24px 26px;display:grid;gap:15px;justify-items:start}
+.plate p{font-size:18px;line-height:1.45;color:#3d3359;font-weight:560}
+.plate .note{font-size:15px;color:#665a86}
+.px,.btn{--c:4px;clip-path:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px 5px;background:var(--ink);color:#fff;font:400 31px/1 var(--dot);text-decoration:none;white-space:nowrap;box-shadow:inset 0 -6px 0 #0c0820,inset 0 3px 0 #4b3f86}
+.btn:hover{background:#352a63}
+.btn:focus-visible{outline-color:var(--sun);outline-offset:-8px}
+.text{color:#4c2fb5;font-weight:750;font-size:17px;min-height:40px;display:inline-flex;align-items:center}
+a.text{color:var(--ink);text-underline-offset:4px}
+
+header{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px var(--side)}
+.brand,.open{display:inline-flex;align-items:center;min-height:50px;text-decoration:none;font:400 30px/1 var(--dot);padding:0 18px 5px;border:0}
+.brand,#sound{background:#262049;color:#fff;box-shadow:inset 0 -6px 0 #120c28,inset 0 3px 0 #51478a}
+.brand{gap:11px}.brand img{width:26px;height:26px;image-rendering:pixelated}
+a.open{background:var(--cream);color:var(--ink);box-shadow:inset 0 -6px 0 #e9bf8b}
+a.open:hover{background:#fff}#sound:hover{background:#3a3270}
+#sound{width:54px;padding:0 0 5px;justify-content:center}#sound svg{width:26px;height:26px}#sound .w{visibility:hidden}#sound[aria-pressed=true] .w{visibility:visible}#sound[aria-pressed=true] .x{visibility:hidden}
+.right{display:flex;gap:10px}
+
+main{position:relative;z-index:2;pointer-events:none}
+main .plate,main video{pointer-events:auto}
+section{min-height:100vh;min-height:100svh;padding:84px var(--side) 40px;display:flex;align-items:center}
+section+section{margin-top:42vh}.gate+.cinema{margin-top:20vh}
+section>.plate{width:min(420px,100%)}
+
+/* 1. the station */
+.station{position:relative;flex-direction:column;justify-content:space-between;align-items:stretch;gap:24px}
+.station>.plate{width:min(760px,100%)}
+.station .board{width:min(420px,100%);align-self:flex-end}
+.lead{grid-template-columns:auto 1fr;column-gap:22px!important;align-items:center}.lead h1,.lead p{grid-column:1/-1}.lead .note{grid-column:auto}
+.board>div{padding:14px 18px 14px;gap:0;justify-items:stretch}
+.board h2{font-size:33px;line-height:1;display:flex;justify-content:space-between;align-items:baseline;padding:2px 0 13px;border-bottom:3px dashed #a598bd}
+#count{font-size:27px;color:#5b34b8}
+.dep{display:grid;grid-template-columns:auto 1fr 30px;gap:12px;align-items:center;min-height:51px;text-align:left;font:650 18px/1.1 var(--sans);border-bottom:1px solid #d8c8a6;color:var(--ink)}
+.dep:hover{background:#fff9e8}
+.dep:focus-visible{outline-color:#5b34b8;outline-offset:-3px}
+.dep time{font:400 26px/1 var(--dot);color:#5d5280;min-width:52px}
+.dep i{width:30px;height:30px;border:3px solid var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;background:#fff}
+.dep svg{width:20px;height:20px;visibility:hidden}
+.dep[aria-checked=true] i{background:var(--mint)}
+.dep[aria-checked=true] svg{visibility:visible}
+.foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+
+/* 2 and 3. the street and the square: one card that stays while the stops scroll past */
+.tour{display:grid;grid-template-columns:minmax(0,430px) 1fr;min-height:0;padding-block:0;align-items:start}
+.tour>.plate{position:sticky;top:max(110px,calc(50vh - 170px));width:100%;margin-block:110px 40px}
+.tour .stops{display:grid}.tour .stops div{height:100vh}.street .stops div{height:78vh}.street .stops{padding-bottom:14vh}
+.reply>div:last-child{padding-top:38px;min-height:330px;align-content:start}
+/* what the neighbour says, above their head */
+.bubble{position:fixed;z-index:4;left:0;top:0;width:max-content;max-width:min(330px,calc(100vw - 24px));background:#fff;color:var(--ink);border:4px solid var(--ink);padding:9px 15px 13px;font:400 31px/1 var(--dot);visibility:hidden;pointer-events:none;text-wrap:balance}
+.bubble.up{visibility:visible}
+.bubble b{display:block;font-weight:400;font-size:23px;color:#5b34b8;margin-bottom:4px}
+.bubble::after{content:"";position:absolute;left:calc(var(--tip,60px) - 12px);top:100%;width:16px;height:12px;background:linear-gradient(#fff,#fff) 4px -4px/8px 12px no-repeat,var(--ink)}
+
+/* 4. ARC */
+.arc{align-items:flex-end;justify-content:center}
+section.arc>.plate{width:min(900px,100%)}
+.talk>div{min-height:290px;align-content:start;padding-top:42px}
+.who{position:absolute;z-index:1;left:18px;top:-20px;background:var(--sun);color:var(--ink);border:4px solid var(--ink);font:400 30px/1 var(--dot);padding:2px 14px 5px}
+.talk .say{font:400 33px/1.1 var(--dot);color:var(--ink);min-height:2.3em;text-wrap:pretty}
+.pick{display:flex;flex-wrap:wrap;gap:10px}
+.pick button,.pick .go{display:inline-flex;align-items:center;min-height:48px;padding:0 16px 4px;background:#fffaf0;border:3px solid var(--ink);font:400 27px/1 var(--dot);color:var(--ink);text-decoration:none}
+.pick button:hover,.pick button[aria-pressed=true]{background:var(--sun)}
+.pick .go{background:var(--ink);color:#fff}.pick .go:hover{background:#352a63}
+.plan{margin:0;width:100%;display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;border-block:3px dashed #a598bd;padding:11px 0 12px;font-size:18px;font-weight:600;line-height:1.35}
+.plan[hidden]{display:none}
+.plan dt{font:400 27px/1 var(--dot);color:#5b34b8}
+.plan dd{margin:0}
+
+/* 5. the cinema: the film plays on the big screen in the scene; the element itself only shows in full screen */
+.cinema{align-items:flex-end;justify-content:center;position:relative;padding-bottom:28px}
+section.cinema>.plate{width:auto}.cinema .reply>div:last-child{min-height:0;padding:30px 22px 20px}.cinema h2{font-size:42px}
+#film{position:absolute;width:2px;height:2px;left:0;bottom:0;opacity:0;pointer-events:none}#film:fullscreen{opacity:1}
+
+.town{align-items:flex-start;justify-content:center;padding-top:34px}
+section.town>.plate{width:min(960px,100%)}
+@media (min-width:821px){.end{grid-template-columns:auto 1fr;column-gap:44px!important}.end h2{grid-row:1/5}}
+.row{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+footer{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+footer a{color:inherit;min-height:40px;display:inline-flex;align-items:center}
+
+@media (max-aspect-ratio:9/10),(max-width:820px){
+  h1{font-size:50px}h2{font-size:46px}
+  header{padding:10px 12px}.brand,.open{font-size:26px;min-height:46px;padding-inline:13px}#sound{width:46px;padding-inline:0}.right{gap:7px}
+  section,.arc,.cinema{align-items:flex-end;padding:78px 12px 16px}section+section{margin-top:30vh}
+  section>.plate,section.town>.plate,.station>.plate,.station .board{width:100%;max-width:600px;margin-inline:auto}.station>.plate{align-self:center!important}
+  .plate>div{padding:15px 16px 20px;gap:11px}.plate p{font-size:16.5px}
+  .station{align-items:stretch;justify-content:space-between;min-height:100svh;padding-top:64px;padding-bottom:12px;gap:140px}.station .plate>div{padding-block:11px 16px;gap:8px}.station .btn{min-height:44px}.lead{grid-template-columns:1fr}.lead .note{font-size:14px;line-height:1.3!important}.btn{min-height:48px;font-size:28px;padding-inline:20px}
+  .board>div{padding:10px 15px 10px}.board h2{font-size:29px;padding-bottom:9px}#count{font-size:24px}.dep{min-height:44px;font-size:17px}.dep i{width:27px;height:27px}.foot{padding-top:3px}
+  .tour{grid-template-columns:1fr;padding:0 12px}.tour>.plate{grid-area:1/1;align-self:end;top:auto;bottom:18px;margin-block:0 18px}.tour .stops{grid-area:1/1}.reply>div:last-child{min-height:282px;padding-top:34px}.bubble{font-size:28px;max-width:min(320px,calc(100vw - 24px))}.bubble b{font-size:21px}
+  .talk>div{min-height:320px;padding-top:36px}.talk .say{font-size:28px;min-height:3.3em}.pick button,.pick .go{font-size:24px;padding-inline:11px;min-height:44px}.plan{font-size:16px;gap:3px 12px}.plan dt{font-size:24px}.who{font-size:27px}
+  .town{align-items:flex-end}
+}
+@media (min-aspect-ratio:9/10) and (max-height:720px){h1{font-size:58px}h2{font-size:50px}.dep{min-height:44px}section{padding-top:74px;padding-bottom:18px}.plate>div{padding:15px 20px 20px;gap:10px}.board>div{padding:10px 16px}}
+@media (max-width:480px){h1{font-size:43px}h2{font-size:42px}}
+/* no WebGL: each stop shows a still picture of its place */
+.flat #world{display:none}
+.flat section{background:var(--ink) center/cover}.flat .tour{background-attachment:fixed}.flat .bubble{position:static;visibility:visible;border-width:0 0 4px;max-width:none;width:auto;padding:34px 24px 12px}.flat .bubble::after{content:none}.flat .cinema{flex-direction:column;gap:16px;align-items:center;justify-content:center}.flat #film{position:static;width:min(960px,100%);height:auto;opacity:1;border:4px solid var(--ink)}
+.flat .station{background-image:url(art/scene-station.jpg)}.flat .street{background-image:url(art/scene-street.jpg)}.flat .square,.flat .arc{background-image:url(art/scene-square.jpg)}.flat .gate,.flat .cinema{background-image:url(art/scene-cinema.jpg)}.flat .town{background-image:url(art/scene-town.jpg)}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header><a class="brand px" href="#top"><img src="../icons/icon-192.png" alt="" width="26" height="26">HabitArc</a><span class="right"><button class="open px" id="sound" type="button" aria-pressed="false" aria-label="Music"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6z"/><path class="w" d="M9 6h1v4H9zM11 4h1v2h-1zM12 6h1v4h-1zM11 10h1v2h-1z"/><path class="x" d="M9 6h1v1H9zM10 7h1v2h-1zM9 9h1v1H9zM11 6h1v1h-1zM11 9h1v1h-1z"/></svg></button><a class="open px" href="../Onboarding.html">Open app</a></span></header>
+<main id="top">
+  <section class="station" data-shot="station" aria-labelledby="t0">
+    <div class="plate"><div class="lead"><h1 id="t0">A habit tracker for people who always start tomorrow.</h1><p>Tick a habit and your train moves. Miss a day, and the days you finished still count.</p><a class="btn" href="../Onboarding.html">Start with one habit</a><p class="note">Runs in your browser. Play Store version coming soon.</p></div></div>
+    <div class="plate board"><div id="board"><h2><span>Today’s habits</span><span id="count" aria-live="polite">Try it: tick all 4</span></h2></div></div>
+  </section>
+
+  <section class="tour street" aria-labelledby="t1">
+    <div class="plate reply"><div class="bubble" id="bubble"><b id="who"></b><span id="excuse" aria-live="polite"></span></div><span class="who">HabitArc’s answer</span><div><h2 id="t1"></h2><p id="answer"></p><div class="pick" id="reply"></div><p class="note" id="nth"></p></div></div>
+    <div class="stops" id="doors"></div>
+  </section>
+
+  <section class="gate" data-shot="gate" aria-labelledby="t5b">
+    <div class="plate reply"><span class="who">Tonight in town</span><div><h2 id="t5b">Everyone is going to the cinema</h2><p>Tonight’s film shows how to stop starting tomorrow. The whole street is coming, and there is a seat for you.</p><div class="pick"><button class="go" type="button" id="enter">Take a seat</button></div></div></div>
+  </section>
+
+  <section class="cinema" data-shot="cinema" aria-labelledby="t6">
+    <div class="plate reply"><span class="who">Now showing, 46 seconds</span><div><div class="row"><h2 id="t6">The fix for tomorrow</h2><div class="pick" id="booth"></div></div></div></div>
+    <video id="film" src="assets/habitarc-film-v3.mp4" poster="assets/film-poster-v2.jpg" preload="none" playsinline aria-label="HabitArc film, 46 seconds"></video>
+  </section>
+
+  <section class="tour square" aria-labelledby="t2">
+    <div class="plate reply"><span class="who" id="place"></span><div><h2 id="t2"></h2><p id="here" aria-live="polite"></p><div class="pick" id="on"></div></div></div>
+    <div class="stops"><div data-shot="tower"></div><div data-shot="vault"></div></div>
+  </section>
+
+  <section class="arc" id="arc" data-shot="arc" aria-labelledby="t5">
+    <div class="plate talk"><h2 class="who" id="t5">ARC, the coach</h2><div><p class="say" id="say" aria-live="polite"></p><dl class="plan" id="plan" hidden></dl><div class="pick" id="pick"></div><p class="note">This ARC follows a short script. In the app, ARC works from your own check-ins.</p></div></div>
+  </section>
+
+  <section class="town" data-shot="town" aria-labelledby="t7"><div class="plate"><div class="end"><h2 id="t7">Miss a day.<br>The town stays.</h2><p>A new list starts from zero. Here clear days stay counted and opened chests stay open.</p><p id="sum" aria-live="polite"></p><div class="row"><a class="btn" href="../Onboarding.html">Start with one habit</a></div><footer class="note"><span>Add it to your home screen and it opens offline.</span><a href="../privacy.html">Privacy</a></footer></div></div></section>
+</main>
+
+<script type="module" src="page.js"></script>
+<script defer src="../pwa-register.js"></script>
+</body>
+</html>
