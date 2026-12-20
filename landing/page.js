@@ -73,8 +73,8 @@ function hello() {
 // ── 5. the cinema: the film starts quietly once you are inside, and stops when you leave ──
 const film = $('#film'), inside = () => film.dataset.in === '1', run = () => film.play().catch(() => { film.muted = true; return film.play().catch(() => { }); });
 function booth() {
-  const b = (t, f) => button('', t, f), full = film.requestFullscreen || film.webkitEnterFullscreen; hush(!film.paused && !film.muted);
-  $('#booth').replaceChildren(b(film.ended ? 'Play again' : film.paused ? 'Play' : 'Pause', () => { if (film.paused) { film.muted = false; run(); } else film.pause(); }), b(film.muted ? 'Sound on' : 'Sound off', () => { film.muted = !film.muted; if (!film.muted) run(); }), ...(full ? [b('Full screen', () => { full.call(film); film.muted = false; run(); })] : []), b('Next, the town', () => go('tower')));
+  const b = (t, f) => button('', t, f); hush(!film.paused && !film.muted);
+  $('#booth').replaceChildren(b(film.ended ? 'Play again' : film.paused ? 'Play' : 'Pause', () => { if (film.paused) { film.muted = false; run(); } else film.pause(); }), b(film.muted ? 'Sound on' : 'Sound off', () => { film.muted = !film.muted; if (!film.muted) run(); }), b('Next, the town', () => go('tower')));
 }
 $('#enter').onclick = () => go('cinema');
 ['play', 'pause', 'ended', 'volumechange'].forEach(n => film.addEventListener(n, booth)); booth();

@@ -107,10 +107,10 @@ section.arc>.plate{width:min(900px,100%)}
 .plan dt{font:400 27px/1 var(--dot);color:#5b34b8}
 .plan dd{margin:0}
 
-/* 5. the cinema: the film plays on the big screen in the scene; the element itself only shows in full screen */
+/* 5. the cinema: the film plays on the big screen in the scene; the element itself stays out of sight */
 .cinema{align-items:flex-end;justify-content:center;position:relative;padding-bottom:28px}
 section.cinema>.plate{width:auto}.cinema .reply>div:last-child{min-height:0;padding:30px 22px 20px}.cinema h2{font-size:42px}
-#film{position:absolute;width:2px;height:2px;left:0;bottom:0;opacity:0;pointer-events:none}#film:fullscreen{opacity:1}
+#film{position:absolute;width:2px;height:2px;left:0;bottom:0;opacity:0;pointer-events:none}
 
 .town{align-items:flex-start;justify-content:center;padding-top:34px}
 section.town>.plate{width:min(960px,100%)}
@@ -132,7 +132,18 @@ footer a{color:inherit;min-height:40px;display:inline-flex;align-items:center}
   .town{align-items:flex-end}
 }
 @media (min-aspect-ratio:9/10) and (max-height:720px){h1{font-size:58px}h2{font-size:50px}.dep{min-height:44px}section{padding-top:74px;padding-bottom:18px}.plate>div{padding:15px 20px 20px;gap:10px}.board>div{padding:10px 16px}}
-@media (max-width:480px){h1{font-size:43px}h2{font-size:42px}}
+/* phones, also inside another app's browser, where little height is left: everything in the first view has to fit */
+@media (max-width:480px){
+  h1{font-size:35px}h2{font-size:36px}.wide{display:none}
+  header{padding:8px 10px}.brand,.open{min-height:42px;font-size:24px}.brand img{height:26px}#sound{width:42px}#sound svg{width:23px;height:23px}
+  .plate{border-width:3px;box-shadow:inset 0 -4px 0 #e9bf8b,0 6px 0 var(--ink);margin-bottom:6px}.plate p{font-size:15.5px;line-height:1.4}.plate>div{padding:13px 14px 17px;gap:9px}
+  .station{padding:56px 10px 8px;gap:104px}.station .plate>div{padding:9px 14px 13px;gap:7px}.station .lead{grid-template-columns:auto 1fr;column-gap:13px!important}.station .lead .note{font-size:13px}.station .btn{min-height:42px;font-size:25px;padding-inline:15px}
+  .station .board>div{padding:8px 14px 7px;gap:0}.board h2{font-size:26px;padding-bottom:7px}#count{font-size:22px}.dep{min-height:40px;font-size:16px}.dep time{font-size:23px}.dep i{width:25px;height:25px}.foot .text{min-height:36px;font-size:15.5px}
+  .who{font-size:24px;top:-17px;left:14px;border-width:3px}.reply>div:last-child{min-height:226px;padding-top:26px}.cinema .reply>div:last-child{padding:25px 14px 16px}.cinema h2{font-size:34px}.cinema .row{width:100%;gap:9px}.cinema .pick{flex-wrap:nowrap;gap:7px}.cinema .pick button{padding-inline:10px;white-space:nowrap}
+  .pick{gap:8px}.pick button,.pick .go{min-height:42px;font-size:23px}.talk>div{min-height:270px;padding-top:30px}.talk .say{font-size:25px}.plan{font-size:15px}.plan dt{font-size:22px}.bubble{font-size:26px;border-width:3px;padding:8px 13px 11px}
+}
+@media (max-width:380px){.cinema .pick button{font-size:21px;padding-inline:8px}}
+@media (max-width:480px) and (max-height:660px){.station{gap:84px}.station .lead p:not(.note){display:none}.dep{min-height:37px}}
 /* no WebGL: each stop shows a still picture of its place */
 .flat #world{display:none}
 .flat section{background:var(--ink) center/cover}.flat .tour{background-attachment:fixed}.flat .bubble{position:static;visibility:visible;border-width:0 0 4px;max-width:none;width:auto;padding:34px 24px 12px}.flat .bubble::after{content:none}.flat .cinema{flex-direction:column;gap:16px;align-items:center;justify-content:center}.flat #film{position:static;width:min(960px,100%);height:auto;opacity:1;border:4px solid var(--ink)}
@@ -144,7 +155,7 @@ footer a{color:inherit;min-height:40px;display:inline-flex;align-items:center}
 <header><a class="brand px" href="#top"><img src="art/logo.png" alt="HabitArc" width="512" height="118"></a><span class="right"><button class="open px" id="sound" type="button" aria-pressed="false" aria-label="Music"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6z"/><path class="w" d="M9 6h1v4H9zM11 4h1v2h-1zM12 6h1v4h-1zM11 10h1v2h-1z"/><path class="x" d="M9 6h1v1H9zM10 7h1v2h-1zM9 9h1v1H9zM11 6h1v1h-1zM11 9h1v1h-1z"/></svg></button><a class="open px" href="../Onboarding.html">Open app</a></span></header>
 <main id="top">
   <section class="station" data-shot="station" aria-labelledby="t0">
-    <div class="plate"><div class="lead"><h1 id="t0">A habit tracker for people who always start tomorrow.</h1><p>Tick a habit and your train moves. Miss a day, and the days you finished still count.</p><a class="btn" href="../Onboarding.html">Start with one habit</a><p class="note">Runs in your browser. Play Store version coming soon.</p></div></div>
+    <div class="plate"><div class="lead"><h1 id="t0">A habit tracker for people who always start tomorrow.</h1><p>Tick a habit and your train moves. Miss a day, and the days you finished still count.</p><a class="btn" href="../Onboarding.html">Start with one habit</a><p class="note"><span class="wide">Runs in your browser. </span>Play Store version coming soon.</p></div></div>
     <div class="plate board"><div id="board"><h2><span>Today’s habits</span><span id="count" aria-live="polite">Try it: tick all 4</span></h2></div></div>
   </section>
 
