@@ -466,3 +466,10 @@ body main.ha-dashboard .today-agenda .ha-dashboard-habit,.today-agenda .agenda-t
 @media (min-width:768px) and (max-width:959px) {
   .ha-dashboard .ha-dashboard-add-habit {display:none}
 }
+
+/* Shared look with the landing page: the train card counts in the town's pixel font,
+   the name keeps the heading colour, and ARC is the one face. */
+@font-face{font-family:"Jersey 10";src:url(landing/assets/jersey-10.woff2) format("woff2");font-display:swap}
+.ha-dashboard .ha-today-title #greeting-name{color:inherit!important}
+.ha-dashboard .ha-s1-card .express-count,.ha-dashboard .ha-s1-card .express-count strong{font:400 clamp(26px,8.4cqw,34px)/1 "Jersey 10","Space Grotesk",sans-serif;letter-spacing:.01em}
+.ha-today-quote img.ha-arc-face{width:20px;height:27px;object-fit:contain;image-rendering:pixelated}

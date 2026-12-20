@@ -857,6 +857,12 @@
         .ob-wake-sky { max-height: 95px; }
     }
 </style>
+<style>
+    /* Shared look with the landing page: the same first line, no second colour, ARC as the face. */
+    .step-1-headline { font-size: clamp(31px, 9vw, 42px); letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
+    #s1-mini-buddy img { width: 40px; height: 53px; image-rendering: pixelated; }
+    @media (max-height: 700px) { .step-1-headline { font-size: 29px; } }
+</style>
 </head>
 <body class="antialiased h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden relative">
 
@@ -891,17 +897,17 @@
 
     <!-- STEP 1: Welcome -->
     <div id="step-1" class="step-card active animate-in my-auto">
-        <h1 class="step-1-headline ob-display">Build habits.<br/><span>Grow every day.</span></h1>
+        <h1 class="step-1-headline ob-display">A habit tracker for people who always start tomorrow.</h1>
         <div class="ob-ticket">
             <div class="ob-track" aria-hidden="true">
                 <img src="icons/skies/blossom-bay.webp" alt=""/>
                 <canvas width="720" height="348"></canvas>
             </div>
             <div class="ob-stub">
-                <span id="s1-mini-buddy" aria-hidden="true"></span>
+                <span id="s1-mini-buddy" aria-hidden="true"><img src="icons/arc-face.png" width="40" height="53" alt=""/></span>
                 <div>
                     <strong>Every check-in moves the train.</strong>
-                    <p>Finish all your habits for the day and watch it ride off.</p>
+                    <p>Miss a day, and the days you finished still count.</p>
                 </div>
             </div>
         </div>
@@ -1417,7 +1423,7 @@
         }
     }
     // Reuse Today’s artwork locally. No weather request or real check-in during setup.
-    HabitArc.mountLiveBuddy?.(document.getElementById('s1-mini-buddy'), 'beam', 54);
+    // ARC greets new people here, the same station master they met on the landing page.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let railway;
     let frame = 0;
