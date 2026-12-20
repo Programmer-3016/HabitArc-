@@ -1,6 +1,6 @@
 # HabitArc landing page
 
-Served at `/landing/`. `index.html` in the project root sends new browser visitors here; signed-in users and the installed app skip it.
+Served at `/landing` (Vercel does not resolve a folder address with a trailing slash, so links use `/landing/index.html`). `index.html` in the project root sends new browser visitors here; signed-in users and the installed app skip it.
 
 - `index.html`, `page.js`, `sound.js`: the page, its cards and its sounds.
 - `src/`: the three.js town. `world.js` is built from it and must not be edited by hand.
