@@ -857,238 +857,181 @@
         .ob-wake-sky { max-height: 95px; }
     }
 </style>
-<link rel="preload" as="image" href="icons/onboarding/train-00.webp"/>
 <style>
-    /* The approved onboarding: the station from the landing page, the logo and the step dots on it,
-       and one cream card that holds the step and its button. */
-    body { --ink: #1c1533; --paper: #f7f2e6; --card: #fffaf0; --secondary: #5d5280; --purple: #5b34b8; --line: #e4d9c2; --lift: 3px 3px 0 var(--ink); background: var(--paper); color: var(--ink); min-height: 100dvh; }
-    .ob-shell { position: relative; width: 100%; max-width: 460px; min-height: 100dvh; margin: 0 auto; background: var(--paper); }
-    .ob-stage { position: relative; height: clamp(170px, 36dvh, 340px); overflow: hidden; border-bottom: 2px solid var(--ink); background: #8f7fd6 url(icons/onboarding/train-00.webp) 50% 62% / cover; }
-    .ob-stage canvas { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-    header.ob-topbar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(14px + env(safe-area-inset-top)) 14px 0; background: none; border: 0; }
-    .ob-lockup { display: inline-flex; align-items: center; gap: 7px; font: 700 17px/1 'Space Grotesk', sans-serif; letter-spacing: -.03em; color: #fff; text-shadow: 0 1px 2px rgba(28, 21, 51, .55); }
-    .ob-lockup i { width: 26px; height: 26px; border-radius: 7px; background: var(--mint); border: 2px solid var(--ink); box-shadow: 2px 2px 0 #000; display: grid; place-items: center; }
-    .ob-lockup svg { width: 14px; height: 14px; }
-    .ob-right { display: flex; align-items: center; gap: 6px; }
-    .ob-topbar #prev-step-btn { align-items: center; min-height: 32px; padding: 0 11px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink) !important; font: 700 13px/1 'Space Grotesk', sans-serif; position: relative; }
-    .ob-topbar #prev-step-btn::after { content: ''; position: absolute; inset: -8px -4px; }
-    .ob-topbar #step-segments { display: flex; grid-template-columns: none; gap: 4px; width: auto; max-width: none; margin: 0; padding: 0 9px; min-height: 32px; align-items: center; border-radius: 8px; background: var(--card); border: 2px solid var(--ink); }
-    .ob-topbar .hdr-seg { width: 14px; height: 6px; border-radius: 2px; background: #d8cfe8; }
-    .ob-topbar .hdr-seg.done { background: var(--purple); }
-
-    .ob-card { position: relative; z-index: 1; margin: -26px 12px 14px; padding: 16px 16px 18px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; box-shadow: var(--lift); }
-    .ob-card > main { display: block; width: auto; max-width: none; margin: 0; padding: 0; overflow: visible; }
-    .ob-card .step-card, .ob-card :is(#step-1, #step-2, #step-3, #step-4, #step-5) { padding: 0; }
-    .ob-card .step-card.active { display: grid; gap: 10px; }
-    .ob-card .step-card > *, .ob-card #step-2 #challenge-options { margin: 0; }
-    .ob-lab { font: 700 12.5px/1 'Space Grotesk', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--purple); }
-    .ob-card .step-card > .ob-display { font: 700 27px/1.08 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
-    .ob-lede { font-size: 15.5px; line-height: 1.45; color: var(--secondary); }
-    .ob-lede b { color: var(--ink); }
-
-    .ob-card #challenge-options { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
-    .ob-card #challenge-options .challenge-opt { display: grid; grid-template-columns: 1fr 26px; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; text-align: left; border: 0; border-bottom: 1.5px dashed var(--line); border-radius: 0; background: none; box-shadow: none; transform: none; color: var(--ink); }
-    .ob-card #challenge-options .challenge-opt:last-child { border-bottom: 0; }
-    .ob-card #challenge-options .opt-ico-box { display: none; }
-    .ob-card #challenge-options .opt-label { font: 650 15.5px/1.25 'Hanken Grotesk', sans-serif; letter-spacing: 0; color: var(--ink); }
-    .ob-card #challenge-options .check-badge { position: static; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 6px; background: #fff; box-shadow: none; color: transparent; }
-    .ob-card #challenge-options .selected .check-badge { background: var(--mint); color: var(--ink); }
-    .ob-tip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #efe8ff; font-size: 13.5px; line-height: 1.35; color: #3d3164; }
-    .ob-tip img { width: 25px; height: 33px; flex: none; image-rendering: pixelated; }
-
-    .ob-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ob-card .ob-chips .chip { min-height: 44px; padding: 0 13px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 700 14.5px/1.15 'Space Grotesk', sans-serif; }
-    .ob-card .ob-chips .chip:is([aria-pressed="true"], [aria-checked="true"]) { background: #ffda4b; }
-    .ob-card .ob-field, .ob-card #north-star-input.ob-field, .ob-card #step-5 .auth-input { display: block; width: 100%; min-height: 48px; padding: 0 13px !important; border: 2px solid var(--ink) !important; border-radius: 10px !important; background: #fff !important; color: var(--ink); font: 600 16px 'Hanken Grotesk', sans-serif !important; }
-    .ob-card :is(.ob-field, .auth-input):focus-visible { outline: 3px solid var(--purple) !important; outline-offset: 1px; }
-
-    .ob-card #ob-d1-row { display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 11px; min-height: 60px; padding: 0; border: 0; border-block: 1.5px dashed var(--line); border-radius: 0; background: none; box-shadow: none; }
-    .ob-card #ob-d1-row[hidden] { display: none; }
-    #ob-d1-time { font: 700 15px/1 'Space Grotesk', sans-serif; color: var(--secondary); }
-    .ob-card #ob-d1-habit-name { font: 700 16.5px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
-    .ob-card .d1-check-key { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; box-shadow: none; transform: none; color: transparent; }
-    .ob-card .d1-check-key::after { inset: 7px; border: 2px solid var(--ink); border-radius: 7px; background: #fff; }
-    .ob-card .d1-check-key.checked::after { background: var(--mint); }
-    .ob-card .d1-check-key svg { position: relative; z-index: 1; }
-    .ob-card .d1-check-key.checked { color: var(--ink); }
-    .ob-done-msg { font-weight: 700; color: #0e7a4a; }
-
-    #ob-save[hidden] { display: none; }
-    .ob-card #ob-save > div { margin-top: 0; }
-    .ob-card #next-step-btn, .ob-card #ob-save .auth-btn, .ob-card #step-5 #email-submit-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 14px; border: 2px solid var(--ink) !important; border-radius: 10px; font: 700 16px/1 'Space Grotesk', sans-serif; transition: transform .1s, box-shadow .1s; }
-    .ob-card #next-step-btn, .ob-card #google-signin-btn, .ob-card #step-5 #email-submit-btn { background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; }
-    .ob-card #ob-save :is(#email-toggle-btn, #guest-signin-btn) { background: var(--card) !important; color: var(--ink) !important; box-shadow: var(--lift); }
-    .ob-card #ob-save .hidden { display: none; }
-    .ob-card :is(#next-step-btn, .auth-btn, #email-submit-btn):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink) !important; }
-    #next-step-btn svg { display: none; }
-    .ob-card #guest-note { margin-top: 12px; font-size: 13px; line-height: 1.4; color: var(--secondary); }
-    .ob-auth-switch { margin-top: 4px; text-align: center; font-size: 14px; color: var(--secondary); }
-    .ob-auth-switch button, #welcome-login-btn { min-height: 44px; padding: 0 4px; font-weight: 700; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
-
-    .ob-card #bottom-nav-wrap { position: static; display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; max-width: none; margin: 0; padding: 0; }
-    .ob-card #bottom-nav, .ob-card #bottom-nav.bare { padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
-    .ob-card #next-step-btn { margin-top: 14px; }
-    .ob-card #welcome-login-bar { margin-top: 8px; }
-    .ob-card #welcome-login-bar p { font-size: 14.5px; }
-    .ob-shell button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
-    @media (max-height: 700px) { .ob-stage { height: clamp(150px, 30dvh, 210px); } .ob-stage, .ob-stage canvas { background-position: 50% 72%; object-position: 50% 72%; } }
-    @media (min-width: 620px) and (min-height: 600px) { .ob-shell { min-height: 0; margin: 28px auto; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; } .ob-card { margin-bottom: 20px; } body { background: #e9e1f7; } }
-    @media (prefers-reduced-motion: reduce) { .ob-shell * { transition: none !important; animation: none !important; } }
-    /* The page itself never moves. The station gives up height first; the card scrolls inside itself only
-       when nothing else is left, such as with a keyboard open or very large system text. */
+    /* Onboarding: a still valley at this person's own hour, and one sheet of a fixed size at the thumb.
+       Every step uses the same three places: the question, the answers, the button. Nothing jumps. */
     html, body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
-    body { min-height: 0; }
-    .ob-shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; min-height: 0; overflow: hidden; }
-    .ob-stage { flex: 0 1000 clamp(170px, 36dvh, 340px); min-height: 92px; }
-    .ob-card { flex: 0 1 auto; min-height: 0; margin-bottom: calc(14px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
-    .ob-card::-webkit-scrollbar { display: none; }
-    /* the email form takes the place of the other sign-in choices */
-    #ob-save.email-open :is(#google-signin-btn, #guest-divider, #guest-signin-btn), #ob-save.email-open ~ *, .ob-card #ob-save.email-open #guest-note { display: none !important; }
-    #other-signin { display: none; }
-    #ob-save.email-open #other-signin { display: inline-block; }
-    #ob-save.email-open .ob-auth-switch > :not(#other-signin) { display: none; }
-    .ob-card .step-card.active:has(.email-open) #ob-d1-row { display: none; }
-    @media (max-height: 700px) { .ob-card { padding: 14px 14px 15px; } .ob-card #guest-note { margin-top: 9px; } .ob-auth-switch { margin-top: 0; } .ob-card #guest-divider { padding-block: 0; } }
-    @media (max-height: 600px) { .ob-card .step-card.active { gap: 7px; } .ob-card .step-card > .ob-display { font-size: 23px; } .ob-lede { font-size: 14.5px; line-height: 1.35; } .ob-card :is(#next-step-btn, #ob-save .auth-btn) { min-height: 44px !important; } .ob-card #next-step-btn { margin-top: 9px; } .ob-card #ob-d1-row { min-height: 48px; } .ob-card #guest-divider { display: none !important; } .ob-tip { padding-block: 4px; } .ob-card #challenge-options .challenge-opt { min-height: 42px; } .ob-card #welcome-login-bar { margin-top: 2px; } }
-    @media (min-width: 620px) and (min-height: 600px) { body { display: grid; place-items: start center; } .ob-shell { height: auto; max-height: calc(100dvh - 56px); } }
+    body { --ink: #1c1533; --paper: #fffaf0; --secondary: #5d5280; --purple: #5b34b8; --line: #e4d9c2; min-height: 0; background: #e9e1f7; color: var(--ink); }
+    .ob-shell { position: relative; width: 100%; height: 100%; margin: 0 auto; overflow: hidden; container-type: size; background: linear-gradient(#5b52b4, #e6a5b4 30%, #ffdf9f 46%); }
+    #ob-view { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; }
+    /* one quiet line on the sky: the name, and Log in on the first step only */
+    .ob-shell::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 104px; background: linear-gradient(rgba(21, 13, 47, .58), rgba(21, 13, 47, 0)); pointer-events: none; }
+    header.ob-topbar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 18px 0; background: none; border: 0; color: #fff; }
+    .ob-lockup { display: inline-flex; align-items: center; gap: 9px; min-height: 34px; font: 700 19px/1 'Space Grotesk', sans-serif; letter-spacing: -.03em; }
+    .ob-lockup i { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--mint); }
+    .ob-topbar #welcome-login-btn { position: relative; min-height: 36px; padding: 0 15px; border-radius: 18px; background: rgba(28, 21, 51, .62); color: #fff; font: 700 14.5px/1 'Space Grotesk', sans-serif; text-decoration: none; }
+    #welcome-login-btn::after { content: ''; position: absolute; inset: -6px -4px; }
+    /* progress sits with the question, on the same line as its step number */
+    .ob-card #step-segments { position: absolute; top: 20px; right: 18px; display: flex; width: auto; max-width: none; height: 13px; margin: 0; padding: 0; gap: 4px; align-items: center; }
+    .ob-card .hdr-seg { width: 18px; height: 5px; border-radius: 3px; background: #ded5ec; transition: none; }
+    .ob-card .hdr-seg.done { background: var(--purple); }
+    .ob-card[data-step="1"] #step-segments { display: none; }
+
+    .ob-card { position: absolute; z-index: 2; inset: auto 0 0; height: min(clamp(446px, 61dvh, 510px), 100dvh - 64px); height: min(clamp(446px, 61cqh, 510px), 100cqh - 64px); display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink); border-radius: 22px 22px 0 0; }
+    .ob-card > main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: visible; }
+    .ob-card :is(#step-1, #step-2, #step-3, #step-4, #step-5) { height: 100%; padding: 0; }
+    .ob-card .step-card.active { display: flex; flex-direction: column; animation: none; }
+    .ob-ttl { flex: none; height: 97px; }
+    .ob-lab { margin: 0 0 7px; font: 700 13px/1 'Space Grotesk', sans-serif; color: var(--purple); }
+    .ob-ttl .ob-display { margin: 0; font: 700 26px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+    @media (min-width: 350px) { .ob-ttl h1.ob-display { font-size: 27.5px; line-height: 1.07; } }
+    .ob-why { margin-top: 5px; font-size: 14px; line-height: 1.3; color: var(--secondary); }
+    .ob-rows { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(40px, 1fr); overflow: hidden auto; scrollbar-width: none; border-block: 1.5px dashed var(--line); }
+    .ob-rows > div[role], #ob-save { display: contents; }
+    #ob-save[hidden] { display: none; }
+    .ob-card .ob-row, .ob-card #challenge-options .ob-row, .ob-card #step-5 #ob-save .ob-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0 !important; border-bottom: 1.5px dashed var(--line) !important; border-radius: 0; background: none !important; box-shadow: none; transform: none; color: var(--ink); font: 650 15.5px/1.25 'Hanken Grotesk', sans-serif; letter-spacing: 0; text-align: left; }
+    .ob-card .ob-row.two, .ob-card #challenge-options .ob-row.two { grid-template-columns: 1fr auto; }
+    .ob-card .opt-label { font: inherit; letter-spacing: 0; color: var(--ink); }
+    .ob-card .ob-row[hidden], .ob-card #step-5 #ob-save .ob-row[hidden] { display: none; }
+    .ob-card .ob-rows > .ob-row:last-child, .ob-card .ob-rows > div[role]:last-child > .ob-row:last-child, .ob-card #ob-save > .ob-row:last-of-type { border-bottom: 0 !important; }
+    .ob-row small { display: block; font-size: 13.5px; font-weight: 500; color: var(--secondary); }
+    .ob-row time { font: 700 15px/1 'Space Grotesk', sans-serif; color: var(--secondary); }
+    .ob-tile { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; background: #cfe4ff; }
+    .ob-tile.rose { background: #ffd3da; } .ob-tile.mint { background: #c9f5dd; } .ob-tile.sun { background: #fff0b8; }
+    .ob-card .ob-row .check-badge, .ob-card #challenge-options .ob-row .check-badge { position: static; flex: none; width: 25px; height: 25px; display: grid; place-items: center; opacity: 1; transform: none; border: 2px solid var(--ink); border-radius: 7px; background: #fff; box-shadow: none; color: transparent; }
+    .ob-card :is(#north-star-chips, #reminder-time-options) .check-badge { border-radius: 50%; }
+    .ob-card .ob-row:is(.selected, [aria-pressed="true"], [aria-checked="true"]) .check-badge, .ob-card #challenge-options .ob-row.selected .check-badge { background: var(--mint); color: var(--ink); }
+    .ob-card .ob-row .check-badge svg { width: 17px; height: 17px; animation: none; }
+    .ob-card .ob-field, .ob-card #north-star-input.ob-field, .ob-card #step-5 .auth-input { height: 42px; min-height: 0; padding: 0 12px !important; border: 2px solid var(--ink) !important; border-radius: 10px !important; background: #fff !important; color: var(--ink); font: 600 16px 'Hanken Grotesk', sans-serif !important; }
+    .ob-card #north-star-input.ob-field { width: 100%; height: 40px; }
+    .ob-row.two > #north-star-input { grid-column: 1 / -1; }
+    .ob-card #reminder-time-input { width: auto; height: 38px; }
+    .ob-card :is(.ob-field, .auth-input):focus-visible { outline: 3px solid var(--purple) !important; outline-offset: 1px; }
+    .ob-card .d1-check-key { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; box-shadow: none; transform: none; color: transparent; }
+    .ob-card .d1-check-key::after { content: ''; position: absolute; inset: 5px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+    .ob-card .d1-check-key.checked::after { background: var(--mint); }
+    .ob-card .d1-check-key svg { position: relative; z-index: 1; width: 20px; height: 20px; }
+    .ob-card .d1-check-key.checked { color: var(--ink); }
+
+    /* the email form takes the answers' place; the button below becomes its submit */
+    #email-form { display: grid; align-content: center; gap: 9px; padding: 8px 0; }
+    #email-form.hidden, .ob-card[data-state="email"] #step-5 #ob-save > .ob-row, .ob-card[data-state="email"] #ob-d1-row { display: none; }
+    #other-signin { justify-self: center; min-height: 32px; font-size: 14px; font-weight: 700; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
+    .ob-card:is([data-state="save"], [data-state="email"]) .ob-info { display: none; }
+    .ob-card #auth-error { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 10px); box-shadow: 2px 2px 0 var(--ink); }
+
+    .ob-card #bottom-nav-wrap { position: static; flex: none; display: block; width: 100%; max-width: none; margin: 0; padding: 14px 0 0; }
+    .ob-card #bottom-nav { display: flex; gap: 10px; width: 100%; padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
+    .ob-card .ob-btn { flex: 1; display: none; align-items: center; justify-content: center; gap: 9px; height: 50px; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink) !important; border-radius: 11px; background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; font: 700 16.5px/1 'Space Grotesk', sans-serif; white-space: nowrap; transition: none; }
+    @media (max-width: 350px) { .ob-card .ob-btn { font-size: 15.5px; gap: 7px; } }
+    .ob-card .ob-btn:active, .ob-card #prev-step-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2fbf75 !important; }
+    .ob-card:is([data-state="flow"], [data-state="check"]) #next-step-btn, .ob-card[data-state="save"] #google-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
+    .ob-card #prev-step-btn { flex: none; width: 50px; height: 50px; min-height: 50px; padding: 0; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 11px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; }
+    .ob-shell button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+    .ob-rows button:focus-visible { outline-offset: -3px; }
+
+    @media (max-height: 620px) { .ob-card { padding-top: 15px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); } .ob-card #step-segments { top: 15px; } .ob-ttl { height: 88px; } .ob-ttl :is(h1, h2).ob-display { font-size: 24px; } .ob-why { margin-top: 3px; font-size: 13.5px; } .ob-card #bottom-nav-wrap { padding-top: 11px; } }
+    @media (min-width: 620px) and (min-height: 600px) { .ob-shell { width: 400px; height: min(800px, 100dvh - 40px); margin-top: max(20px, (100dvh - 800px) / 2); border: 2px solid var(--ink); border-radius: 26px; box-shadow: 4px 4px 0 var(--ink); } }
+    @media (prefers-reduced-motion: reduce) { .ob-shell * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body class="antialiased relative">
 
 <div class="ob-shell">
-<!-- The station: logo, Back and the five step dots sit on it -->
-<div class="ob-stage">
-    <canvas width="780" height="700" aria-hidden="true"></canvas>
-    <header class="ob-topbar">
-        <span class="ob-lockup"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1533" stroke-width="2.8" stroke-linecap="square"><path d="M4 17l5.5-5.5 3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></i>HabitArc</span>
-        <span class="ob-right">
-            <button id="prev-step-btn" type="button" disabled>Back</button>
-            <span id="step-segments" aria-hidden="true"><span class="hdr-seg done"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span></span>
-            <span id="step-indicator" class="sr-only" role="img">1 / 5</span>
-        </span>
-    </header>
-</div>
+<canvas id="ob-view" width="240" height="280" aria-hidden="true"></canvas>
+<header class="ob-topbar">
+    <span class="ob-lockup"><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1c1533" stroke-width="2.8" stroke-linecap="square"><path d="M4 17l5.5-5.5 3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></i>HabitArc</span>
+    <span id="welcome-login-bar" role="region" aria-label="Sign in"><button id="welcome-login-btn" type="button">Log in</button></span>
+    <span id="step-indicator" class="sr-only" role="img">1 / 5</span>
+</header>
 
-<div class="ob-card">
+<div class="ob-card" data-state="flow" data-step="1">
+<span id="step-segments" aria-hidden="true"><span class="hdr-seg done"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span></span>
 <!-- Steps -->
 <main>
 
     <!-- STEP 1: Welcome -->
-    <div id="step-1" class="step-card active animate-in">
-        <p class="ob-lab">Welcome</p>
-        <h1 class="step-1-headline ob-display">A habit tracker for people who always start tomorrow.</h1>
-        <p class="ob-lede">Set up your first habit in under a minute. Every check-in moves your train.</p>
+    <div id="step-1" class="step-card active">
+        <div class="ob-ttl"><h1 class="ob-display">A habit tracker for people who always start tomorrow.</h1></div>
+        <div class="ob-rows">
+                <div class="ob-row"><span class="ob-tile rose"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#shield"/></svg></span><span>Say what gets in the way<small>Pick from five</small></span></div>
+                <div class="ob-row"><span class="ob-tile "><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#target"/></svg></span><span>Get one small habit<small>Chosen to fit your answer</small></span></div>
+                <div class="ob-row"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span>Check in once, today<small>That is all it takes</small></span></div>
+        </div>
     </div>
 
     <!-- STEP 2: What gets in the way -->
-    <div id="step-2" class="step-card animate-in w-full">
-        <p class="ob-lab">Step 2 of 5</p>
-        <h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2>
-        <div id="challenge-options" role="group" aria-labelledby="challenge-title">
-            <button type="button" class="challenge-opt" data-val="consistency"><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-            <button type="button" class="challenge-opt" data-val="distracted"><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-            <button type="button" class="challenge-opt" data-val="time"><span class="opt-label">I run out of time</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-            <button type="button" class="challenge-opt" data-val="motivation"><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-            <button type="button" class="challenge-opt" data-val="forget"><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+    <div id="step-2" class="step-card">
+        <div class="ob-ttl"><p class="ob-lab">Step 2 of 5</p><h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2></div>
+        <div class="ob-rows">
+            <div id="challenge-options" role="group" aria-labelledby="challenge-title">
+                <button type="button" class="ob-row two challenge-opt" data-val="consistency"><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row two challenge-opt" data-val="distracted"><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row two challenge-opt" data-val="time"><span class="opt-label">I run out of time</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row two challenge-opt" data-val="motivation"><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row two challenge-opt" data-val="forget"><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+            </div>
         </div>
-        <p class="ob-tip"><img src="icons/arc-face.png" width="25" height="33" alt=""/><span>ARC will suggest a first habit that fits.</span></p>
     </div>
 
     <!-- STEP 3: First habit, suggested from step 2 -->
-    <div id="step-3" class="step-card animate-in w-full">
-        <p class="ob-lab">Step 3 of 5</p>
-        <h2 class="ob-display">Your first habit</h2>
-        <p id="ob-habit-why" class="ob-lede" aria-live="polite">Start small. You can add more habits later.</p>
-        <div class="ob-chips" id="north-star-chips" role="group" aria-label="Suggested habits"></div>
-        <input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Or write your own habit" placeholder="Or write your own" class="ob-field"/>
+    <div id="step-3" class="step-card">
+        <div class="ob-ttl"><p class="ob-lab">Step 3 of 5</p><h2 class="ob-display">Your first habit</h2><p id="ob-habit-why" class="ob-why" aria-live="polite"></p></div>
+        <div class="ob-rows">
+            <div id="north-star-chips" role="group" aria-label="Suggested habits"></div>
+            <div class="ob-row two"><input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Or write your own habit" placeholder="Or write your own" class="ob-field"/></div>
+        </div>
     </div>
 
     <!-- STEP 4: Reminder time -->
-    <div id="step-4" class="step-card animate-in w-full">
-        <p class="ob-lab">Step 4 of 5</p>
-        <h2 id="reminder-title" class="ob-display">When should we remind you?</h2>
-        <p class="ob-lede">Pick a time you would really do <b id="ob-time-habit">it</b>.</p>
-        <div id="reminder-time-options" class="ob-chips" role="radiogroup" aria-labelledby="reminder-title">
-            <button type="button" class="chip btn-press time-opt" role="radio" aria-checked="false" data-val="07:00">Morning 07:00</button>
-            <button type="button" class="chip btn-press time-opt" role="radio" aria-checked="false" data-val="12:30">Lunch 12:30</button>
-            <button type="button" class="chip btn-press time-opt" role="radio" aria-checked="false" data-val="18:00">Evening 18:00</button>
-            <button type="button" class="chip btn-press time-opt" role="radio" aria-checked="false" data-val="21:30">Night 21:30</button>
+    <div id="step-4" class="step-card">
+        <div class="ob-ttl"><p class="ob-lab">Step 4 of 5</p><h2 id="reminder-title" class="ob-display">When should we remind you?</h2></div>
+        <div class="ob-rows">
+            <div id="reminder-time-options" role="radiogroup" aria-labelledby="reminder-title">
+                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="07:00"><time>07:00</time><span>Morning</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="12:30"><time>12:30</time><span>Lunch</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="18:00"><time>18:00</time><span>Evening</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="21:30"><time>21:30</time><span>Night</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+            </div>
+            <label class="ob-row two"><span>Another time</span><input id="reminder-time-input" type="time" value="07:00" class="ob-field"/></label>
         </div>
-        <input id="reminder-time-input" type="time" value="07:00" aria-label="Or choose another time" class="ob-field"/>
     </div>
 
     <!-- STEP 5: First check-in, then save -->
-    <div id="step-5" class="step-card animate-in w-full">
-        <p class="ob-lab" id="ob-check-lab">Step 5 of 5</p>
-        <h2 id="ob-check-title" class="ob-display">Try your first check-in</h2>
-        <div class="d1-habit-row" id="ob-d1-row">
-            <time id="ob-d1-time">07:00</time>
-            <div class="min-w-0">
-                <div id="ob-d1-habit-name">Read 10 pages</div>
-                <div id="ob-d1-habit-sub" class="sr-only" role="status">Practice only</div>
+    <div id="step-5" class="step-card">
+        <div class="ob-ttl"><p class="ob-lab" id="ob-check-lab">Step 5 of 5</p><h2 id="ob-check-title" class="ob-display">Try your first check-in</h2><p id="ob-check-lede" class="sr-only" aria-live="polite"></p></div>
+        <div class="ob-rows">
+            <div class="ob-row" id="ob-d1-row">
+                <time id="ob-d1-time">07:00</time>
+                <span><span id="ob-d1-habit-name">Read 10 pages</span><small id="ob-d1-habit-sub" role="status">Your first check-in</small></span>
+                <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Practice habit check-in" aria-pressed="false"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></button>
             </div>
-            <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Practice habit check-in" aria-pressed="false">
-                <svg viewBox="0 0 11 11" width="19" height="19" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg>
-            </button>
-        </div>
-        <p id="ob-check-lede" class="ob-lede" aria-live="polite">Tap the box. This is how every day works.</p>
-        <div id="ob-save" hidden>
-        <div class="mt-4 space-y-2.5">
-            <button id="google-signin-btn" type="button" class="auth-btn btn-press">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-                <span id="google-btn-text">Continue with Google</span>
-            </button>
-
-            <button id="email-toggle-btn" type="button" class="auth-btn btn-press">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                <span>Continue with email</span>
-            </button>
-
-            <div id="email-form" class="hidden space-y-2.5 pt-1">
-                <div id="name-input-group">
-                    <input id="acc-name-input" type="text" autocomplete="name" class="auth-input outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none" placeholder="Your name"/>
+                <div class="ob-row ob-info"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span>This is how every day works<small>One tap, a few seconds</small></span></div>
+                <div class="ob-row ob-info"><span class="ob-tile rose"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#favorite"/></svg></span><span>Miss a day?<small>The days you finished still count</small></span></div>
+            <div id="ob-save" hidden>
+                <button id="email-toggle-btn" type="button" class="ob-row"><span class="ob-tile sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Continue with email</span></button>
+                <button id="guest-signin-btn" type="button" class="ob-row"><span class="ob-tile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span>Continue as guest<small id="guest-note">Stays on this phone. Needs internet to start.</small></span></button>
+                <button id="auth-switch-btn" type="button" class="ob-row"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#stars"/></svg></span><span>New here?<small>Create an account</small></span></button>
+                <div id="email-form" class="hidden">
+                    <div id="name-input-group"><input id="acc-name-input" type="text" autocomplete="name" class="auth-input" placeholder="Your name" aria-label="Your name"/></div>
+                    <input id="acc-email-input" type="email" autocomplete="email" class="auth-input" placeholder="Email address" aria-label="Email address"/>
+                    <input id="acc-password-input" type="password" autocomplete="new-password" minlength="6" class="auth-input" placeholder="Password (min 6 characters)" aria-label="Password"/>
+                    <button id="other-signin" type="button">Other ways to sign in</button>
                 </div>
-                <input id="acc-email-input" type="email" autocomplete="email" class="auth-input outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none" placeholder="Email address"/>
-                <input id="acc-password-input" type="password" autocomplete="new-password" minlength="6" class="auth-input outline-none focus:outline-none focus:ring-0 focus:shadow-none shadow-none" placeholder="Password (min 6 characters)"/>
-                <button id="email-submit-btn" type="button" class="w-full btn-press bg-primary text-on-primary text-[15px] font-semibold py-3.5 rounded-2xl flex items-center justify-center gap-2">
-                    <span id="email-submit-text">Create Account &amp; Continue</span>
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </button>
             </div>
-
-            <p id="auth-error" class="hidden text-xs font-medium text-error text-center" role="alert" aria-live="polite"></p>
-
-            <div id="guest-divider" class="flex items-center gap-3 py-0.5">
-                <div class="h-px flex-1 bg-[#e5e8e6]"></div>
-                <span class="text-xs text-outline geist">or</span>
-                <div class="h-px flex-1 bg-[#e5e8e6]"></div>
-            </div>
-
-            <button id="guest-signin-btn" type="button" class="auth-btn btn-press" style="background:transparent; border-color:#e4e7e8; color:#414844;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
-                <span>Continue as guest</span>
-            </button>
-        </div>
-                <p id="guest-note" class="mt-3 text-center text-xs text-outline geist">Guest progress stays on this device. Internet is needed to start.</p>
-            <p class="ob-auth-switch"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch-btn" type="button">Log in</button><button id="other-signin" type="button">Other ways to sign in</button></p>
         </div>
     </div>
 
 </main>
+<p id="auth-error" class="hidden text-xs font-medium text-error text-center" role="alert" aria-live="polite"></p>
 
-<!-- The card's button, and Log in on the first step -->
-<div id="bottom-nav-wrap" class="fixed bottom-4 left-4 right-4 z-50 max-w-md mx-auto flex flex-col items-center gap-3 pointer-events-none">
-    <div id="welcome-login-bar" class="pointer-events-auto text-center animate-in">
-        <p class="text-[13px] text-outline">
-            Already have an account?
-            <button id="welcome-login-btn" type="button" class="ml-1 font-semibold text-primary underline underline-offset-4 hover:opacity-80 transition-opacity bg-transparent border-0 p-0 cursor-pointer focus:outline-none">Log in</button>
-        </p>
-    </div>
-    <footer id="bottom-nav" class="w-full pointer-events-auto bg-white/95 backdrop-blur-xl border border-outline-variant/40 rounded-2xl shadow-[0_8px_28px_rgba(1,45,29,0.10)] p-2 flex items-center justify-between gap-2">
-        <button id="next-step-btn" type="button" class="btn-press bg-primary text-on-primary text-[15px] font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition-all flex items-center gap-2">
-            <span id="next-step-label">Get started</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
+<!-- One place for the main button: Continue, Check in, Google or the email form -->
+<div id="bottom-nav-wrap">
+    <footer id="bottom-nav">
+        <button id="prev-step-btn" type="button" aria-label="Back" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+        <button id="next-step-btn" type="button" class="ob-btn"><span id="next-step-label">Get started</span></button>
+        <button id="google-signin-btn" type="button" class="ob-btn"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg><span id="google-btn-text">Continue with Google</span></button>
+        <button id="email-submit-btn" type="button" class="ob-btn"><span id="email-submit-text">Create account</span></button>
     </footer>
 </div>
 </div>
@@ -1267,61 +1210,15 @@
             selectedDuration = pendingGoogleRedirectDraft.selectedDuration;
         }
     }
-    // The station from the landing page, as 25 pictures: each step brings the train closer,
-    // and the practice check-in brings it in. The first picture shows at once, the rest follow.
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stationFrames = Array.from({ length: 25 }, () => null);
-    const stationStops = [0, 5, 10, 14, 18];
-    let trainAt = 0;
-    let trainRolling = false;
-    function trainGoal() {
-        if (authMode === 'login' && currentStep === totalSteps) return 24;
-        if (currentStep === totalSteps && day1RehearsalDone) return 24;
-        return stationStops[currentStep - 1] ?? 0;
-    }
-    function loadStationFrame(index) {
-        if (stationFrames[index]) return stationFrames[index].ready;
-        const image = new Image();
-        const entry = { image, loaded: false };
-        entry.ready = new Promise((resolve) => {
-            image.onload = () => { entry.loaded = true; if (!trainRolling) paintStation(); resolve(); };
-            image.onerror = () => { stationFrames[index] = null; resolve(); };
-        });
-        stationFrames[index] = entry;
-        image.src = `icons/onboarding/train-${String(index).padStart(2, '0')}.webp`;
-        return entry.ready;
-    }
-    function paintStation() {
-        const ctx = document.querySelector('.ob-stage canvas')?.getContext('2d');
-        const wanted = Math.round(trainAt);
-        // Until a picture has arrived, the nearest one that has stands in for it.
-        const nearest = stationFrames.map((entry, index) => (entry?.loaded ? index : -1)).filter((index) => index >= 0)
-            .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
-        if (ctx && nearest !== undefined) ctx.drawImage(stationFrames[nearest].image, 0, 0);
-    }
-    function showTrain(animate = false) {
-        void loadStationFrame(trainGoal());
-        if (!animate || still.matches) { trainAt = trainGoal(); if (!trainRolling) paintStation(); return; }
-        if (trainRolling) return;
-        trainRolling = true;
-        let last = 0;
-        requestAnimationFrame(function roll(now) {
-            const seconds = last ? Math.min(0.05, (now - last) / 1000) : 0;
-            last = now;
-            const left = trainGoal() - trainAt;
-            trainAt += Math.sign(left) * Math.min(Math.abs(left), seconds * (5 + Math.abs(left) * 1.4));
-            paintStation();
-            if (Math.abs(trainGoal() - trainAt) > 0.02) requestAnimationFrame(roll);
-            else { trainAt = trainGoal(); trainRolling = false; paintStation(); }
-        });
-    }
-    async function loadStation() {
-        await loadStationFrame(trainGoal());
-        for (let index = 0; index < stationFrames.length; index += 1) await loadStationFrame(index);
-    }
-    window.addEventListener('load', () => { void loadStation(); }, { once: true });
-    still.addEventListener?.('change', () => showTrain());
-    document.addEventListener('visibilitychange', () => showTrain());
+    // A still picture of the valley at this person's own hour. The words and buttons never wait for it.
+    let paintView = () => {};
+    import('./onboarding-scene.js').then(async (scene) => {
+        await scene.load();
+        paintView = () => scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'));
+        paintView();
+    }).catch(() => { /* The plain sky behind it stays. */ });
+    window.addEventListener('resize', () => paintView());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) paintView(); });
 
     function format12HourTime(hhmm) {
         const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || '07:30'));
@@ -1354,37 +1251,37 @@
 
     // What gets in the way decides which small first habit is offered, and why.
     const SUGGESTIONS = {
-        consistency: ['Read 10 pages', 'You fall out of routine, so start with something that fits any evening.'],
-        distracted: ['25 minutes of deep work', 'You get distracted, so start with one 25-minute focus block.'],
-        time: ['2-minute stretch', 'You run out of time, so start with something that takes two minutes.'],
-        motivation: ['10-minute walk', 'You lose motivation, so start with something easy to want again tomorrow.'],
-        forget: ['Drink a glass of water', 'You forget to check in, so the reminder does the remembering.']
+        consistency: ['Read 10 pages', 'You fall out of routine, so start with something that fits any evening.', 'Fits any evening'],
+        distracted: ['25 minutes of deep work', 'You get distracted, so start with one 25-minute focus block.', 'One block, then you are done'],
+        time: ['2-minute stretch', 'You run out of time, so start with something that takes two minutes.', 'Takes two minutes'],
+        motivation: ['10-minute walk', 'You lose motivation, so start with something easy to want again tomorrow.', 'Easy to want again tomorrow'],
+        forget: ['Drink a glass of water', 'You forget to check in, so the reminder does the remembering.', 'The reminder does the remembering']
     };
     function renderHabitSuggestions() {
         const input = document.getElementById('north-star-input');
         const picked = selectedChallenges.filter((key) => SUGGESTIONS[key]);
-        const keys = (picked.length ? picked : ['consistency', 'motivation', 'forget']).slice(0, 3);
+        // Always three to choose from: the answers first, then the easiest starts.
+        const keys = [...new Set([...picked, 'consistency', 'motivation', 'forget'])].slice(0, 3);
         const names = keys.map((key) => SUGGESTIONS[key][0]);
         document.getElementById('ob-habit-why').textContent = picked.length
             ? SUGGESTIONS[picked[0]][1] : 'Start small. You can add more habits later.';
         if (!names.includes(selectedSuggestion)) selectedSuggestion = names[0];
         const typed = Boolean(input.value.trim());
-        document.getElementById('north-star-chips').replaceChildren(...names.map((name) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'chip btn-press';
-            chip.textContent = name;
-            chip.setAttribute('aria-pressed', String(!typed && name === selectedSuggestion));
-            chip.addEventListener('click', () => {
+        document.getElementById('north-star-chips').replaceChildren(...keys.map((key) => {
+            const [name, , short] = SUGGESTIONS[key];
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'ob-row two habit-opt';
+            row.dataset.name = name;
+            row.innerHTML = `<span>${name}<small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
+            row.setAttribute('aria-pressed', String(!typed && name === selectedSuggestion));
+            row.addEventListener('click', () => {
                 selectedSuggestion = name;
                 input.value = '';
                 renderHabitSuggestions();
             });
-            return chip;
+            return row;
         }));
-    }
-    function syncReminderStep() {
-        document.getElementById('ob-time-habit').textContent = getActiveNorthStarPreview().toLowerCase();
     }
     let practicedHabit = '';
     function syncCheckStep() {
@@ -1402,18 +1299,18 @@
         row.hidden = login;
         row.classList.toggle('done', day1RehearsalDone);
         document.getElementById('ob-d1-habit-sub').textContent = day1RehearsalDone
-            ? 'Checked in. Practice only, no XP awarded.' : 'Practice only';
+            ? 'Done. Practice only, no XP' : 'Your first check-in';
         document.getElementById('ob-check-lab').textContent = login ? 'Welcome back' : 'Step 5 of 5';
         document.getElementById('ob-check-title').textContent = login ? 'Log in to HabitArc'
-            : day1RehearsalDone ? 'Day clear!' : 'Try your first check-in';
+            : day1RehearsalDone ? 'Day clear! Now save it for tomorrow.' : 'Try your first check-in';
         document.getElementById('ob-check-lede').innerHTML = login
             ? 'Your habits and progress come back with you.'
             : day1RehearsalDone
                 ? '<span class="ob-done-msg">You are on your way.</span> Save your progress, so tomorrow remembers today.'
-                : 'Tap the box. This is how every day works.';
+                : 'Check in once to see how every day works.';
         document.getElementById('ob-save').hidden = !(login || day1RehearsalDone);
-        document.getElementById('auth-switch-text').textContent = login ? 'New here?' : 'Already have an account?';
-        document.getElementById('auth-switch-btn').textContent = login ? 'Create an account' : 'Log in';
+        document.getElementById('auth-switch-btn').hidden = !login;
+        syncSheet();
     }
 
     function updateStep() {
@@ -1435,43 +1332,29 @@
         }
         document.getElementById('step-indicator').setAttribute('aria-label', 'Step ' + currentStep + ' of ' + totalSteps);
 
-        const bottomNavWrap = document.getElementById('bottom-nav-wrap');
-        if (bottomNavWrap) {
-            bottomNavWrap.classList.toggle('flex-col-reverse', currentStep === 1);
-        }
-
         const bottomNav = document.getElementById('bottom-nav');
-        if (bottomNav) {
-            bottomNav.style.display = 'flex';
-            bottomNav.classList.toggle('bare', currentStep === 1);
-            bottomNav.classList.toggle('w-full', currentStep < totalSteps);
-            bottomNav.classList.toggle('self-start', currentStep === totalSteps);
-        }
+        if (bottomNav) bottomNav.style.display = '';
 
         const welcomeLoginBar = document.getElementById('welcome-login-bar');
         if (welcomeLoginBar) {
-            welcomeLoginBar.style.display = (currentStep === 1 && !pendingGoogleRedirectDraft) ? 'block' : 'none';
+            welcomeLoginBar.style.display = (currentStep === 1 && !pendingGoogleRedirectDraft) ? '' : 'none';
         }
-
-        // Step 1 highlights "Get started"; Step 8 delegates primary CTA to Google / email buttons.
-        const nextBtn = document.getElementById('next-step-btn');
-        const nextLabel = document.getElementById('next-step-label');
-        if (nextLabel) nextLabel.textContent = (currentStep === 1) ? 'Get started' : 'Continue';
-        if (nextBtn) {
-            nextBtn.style.display = (currentStep === totalSteps) ? 'none' : 'flex';
-            nextBtn.classList.toggle('w-full', currentStep === 1);
-            nextBtn.classList.toggle('justify-center', currentStep === 1);
-            nextBtn.classList.toggle('py-3.5', currentStep === 1);
-            nextBtn.classList.toggle('py-2.5', currentStep !== 1);
-        }
-
-        const main = document.querySelector('main');
-        if (main) main.parentElement.scrollTop = 0;
 
         if (currentStep === 3) renderHabitSuggestions();
-        if (currentStep === 4) syncReminderStep();
         if (currentStep === totalSteps) syncCheckStep();
-        showTrain(true);
+        syncSheet();
+    }
+
+    // The sheet has one main button. Its job follows the step: go on, check in, Google, or send the email form.
+    function syncSheet() {
+        const last = currentStep === totalSteps;
+        const state = !last ? 'flow'
+            : authMode === 'register' && !day1RehearsalDone ? 'check'
+                : document.getElementById('email-form').classList.contains('hidden') ? 'save' : 'email';
+        const sheet = document.querySelector('.ob-card');
+        sheet.dataset.state = state;
+        sheet.dataset.step = String(currentStep);
+        document.getElementById('next-step-label').textContent = currentStep === 1 ? 'Get started' : last ? 'Check in' : 'Continue';
     }
 
     // Shared helper for multi-select option toggles + custom option builders (Steps 2 & 3)
@@ -1631,8 +1514,8 @@
     // Step 3: a typed habit replaces the suggestion.
     const northStarInputEl = document.getElementById('north-star-input');
     northStarInputEl?.addEventListener('input', () => {
-        document.querySelectorAll('#north-star-chips .chip').forEach((chip) => {
-            chip.setAttribute('aria-pressed', String(!northStarInputEl.value.trim() && chip.textContent === selectedSuggestion));
+        document.querySelectorAll('#north-star-chips .habit-opt').forEach((chip) => {
+            chip.setAttribute('aria-pressed', String(!northStarInputEl.value.trim() && chip.dataset.name === selectedSuggestion));
         });
     });
 
@@ -1645,7 +1528,6 @@
         d1CheckBtn.setAttribute('aria-pressed', String(done));
         d1CheckBtn.classList.toggle('checked', done);
         syncCheckStep();
-        showTrain(true);
     }
     d1CheckBtn.addEventListener('click', () => setPracticeDone(!day1RehearsalDone));
 
@@ -1662,9 +1544,9 @@
 
     // Reveal the email form on demand. It takes the place of the other choices, so the page never has to scroll.
     function closeEmailForm() {
-        document.getElementById('ob-save').classList.remove('email-open');
         document.getElementById('email-form').classList.add('hidden');
         document.getElementById('email-toggle-btn').classList.remove('hidden');
+        syncSheet();
     }
     document.getElementById('other-signin').addEventListener('click', () => { clearAuthError(); closeEmailForm(); });
     const emailToggleBtn = document.getElementById('email-toggle-btn');
@@ -1673,7 +1555,7 @@
         emailToggleBtn.addEventListener('click', () => {
             emailForm.classList.remove('hidden');
             emailToggleBtn.classList.add('hidden');
-            document.getElementById('ob-save').classList.add('email-open');
+            syncSheet();
             const firstFieldId = authMode === 'register' ? 'acc-name-input' : 'acc-email-input';
             document.getElementById(firstFieldId)?.focus();
         });
@@ -1721,7 +1603,7 @@
         const readySummaryEl = document.getElementById('ob-ready-summary');
         if (readySummaryEl) readySummaryEl.style.display = mode === 'register' ? '' : 'none';
         if (guestDivider) guestDivider.style.display = mode === 'register' ? 'flex' : 'none';
-        if (guestSignInBtn) guestSignInBtn.style.display = mode === 'register' ? 'flex' : 'none';
+        if (guestSignInBtn) guestSignInBtn.hidden = mode !== 'register';
         if (guestNote) guestNote.style.display = mode === 'register' ? 'block' : 'none';
         if (mode === 'register') {
             if (tabRegister) {
@@ -1737,7 +1619,7 @@
             if (authTitle) authTitle.textContent = 'Save Your Progress';
             if (authSub) authSub.textContent = 'Sign in to sync across devices.';
             if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
-            if (emailSubmitText) emailSubmitText.textContent = 'Create Account & Continue';
+            if (emailSubmitText) emailSubmitText.textContent = 'Create account';
         } else {
             if (tabLogin) {
                 tabLogin.classList.add('bg-primary', 'text-on-primary');
@@ -1752,10 +1634,9 @@
             if (authTitle) authTitle.textContent = 'Welcome Back';
             if (authSub) authSub.textContent = 'Log in to sync your existing habits & profile.';
             if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
-            if (emailSubmitText) emailSubmitText.textContent = 'Sign In & Continue';
+            if (emailSubmitText) emailSubmitText.textContent = 'Log in';
         }
         syncCheckStep();
-        showTrain(false);
     }
 
     function restoreGoogleRedirectDraft(draft = pendingGoogleRedirectDraft) {
@@ -2200,6 +2081,7 @@
     }
     // Bottom navigation controls
     document.getElementById('prev-step-btn').addEventListener('click', function() {
+        if (document.querySelector('.ob-card').dataset.state === 'email') { clearAuthError(); closeEmailForm(); return; }
         if (currentStep === totalSteps && jumpedToLoginFromStep1) {
             jumpedToLoginFromStep1 = false;
             currentStep = 1;
@@ -2214,6 +2096,8 @@
         if (currentStep < totalSteps) {
             currentStep++;
             updateStep();
+        } else {
+            setPracticeDone(true);
         }
     });
 
