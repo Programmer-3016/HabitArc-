@@ -684,8 +684,8 @@ const HabitArc = (() => {
         });
     }
 
-    function _createCompletionHistoryRecord(habitId, date, completed) {
-        const timestamp = new Date().toISOString();
+    function _createCompletionHistoryRecord(habitId, date, completed, deviceTime) {
+        const timestamp = Number.isSafeInteger(deviceTime) ? new Date(deviceTime).toISOString() : new Date().toISOString();
         return {
             id: _completionRecordId(habitId, date),
             habitId,
@@ -1017,7 +1017,7 @@ const HabitArc = (() => {
     }
 
     // ─── Completion Tracking ────────────────────────
-    function completeHabit(id, date) {
+    function completeHabit(id, date, { deviceTime } = {}) {
         date = date || _today();
         const data = _getData();
         const habit = data.habits.find(h => h.id === id);
@@ -1025,7 +1025,7 @@ const HabitArc = (() => {
         const prevLevel = _computeAiProgressionFrom(data).level;
         if (!habit.completions) habit.completions = {};
         habit.completions[date] = true;
-        const record = _createCompletionHistoryRecord(id, date, true);
+        const record = _createCompletionHistoryRecord(id, date, true, deviceTime);
         data.completionHistory[record.id] = record;
         _queueCompletionHistoryOperation(record.id, 'upsert');
         const nextProg = _computeAiProgressionFrom(data);
@@ -1036,8 +1036,8 @@ const HabitArc = (() => {
             };
         }
         _save(data);
-        playCompletionSound();
-        if (typeof window !== 'undefined' && nextProg.level > prevLevel) {
+        if (!deviceTime) playCompletionSound();
+        if (!deviceTime && typeof window !== 'undefined' && nextProg.level > prevLevel) {
             window.dispatchEvent(new CustomEvent('habitarc:ai-level-up', {
                 detail: { fromLevel: prevLevel, toLevel: nextProg.level, prog: getAiProgression() }
             }));
@@ -1398,6 +1398,7 @@ const HabitArc = (() => {
     // notifications via @capacitor/local-notifications. In web/PWA mode, HabitArc
     // checks on minute boundaries + tab wake-up with a 3-hour catch-up grace window.
     let nativePermissionCache = 'default';
+    let nativeExactAccess = false;
     let nativeModulePromise = null;
     let nativeSyncDebounceTimer = null;
 
@@ -1431,6 +1432,13 @@ const HabitArc = (() => {
         return nativeModulePromise;
     }
 
+    function clearNativeDevice() {
+        window.HabitArcNativeReminders?.invalidateDevice?.();
+        const device = window.Capacitor?.Plugins?.HabitArcTicketNotifications;
+        if (!device?.clearDevice) return;
+        return device.clearDevice().catch(() => console.warn('HabitArc: could not clear device state.'));
+    }
+
     async function syncNativeReminders() {
         if (!_isCapacitorNative() && !(typeof window !== 'undefined' && window.HabitArcNativeReminders)) {
             return { synced: false, count: 0 };
@@ -1439,7 +1447,11 @@ const HabitArc = (() => {
         if (!bridge?.syncFromHabitArc) return { synced: false, count: 0 };
         const perm = await bridge.checkNativePermission?.();
         if (perm?.permission) nativePermissionCache = perm.permission;
-        return bridge.syncFromHabitArc(HabitArc);
+        nativeExactAccess = Boolean(perm?.exact);
+        if (explicitSignOutInProgress) return { synced: false, count: 0 };
+        const result = await bridge.syncFromHabitArc(HabitArc);
+        window.dispatchEvent(new CustomEvent('habitarc:device-synced', { detail: result }));
+        return result;
     }
 
     function _queueNativeReminderSync() {
@@ -1474,10 +1486,11 @@ const HabitArc = (() => {
             morningPlan: Boolean(settings.morningPlan),
             supported,
             nativeSupported,
+            nativeExactAccess,
             permission,
             delivery: !supported || permission !== 'granted'
                 ? 'permission-required'
-                : (nativeSupported ? 'native-exact' : 'while-open')
+                : (nativeSupported ? (nativeExactAccess ? 'native-exact' : 'native-approximate') : 'while-open')
         };
     }
 
@@ -1787,7 +1800,7 @@ const HabitArc = (() => {
                 }
                 return {
                     sent: Boolean(res.sent),
-                    delivery: 'native-exact',
+                    delivery: nativeExactAccess ? 'native-exact' : 'native-approximate',
                     message: res.message || `Test reminder sent from ${aiName}!`
                 };
             }
@@ -2029,6 +2042,15 @@ const HabitArc = (() => {
     function _startReminderScheduler() {
         if (reminderSchedulerStarted || typeof window === 'undefined') return;
         reminderSchedulerStarted = true;
+        if (_isCapacitorNative()) {
+            window.addEventListener('habitarc:device-action', _queueNativeReminderSync);
+            window.addEventListener('habitarc:sync-status-changed', _queueNativeReminderSync);
+            window.addEventListener('pageshow', _queueNativeReminderSync);
+            window.addEventListener('focus', _queueNativeReminderSync);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) _queueNativeReminderSync();
+            });
+        }
         void checkReminderSchedule();
         void syncNativeReminders();
         window.setInterval(() => void checkReminderSchedule(), REMINDER_CHECK_INTERVAL_MS);
@@ -2142,6 +2164,7 @@ const HabitArc = (() => {
         });
         _removeStorageValue(`habitarc_streak_celebrated_${activeUserId || 'local'}`);
         _save(resetData);
+        void clearNativeDevice();
     }
 
     // ─── Restore (merge-only; never replace the local account) ──────
@@ -2550,6 +2573,7 @@ const HabitArc = (() => {
         _removeStorageValue(ACTIVE_USER_KEY);
         _removeStorageValue(AUTH_USER_CACHE_KEY);
         lastKnownStorageRaw = _readStorageValue(activeStorageKey);
+        void clearNativeDevice();
         _emitDataChange('signed-out', true);
 
         if (_isProtectedAppPage()) {
@@ -2683,6 +2707,8 @@ const HabitArc = (() => {
         _clearCloudSubscription();
         cloudActivatedUserId = user.uid;
         const storageChanged = _activateScopedStorage(user.uid);
+        if (storageChanged) void clearNativeDevice();
+        _queueNativeReminderSync();
         _emitDataChange('user-cache', storageChanged);
         void _hydrateCloudUser(user);
     }
@@ -2803,7 +2829,9 @@ const HabitArc = (() => {
         if (!authClient) {
             throw new Error('Authentication is not available right now.');
         }
+        if (_isCapacitorNative()) await syncNativeReminders();
         explicitSignOutInProgress = true;
+        await clearNativeDevice();
         // On shared Android devices, stop this account's browser push before
         // switching identities. Cloud record removal is best-effort offline.
         try {
@@ -2820,6 +2848,7 @@ const HabitArc = (() => {
             await authClient.signOut();
         } catch (error) {
             explicitSignOutInProgress = false;
+            _queueNativeReminderSync();
             throw error;
         }
     }
@@ -2930,6 +2959,7 @@ const HabitArc = (() => {
             throw error;
         }
 
+        await clearNativeDevice();
         await _wipeAccountNotesIndexedDB(targetUid);
         _wipeScopedBrowserStorage(targetUid);
         _removeStorageValue(AUTH_USER_CACHE_KEY);
@@ -3488,7 +3518,8 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     const reducedMotionStyleId = 'habitarc-accessibility-styles';
     const liveRegionId = 'habitarc-live-region';
     let deferredInstallPrompt = null;
-    let pwaInstalled = window.matchMedia?.('(display-mode: standalone)').matches
+    let pwaInstalled = Boolean(window.Capacitor?.isNativePlatform?.())
+        || window.matchMedia?.('(display-mode: standalone)').matches
         || window.navigator.standalone === true;
 
     function emitPWAStateChange() {

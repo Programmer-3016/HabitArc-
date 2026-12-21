@@ -302,7 +302,7 @@
 <section class="hs-ledger-block" aria-labelledby="hs-ledger-app-heading">
   <header class="hs-ledger-hdr">
     <h3 id="hs-ledger-app-heading">01 · App &amp; Device Health</h3>
-    <span>PWA · Offline</span>
+    <span id="device-platform">PWA · Offline</span>
   </header>
   <div class="hs-ledger-item">
     <div class="hs-ledger-copy">
@@ -310,6 +310,22 @@
       <p id="pwa-install-description">Install HabitArc for instant home-screen launch and offline habit logging.</p>
     </div>
     <button id="pwa-install-btn" type="button" class="hs-ledger-cap is-mint">Install ↗</button>
+  </div>
+  <div id="android-tools" class="hs-ledger-group" hidden>
+    <div class="hs-ledger-item hs-ledger-item-flat">
+      <div class="hs-ledger-copy">
+        <strong>Today widget</strong>
+        <p id="widget-hint" role="status">See pending habits and check in from your home screen.</p>
+      </div>
+      <button type="button" id="pin-widget" class="hs-ledger-cap is-mint">Add widget</button>
+    </div>
+    <div class="hs-ledger-item hs-ledger-item-flat" id="alarm-precision">
+      <div class="hs-ledger-copy">
+        <strong>Reminder timing</strong>
+        <p>Android may delay reminders. Allow Alarms &amp; reminders for precise timing.</p>
+      </div>
+      <button type="button" id="enable-alarms" class="hs-ledger-cap">Settings ↗</button>
+    </div>
   </div>
   <div class="hs-ledger-group" id="ha-device-readiness">
     <div class="hs-ledger-item hs-ledger-item-flat">
@@ -713,7 +729,7 @@
         if(morningPlanToggle)morningPlanToggle.checked=preferences.morningPlan;
         if (dailyDesc) {
             dailyDesc.textContent = preferences.nativeSupported
-                ? 'Exact local alarms at each habit’s scheduled time (works offline)'
+                ? 'Check in or snooze for 10 minutes, even with HabitArc closed.'
                 : "Notify me at each habit's time while HabitArc is open (3h wake catch-up)";
         }
         if (testNotificationBtn) {
@@ -724,8 +740,8 @@
             setNotificationStatus('Notifications are not supported in this browser.', 'error');
         } else if (preferences.permission === 'granted' && (preferences.dailyReminder || preferences.weeklySummary || preferences.taskAlerts || preferences.morningPlan)) {
             setNotificationStatus(
-                preferences.nativeSupported
-                    ? 'Exact device reminders are active (even when HabitArc is closed).'
+                preferences.nativeSupported && preferences.dailyReminder
+                    ? (preferences.nativeExactAccess ? 'Device reminders enabled.' : 'Reminders enabled. Android may delay delivery.')
                     : 'Notifications are enabled while HabitArc is open.',
                 'success'
             );
@@ -814,6 +830,37 @@
 
     updateReminderUI();
     window.addEventListener('habitarc:data-changed', updateReminderUI);
+    const device = window.Capacitor?.Plugins?.HabitArcTicketNotifications;
+    if (device?.pinWidget && window.Capacitor.isNativePlatform?.()) {
+        document.getElementById('device-platform').textContent = 'Android';
+        document.getElementById('pwa-install-btn').closest('.hs-ledger-item').style.display = 'none';
+        document.getElementById('ha-bg-push-heading').closest('.hs-ledger-group').hidden = true;
+        document.getElementById('android-tools').hidden = false;
+        const precision = document.getElementById('alarm-precision');
+        const hint = document.getElementById('widget-hint');
+        const setTiming = () => {
+            const prefs = HabitArc.getReminderPreferences();
+            precision.style.display = prefs.nativeExactAccess || !prefs.dailyReminder ? 'none' : '';
+        };
+        setTiming();
+        window.addEventListener('habitarc:data-changed', setTiming);
+        window.addEventListener('habitarc:device-synced', ({ detail }) => {
+            setTiming();
+            updateReminderUI();
+            if (detail?.error) setNotificationStatus('Could not update Android reminders. Reopen HabitArc to retry.', 'error');
+        });
+        document.getElementById('pin-widget').addEventListener('click', async () => {
+            const result = await device.pinWidget().catch(() => null);
+            hint.textContent = result?.requested
+                ? 'Confirm placement on your home screen.'
+                : 'Long-press your home screen, open Widgets and choose HabitArc.';
+        });
+        document.getElementById('enable-alarms').addEventListener('click', () => {
+            device.openAlarmSettings().catch(() => {
+                precision.querySelector('p').textContent = 'Open Android Settings → Special app access → Alarms & reminders.';
+            });
+        });
+    }
 
     const installButton = document.getElementById('pwa-install-btn');
     const installDescription = document.getElementById('pwa-install-description');

@@ -745,6 +745,7 @@
     const reminderInputEl = document.getElementById('reminder-time-input');
     const reminderClearBtn = document.getElementById('reminder-clear-btn');
     const reminderHintEl = document.getElementById('reminder-status-hint');
+    window.addEventListener('habitarc:device-synced', syncReminderHintUI);
 
     function syncReminderHintUI() {
         syncLivePreview();
@@ -759,10 +760,10 @@
         if (!prefs || !prefs.supported) {
             reminderHintEl.textContent = 'Saved on habit; notifications are not supported in this browser.';
         } else if (prefs.permission === 'denied') {
-            reminderHintEl.textContent = 'Time will save, but notifications are blocked in browser settings.';
+            reminderHintEl.textContent = 'Time will save, but notifications are blocked in device settings.';
         } else if (prefs.permission === 'granted' && prefs.dailyReminder) {
             reminderHintEl.textContent = prefs.nativeSupported
-                ? 'Exact local alarm active on this device.'
+                ? (prefs.nativeExactAccess ? 'Device reminder with Done and Snooze.' : 'Device reminder with Done and Snooze. Android may delay it.')
                 : 'Daily reminder active while HabitArc is open.';
         } else if (prefs.permission === 'granted') {
             reminderHintEl.textContent = 'Reminders turn on when you save.';

@@ -53,6 +53,7 @@ Access the deployed application on Vercel:
 - **Reset Options**: Option to reset or seed demo data.
 
 ### 6. 📲 PWA App Shell & Reminders
+- **Android development build**: [Build and verify the native app](android/README.md) for offline habit alarms with Done/Snooze and a resizable Today widget. These are not PWA shortcuts or Web Push features.
 - **Installable PWA**: `manifest.webmanifest` with square `192×192`, `512×512`, `maskable`, and `180×180` Apple touch icons (`icons/`), app shortcuts, and install banners/controls across Dashboard, Profile, and Settings.
 - **Offline app shell**: The service worker serves precached pages and scripts immediately, then refreshes them in the background. Links with query parameters go to the network first; offline, they fall back to the cached page without storing a query-specific response. Firebase Auth helpers, API calls, and Firebase backends bypass this cache.
 - **Local Reminder Delivery**: Daily habit reminders and the weekly check-in can use browser notifications while HabitArc is open, after an explicit permission choice.

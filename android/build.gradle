@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.application' version '8.10.1' apply false
+    id 'com.android.library' version '8.10.1' apply false
+}
+
+ext {
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    minSdkVersion = 26
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

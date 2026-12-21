@@ -1,7 +1,5 @@
-/* Native exact-time reminder bridge for Capacitor (Android / iOS).
- * Schedules OS-level exact repeating alarms via @capacitor/local-notifications
- * at zero server cost (pure reminders — no notification action buttons),
- * while staying a safe no-op in regular desktop/mobile browsers. */
+/* Android owns local alarms, widget snapshots and a durable check-in queue.
+ * Older Capacitor shells keep the LocalNotifications fallback. */
 
 export const CHANNEL_ID = 'habitarc_exact_reminders';
 
@@ -145,6 +143,10 @@ export function buildNativeNotificationSpecs({
 
 let channelInitialised = false;
 let syncChain = Promise.resolve();
+let deviceGeneration = 0;
+function invalidateDevice() {
+    deviceGeneration++;
+}
 
 async function ensureNativeChannel(plugin) {
     if (!plugin || channelInitialised) return;
@@ -166,6 +168,12 @@ async function ensureNativeChannel(plugin) {
 }
 
 export async function checkNativePermission(win = typeof window !== 'undefined' ? window : null) {
+    const device = getCustomTicketPlugin(win);
+    if (device?.devicePermission) {
+        const { display, exact } = await device.devicePermission().catch(() => ({}));
+        return { supported: true, exact: Boolean(exact),
+            permission: ['granted', 'denied'].includes(display) ? display : 'default' };
+    }
     const plugin = getLocalNotificationsPlugin(win);
     if (!plugin) return { supported: false, permission: 'unsupported' };
     try {
@@ -179,6 +187,14 @@ export async function checkNativePermission(win = typeof window !== 'undefined' 
 }
 
 export async function requestNativePermission(win = typeof window !== 'undefined' ? window : null) {
+    const device = getCustomTicketPlugin(win);
+    if (device?.allowReminders) {
+        const { display, exact } = await device.allowReminders().catch(() => ({}));
+        const granted = display === 'granted';
+        return { supported: true, granted, exact: Boolean(exact),
+            permission: granted ? 'granted' : display === 'denied' ? 'denied' : 'default',
+            message: granted ? 'Android notifications allowed.' : 'Allow notifications in Android settings.' };
+    }
     const plugin = getLocalNotificationsPlugin(win);
     if (!plugin) return { supported: false, granted: false, permission: 'unsupported' };
     try {
@@ -204,7 +220,66 @@ export async function requestNativePermission(win = typeof window !== 'undefined
     }
 }
 
+function deviceOwner(app) {
+    const account = app.getCloudSyncStatus().userId;
+    return account && account === app.getAuthUser()?.uid && app.isOnboardingComplete() ? account : null;
+}
+
+// Minimal, device-private snapshot. Notes, auth tokens and historic data stay out.
+function deviceHabits(app) {
+    const today = app.today();
+    const yesterday = new Date(today + 'T12:00:00Z');
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+    const prev = yesterday.toISOString().slice(0, 10);
+    return app.getHabits().filter(h => h.id && (!h.starterHabit || h.starterAdoptedOn)).map(h => {
+        const current = h.scheduleHistory?.findLast?.(p => p.from <= today && Array.isArray(p.days));
+        const days = current?.days ?? h.repeat ?? ALL_DAYS;
+        return {
+            id: h.id, name: String(h.name || 'Habit').slice(0, 80),
+            days: ALL_DAYS.reduce((mask, d, i) => days.includes(d) ? mask | (1 << i) : mask, 0),
+            from: h.starterAdoptedOn || h.createdAt || '',
+            time: parseReminderTime(h.reminder) ? h.reminder.trim() : '',
+            completed: { [today]: !!h.completions?.[today], [prev]: !!h.completions?.[prev] }
+        };
+    });
+}
+
+async function syncDevice(app, device, generation) {
+    if (generation !== deviceGeneration) return { synced: false, reason: 'account-changed' };
+    const owner = deviceOwner(app);
+    if (!owner) return { synced: false, reason: 'waiting-for-account' };
+    const { actions = [] } = await device.readActions({ owner });
+    if (generation !== deviceGeneration) return { synced: false, reason: 'account-changed' };
+    const ack = [];
+    for (const { key, id, day, at } of actions) {
+        if (deviceOwner(app) !== owner) return { synced: false, reason: 'account-changed' };
+        const habit = app.getHabitById(id);
+        if (!habit) {
+            // An account cache may not yet have hydrated. Do not lose an offline tap.
+            if (app.getCloudSyncStatus().connected) ack.push(key);
+            continue;
+        }
+        const record = app.getCompletionHistory(id).find(r => r.date === day);
+        if (!Number.isSafeInteger(at) || at <= 0 || !app.isScheduledOn(habit, day)
+                || habit.completions?.[day] || Date.parse(record?.updatedAt) >= at) {
+            ack.push(key); // Already applied, ineligible, or a newer explicit undo.
+            continue;
+        }
+        // Preserve the local action date across midnight, not the date the app opened.
+        app.completeHabit(id, day, { deviceTime: at });
+        if (app.isCompletedOn(id, day)) ack.push(key);
+    }
+    if (deviceOwner(app) !== owner) return { synced: false, reason: 'account-changed' };
+    const result = await device.syncTickets({
+        owner, ack, habits: deviceHabits(app),
+        enabled: !!app.getReminderPreferences().dailyReminder,
+        aiName: (app.normaliseAiName(app.getSettings().aiName) || 'ARC').toUpperCase()
+    });
+    return { synced: true, mode: 'android', count: result.count, applied: ack.length };
+}
+
 export function syncFromHabitArc(app, win = typeof window !== 'undefined' ? window : null) {
+    const generation = deviceGeneration;
     const ticketPlugin = getCustomTicketPlugin(win);
     const plugin = getLocalNotificationsPlugin(win);
     if ((!ticketPlugin && !plugin) || !app) return Promise.resolve({ synced: false, count: 0 });
@@ -212,6 +287,8 @@ export function syncFromHabitArc(app, win = typeof window !== 'undefined' ? wind
     syncChain = syncChain
         .catch(() => undefined)
         .then(async () => {
+            // Check-ins and the widget must work even if notifications are off.
+            if (ticketPlugin?.readActions) return syncDevice(app, ticketPlugin, generation);
             if (plugin) {
                 const perm = await checkNativePermission(win);
                 if (perm.permission !== 'granted') {
@@ -272,13 +349,13 @@ export async function sendNativeTestNotification(win = typeof window !== 'undefi
     const ticketPlugin = getCustomTicketPlugin(win);
     const plugin = getLocalNotificationsPlugin(win);
     if (!ticketPlugin && !plugin) return { sent: false, supported: false };
-    if (plugin) {
+    if (plugin || ticketPlugin?.devicePermission) {
         const perm = await checkNativePermission(win);
         if (perm.permission !== 'granted') {
             const req = await requestNativePermission(win);
             if (!req.granted) return { sent: false, supported: true, message: req.message };
         }
-        await ensureNativeChannel(plugin);
+        if (plugin) await ensureNativeChannel(plugin);
     }
     if (ticketPlugin && typeof ticketPlugin.sendTestTicket === 'function') {
         await ticketPlugin.sendTestTicket({
@@ -309,6 +386,7 @@ const HabitArcNativeReminders = Object.freeze({
     computeNativeNotificationId,
     buildNativeNotificationSpecs,
     checkNativePermission,
+    invalidateDevice,
     requestNativePermission,
     syncFromHabitArc,
     sendNativeTestNotification,

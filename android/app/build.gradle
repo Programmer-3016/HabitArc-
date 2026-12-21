@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+def repository = rootProject.file('..')
+def generated = layout.buildDirectory.dir('generated/habitarc')
+def webAssets = providers.exec {
+    workingDir rootProject.projectDir
+    commandLine 'node', 'web-assets.mjs'
+}.standardOutput.asText.get().readLines()
+
+// Never copy the repository or the legacy webDir "." into an APK. Sync also
+// removes stale assets from this task's private output on incremental builds.
+if (!webAssets.contains('index.html')) throw new GradleException('HabitArc web assets missing')
+def syncHabitArc = tasks.register('syncHabitArc', Sync) {
+    from(repository) {
+        include webAssets
+        into 'assets/public'
+    }
+    from(rootProject.file('../icons/icon-maskable-512.png')) {
+        rename { 'ic_habitarc.png' }
+        into 'res/drawable-nodpi'
+    }
+    into generated
+    includeEmptyDirs = false
+}
+
+android {
+    namespace 'app.habitarc.tracker'
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId 'app.habitarc.tracker'
+        minSdk rootProject.ext.minSdkVersion
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName '1.0-dev'
+    }
+
+    sourceSets {
+        main {
+            java.srcDir rootProject.file('../capacitor-ticket-plugin/java')
+            res.srcDir rootProject.file('../capacitor-ticket-plugin/res')
+            res.srcDir(generated.map { it.dir('res') })
+            assets.srcDir(generated.map { it.dir('assets') })
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn syncHabitArc }
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    implementation project(':capacitor-android')
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.15.0'
+}
