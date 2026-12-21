@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { PX, PPM, ramp, hex, h2, fbm, texOf, billboard, mulberry } from './px.js';
 import { mat } from './kit.js';
-import { text, textW } from '../pixel-kit.js';
+import { text, textW } from './pixel-kit.js';
 
 export const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export const INK = '#1c1533';

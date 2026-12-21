@@ -77,8 +77,8 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.doesNotMatch(onboarding,/ob-d1-check-btn|Try your first check-in/, 'the last step saves the plan, with no practice check-in');
   assert.doesNotMatch(onboarding,/plan-habits\.svg/, 'icons are in the page, so none pops in late');
   const landing=read('landing/index.html');
-  assert.equal((landing.match(/class="dep"/g)||[]).length, 4, 'the landing habits are in the HTML, not added later');
-  assert.match(landing,/id="sketch"/, 'the town has a sketch to stand in for it');
+  assert.equal((landing.match(/href="\.\.\/Onboarding\.html"/g)||[]).length, 4, 'every way into the app from the landing leads to onboarding');
+  assert.match(landing,/#world::before\{[^}]*open-wide\.webp/, 'a picture of the harbour stands in until the world is ready');
   assert.match(read('dashboard-scenery.js'),/classList\.add\('ready'\)/, 'the Today picture appears in one piece');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);

@@ -1,87 +1,113 @@
-// What the visitor can do on the landing page: tick the day, knock on doors, open chests, talk to ARC.
-import { setup, play, hush } from './sound.js';
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)'), make = (t, c, h = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; return e; }, sum = a => a.reduce((p, c) => p + c, 0);
-const button = (c, h, f) => { const b = make('button', c, h); b.type = 'button'; b.onclick = f; return b; };
-let world = null, last = -1, mine = ''; const done = [0, 0, 0, 0], on = [0, 0, 0, 0, 0, 0];
-setup($('#sound'), () => world?.night ?? 0);
+// The landing page: scrolling walks one night's road. Harbour, the old keeper, town, forest, the long steps, the castle.
+import { setup, play, voice, film as score } from './sound.js';
+const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)'), go = sel => $(sel).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: sel === '#keeper' ? 'end' : 'center' });
+const make = (t, c, f) => { const e = document.createElement(t); if (c) e.className = c; if (t === 'button') { e.type = 'button'; e.onclick = f; } return e; }, chip = (label, f) => { const b = make('button', 'chip', f); b.textContent = label; return b; };
+let W = null, who = 0; setup($('#sound'), () => 1);
 
-// ── 1. today at the station ──
-const boxes = [...document.querySelectorAll('.dep')], onward = $('#onward'), today = () => { const d = sum(done); $('#count').textContent = d === 4 ? 'Day clear!' : d ? `${d} of 4` : 'Try it: tick all 4'; onward.textContent = d === 4 ? 'Follow the train' : 'See the town'; boxes.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); world?.ticks(d); world?.chest(0, d === 4 || chest === 0); building(); summary(); };
-$('#board').onclick = null; boxes.forEach((b, i) => { done[i] = +(b.getAttribute('aria-checked') === 'true'); b.onclick = () => { done[i] ^= 1; play(done[i] ? 'tick' : 'untick'); today(); }; });
-$('#reset').onclick = () => { done.fill(0); play('untick'); today(); };
+const CREW = [
+  ['beam', 'Kai', 'Swordsman', 'Quit sword school twice. The third time, he promised one swing a day.', 'Steady. One day at a time.', 'Small and steady. Here is tomorrow.', 'I quit sword school twice. The third time I promised one swing a day.', 'One swing. That is how every master starts.'],
+  ['winky', 'Daigo', 'Samurai', 'Guards a gate nobody has attacked in nine years. He is still there at dawn.', 'A promise is kept daily.', 'A promise, then. We keep it daily.', 'Nobody has attacked my gate in nine years. I was still there every dawn.', 'Then showing up will be no trouble.'],
+  ['nova', 'Jiro', 'Ronin', 'Lost his master, his map and most Mondays. He always finds the road again.', 'Missed one? So did I. Come on.', 'Even I can do this one.', 'I lost my master, my map and most Mondays. I always find the road again.', 'Good. Finding it again is the whole skill.'],
+  ['shades', 'Rin', 'Ninja', 'Said four words last winter. Finished everything on the list.', 'Less talk. Go.', 'Good. Go.', 'We leave now.', 'Four words last winter, three tonight. Chatty.'],
+  ['locked', 'Yuki', 'Ice mage', 'Froze a waterfall one drop a night. It took eleven years.', 'Slow is still forward.', 'No hurry. This is enough.', 'I froze a waterfall, one drop a night. It took eleven years.', 'And nobody remembers the slow nights. Only the waterfall.'],
+  ['zen', 'Goro', 'Oni', 'Used to be the monster under the bed. Now he chases people out of it.', 'I do not take excuses.', 'No excuses left. Look.', 'I was the monster under the bed. Now I chase people out of it.', 'Ha! Then mornings are safe with you.']];
 
-// the day is done and the train is leaving: the page rides along to the street, unless the visitor takes over
-function ride() {
-  const y0 = scrollY, e = $('[data-shot=h0]'); if (still.matches || y0 > innerHeight * .35) return; let stop = false, t0 = 0; const off = () => { stop = true; }, ev = ['wheel', 'touchstart', 'pointerdown', 'keydown']; ev.forEach(n => addEventListener(n, off, { passive: true, once: true })); const end = () => ev.forEach(n => removeEventListener(n, off));
-  setTimeout(() => requestAnimationFrame(function f(t) { if (stop || sum(done) < 4) return end(); t0 ||= t; const k = Math.min(1, (t - t0) / 3400), q = k * k * (3 - 2 * k), b = e.getBoundingClientRect(), y1 = b.top + scrollY + (b.height - innerHeight) / 2; scrollTo({ top: y0 + (y1 - y0) * q, behavior: 'instant' }); k < 1 ? requestAnimationFrame(f) : end(); }), 900);
-}
+let firstTick = () => { };
+// ── tonight: a tick sends the companion out ──
+{ const done = [0, 0, 0], names = ['Read 10 pages', 'Drink water', 'Walk for 10 minutes'], box = $('#ticks'), all = [];
+  const draw = () => { const n = done.filter(Boolean).length; $('#count').textContent = n === 3 ? 'The street is clear' : n ? `${n} caught, ${3 - n} left` : 'Try it: tick one'; all.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); again.hidden = n < 3; };
+  names.forEach((n, i) => { const b = make('button', 'tick', () => { done[i] ^= 1; play(done[i] ? 'tick' : 'untick'); if (done[i]) W?.hunt(); draw(); }); b.setAttribute('role', 'checkbox'); b.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#121215" stroke-width="4" stroke-linecap="square" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></i><span></span>'; b.lastChild.textContent = n; all.push(b); box.append(b); });
+  const again = make('button', 'text', () => { done.fill(0); draw(); }); again.textContent = 'Do it again'; box.append(again); draw(); firstTick = n => { all[0].lastChild.textContent = n; if (/^Walk/.test(n)) all[2].lastChild.textContent = 'Stretch for 5 minutes'; else all[2].lastChild.textContent = names[2]; }; }
 
-// ── 2. the street: three neighbours say the excuse, HabitArc answers. Scrolling walks from door to door ──
-const TALK = [
-  [0, 'The student', 'I couldn’t focus. One video became ten.', 'Focus for 25 minutes', 'Pick one task and start a Focus block. Everything else waits until the timer ends.', 'distracted'],
-  [3, 'The night owl', 'I forgot today. Again.', 'A reminder at your time', 'Every habit gets its own reminder, at the hour you would really do it.', 'forget'],
-  [4, 'The app hopper', 'I quit five habit apps. Yours is next.', 'Quit, then come back', 'Your clear days are still counted after a gap, and a 2-minute version gets you moving again.', 'miss'],
-];
-const go = k => document.querySelector(`[data-shot=${k}]`).scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
-const swap = e => { if (still.matches) return; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); };
-let door = 0; const bubble = $('#bubble');
-TALK.forEach(([h]) => { const d = make('div'); d.dataset.shot = `h${h}`; $('#doors').append(d); });
-function talk() {
-  const [h, who, excuse, title, text] = TALK[door]; $('#who').textContent = who; $('#excuse').textContent = `“${excuse}”`; $('#t1').textContent = title; $('#answer').textContent = text; $('#nth').textContent = `Door ${door + 1} of ${TALK.length}`;
-  const me2 = button('', 'That’s me', () => { last = last === door ? -1 : door; play('pick'); talk(); if (!talked) hello(); }), on = last === door; me2.setAttribute('aria-pressed', String(on)); const next = door < TALK.length - 1 ? button('', 'Next door', () => go(`h${TALK[door + 1][0]}`)) : button('', 'Come to the cinema', () => go('gate')); $('#reply').replaceChildren(me2, next);
+// ── the old keeper: a lamp, and one question ──
+let given = false, typing = 0, met = false, step = '', skip = null;
+const give = () => { if (given) return; given = true; W?.take(true); }, box = $('#talk'), face = $('#face').getContext('2d'), pic = {}, img = src => pic[src] ||= Object.assign(new Image(), { src });
+const SAGE = 'art/baba.png'; img(SAGE);
+function portrait(sage) {   // the sage from his own sprite, the companions from their portraits
+  const i = img(sage ? SAGE : `art/crew/${CREW[who][0]}.png`), draw = () => { face.clearRect(0, 0, 34, 34); face.imageSmoothingEnabled = false; if (sage) { face.save(); face.translate(34, 0); face.scale(-1, 1); face.drawImage(i, 37, 44, 34, 34, 0, 0, 34, 34); face.restore(); } else face.drawImage(i, 0, 0, i.naturalWidth, i.naturalHeight, 0, 0, 34, 34); }; if (i.complete && i.naturalWidth) draw(); else i.onload = draw;
 }
-const knock = k => { const i = TALK.findIndex(t => `h${t[0]}` === k); if (i < 0) return; for (let j = 0; j <= i; j++) if (!on[TALK[j][0]]) { on[TALK[j][0]] = 1; world?.house(TALK[j][0], true); if (j === i) play('light'); } if (i !== door) { door = i; talk(); swap($('#t1').parentElement); } };
-function summary() { $('#sum').textContent = mine ? `And your light is on: ${mine}.` : 'Your house is the dark one. One habit turns its light on.'; world?.you(mine); }
+// one line of talk: the speaker's face and name, letters with a voice, then what you can do
+function say(sage, text, after) {
+  const id = CREW[who][0], p = $('#speech'), end = () => { clearInterval(typing); skip = null; p.textContent = text; box.classList.remove('speaking'); W?.old('idle'); W?.chat(false); if (after) after(); };
+  clearInterval(typing); portrait(sage); box.classList.toggle('hero-speaks', !sage); $('#tag').textContent = sage ? 'The old keeper' : CREW[who][1]; $('#reply').replaceChildren(); if (still.matches) return end();
+  const a = make('span'), b = make('span'); b.style.opacity = 0; b.textContent = text; p.replaceChildren(a, b); box.classList.add('speaking'); W?.old(sage ? 'talk' : 'idle'); W?.chat(!sage); let n = 0, wait = 0; skip = end;
+  typing = setInterval(() => { if (wait > 0) { wait--; return; } const c = text[n++]; a.textContent = text.slice(0, n); b.textContent = text.slice(n); if (/[a-z0-9]/i.test(c) && n % 2) voice(sage ? 'sage' : id, c); if (n >= text.length) return end(); if (/[.!?]/.test(c)) wait = 9; else if (c === ',') wait = 4; }, sage ? 34 : 28);
+}
+const nextB = f => { const b = make('button', 'next', e => { e.stopPropagation(); play('next'); keepFocus = true; f(); }); b.innerHTML = 'Next<i aria-hidden="true"></i>'; put([b]); }, opts = list => put(list.map(([t, f, main]) => { const b = make('button', main ? 'btn' : 'opt', e => { e.stopPropagation(); play('pick'); keepFocus = true; f(); }); b.textContent = t; return b; }));
+let keepFocus = false; const put = els => { $('#reply').replaceChildren(...els); if (keepFocus) els[0].focus({ preventScroll: true }); };
+box.addEventListener('click', e => { if (skip && !e.target.closest('button')) skip(); });
+const TALK = {
+  hello: () => say(true, 'Careful, the boards are old. So am I.', () => nextB(TALK.light)),
+  light: () => say(true, 'You saw the castle go dark? That happens every time someone says “tomorrow”.', () => opts([['I say it too', () => TALK.why('Most do. You are the first tonight to admit it.')], ['Who can light it again?', () => TALK.why('Anyone who does one small thing tonight. It never needed a hero.')]])),
+  why: t => say(true, t, () => nextB(TALK.who)),
+  who: () => { step = 'who'; say(true, 'But nobody walks the night road alone. Who goes with you?', () => { $('#crew').hidden = false; pickOne(who, true); frame(); }); },
+  chosen: () => { step = 'chosen'; $('#crew').hidden = true; frame(); say(false, CREW[who][6], () => nextB(() => say(true, CREW[who][7], () => nextB(TALK.sure)))); },
+  sure: () => say(true, `Sure about ${CREW[who][1]}? Past this jetty, it is the two of you for good.`, () => opts([['Let me choose again', TALK.again], [`Yes, ${CREW[who][1]} comes with me`, TALK.what, true]])),
+  again: () => { step = 'who'; say(true, 'Take your time. A long road deserves the right company.', () => { $('#crew').hidden = false; pickOne(who); frame(); }); },
+  what: () => say(true, 'One more thing. What do you keep leaving for tomorrow?', () => opts(Object.keys(HABIT).map(k => [k, () => { habit = k; firstTick(HABIT[k][0]); arc(); TALK.carry(); }]))),
+  carry: () => say(false, `${habit}. Then that is what we carry up.`, () => nextB(TALK.lamp)),
+  lamp: () => { play('chest'); give(); say(true, 'The lamp is yours. Keep it close. The road starts in town.', () => opts([['Walk to town', () => go('section[data-at=town] .card'), true]])); W?.old('wave'); step = 'done'; }
+};
+const frame = () => { if (cur?.id === 'keeper') { const e = cur; cur = null; arrive(e); } };
+let show = 0; const pickOne = (i, jump) => { who = i; const [, n, role, story] = CREW[i]; document.querySelectorAll('#faces button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('#name').innerHTML = `${n}<small>${role}</small>`; $('#story').textContent = story; document.querySelectorAll('[data-name]').forEach(e => { e.textContent = n; }); document.querySelectorAll('[data-face]').forEach(e => { e.src = `art/crew/${CREW[i][0]}.png`; }); if (step === 'who') { keepFocus = false; opts([[`Go with ${n}`, TALK.chosen, true]]); } W?.follow(i); if (jump) { play('pick'); clearTimeout(show); show = setTimeout(() => W?.power(i), 180); } arc(); };
+CREW.forEach(([id, n], i) => { const b = make('button', '', () => pickOne(i, true)); b.setAttribute('aria-label', n); b.innerHTML = `<img src="art/crew/${id}.png" alt="">`; $('#faces').append(b); });
+$('#walk').onclick = () => go('#keeper');
 
-// ── 3. the town square: two buildings, two screens of the app ──
-const PLACE = { tower: ['Clock tower: Insights', 'See your whole week', 'Every row is a habit and every square is a day. The tower’s windows show it the same way.', 'vault', 'Next, the chests'], vault: ['Vault: Rewards', 'Finish days, open chests', 'They open after 1, 7, 14 and 30 clear days. Tap one to look inside.', 'arc', 'Next, talk to ARC'] };
-const CHESTS = [['Spark chest', 30, 'First Clear'], ['Pulse chest', 70, 'Week Strong'], ['Nova chest', 140, 'Fortnight Arc'], ['Apex vault', 260, '30-Day Crest']]; let chest = -1, at = 'tower';
-function building() {
-  const [tag, title, text, to, next] = PLACE[at]; $('#place').textContent = tag; $('#t2').textContent = title; $('#here').textContent = at === 'vault' && chest >= 0 ? `${CHESTS[chest][0]}: +${CHESTS[chest][1]} XP and the “${CHESTS[chest][2]}” power.` : text; $('#on').replaceChildren(button('', next, () => go(to)));
-}
-{ const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const k = e.target.dataset.shot; if (PLACE[k]) { if (at !== k) { at = k; building(); swap($('#t2').parentElement); } } else knock(k); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.stops [data-shot]').forEach(e => o.observe(e)); }
-const peek = i => { if (chest >= 0) world?.chest(chest, chest === 0 && sum(done) === 4); chest = chest === i ? -1 : i; if (chest >= 0) { world?.chest(chest, true); play('chest'); } building(); };
+// ── the forest: three reasons, three answers ──
+{ const S = [['One video became ten', 'Then we shut the gate.', 'A Focus block: 25 minutes, one task. Everything else waits outside until the timer ends.'], ['I forgot again', 'Then I will knock.', 'Each habit gets a reminder at the hour you would really do it.'], ['I missed a day, so I quit', 'Then we start small.', 'Your clear days still count, and a 2-minute version gets you moving again.']];
+  const show = (i, go) => { [...$('#stops').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('#answer').innerHTML = '<b></b><p></p>'; $('#answer b').textContent = S[i][1]; $('#answer p').textContent = S[i][2]; if (go) { play('light'); W?.hunt(); } };
+  S.forEach(([t], i) => $('#stops').append(chip(t, () => show(i, true)))); show(0); }
 
-// ── 4. ARC: habit → what gets in the way → when → a plan that follows from the answers ──
-const HABIT = { read: ['Reading', ['Read 20 pages', 'Read 10 pages', 'Read 5 pages', 'Read one page']], walk: ['A walk', ['Walk for 30 minutes', 'Walk for 15 minutes', 'Walk to the corner and back', 'Put your shoes on and step outside']], gym: ['Workouts', ['Work out for 45 minutes', 'Work out for 20 minutes', 'One set of each exercise', 'Ten squats']], study: ['Studying', ['Study for one hour', 'Study for 25 minutes', 'Finish one topic', 'Open the book and read one page']], sleep: ['Sleeping on time', ['Lights out by 10:30 PM', 'Lights out by 11 PM', 'Phone away by 11 PM', 'Phone out of reach when you lie down']] };
-const BLOCK = { forget: ['I forget', 0, 'So the size is fine. It needs a cue.', t => `A reminder ${t}`.replace('when you usually have it', 'around the time you have it')], distracted: ['I get distracted', 1, 'Then we keep it short and do only this.', () => 'A 25-minute Focus block'], time: ['No time', 2, 'Then we plan for your busiest day.', () => 'A 2-minute version when it slips'], bored: ['I lose interest', 1, 'Then you should see it add up.', () => 'Your train, and a chest after 1, 7, 14 and 30 clear days'], miss: ['One miss and I stop', 2, 'One miss is normal. We make the day after it easy.', () => 'Your week, so you see the gap and the good days'], pile: ['Too much piled up', 2, 'Then one small habit, and the pile waits its turn.', () => 'Rescue Mode for the overdue tasks'] };
-const WHEN = { early: ['Morning', 'Right after you brush your teeth', 'at 7:15 AM'], noon: ['Midday', 'Right after lunch', 'at 1:30 PM'], late: ['Evening', 'Right after dinner', 'at 8:30 PM'], any: ['It changes', 'After the first tea or coffee of the day', 'when you usually have it'] };
-const me = { habit: '', block: '', when: '', size: 0 }; let typing = 0, talked = false, seen = false;
-const mood = m => world?.arc(m);
-function say(line, choices, o = {}) {
-  const p = $('#say'), pick = $('#pick'), plan = $('#plan'); clearInterval(typing); plan.hidden = !o.plan; if (o.plan) plan.replaceChildren(...o.plan.flatMap(([a, b]) => { const t = make('dt'), d = make('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
-  pick.replaceChildren(...(o.link ? [Object.assign(make('a', 'go', o.link), { href: '../Onboarding.html' })] : []), ...choices.map(([t, f]) => button('', t, () => { talked = true; play('pick'); f(); }))); if (o.focus !== false && talked) pick.firstChild?.focus({ preventScroll: true }); if (o.reveal) { const low = $('.talk').getBoundingClientRect().bottom - innerHeight + 14; if (low > 0) scrollBy({ top: low, behavior: still.matches ? 'auto' : 'smooth' }); }
-  if (still.matches || !seen) { p.textContent = line; return; }
-  const a = make('span'), b = make('span'); b.style.opacity = 0; b.textContent = line; p.replaceChildren(a, b); let n = 0; mood('talk'); typing = setInterval(() => { n += 2; a.textContent = line.slice(0, n); b.textContent = line.slice(n); if (n % 6 === 0) play('blip'); if (n >= line.length) { clearInterval(typing); mood(o.mood ?? 'idle'); } }, 34);
-}
-const askHabit = (line = 'Which habit keeps slipping?') => say(line, Object.entries(HABIT).map(([k, [n]]) => [n, () => { me.habit = k; if (me.block) return k === 'sleep' ? plan() : askWhen(); askBlock(); }]), { mood: talked ? 'idle' : 'wave' });
-const askBlock = () => say({ read: 'Reading, good. What usually gets in the way?', walk: 'A walk is a good one to fix first. What stops you?', gym: 'Workouts. What happens on the days you skip?', study: 'Studying. What gets in the way?', sleep: 'Sleep helps every other habit. What keeps you up?' }[me.habit], Object.entries(BLOCK).map(([k, [n]]) => [n, () => { me.block = k; me.habit === 'sleep' ? plan() : askWhen(); }]), { mood: 'think' });
-const askWhen = () => say(`${BLOCK[me.block][2]} When is your day calmest?`, Object.entries(WHEN).map(([k, [n]]) => [n, () => { me.when = k; plan(); }]), { mood: 'think' });
-function plan(line) {
-  const [, sizes] = HABIT[me.habit], b = BLOCK[me.block], s = me.habit === 'sleep'; if (!line) me.size = b[1]; const [, anchor, at] = s ? ['', 'When you plug your phone in, away from the bed', 'at 10:15 PM'] : WHEN[me.when], end = sizes.length - 1; mine = `${sizes[me.size][0].toLowerCase()}${sizes[me.size].slice(1)}, ${anchor[0].toLowerCase()}${anchor.slice(1)}`; summary();
-  const first = s ? `${b[2]} Here is a plan for tonight.` : 'Here is a plan that fits that. One habit, one cue, and a small version for bad days.';
-  say(line ?? first, [['See my house', () => go('town')], ...(me.size < end ? [['Make it smaller', () => { me.size++; plan(me.size === end ? 'That is as small as it goes. It still counts as a check-in.' : 'Smaller is fine. You can always do more than the plan.'); }]] : []), ...(s ? [] : [['Another time', () => { const k = Object.keys(WHEN); me.when = k[(k.indexOf(me.when) + 1) % k.length]; plan(`Moved. ${WHEN[me.when][1]} works too.`); }]]), ['Another habit', () => { Object.assign(me, { habit: '', block: '', when: '' }); askHabit('Sure. One at a time, though. Which one?'); }]],
-    { mood: 'happy', reveal: true, link: 'Start with this', plan: [['Do', sizes[me.size]], ['When', me.when === 'any' && !s ? anchor : `${anchor}, ${at}`], ...(me.size < end ? [['Bad day', sizes[end]]] : []), ['In the app', b[3](at)]] });
-}
-function hello() {
-  const h = last >= 0 ? TALK[last] : null, d = sum(done); Object.assign(me, { habit: '', block: '', when: '' });
-  if (h) { me.block = h[5]; return askHabit(`Hi, I’m ARC. “${h[2]}” You said that’s you too. Which habit does it happen with?`); }
-  say(d === 4 ? 'Hi, I’m ARC, the station master. You cleared a whole day back there. Which habit would you like to keep?' : 'Hi, I’m ARC, the station master. I turn “tomorrow” into a plan. Which habit keeps slipping?', Object.entries(HABIT).map(([k, [n]]) => [n, () => { me.habit = k; askBlock(); }]), { mood: 'wave' });
-}
-// ── 5. the cinema: the film starts quietly once you are inside, and stops when you leave ──
-const film = $('#film'), inside = () => film.dataset.in === '1', run = () => film.play().catch(() => { film.muted = true; return film.play().catch(() => { }); });
-function booth() {
-  const b = (t, f) => button('', t, f); hush(!film.paused && !film.muted);
-  $('#booth').replaceChildren(b(film.ended ? 'Play again' : film.paused ? 'Play' : 'Pause', () => { if (film.paused) { film.muted = false; run(); } else film.pause(); }), b(film.muted ? 'Sound on' : 'Sound off', () => { film.muted = !film.muted; if (!film.muted) run(); }), b('Next, the town', () => go('tower')));
-}
-$('#enter').onclick = () => go('cinema');
-['play', 'pause', 'ended', 'volumechange'].forEach(n => film.addEventListener(n, booth)); booth();
-new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v === inside()) return; film.dataset.in = v ? '1' : '0'; if (!v) film.pause(); else if (!still.matches) { film.muted = $('#sound').getAttribute('aria-pressed') !== 'true'; run(); } }, { threshold: .6 }).observe($('.cinema'));
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); for (let i = 0; i < 6; i++) if (!on[i]) { on[i] = 1; world?.house(i, true); } } }, { threshold: .3 }).observe($('.town'));
+// ── the steps: clear days only go up ──
+{ const CH = { 1: ['Spark', 30], 7: ['Pulse', 70], 14: ['Nova', 140], 30: ['Apex', 260] }, log = ['c', 'c', 'm', 'c', 'c', 'c', 'c']; let n = 6;
+  const next = () => { const k = Object.keys(CH).map(Number).find(k => k > n); return k ? `The ${CH[k][0]} chest opens on clear day ${k}.` : 'Every chest is open. Keep walking.'; };
+  const draw = () => { $('#n').textContent = n; $('#days').replaceChildren(...Array.from({ length: 20 }, (_, i) => make('i', log.slice(-20)[i] || ''))); };
+  $('#clear').onclick = () => { n++; log.push('c'); draw(); const c = CH[n]; play(c ? 'chest' : 'tick'); $('#news').textContent = c ? `${c[0]} chest open: +${c[1]} XP.` : next(); W?.hunt(); };
+  $('#miss').onclick = () => { log.push('m'); draw(); play('untick'); $('#news').textContent = `Still ${n} clear days. Nothing was taken away.`; }; draw(); }
 
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); seen = true; hello(); } }, { threshold: .4 }).observe($('.talk')); hello(); talk(); building(); summary(); if (sum(done)) today();
+// ── a plan in two taps, in the voice of the one you picked ──
+const HABIT = { Reading: ['Read 10 pages', 'Read one page'], 'A walk': ['Walk for 15 minutes', 'Walk to the corner and back'], Workouts: ['Work out for 20 minutes', 'Ten squats'], Studying: ['Study for 25 minutes', 'Open the book and read one page'] };
+const BLOCK = { 'I forget': ['After dinner, 8:30 PM', 'A reminder at 8:30 PM'], 'I get distracted': ['After breakfast, 8:00 AM', 'A 25-minute Focus block'], 'No time': ['Right after lunch, 1:30 PM', 'The small version still counts'], 'I lose interest': ['After dinner, 8:30 PM', 'A chest after 1, 7, 14 and 30 clear days'] };
+let habit = '', lit = false, plan = [0];
+function arc(step = habit ? 1 : 0, block) {
+  plan = [step, block];
+  const [, n, , , , open] = CREW[who], dl = $('#plan'), pick = $('#pick'); dl.hidden = step < 2;
+  if (step === 0) { $('#line').textContent = 'We made it. One plan lights this place up. Which habit keeps slipping?'; pick.replaceChildren(...Object.keys(HABIT).map(k => chip(k, () => { habit = k; play('pick'); arc(1); focusFirst(); }))); }
+  else if (step === 1) { $('#line').textContent = `You told the old keeper: ${habit.toLowerCase()}. What gets in the way?`; pick.replaceChildren(...Object.keys(BLOCK).map(k => chip(k, () => { play('chest'); arc(2, k); focusFirst(); if (innerWidth <= 820) $('#lightit').scrollIntoView({ block: 'end' }); })), Object.assign(make('button', 'text', () => { arc(0); focusFirst(); }), { textContent: 'Something else' })); }
+  else { const [full, small] = HABIT[habit], [when, app] = BLOCK[block], rows = [['Do', full], ['When', when], ['Bad day', small], ['In the app', app]]; $('#line').textContent = open; dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = make('dt'), d = make('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); const light = Object.assign(make('button', 'btn', () => lit ? go('#end') : film()), { textContent: lit ? 'Step back and look' : 'Light the castle' }); light.style.marginTop = 0; pick.replaceChildren(light, Object.assign(make('button', 'text', () => { arc(0); focusFirst(); }), { textContent: 'Another habit' })); }
+}
+const focusFirst = () => $('#pick').firstChild?.focus({ preventScroll: true });
+pickOne(0); portrait(true); $('#speech').textContent = '';
+
+// ── scrolling decides where we are ──
+// ── the film: the castle is lit, and nothing else is on the screen ──
+let filming = false, high = false, since = 0; const timers = [];
+function film() {
+  if (filming || !W) return; lit = true; if (still.matches) { W.fire(true, true); arc(...plan); return go('#end'); }
+  filming = true; since = performance.now(); document.body.classList.add('film'); W.frame(0, 0); W.go('castle'); W.fire(false, true); W.port('near', true); here = 'castle'; $('#end').scrollIntoView({ behavior: 'instant', block: 'center' }); score(true); if (!W.cine()) filmEnd();
+}
+function filmEnd() { if (!filming) return; filming = false; timers.splice(0).forEach(clearTimeout); score(false); document.body.classList.remove('film'); if (W.state.place === 'top') { high = true; here = 'castle'; document.body.classList.add('high'); } arc(...plan); cur = null; look(); }
+const skipFilm = () => { if (filming && performance.now() - since > 1600) W.skip(); };
+$('#skip').onclick = () => { if (filming) W.skip(); }; addEventListener('keydown', e => { if (filming && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); W.skip(); } }); addEventListener('touchmove', skipFilm, { passive: true });
+addEventListener('wheel', e => { if (filming) e.preventDefault(); }, { passive: false });
+function climb(up) { high = up; play(up ? 'pick' : 'next'); document.body.classList.add('cut'); setTimeout(() => { document.body.classList.toggle('high', up); W?.go(up ? 'top' : 'castle'); if (!up) { W?.fire(true, true); W?.port('reveal', true); } const e = cur; cur = null; if (e) arrive(e); setTimeout(() => document.body.classList.remove('cut'), 120); $(up ? '#descend' : '#climb').focus({ preventScroll: true }); }, still.matches ? 0 : 250); }
+$('#climb').onclick = () => climb(true); $('#descend').onclick = () => climb(false);
+
+const spots = [...document.querySelectorAll('[data-at]')]; let here = '', cur = null, turn = 0;
+// on a phone the castle stands under the words and the two on the jetty above the buttons
+const heroLift = e => { const h = innerHeight, y = scrollY, p = e.querySelector('p').getBoundingClientRect().bottom + y, b = e.querySelector('.btn').getBoundingClientRect().top + y; return -(Math.max(p + 10 + .206 * h, b - 6 - .228 * h) - h / 2) / h; };
+function arrive(e, now) {
+  cur = e; if (filming) return; if (high && e.id !== 'end') { high = false; document.body.classList.remove('high'); here = 'top'; } const { at, x, port, scrim } = e.dataset, wide = innerWidth > 820; document.documentElement.style.setProperty('--scrim', scrim ? 1 : 0); if (scrim) { $('#world').classList.toggle('dim', e.classList.contains('hero')); $('#world').classList.toggle('last', e.id === 'end'); }
+  const card = e.querySelector('.card'), plain = e.classList.contains('hero') || e.classList.contains('end');
+  W?.frame(wide ? +x : e.classList.contains('hero') && innerWidth >= 560 ? .15 : 0, wide ? (e.id === 'keeper' ? Math.min(.31, .13 + Math.max(0, card.offsetHeight - 200) / innerHeight * .75) : 0) : plain ? (e.id === 'end' ? -.1 : innerWidth < 560 ? heroLift(e) : -.04) : Math.min(.46, Math.max(.1, (card.offsetHeight + 16) / innerHeight - .262)), now);
+  if (!W) return; if (e.id === 'keeper') { W.light(false); if (!met) { met = true; setTimeout(TALK.hello, still.matches ? 0 : 1500); } } else if (at !== 'harbour') give(); if (e.id === 'end' && !lit && !now) { setTimeout(() => { if (cur === e && !lit) film(); }, 500); }
+  if (high) return; if (at === here) { if (port) W.port(port, now); return; } here = at; const mine = ++turn, move = () => { if (mine !== turn) return; W.go(at); if (port) W.port(port, true); W.rain(false); if (at === 'castle') W.fire(lit, true); setTimeout(() => document.body.classList.remove('cut'), 120); };
+  if (now || still.matches) return move(); document.body.classList.add('cut'); setTimeout(move, 250);
+}
+const look = () => { const mid = innerHeight * (innerWidth > 820 ? .5 : .62); let best = null, d0 = 1e9; for (const e of spots) { const b = e.getBoundingClientRect(), d = Math.max(0, b.top - mid, mid - b.bottom); if (d < d0) { d0 = d; best = e; } } if (best && best !== cur) arrive(best); };
+addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { const e = cur; cur = null; look(); if (!cur && e) arrive(e); });
 
 try {
-  const { createWorld } = await import('./world.js'); world = await createWorld({ canvas: $('#world'), stops: [...document.querySelectorAll('[data-shot]')], still, film, onChest: peek, onEvent: e => { play(e); if (e === 'leave') ride(); }, onTalk: (i, x, y) => { const v = i >= 0 && i === TALK[door][0]; bubble.classList.toggle('up', v); if (v) { const w = bubble.offsetWidth, l = Math.max(12, Math.min(innerWidth - w - 12, x - w * (i % 2 ? .72 : .28))); bubble.style.transform = `translate(${l.toFixed(1)}px,${Math.max(10, y - bubble.offsetHeight - 14).toFixed(1)}px)`; bubble.style.setProperty('--tip', `${(x - l).toFixed(0)}px`); } } });
-  world.ticks(sum(done)); world.you(mine); on.forEach((v, i) => v && world.house(i, true)); if (chest >= 0) world.chest(chest, true); window.__world = world;
-} catch (e) { console.warn('The 3D town could not start, so the page shows pictures of it.', e); document.documentElement.classList.add('flat'); document.documentElement.dataset.world = 'flat'; }
+  const { createNight } = await import('./world.js'); W = await createNight({ canvas: $('#world canvas'), still, moves: 'art/', scenes: 'art/scenes/', onCatch: () => play('light'), onPower: (c, hit) => play(hit ? c.id : 'gather'), onFilm: on => { if (!on) filmEnd(); } });
+  W.alone(true); W.follow(who); cur = null; look(); const e = cur || spots[0]; here = ''; arrive(e, true); setTimeout(() => W.light(false), 6500); window.W = W;
+} catch (e) { console.warn('The 3D town could not start, so the page shows a picture of it.', e); document.documentElement.classList.add('flat'); if (!met) { met = true; TALK.hello(); } }
