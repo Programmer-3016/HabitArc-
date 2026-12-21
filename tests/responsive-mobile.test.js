@@ -67,6 +67,8 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.ok(onboarding.includes('id="reminder-time-options"'));
   assert.equal((onboarding.match(/class="hdr-seg/g)||[]).length, 5, 'five step dots');
   assert.match(onboarding,/class="ob-stage"[\s\S]*id="step-segments"[\s\S]*class="ob-card"[\s\S]*id="next-step-btn"/, 'dots sit on the station and the button in the card');
+  assert.match(onboarding,/html, body \{[^}]*overflow: hidden/, 'the onboarding page itself never scrolls');
+  assert.match(onboarding,/\.ob-card \{ flex: 0 1 auto;[^}]*overflow: hidden auto/, 'only the card may scroll, when a keyboard leaves no room');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);
 });

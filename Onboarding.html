@@ -934,6 +934,23 @@
     @media (max-height: 700px) { .ob-stage { height: clamp(150px, 30dvh, 210px); } .ob-stage, .ob-stage canvas { background-position: 50% 72%; object-position: 50% 72%; } }
     @media (min-width: 620px) and (min-height: 600px) { .ob-shell { min-height: 0; margin: 28px auto; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; } .ob-card { margin-bottom: 20px; } body { background: #e9e1f7; } }
     @media (prefers-reduced-motion: reduce) { .ob-shell * { transition: none !important; animation: none !important; } }
+    /* The page itself never moves. The station gives up height first; the card scrolls inside itself only
+       when nothing else is left, such as with a keyboard open or very large system text. */
+    html, body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+    body { min-height: 0; }
+    .ob-shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; min-height: 0; overflow: hidden; }
+    .ob-stage { flex: 0 1000 clamp(170px, 36dvh, 340px); min-height: 92px; }
+    .ob-card { flex: 0 1 auto; min-height: 0; margin-bottom: calc(14px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .ob-card::-webkit-scrollbar { display: none; }
+    /* the email form takes the place of the other sign-in choices */
+    #ob-save.email-open :is(#google-signin-btn, #guest-divider, #guest-signin-btn), #ob-save.email-open ~ *, .ob-card #ob-save.email-open #guest-note { display: none !important; }
+    #other-signin { display: none; }
+    #ob-save.email-open #other-signin { display: inline-block; }
+    #ob-save.email-open .ob-auth-switch > :not(#other-signin) { display: none; }
+    .ob-card .step-card.active:has(.email-open) #ob-d1-row { display: none; }
+    @media (max-height: 700px) { .ob-card { padding: 14px 14px 15px; } .ob-card #guest-note { margin-top: 9px; } .ob-auth-switch { margin-top: 0; } .ob-card #guest-divider { padding-block: 0; } }
+    @media (max-height: 600px) { .ob-card .step-card.active { gap: 7px; } .ob-card .step-card > .ob-display { font-size: 23px; } .ob-lede { font-size: 14.5px; line-height: 1.35; } .ob-card :is(#next-step-btn, #ob-save .auth-btn) { min-height: 44px !important; } .ob-card #next-step-btn { margin-top: 9px; } .ob-card #ob-d1-row { min-height: 48px; } .ob-card #guest-divider { display: none !important; } .ob-tip { padding-block: 4px; } .ob-card #challenge-options .challenge-opt { min-height: 42px; } .ob-card #welcome-login-bar { margin-top: 2px; } }
+    @media (min-width: 620px) and (min-height: 600px) { body { display: grid; place-items: start center; } .ob-shell { height: auto; max-height: calc(100dvh - 56px); } }
 </style>
 </head>
 <body class="antialiased relative">
@@ -1053,7 +1070,7 @@
             </button>
         </div>
                 <p id="guest-note" class="mt-3 text-center text-xs text-outline geist">Guest progress stays on this device. Internet is needed to start.</p>
-            <p class="ob-auth-switch"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch-btn" type="button">Log in</button></p>
+            <p class="ob-auth-switch"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch-btn" type="button">Log in</button><button id="other-signin" type="button">Other ways to sign in</button></p>
         </div>
     </div>
 
@@ -1400,6 +1417,7 @@
     }
 
     function updateStep() {
+        if (currentStep !== totalSteps) closeEmailForm();
         document.querySelectorAll('.step-card').forEach((card, idx) => {
             card.classList.toggle('active', idx + 1 === currentStep);
         });
@@ -1448,7 +1466,7 @@
         }
 
         const main = document.querySelector('main');
-        if (main) window.scrollTo(0, 0);
+        if (main) main.parentElement.scrollTop = 0;
 
         if (currentStep === 3) renderHabitSuggestions();
         if (currentStep === 4) syncReminderStep();
@@ -1642,13 +1660,20 @@
         });
     }
 
-    // Reveal the email form on demand.
+    // Reveal the email form on demand. It takes the place of the other choices, so the page never has to scroll.
+    function closeEmailForm() {
+        document.getElementById('ob-save').classList.remove('email-open');
+        document.getElementById('email-form').classList.add('hidden');
+        document.getElementById('email-toggle-btn').classList.remove('hidden');
+    }
+    document.getElementById('other-signin').addEventListener('click', () => { clearAuthError(); closeEmailForm(); });
     const emailToggleBtn = document.getElementById('email-toggle-btn');
     const emailForm = document.getElementById('email-form');
     if (emailToggleBtn && emailForm) {
         emailToggleBtn.addEventListener('click', () => {
             emailForm.classList.remove('hidden');
             emailToggleBtn.classList.add('hidden');
+            document.getElementById('ob-save').classList.add('email-open');
             const firstFieldId = authMode === 'register' ? 'acc-name-input' : 'acc-email-input';
             document.getElementById(firstFieldId)?.focus();
         });
