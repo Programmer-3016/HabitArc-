@@ -17,16 +17,30 @@
 <meta property="og:description" content="Tick a habit and your train moves. Miss a day, and the days you finished still count.">
 <meta property="og:image" content="https://habit-arc.vercel.app/landing/art/scene-town.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap">
-<link rel="preload" href="assets/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="art/scene-station.jpg" as="image">
+<link rel="preload" href="https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="page.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="world.js">
 <style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+@font-face{font-family:"Space Grotesk";src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* stand-ins with the same width, so nothing moves when the real letters arrive */
+@font-face{font-family:"Space stand-in";src:local("Arial Bold"),local("Roboto Bold"),local("Arial"),local("Roboto");size-adjust:103%;ascent-override:94%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"Hanken stand-in";src:local("Arial"),local("Roboto");size-adjust:101%;ascent-override:100%;descent-override:30%;line-gap-override:0%}
 @font-face{font-family:"Jersey 10";src:url(assets/jersey-10.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Hanken Grotesk Variable";src:url(assets/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#1c1533;--plate:#191130;--line:#8f7cc9;--cream:#fff4d8;--sun:#ffda4b;--mint:#62e2a2;--dim:#cbc2e4;--side:clamp(16px,4vw,72px);
-  --dot:'Jersey 10','Trebuchet MS',sans-serif;--sans:'Hanken Grotesk Variable',system-ui,sans-serif}
+  --dot:'Jersey 10','Trebuchet MS',sans-serif;--sans:'Hanken Grotesk Variable','Hanken stand-in',system-ui,sans-serif}
+/* until the town is built: a sketch of it in big pixels, with a light passing over */
+#sketch{position:fixed;inset:0;z-index:0;height:100vh;height:100lvh;overflow:hidden;background:var(--ink) url(data:image/webp;base64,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) center/auto 100% no-repeat;image-rendering:pixelated}
+@media (min-aspect-ratio:9/10){#sketch{background-image:url(data:image/webp;base64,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);background-size:cover}}
+#sketch::after{content:"";position:absolute;inset:0 auto 0 0;width:70%;background:linear-gradient(100deg,transparent,rgba(255,244,216,.2) 50%,transparent);transform:translateX(-110%);animation:pass 1.7s ease-in-out infinite;will-change:transform}
+@keyframes pass{to{transform:translateX(260%)}}
+[data-world=ready] #world{opacity:1}
+[data-world=ready] #sketch{visibility:hidden;transition:visibility 0s .8s}[data-world=ready] #sketch::after{animation:none}
+@media (prefers-reduced-motion:reduce){#sketch::after{animation:none}#world{transition:none}}
+.flat #sketch{display:none}
 *{box-sizing:border-box}
 html{background:var(--ink)}
 body{margin:0;font:500 18px/1.5 var(--sans);color:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -34,7 +48,7 @@ h1,h2,p,ul{margin:0;padding:0}
 img,canvas,video{display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-#world{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;background:var(--ink) url(art/scene-station.jpg) center/cover}
+#world{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;opacity:0;transition:opacity .7s ease-out}
 h1,h2{font-family:var(--dot);font-weight:400;line-height:.88;text-wrap:balance}
 h1{font-size:clamp(58px,4.8vw,84px)}
 h2{font-size:clamp(50px,4vw,70px)}
@@ -83,6 +97,13 @@ section>.plate{width:min(420px,100%)}
 .dep[aria-checked=true] i{background:var(--mint)}
 .dep[aria-checked=true] svg{visibility:visible}
 .foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+
+/* motion that answers a tap; only transform and opacity, so it stays smooth */
+.btn,.open,#sound,.pick button,.pick .go,.dep i,.dep svg{transition:transform .14s ease-out,background-color .14s}
+.dep:active i{transform:scale(.88)}.dep svg{transform:scale(.4);opacity:0}.dep[aria-checked=true] svg{transform:none;opacity:1;transition:transform .26s cubic-bezier(.3,1.7,.5,1),opacity .1s}
+.swap{animation:swap .3s cubic-bezier(.2,.8,.2,1)}@keyframes swap{from{opacity:0;transform:translateY(8px)}}
+.bubble{opacity:0;transition:opacity .18s}.bubble.up,.flat .bubble{opacity:1}
+@media (prefers-reduced-motion:reduce){.btn,.dep i,.dep svg,.bubble,.dep[aria-checked=true] svg{transition:none}.swap{animation:none}}
 
 /* 2 and 3. the street and the square: one card that stays while the stops scroll past */
 .tour{display:grid;grid-template-columns:minmax(0,430px) 1fr;min-height:0;padding-block:0;align-items:start}
@@ -154,7 +175,7 @@ footer a{color:inherit;min-height:40px;display:inline-flex;align-items:center}
 .flat .station{background-image:url(art/scene-station.jpg)}.flat .street{background-image:url(art/scene-street.jpg)}.flat .square,.flat .arc{background-image:url(art/scene-square.jpg)}.flat .gate,.flat .cinema{background-image:url(art/scene-cinema.jpg)}.flat .town{background-image:url(art/scene-town.jpg)}
 /* ── the shared look, the same as the app: one lockup, one card, one button, Space Grotesk for headings.
    The pixel font stays for what people say in the town: the neighbours' bubbles and ARC's lines. ── */
-:root{--mint:#47e393;--card:#fffaf0;--ui:'Space Grotesk',var(--sans);--edge:2px solid var(--ink);--lift:3px 3px 0 var(--ink)}
+:root{--mint:#47e393;--card:#fffaf0;--ui:'Space Grotesk','Space stand-in',var(--sans);--edge:2px solid var(--ink);--lift:3px 3px 0 var(--ink)}
 h1,h2{font-family:var(--ui);font-weight:700;letter-spacing:-.025em;line-height:1.06}
 h1{font-size:clamp(36px,3.2vw,52px)}h2{font-size:clamp(30px,2.6vw,42px)}
 .plate{background:var(--card);border:var(--edge);border-radius:16px;box-shadow:var(--lift);margin-bottom:3px}
@@ -215,12 +236,13 @@ header{padding:16px var(--side)}
 </style>
 </head>
 <body>
+<div id="sketch" aria-hidden="true"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <header><a class="brand" href="#top"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1533" stroke-width="2.8" stroke-linecap="square"><path d="M4 17l5.5-5.5 3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></i>HabitArc</a><span class="right"><button class="open" id="sound" type="button" aria-pressed="false" aria-label="Music"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6z"/><path class="w" d="M9 6h1v4H9zM11 4h1v2h-1zM12 6h1v4h-1zM11 10h1v2h-1z"/><path class="x" d="M9 6h1v1H9zM10 7h1v2h-1zM9 9h1v1H9zM11 6h1v1h-1zM11 9h1v1h-1z"/></svg></button><a class="open" href="../Onboarding.html">Open app</a></span></header>
 <main id="top">
   <section class="station" data-shot="station" aria-labelledby="t0">
     <div class="plate"><div class="lead"><h1 id="t0">A habit tracker for people who always start tomorrow.</h1><p>Tick a habit and your train moves. Miss a day, and the days you finished still count.</p><a class="btn" href="../Onboarding.html">Start with one habit</a></div></div>
-    <div class="plate board"><div id="board"><h2><span>Today’s habits</span><span id="count" aria-live="polite">Try it: tick all 4</span></h2></div></div>
+    <div class="plate board"><div id="board"><h2><span>Today’s habits</span><span id="count" aria-live="polite">Try it: tick all 4</span></h2><button class="dep" type="button" role="checkbox" aria-checked="false"><time>7:00</time><span>Drink water</span><i><svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d2d24" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></i></button><button class="dep" type="button" role="checkbox" aria-checked="false"><time>7:45</time><span>Morning walk</span><i><svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d2d24" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></i></button><button class="dep" type="button" role="checkbox" aria-checked="false"><time>10:30</time><span>Deep work</span><i><svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d2d24" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></i></button><button class="dep" type="button" role="checkbox" aria-checked="false"><time>20:30</time><span>Read 20 pages</span><i><svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d2d24" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></i></button><div class="foot"><button class="text" id="reset" type="button">Reset demo</button><a class="text" id="onward" href="#t1">See the town</a></div></div><script>/* a tap that comes before the page script still counts */document.getElementById("board").onclick=e=>{const b=e.target.closest(".dep");if(b)b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true")}</script></div>
   </section>
 
   <section class="tour street" aria-labelledby="t1">
@@ -234,7 +256,7 @@ header{padding:16px var(--side)}
 
   <section class="cinema" data-shot="cinema" aria-labelledby="t6">
     <div class="plate reply"><span class="who">Now showing, 46 seconds</span><div><div class="row"><h2 id="t6">The fix for tomorrow</h2><div class="pick" id="booth"></div></div></div></div>
-    <video id="film" src="assets/habitarc-film-v3.mp4" poster="assets/film-poster-v2.jpg" preload="none" playsinline aria-label="HabitArc film, 46 seconds"></video>
+    <video id="film" src="assets/habitarc-film-v3.mp4" preload="none" playsinline aria-label="HabitArc film, 46 seconds"></video>
   </section>
 
   <section class="tour square" aria-labelledby="t2">

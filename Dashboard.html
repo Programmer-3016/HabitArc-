@@ -41,6 +41,8 @@
     </style>
 <link rel="stylesheet" href="app-ui.css"/>
 <link rel="stylesheet" href="dashboard-pixel.css"/>
+<link rel="preload" href="landing/assets/jersey-10.woff2" as="font" type="font/woff2" crossorigin/><link rel="modulepreload" href="dashboard-scenery.js"/><link rel="modulepreload" href="sunset-express.js"/>
+<script>{ const h = new Date().getHours() + new Date().getMinutes() / 60; if (h < 5.6 || h >= 20) document.documentElement.dataset.hour = 'night'; }</script>
 <link rel="stylesheet" href="day-workspace.css"/>
 <script src="app-ui.js"></script>
 </head>
@@ -844,7 +846,7 @@ if (window.HabitArc?.getHabits && document.getElementById('ha-day-dashboard-peek
     import('./day-workspace.js').then(mod => mod.mountDashboard()).catch(error => console.warn('Day summary unavailable:', error));
 }
 if (window.HabitArc?.getHabits && document.getElementById('ha-s1-sky-canvas')) {
-    import('./dashboard-scenery.js').then(mod => mod.mountDashboardScenery()).catch(error => console.warn('Dashboard scenery unavailable:', error));
+    import('./dashboard-scenery.js').then(mod => mod.mountDashboardScenery()).catch(error => { document.querySelector('.ha-s1-sky-stage')?.classList.add('ready'); console.warn('Dashboard scenery unavailable:', error); });
 }
 if (window.HabitArc?.getHabits && document.getElementById('ha-today-quote') && window.matchMedia) {
     const wide = window.matchMedia('(min-width: 960px)');

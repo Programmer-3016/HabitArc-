@@ -15,15 +15,34 @@
 <title>HabitArc - Welcome Journey</title>
 <link rel="stylesheet" href="tailwind.generated.css"/>
 <link rel="stylesheet" href="ai-buddy.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;family=Geist:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="preload" href="https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="landing/assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="modulepreload" href="onboarding-scene.js"/>
+<link rel="preload" href="icons/onboarding/cloudL.png" as="image"/>
+<link rel="preload" href="icons/onboarding/cloudR.png" as="image"/>
+<link rel="preload" href="icons/onboarding/puffs.png" as="image"/>
+<link rel="preload" href="icons/onboarding/range.png" as="image"/>
+<link rel="preload" href="icons/onboarding/hill.png" as="image"/>
+<link rel="preload" href="icons/onboarding/trees.png" as="image"/>
+<link rel="expect" href="#ob-ready" blocking="render"/>
+<script>{ const h = new Date().getHours() + new Date().getMinutes() / 60; document.documentElement.dataset.hour = h < 5.6 || h >= 20 ? 'night' : h < 9.8 ? 'morning' : h < 16.2 ? 'day' : h < 18 ? 'golden' : 'sunset'; }</script>
+<style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    @font-face { font-family: 'Space Grotesk'; src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+    @font-face { font-family: 'Hanken Grotesk'; src: url(landing/assets/hanken-grotesk.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+    /* stand-ins with the same width, so nothing moves when the real letters arrive */
+    @font-face { font-family: 'Space stand-in'; src: local('Arial Bold'), local('Roboto Bold'), local('Arial'), local('Roboto'); size-adjust: 103%; ascent-override: 94%; descent-override: 28%; line-gap-override: 0%; }
+    @font-face { font-family: 'Hanken stand-in'; src: local('Arial'), local('Roboto'); size-adjust: 101%; ascent-override: 100%; descent-override: 30%; line-gap-override: 0%; }
+</style>
 <script id="tailwind-config">window.tailwind = window.tailwind || { config: { darkMode: "class" } };</script>
 <style>
     html, body {
         height: 100%;
         height: 100dvh;
     }
-    body { font-family: 'Hanken Grotesk', sans-serif; }
+    body { font-family: 'Hanken Grotesk', 'Hanken stand-in', sans-serif; }
     .geist { font-family: 'Geist', sans-serif; }
     .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; display: inline-block; vertical-align: middle; white-space: nowrap; overflow: hidden; }
     .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
@@ -863,13 +882,24 @@
     html, body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
     body { --ink: #1c1533; --paper: #fffaf0; --secondary: #5d5280; --purple: #5b34b8; --line: #e4d9c2; min-height: 0; background: #e9e1f7; color: var(--ink); }
     .ob-shell { position: fixed; inset: 0 0 auto; width: 100%; height: 100%; height: 100dvh; margin: 0 auto; overflow: hidden; container-type: size; background: linear-gradient(#5b52b4, #e6a5b4 30%, #ffdf9f 46%); }
-    #ob-view { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; }
+    #ob-view { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; opacity: 0; transition: opacity .45s ease-out; }
+    #ob-view.in { opacity: 1; }
+    #ob-sky, .ob-card { --sheet: min(clamp(446px, 61cqh, 510px), 100cqh - 64px); }
+    #ob-sky { position: absolute; left: 0; top: min(0px, 100cqh - var(--sheet) + 8px - 100cqw); width: 100cqw; height: 106.67cqw; overflow: hidden; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+    #ob-sky::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 70%; background: linear-gradient(100deg, transparent, rgba(255, 244, 216, .22) 50%, transparent); transform: translateX(-110%); animation: ob-pass 1.7s ease-in-out infinite; }
+    @keyframes ob-pass { to { transform: translateX(260%); } }
+    #ob-sky.off::after { animation: none; }
+    [data-hour="morning"] #ob-sky { background-image: url(data:image/webp;base64,UklGRugBAABXRUJQVlA4TNsBAAAvJ4AKAN/AJgDAJHP3fYtB/y7c7g5B2AQAkAYi8NpNRKoSwO1y3RgFAGDmbMZYnMV2CettzX+sf30Gs+Wf9J92VWWv1Jy502OjojBczdb6Xy+uRhmfB0eNvL1u16Kf/yZGQ/XbPNeDpbHNE2epzL3KZrxIKGRJsu22jSgkPwRmAYaw/5W+i0fC8feEiP5PwM//xvWPmjroMAB9VzfEIX1iXaFB27Wd3tT/aNUAoLqE/ljb/E39x23YqpMOExW2eVdaINluVVfR2wkbpG20x9okAL7CcpEESNAGqULuAgEgijCoFxkiJgBJBBV3LQsBkgAPRm7bn7lt5EWIHWvXMUpdqvyDpCQF784YStIBknSKTpL0LoVlUpniNxXuGd0WKFJxBXuLcGq6hC3T6YMnFdcVsN3rBmBLIQ2C+FlaubYNcLtznNNWdwmAsEoa0NbonKGK2Y7z/enxnOJh1bBKAyRpq6scaEiM82L7qSSN0vp1o+1V0rBqwFZXDYnNac7gpNtsPW/zAtpZPKQNksb7nC/WShjOYd9KRk/+ljgD2Xmc7cXYGySNnvwdPzAvAMyJM2gDgSfrxQc458vD9hIAgB/lEgCSGV+/g++9fu1S4XU6X1T+FReENxIvfO0DAA==); }
+    [data-hour="day"] #ob-sky { background-image: url(data:image/webp;base64,UklGRuwBAABXRUJQVlA4TN8BAAAvJ4AKAN/AOACAQuln1z7tv8XZ5iJsZNtOEnft0mWyHNZOT+tSQunANACANGgiOw+QOZV/eEUbzH1x/mM82v1crN9FmdOxOvcIrHI2rAz5i3JRYJv8b5J2am9OPTCaeHO6+6n3JQvXXLFuMI6oXDxbtx+/XAU2A74gClm2bTuJBRLNWgGU6n9L7+WiL/7udXZE/yfg67/x84+6/ITfFhFPVy28Z3m2INQJXhSLaSshDUv6fP0SEc8/41K4bSlZtm6QOttLPCOW1PkkSswSYdsA3hqFRlUUOtvlnaUCOirA5d1GUyGRL+pSqQbUIalCQoCkki5VnZcqSQDKb5BqqECAEkmd2SwllQRKu1dLqoEqWwOSSnblNc2KXRNvtO1MbdvvcgW13+PtZf5FC+JNQCYY+tcBjDnQsFf/Itgx3mihH9Rr2H/s1Rex2sZtd3yMvYa9pNBHuu9bDX1SryqO802P47hfzUh7SR/e1flWEccHM5o+9jrwga736W60uu9r2l1EP+7nBPYf18d8mK56IGlN0n7Uhw7cHnOiD80IIQDdSw6cfLanR3Y+HHOpdP2QDsDJ59Vpzp2mFYHQyeetkyUBZ0kkWdn2lF+zJfAve/lOHeHISjqg4sjn1q9322WxDgA=); }
+    [data-hour="golden"] #ob-sky { background-image: url(data:image/webp;base64,UklGRtwBAABXRUJQVlA4TM8BAAAvJ4AKAN/AJgCANMjn8tK/EQWcufuKsI1sKxVuOUMBVERhdEYBRAwxkX8XprFtNSIofCqA/ltA0UK0GYnLuzP/sf3qAIzlj3qw9DeGBxf3h9br2qjhga543Yz5czYUAJwS0VgJA5uaVJBF02V/yhDm42Dq/C0otzgfHOtQyJJt202cxqAAJmfQ/Ef6niTa8fecsyP6PwHH/8b9n/Twsw/+7iSmae3v+ZmmZI30oQSaEiXJwc7Hqp6cv3bTgqRvw6pT6uPgsZkw4qkz2tl2Ulk6n3eZuJr+A/bKku0El7CWNMdTkeJESuZ4vLNje9VO19zlZH0n5Y+FU8CnqPvL9qICn2A0X9XUYAwhxGiyqC0yghBi9qSM1FMnE2uZjlRpvO4nLIrFhOUKulpjrzfuR5KFM3Elqbs2rQzGmy2mGymXSEhquqtuw6trNuXau9J9Y6Xwqt52t/c1g1/bClTAW6BvVFptOt8G3uS83VDuhECMumtWbWen37wL8PY8sJUykGQMcO/dlvt1SJEdGUIIwKQtd3hIl6Ga+61WptjCHXjUL0rtcQlJIBBy5zHzonOSAR5JINRzmf7QpRbQabpKJABNBHjOQLZ9xxM/I+RZOo0CAA==); }
+    [data-hour="sunset"] #ob-sky { background-image: url(data:image/webp;base64,UklGRuwBAABXRUJQVlA4TN8BAAAvJ4AKAN/ANACANBn3zB38H0m84Mya6x1sAgBIc3K5JCAdhQngMHcXxpFkpcLdYiB50uGkWXCyLzX/0f40/sXYOivJyvlL5w+0ynA8+gTInmBvEKaJVMxtibS9cP+ZBsp9AKoeFihAYRn+jJR8HBYDvMNyHtuvI4MsybbbNlKgAYMETGXyQftfKQAGh5nfeyL6PwGX/+2v7xkh7AakGKSdSMFLiu8IG6UY1CtIvL/2pa7F/L7DdwkaBOw26D1UVbK5JD/sKw9IgD739ai6iV+uEiTFNX6pBkXJS7G6wgMOfI8LESQNcfhkiAx+uQSShADnN/+odu2Paktru+XFxl15rqu6UVfS3q6rAseDdAQKqdGtBDgeqgDFWiedm4f6kWYnOc+5dH1U67imc94RKl0vxYS26TwQJgL0URSg7gxUTg6PwxM0hcli6ElATGNJ7IUO0sk3gyYTKKZmRQJQ73w9SG7KGMxjQtOI5nEeNY/NGDwSrlc0spEtMWdLkmUMWpJiz5h4XrNly5hEtmzZMrAo8eShu26WK8+phmWsSPCEx71ZAPaYyUZBNnjovvImARnuBpkiA3a769as6CYJyPPaq8pprqOFyACBKG/SFV5PLawYV1UNleO1fL6e1+bcBgA=); }
+    [data-hour="night"] #ob-sky { background-image: url(data:image/webp;base64,UklGRuoBAABXRUJQVlA4TN4BAAAvJ4AKAN/ANACANLhDJ3EJZ/A/XZPM9wbTAADSVNwhUzmG/zPRPW2FcRtJipZ598t3F+DFzsya/0ixfd7fnw7jWw1wmGtX/gnHXghFyTchHa4kARinHc6pNjvCQFRiikN8OMg9FIdeOHOcc8/zQou+kV8voKBtG6aPP+52IxDRf4JJmmo7hv8qbHVzhCTZtts2uu+DoDrsf6kOTP8NAIKK84iYgJkXtJ7lw+ppnlPTPj1MoCIeHGbGYMtN5DVxOwKM0/SDty/fSx6RAeQhuVfd2G7O5UtFOyCQMOTJqDCEEA9VCDAC9CBMK8x1dUyADCAwlgdkRKGfWJYwBszVAimwsEEYLMtQBhIQmEiC7lG4sxABkBgsg9zTnUiMGb6AAhVJiuChCkRN2nyE6FAawEMaIgSUIpAYj5w6djQgzn1mcWx008tUBWLYHedWtRmED7Y0dRYXMyAXQF9/4xcsz0uS/I8mmkw2KhuOpW7HPNVlLxzTLoCImWW6QS70deyHReGLbriBMKlb2QBMIP0cAJYjkbXVDaj0YzJCMvtC17GKsiPa6QSI+isDR0+V4RHDgkDR+y1jrhhYQPQ7svEYO2JcIAGIi8mwOxBAXHmg44INh2JEgACpI9wYmH5VBsQp); }
     /* one quiet line on the sky: the name, and Log in on the first step only */
     .ob-shell::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 104px; background: linear-gradient(rgba(21, 13, 47, .58), rgba(21, 13, 47, 0)); pointer-events: none; }
     header.ob-topbar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 18px 0; background: none; border: 0; color: #fff; }
-    .ob-lockup { display: inline-flex; align-items: center; gap: 9px; min-height: 34px; font: 700 19px/1 'Space Grotesk', sans-serif; letter-spacing: -.03em; }
+    .ob-lockup { display: inline-flex; align-items: center; gap: 9px; min-height: 34px; font: 700 19px/1 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.03em; }
     .ob-lockup i { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--mint); }
-    .ob-topbar #welcome-login-btn { position: relative; min-height: 36px; padding: 0 15px; border-radius: 18px; background: rgba(28, 21, 51, .62); color: #fff; font: 700 14.5px/1 'Space Grotesk', sans-serif; text-decoration: none; }
+    .ob-topbar #welcome-login-btn { position: relative; min-height: 36px; padding: 0 15px; border-radius: 18px; background: rgba(28, 21, 51, .62); color: #fff; font: 700 14.5px/1 'Space Grotesk', 'Space stand-in', sans-serif; text-decoration: none; }
     #welcome-login-btn::after { content: ''; position: absolute; inset: -6px -4px; }
     /* progress sits with the question, on the same line as its step number */
     .ob-card #step-segments { position: absolute; top: 20px; right: 18px; display: flex; width: auto; max-width: none; height: 13px; margin: 0; padding: 0; gap: 4px; align-items: center; }
@@ -877,48 +907,42 @@
     .ob-card .hdr-seg.done { background: var(--purple); }
     .ob-card[data-step="1"] #step-segments { display: none; }
 
-    .ob-card { position: absolute; z-index: 2; inset: auto 0 0; height: min(clamp(446px, 61dvh, 510px), 100dvh - 64px); height: min(clamp(446px, 61cqh, 510px), 100cqh - 64px); display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink); border-radius: 22px 22px 0 0; }
+    .ob-card { position: absolute; z-index: 2; inset: auto 0 0; height: min(clamp(446px, 61dvh, 510px), 100dvh - 64px); height: var(--sheet); display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--ink); border-radius: 22px 22px 0 0; }
     .ob-card > main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: visible; }
     .ob-card :is(#step-1, #step-2, #step-3, #step-4, #step-5) { height: 100%; padding: 0; }
     .ob-card .step-card.active { display: flex; flex-direction: column; animation: none; }
     .ob-ttl { flex: none; height: 97px; }
-    .ob-lab { margin: 0 0 7px; font: 700 13px/1 'Space Grotesk', sans-serif; color: var(--purple); }
-    .ob-ttl .ob-display { margin: 0; font: 700 26px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+    .ob-lab { margin: 0 0 7px; font: 700 13px/1 'Space Grotesk', 'Space stand-in', sans-serif; color: var(--purple); }
+    .ob-ttl .ob-display { margin: 0; font: 700 26px/1.1 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
     @media (min-width: 350px) { .ob-ttl h1.ob-display { font-size: 27.5px; line-height: 1.07; max-width: 306px; } }
     .ob-why { margin-top: 5px; font-size: 14px; line-height: 1.3; color: var(--secondary); }
     .ob-rows { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(40px, 1fr); overflow: hidden auto; scrollbar-width: none; border-block: 1.5px dashed var(--line); }
     .ob-rows > div[role], #ob-save { display: contents; }
     #ob-save[hidden] { display: none; }
-    .ob-card .ob-row, .ob-card #challenge-options .ob-row, .ob-card #step-5 #ob-save .ob-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0 !important; border-bottom: 1.5px dashed var(--line) !important; border-radius: 0; background: none !important; box-shadow: none; transform: none; color: var(--ink); font: 650 15.5px/1.25 'Hanken Grotesk', sans-serif; letter-spacing: 0; text-align: left; }
+    .ob-card .ob-row, .ob-card #challenge-options .ob-row, .ob-card #step-5 #ob-save .ob-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0 !important; border-bottom: 1.5px dashed var(--line) !important; border-radius: 0; background: none !important; box-shadow: none; transform: none; color: var(--ink); font: 650 15.5px/1.25 'Hanken Grotesk', 'Hanken stand-in', sans-serif; letter-spacing: 0; text-align: left; }
     .ob-card .ob-row.two, .ob-card #challenge-options .ob-row.two { grid-template-columns: 1fr auto; }
     .ob-card .opt-label { font: inherit; letter-spacing: 0; color: var(--ink); }
     .ob-card .ob-row[hidden], .ob-card #step-5 #ob-save .ob-row[hidden] { display: none; }
     .ob-card .ob-rows > .ob-row:last-child, .ob-card .ob-rows > div[role]:last-child > .ob-row:last-child, .ob-card #ob-save > .ob-row:last-of-type { border-bottom: 0 !important; }
     .ob-row small { display: block; font-size: 13.5px; font-weight: 500; color: var(--secondary); }
-    .ob-row time { font: 700 15px/1 'Space Grotesk', sans-serif; color: var(--secondary); }
+    .ob-row time { font: 700 15px/1 'Space Grotesk', 'Space stand-in', sans-serif; color: var(--secondary); }
     .ob-tile { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; background: #cfe4ff; }
     .ob-tile.rose { background: #ffd3da; } .ob-tile.mint { background: #c9f5dd; } .ob-tile.sun { background: #fff0b8; }
     .ob-card .ob-row .check-badge, .ob-card #challenge-options .ob-row .check-badge { position: static; flex: none; width: 25px; height: 25px; display: grid; place-items: center; opacity: 1; transform: none; border: 2px solid var(--ink); border-radius: 7px; background: #fff; box-shadow: none; color: transparent; }
     .ob-card #north-star-chips .check-badge { border-radius: 50%; }
     .ob-card .ob-row:is(.selected, [aria-pressed="true"], [aria-checked="true"]) .check-badge, .ob-card #challenge-options .ob-row.selected .check-badge { background: var(--mint); color: var(--ink); }
     .ob-card .ob-row .check-badge svg { width: 17px; height: 17px; animation: none; }
-    .ob-card .ob-field, .ob-card #north-star-input.ob-field, .ob-card #step-5 .auth-input { height: 42px; min-height: 0; padding: 0 12px !important; border: 2px solid var(--ink) !important; border-radius: 10px !important; background: #fff !important; color: var(--ink); font: 600 16px 'Hanken Grotesk', sans-serif !important; }
+    .ob-card .ob-field, .ob-card #north-star-input.ob-field, .ob-card #step-5 .auth-input { height: 42px; min-height: 0; padding: 0 12px !important; border: 2px solid var(--ink) !important; border-radius: 10px !important; background: #fff !important; color: var(--ink); font: 600 16px 'Hanken Grotesk', 'Hanken stand-in', sans-serif !important; }
     .ob-card #north-star-input.ob-field { width: 100%; height: 40px; }
     .ob-row.two > #north-star-input { grid-column: 1 / -1; }
     .ob-card #reminder-time-input { width: auto; height: 38px; }
     .ob-card :is(.ob-field, .auth-input):focus-visible { outline: 3px solid var(--purple) !important; outline-offset: 1px; }
-    .ob-card .d1-check-key { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; box-shadow: none; transform: none; color: transparent; }
-    .ob-card .d1-check-key::after { content: ''; position: absolute; inset: 5px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
-    .ob-card .d1-check-key.checked::after { background: var(--mint); }
-    .ob-card .d1-check-key svg { position: relative; z-index: 1; width: 20px; height: 20px; }
-    .ob-card .d1-check-key.checked { color: var(--ink); }
-
     .ob-card .ob-rows { grid-template-columns: minmax(0, 1fr); }
     .ob-card .ob-row > span:nth-child(2) { min-width: 0; }
     /* step 3: add a habit of your own */
     .ob-own { display: flex; align-items: center; gap: 9px; }
     .ob-card .ob-own #north-star-input.ob-field { flex: 1; min-width: 0; width: auto; height: 44px; }
-    #own-add-btn { flex: none; height: 44px; padding: 0 17px; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff; font: 700 15px/1 'Space Grotesk', sans-serif; }
+    #own-add-btn { flex: none; height: 44px; padding: 0 17px; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff; font: 700 15px/1 'Space Grotesk', 'Space stand-in', sans-serif; }
     #own-add-btn:disabled { background: none; border-color: #cfc5b0; color: #8d849f; }
     .ob-card #north-star-chips .ob-row.wrong .check-badge { border-color: #b3261e; }
 
@@ -927,70 +951,54 @@
     .ob-card .ob-times > #reminder-time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .ob-card .time-opt { position: relative; min-width: 0; min-height: 0; display: grid; justify-items: center; gap: 3px; padding: 0 0 7px; overflow: hidden; border: 2px solid var(--ink); border-radius: 11px; background: #fff; box-shadow: none; color: var(--ink); text-align: center; transition: background-color .15s; }
     .time-opt canvas { display: block; width: 100%; height: 42px; margin-bottom: 4px; object-fit: cover; image-rendering: pixelated; border-bottom: 2px solid var(--ink); background: #b7a6e0; }
-    .time-opt b { font: 700 13.5px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
-    .time-opt time { font: 600 12px/1 'Hanken Grotesk', sans-serif; color: var(--secondary); white-space: nowrap; }
+    .time-opt b { font: 700 13.5px/1 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.02em; }
+    .time-opt time { font: 600 12px/1 'Hanken Grotesk', 'Hanken stand-in', sans-serif; color: var(--secondary); white-space: nowrap; }
     .ob-card .time-opt[aria-checked="true"] { background: #ffda4b; box-shadow: 0 0 0 2px var(--ink); }
     .time-opt[aria-checked="true"] time { color: var(--ink); }
-    .ob-other { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 650 15.5px/1.2 'Hanken Grotesk', sans-serif; }
+    .ob-other { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 650 15.5px/1.2 'Hanken Grotesk', 'Hanken stand-in', sans-serif; }
     .ob-card .ob-other.on .ob-field { background: #ffda4b !important; }
     .ob-note { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 15px; background: #fff; box-shadow: 3px 3px 0 #cbbcff; }
     .ob-bell { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: #ece6ff; }
     .ob-note p { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 13.5px; line-height: 1.25; color: var(--secondary); }
     .ob-note small { display: flex; justify-content: space-between; font-size: 12.5px; }
-    .ob-note strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 15.5px/1.2 'Space Grotesk', sans-serif; color: var(--ink); }
+    .ob-note strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 15.5px/1.2 'Space Grotesk', 'Space stand-in', sans-serif; color: var(--ink); }
     /* one line at any width, so the sheet never has to make room */
     #reminder-title.ob-display { font-size: min(26px, 6.5vw) !important; white-space: nowrap; }
     .ob-tile.lilac { background: #e2d8ff; }
     .ob-card .challenge-opt .ob-tile, .ob-card .habit-opt .ob-tile { width: 34px; height: 34px; border-radius: 9px; }
 
-    /* step 5: the habit as it looks on Today, then one tidy list of ways to keep it */
-    .ob-card #step-5 .ob-rows { display: flex; flex-direction: column; justify-content: center; border: 0; overflow: visible; }
-    .ob-card #ob-d1-row { display: block; min-height: 0; padding: 14px 15px 15px; border: 2px solid var(--ink) !important; border-radius: 16px; background: #fff !important; box-shadow: 3px 3px 0 var(--ink); }
-    .ob-today-head { display: flex; justify-content: space-between; align-items: baseline; font: 700 16px/1 'Space Grotesk', sans-serif; }
-    .ob-today-head span { font-size: 13.5px; color: var(--secondary); }
-    .ob-bar { display: block; height: 9px; margin: 10px 0 13px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 6px; background: #efe8dc; }
-    .ob-bar i { display: block; width: 0; height: 100%; background: var(--mint); transition: width .5s cubic-bezier(.3, .8, .3, 1); }
-    .ob-today-habit { display: grid; grid-template-columns: auto 1fr 54px; align-items: center; gap: 12px; }
-    #ob-habit-tile { width: 46px; height: 46px; border-radius: 12px; }
-    .ob-card #ob-d1-habit-name { display: block; font: 700 17px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
-    .ob-today-habit small { font-size: 14px; color: var(--secondary); } .ob-today-habit small time { font: inherit; }
-    .ob-card #ob-d1-check-btn { width: 54px; height: 54px; }
-    .ob-card #ob-d1-check-btn::after { inset: 5px; border-radius: 11px; }
-    .ob-card #ob-d1-check-btn svg { width: 26px; height: 26px; }
-    .ob-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 15px; padding-top: 13px; border-top: 1.5px dashed var(--line); list-style: none; text-align: center; font: 700 11.5px/1 'Space Grotesk', sans-serif; color: var(--secondary); }
-    .ob-week i { display: block; height: 20px; margin: 5px auto 0; max-width: 34px; border: 1.5px solid #d3c9b6; border-radius: 6px; }
-    .ob-week .now { color: var(--ink); } .ob-week .now i { border-color: var(--ink); }
-    #ob-d1-row.done .ob-bar i { width: 100%; }
-    #ob-d1-row.done .ob-week .now i { background: var(--mint); }
-    .ob-card:is([data-state="save"], [data-state="email"]) #ob-d1-row { display: none; }
-    .ob-card:is([data-state="save"], [data-state="email"]) #step-5 .ob-rows { justify-content: flex-end; }
-    .ob-card #ob-save { flex: 1; display: flex; flex-direction: column; gap: 11px; min-height: 0; }
-    .ob-card #ob-save[hidden] { display: none; }
-    .ob-kept { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; background: #d6f7e5; font-size: 15px; line-height: 1.25; color: var(--ink); }
-    .ob-kept > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .ob-kept em { font: 700 13.5px/1 'Space Grotesk', sans-serif; }
-    .ob-kept-tick { flex: none; width: 25px; height: 25px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 7px; background: var(--mint); }
-    .ob-hello { display: flex; align-items: center; gap: 14px; margin-bottom: auto; padding: 12px 14px; border-radius: 12px; background: #ece6ff; font-size: 15px; line-height: 1.35; color: #3d3164; } .ob-hello img { image-rendering: pixelated; }
-    .ob-arc-says { display: flex; align-items: center; gap: 14px; margin: auto 0; font-size: 15px; line-height: 1.35; color: var(--ink); } .ob-arc-says img { flex: none; image-rendering: pixelated; }
-    .ob-arc-says span { position: relative; padding: 10px 13px; border: 2px solid var(--ink); border-radius: 13px; background: #fff; } .ob-arc-says span::before { content: ''; position: absolute; left: -7px; top: calc(50% - 6px); width: 10px; height: 10px; background: #fff; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(45deg); }
-    .ob-card :is(.ob-kept, .ob-hello, .ob-arc-says)[hidden] { display: none; }
-    .ob-card #ob-save .ob-choice { flex: none; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 48px; border: 2px solid var(--ink) !important; border-radius: 11px; background: #fff !important; box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; font: 700 16px/1.15 'Space Grotesk', sans-serif; text-align: center; }
-    .ob-card #ob-save .ob-choice[hidden] { display: none; }
-    .ob-choice .ob-ico { position: absolute; left: 14px; display: grid; }
-    .ob-choice small { display: block; margin-top: 2px; font: 500 12.5px/1.1 'Hanken Grotesk', sans-serif; color: var(--secondary); }
-    .ob-card #ob-save .ob-choice:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-    #auth-switch-btn { flex: none; align-self: center; min-height: 40px; font-size: 15px; color: var(--secondary); } #auth-switch-btn u { font-weight: 700; color: var(--purple); text-underline-offset: 3px; } #auth-switch-btn[hidden] { display: none; }
+    /* step 5: the habit under the arc of its day, then the ways to keep it, in the same rows as every step */
+    .ob-card:is([data-state="check"], [data-state="cheer"], [data-state="email"]) #step-5 .ob-rows { display: flex; flex-direction: column; justify-content: center; border: 0; overflow: visible; }
+    .ob-day { flex: none; align-self: center; width: 276px; max-width: 100%; text-align: center; } .ob-card:is([data-state="save"], [data-state="email"]) .ob-day { display: none; }
+    .ob-arch { position: relative; width: 264px; height: 142px; margin: 0 auto; }
+    .ob-arc { display: block; width: 100%; height: 100%; overflow: visible; fill: #e2d8ea; } .ob-arc .lit { fill: var(--mint); stroke: var(--ink); stroke-width: 1.5; opacity: 0; }
+    /* the sun hangs from the middle of the arc, so turning its arm carries it across */
+    .ob-sun { position: absolute; left: 50%; top: 134px; width: 0; height: 0; transform: rotate(-90deg); } .ob-sun i { position: absolute; left: -17px; top: -135px; display: block; transform: rotate(90deg); }
+    .ob-card #ob-d1-check-btn { position: absolute; left: 50%; bottom: 0; width: 100px; height: 100px; margin-left: -50px; padding: 0; border: 0; border-radius: 28px; background: none; }
+    .ob-card #ob-habit-tile { position: relative; width: 88px; height: 88px; margin: 6px; border-width: 2.5px; border-radius: 24px; box-shadow: 3px 3px 0 var(--ink); transition: transform .14s ease-out; }
+    .ob-card #ob-d1-check-btn:active #ob-habit-tile { transform: scale(.94); }
+    .ob-done { position: absolute; right: -5px; bottom: -3px; width: 36px; height: 36px; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 11px; background: var(--mint); color: var(--ink); opacity: 0; transform: scale(.3); }
+    .ob-card #ob-d1-habit-name { margin: 13px auto 0; max-width: 300px; font: 700 20px/1.15 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ob-when { margin-top: 4px; font-size: 14.5px; line-height: 1.3; color: var(--secondary); } .ob-when time { font-weight: 700; }
+    .ob-card .way-opt .check-badge { border-radius: 50%; } .ob-tile.white { background: #fff; }
+    .ob-card #ob-save .ob-row { font-weight: 650; }
+    .ob-card:not([data-mode="login"]) .way-opt[data-way="guest"], .ob-card[data-mode="login"] .way-opt[data-way="email"] + * { border-bottom: 0 !important; }
+    .ob-card #bottom-nav .ob-btn { background: var(--ink) !important; color: #fff !important; }
+    @container (min-height: 760px) { .ob-day { transform: scale(1.14); } }
+    .ob-hello { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; color: var(--ink); border-bottom: 1.5px dashed var(--line); } .ob-hello img { image-rendering: pixelated; } .ob-hello[hidden] { display: none; }
+    #auth-switch-btn { align-self: center; min-height: 40px; font-size: 15px; color: var(--secondary); } #auth-switch-btn u { font-weight: 700; color: var(--purple); text-underline-offset: 3px; } #auth-switch-btn[hidden] { display: none; }
     .ob-card[data-state="email"] #ob-save > :not(#email-form) { display: none !important; }
     .ob-card[data-state="email"] #email-form { margin: auto 0; }
 
     /* the short wait after signing in */
     #setup-transition, #google-auth-handoff { background: #fffaf0 !important; color: var(--ink); }
     :is(#setup-transition, #google-auth-handoff) .handoff-ticks { display: none; }
-    :is(#setup-transition, #google-auth-handoff) h2 { font: 700 24px/1.15 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); }
+    :is(#setup-transition, #google-auth-handoff) h2 { font: 700 24px/1.15 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.025em; color: var(--ink); }
     :is(#setup-transition, #google-auth-handoff) p { font-size: 15px; color: var(--secondary); }
     #google-auth-handoff > div::before, #setup-transition .relative.w-8 { content: ''; width: 72px; height: 95px; background: url(icons/arc-face.png) 50% / contain no-repeat; image-rendering: pixelated; }
     #setup-done-circle { position: absolute; inset: auto -14px 2px auto; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: #47e393 !important; color: var(--ink) !important; }
-    #setup-progress-fill { background: var(--purple) !important; }
+    #setup-progress-fill { width: 100%; background: var(--purple) !important; transform: scaleX(0); transform-origin: 0 50%; }
+    [id^="setup-seg-"] { width: 100% !important; transform: scaleX(0); transform-origin: 0 50%; }
     #setup-transition .grid-cols-4 { width: 200px; } #setup-transition .grid-cols-4 > div { height: 7px; border: 1.5px solid var(--ink); background: #efe8dc; } #setup-transition .grid-cols-4 > div > div { background-color: var(--purple); }
     @media (max-width: 619px) { body { background: #fffaf0; } }
 
@@ -1012,15 +1020,19 @@
     @keyframes ob-arrive { 0% { opacity: 0; transform: translateY(-16px) scale(.97); } 60% { opacity: 1; transform: translateY(2px); } }
     @keyframes ob-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-15deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-7deg); } }
     .ob-note.arrive { animation: ob-arrive .38s cubic-bezier(.2, .8, .2, 1); } .ob-note.arrive svg { animation: ob-ring .5s .2s ease-in-out; transform-origin: 50% 12%; }
-    @keyframes ob-pop { 40% { transform: scale(1.22); } 70% { transform: scale(.95); } }
-    @keyframes ob-ask { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(71, 227, 147, 0); } 35% { box-shadow: 0 0 0 9px rgba(71, 227, 147, .38); } }
-    .ob-card #ob-d1-check-btn { border-radius: 14px; animation: ob-ask 2.2s .7s ease-out infinite; }
-    #ob-d1-row.done #ob-d1-check-btn { animation: ob-pop .36s ease-out; }
-    #ob-d1-row.done .ob-week .now i { animation: ob-pop .4s .3s ease-out backwards; }
+    /* the tile asks for a tap with a ring that grows and fades */
+    @keyframes ob-ask { 0% { opacity: 0; transform: scale(.9); } 25% { opacity: .75; } 70%, 100% { opacity: 0; transform: scale(1.2); } }
+    #ob-d1-check-btn::before { content: ''; position: absolute; inset: 2px; border: 5px solid var(--mint); border-radius: 28px; opacity: 0; animation: ob-ask 2.2s .7s ease-out infinite; }
+    #ob-d1-row.done #ob-d1-check-btn::before { animation: none; }
+    @keyframes ob-pop { 40% { transform: scale(1.1); } 70% { transform: scale(.97); } }
+    #ob-d1-row.done .ob-sun { transform: rotate(90deg); transition: transform .95s cubic-bezier(.45, 0, .55, 1); } #ob-d1-row.done .ob-sun i { transform: rotate(-90deg); transition: transform .95s cubic-bezier(.45, 0, .55, 1); }
+    #ob-d1-row.done .ob-arc .lit { opacity: 1; transition: opacity .12s var(--d); }
+    #ob-d1-row.done #ob-habit-tile { background: #c9f5dd; animation: ob-pop .4s .85s ease-out; }
+    #ob-d1-row.done .ob-done { opacity: 1; transform: none; transition: transform .34s .85s cubic-bezier(.3, 1.7, .5, 1), opacity .1s .85s; }
     .ob-burst { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: url(icons/onboarding/burst.png) 0 0 / 1152px 96px no-repeat; image-rendering: pixelated; opacity: 0; pointer-events: none; z-index: 2; }
-    @keyframes ob-burst { 0% { opacity: 1; background-position: 0 0; } 99% { opacity: 1; } 100% { opacity: 0; background-position: -1152px 0; } }
-    #ob-d1-row.done .ob-burst { animation: ob-burst .6s steps(12); }
-    .ob-view-old { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; animation: ob-gone .45s ease-out forwards; } @keyframes ob-gone { to { opacity: 0; } }
+    @keyframes ob-burst { 0% { opacity: 0; background-position: 0 0; } 1% { opacity: 1; background-position: 0 0; } 99% { opacity: 1; } 100% { opacity: 0; background-position: -1152px 0; } }
+    #ob-d1-row.done .ob-burst { animation: ob-burst .6s .85s steps(12) backwards; }
+    .ob-view-old { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; animation: ob-gone .6s ease-in-out forwards; } @keyframes ob-gone { to { opacity: 0; } }
 
     /* the email form takes the answers' place; the button below becomes its submit */
     #email-form { display: grid; align-content: center; gap: 9px; padding: 8px 0; }
@@ -1031,19 +1043,19 @@
 
     .ob-card #bottom-nav-wrap { position: static; flex: none; display: block; width: 100%; max-width: none; margin: 0; padding: 14px 0 0; }
     .ob-card #bottom-nav { display: flex; gap: 10px; width: 100%; padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
-    .ob-card .ob-btn { flex: 1; display: none; align-items: center; justify-content: center; gap: 9px; height: 50px; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink) !important; border-radius: 11px; background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; font: 700 16.5px/1 'Space Grotesk', sans-serif; white-space: nowrap; transition: none; }
+    .ob-card .ob-btn { flex: 1; display: none; align-items: center; justify-content: center; gap: 9px; height: 50px; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink) !important; border-radius: 11px; background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; font: 700 16.5px/1 'Space Grotesk', 'Space stand-in', sans-serif; white-space: nowrap; transition: none; }
     @media (max-width: 350px) { .ob-card .ob-btn { font-size: 15.5px; gap: 7px; } }
     .ob-card .ob-btn:active, .ob-card #prev-step-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2fbf75 !important; }
-    .ob-card:is([data-state="flow"], [data-state="check"], [data-state="cheer"]) #next-step-btn, .ob-card[data-state="save"] #google-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
+    .ob-card:is([data-state="flow"], [data-state="check"], [data-state="cheer"]) #next-step-btn, .ob-card[data-state="save"][data-way="google"] #google-signin-btn, .ob-card[data-state="save"][data-way="email"] #email-toggle-btn, .ob-card[data-state="save"][data-way="guest"] #guest-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
     .ob-card #prev-step-btn { flex: none; width: 50px; height: 50px; min-height: 50px; padding: 0; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 11px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; }
     .ob-shell button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
     .ob-rows button:focus-visible { outline-offset: -3px; }
 
     @media (max-height: 620px) { .ob-card { padding-top: 15px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); } .ob-card #step-segments { top: 15px; } .ob-ttl { height: 88px; } .ob-ttl :is(h1, h2).ob-display { font-size: 24px; } .ob-why { margin-top: 3px; font-size: 13.5px; } .ob-card #bottom-nav-wrap { padding-top: 11px; } }
     @media (max-height: 620px) { .ob-ttl { height: 90px; } .ob-ttl h2.ob-display { font-size: 22px; } }
-    @container (max-height: 700px) { .ob-arc-says { display: none; } .ob-kept { margin-bottom: auto; } }
     @container (max-height: 540px) {
-        .ob-card { height: calc(100cqh - 56px); padding-top: 14px; padding-bottom: 12px; border-radius: 18px 18px 0 0; }
+        #ob-sky, .ob-card { --sheet: calc(100cqh - 56px); }
+        .ob-card { padding-top: 14px; padding-bottom: 12px; border-radius: 18px 18px 0 0; }
         .ob-card #step-segments { top: 14px; }
         .ob-ttl { height: 58px; } .ob-ttl :is(h1, h2).ob-display { font-size: 21px !important; } .ob-ttl .ob-why { display: none; }
         .ob-card #bottom-nav-wrap { padding-top: 9px; }
@@ -1051,12 +1063,15 @@
     }
     @media (min-height: 780px) { .ob-row .ob-tile { width: 42px; height: 42px; } .ob-card .ob-row { font-size: 16px; } }
     @media (min-width: 620px) and (min-height: 600px) { .ob-shell { width: 400px; height: min(800px, 100dvh - 40px); margin-top: max(20px, (100dvh - 800px) / 2); border: 2px solid var(--ink); border-radius: 26px; box-shadow: 4px 4px 0 var(--ink); } }
-    @media (prefers-reduced-motion: reduce) { .ob-shell * { transition: none !important; animation: none !important; } }
+    @media (min-width: 620px) and (min-height: 600px) { #ob-sky { border-radius: 24px 24px 0 0; } }
+    @media (prefers-reduced-motion: reduce) { .ob-shell *, #ob-sky::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body class="antialiased relative">
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pi-fitness_center" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M4 5h5v2h6V5h5v3h3v8h-3v3h-5v-2H9v2H4v-3H1V8h3z"/><path fill="#7bd6a9" d="M6 7h3v4h6V7h3v10h-3v-4H9v4H6zM3 10h1v4H3zm17 0h1v4h-1z"/><path fill="#c6f6da" d="M6 7h2v7H6zm10 0h2v7h-2z"/></symbol><symbol id="pi-self_improvement" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M9 2h6v2h2v5h-2v2h2v3h2v2h3v4h-3v2H5v-2H2v-4h3v-2h2v-3h2V9H7V4h2z"/><path fill="#c1a1f4" d="M10 4h4v5h-4zm-1 9h6v4h4v3h-6v-2h-2v2H5v-3h4z"/><path fill="#f5ecff" d="M10 4h2v2h-2zm-1 8h2v4H9z"/></symbol><symbol id="pi-stars" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M10 2h4v4h2v3h6v4h-3v2h-2v6h-4v-2h-2v2H7v-6H5v-2H2V9h6V6h2z"/><path fill="#ffc64b" d="M11 4h2v4h2v3h5v1h-3v2h-2v5h-1v-2h-4v2H9v-5H7v-2H4v-1h5V8h2z"/><path fill="#fff0a5" d="M11 6h2v4h2v2h-4v3H9v-4h2z"/></symbol><symbol id="pi-water_drop" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M9 1h6v5h2v2h2v2h2v10h-2v3H5v-3H3V10h2V8h2V6h2z"/><path fill="#55bbdb" d="M9 8h6v2h3v10H6V10h3z"/><path fill="#bbf4f5" d="M7 11h10v5H7zm2-8h6v3H9z"/><path fill="#236585" d="M7 18h10v2H7z"/></symbol><symbol id="pi-phone_disabled" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M7 2h10v2h2v16h-2v2H7v-2H5V4h2z"/><path fill="#a979e9" d="M7 4h10v16H7z"/><path fill="#f5ecff" d="M8 7h8v10H8z"/><path fill="#57416c" d="M10 5h4v1h-4zm1 13h2v1h-2z"/><path d="M2 3h3v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h3v3h-3v-2h-2v-2h-2v-2h-2v-2h-2v-2H9v-2H7V8H5V6H2z"/><path fill="#ffae70" d="M3 4h2v2h2v2H5V6H3zM17 18h2v2h2v1h-2v-1h-2z"/></symbol><symbol id="pi-menu_book" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M2 4h8v2h4V4h8v2h2v14h-10v2h-4v-2H0V6h2z"/><path fill="#a9d6f2" d="M2 7h8v2h4V7h8v11h-9v2h-2v-2H2z"/><path fill="#f4fbff" d="M4 7h5v2h2v8H4zm11 0h5v10h-7V9h2z"/><path fill="#3971a1" d="M5 10h4v1H5zm0 3h4v1H5zm10-3h4v1h-4zm0 3h4v1h-4z"/></symbol><symbol id="pi-edit_note" viewBox="0 0 24 24" shape-rendering="crispEdges" fill="#181421"><path d="M5 2h12v2h2v5h3v5h-2v2h-2v2h-2v2h-2v2H5v-2H2v-3h2v-3H2v-3h2V8H2V5h3z"/><path fill="#dfccfb" d="M6 4h11v7h-2v2h-2v3h-2v4H6z"/><path fill="#755597" d="M8 7h7v1H8zm0 3h5v1H8zm0 3h3v1H8z"/><path fill="#ffe089" d="M19 11h2v2h-2v2h-2v2h-2v2h-2v-2h2v-2h2v-2h2z"/></symbol><symbol id="pi-folder" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#161518" d="M2 4h7v1h2v1h6v1h1v9h-1v1H2v-1H1V5h1z"/><path fill="#fae7a6" d="M3 6h6v1h7v2H3z"/><path fill="#eab74d" d="M3 9h13v6H3z"/><path fill="#ffe58c" d="M4 9h12v2H4z"/></symbol><symbol id="pi-shield" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M10 2h4v2h5v2h3v9h-2v3h-3v2h-3v2h-4v-2H7v-2H4v-3H2V6h3V4h5z"/><path fill="#a58ae5" d="M10 5h4v2h5v8h-2v2h-3v2h-4v-2H7v-2H5V7h5z"/><path fill="#f7efff" d="M11 8h2v4h3v4H8v-4h3z"/></symbol><symbol id="pi-lightbulb" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M8 2h8v2h3v3h2v6h-2v2h-2v3h-1v3H8v-3H7v-3H5v-2H3V7h2V4h3z"/><path fill="#ffce59" d="M8 5h8v2h2v6h-3v3H9v-3H6V7h2z"/><path fill="#fff1ad" d="M8 7h5v2h-3v3H8z"/><path fill="#bca7e5" d="M10 18h4v2h-4z"/></symbol><symbol id="pi-bolt" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M12 2h7v4h-2v3h5v4h-3v3h-3v3h-3v3H6v-4h2v-4H2v-4h3V7h3V4h4z"/><path fill="#ffca48" d="M12 5h4v2h-2v4h5v2h-3v3h-3v3H9v-3h2v-4H5v-2h3V7h4z"/><path fill="#ffefa2" d="M12 6h2v2h-3v3H7v-1h2V8h3z"/></symbol><symbol id="pi-target" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M7 2h10v2h3v3h2v10h-2v3h-3v2H7v-2H4v-3H2V7h2V4h3z"/><path fill="#ed8da2" d="M7 5h10v2h2v10h-2v2H7v-2H5V7h2z"/><path fill="#fff0e6" d="M9 8h6v1h1v6h-1v1H9v-1H8V9h1z"/><path fill="#be4569" d="M10 10h4v4h-4z"/></symbol><symbol id="pi-work" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M8 3h8v2h2v2h4v2h1v11h-2v2H3v-2H1V9h1V7h4V5h2z"/><path fill="#eaa96d" d="M3 10h18v9H3z"/><path fill="#f9d5a7" d="M3 9h18v4H3zM9 5h6v2H9z"/><path fill="#885436" d="M3 13h18v2H3z"/><path fill="#ffe070" d="M10 12h4v4h-4z"/></symbol><symbol id="pi-code" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M3 3h18v2h2v14h-2v2H3v-2H1V5h2z"/><path fill="#455071" d="M3 8h18v11H3z"/><path fill="#bfa9f5" d="M3 5h18v2H3z"/><path fill="#a7f3d2" d="M7 10h2v2H7v2h2v2H7v-2H5v-2h2zm8 0h2v2h2v2h-2v2h-2v-2h2v-2h-2zm-2 0h1v3h-1v4h-2v-4h2z"/></symbol><symbol id="pi-bedtime" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M9 2h6v3h-2v6h2v2h4v-2h3v7h-2v2h-3v2H7v-2H4v-3H2V8h2V5h3V3h2z"/><path fill="#bdadf1" d="M9 5h3v2h-2v5h2v2h3v2h5v2h-3v2H7v-2H5v-2H4V9h2V6h3z"/><path fill="#f5e9ff" d="M8 7h2v3H8v4H6V9h2z"/></symbol><symbol id="pi-directions_run" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M13 1h6v2h2v5h-3v2h4v4h-6v-2h-2v3h3v3h3v4h-5v-2h-3v-3h-2v3H8v2H1v-4h4v-3h3v-5H6v3H2V8h2V6h8V3h1z"/><path fill="#82dfab" d="M15 3h3v4h-4V4h1zM5 8h8v2h3v2h4v1h-5v-2h-3v4h3v3h3v2h-2v-2h-3v-3h-3v3H8v2H3v-1h3v-3h3v-6H5v2H4V9h1z"/></symbol><symbol id="pi-favorite" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M4 3h6v2h4V3h6v2h2v8h-2v3h-3v2h-2v2h-2v2h-2v-2H9v-2H7v-2H4v-3H2V5h2z"/><path fill="#ee90a9" d="M5 6h5v2h4V6h5v2h1v4h-2v3h-3v2h-2v2h-2v-2H9v-2H6v-3H4V8h1z"/><path fill="#ffe5ed" d="M6 8h3v2H7v2H5V9h1z"/></symbol></svg>
 <div class="ob-shell">
+<div id="ob-sky" aria-hidden="true"></div>
 <canvas id="ob-view" width="240" height="280" aria-hidden="true"></canvas>
 <header class="ob-topbar">
     <span class="ob-lockup"><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1c1533" stroke-width="2.8" stroke-linecap="square"><path d="M4 17l5.5-5.5 3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></i>HabitArc</span>
@@ -1064,7 +1079,7 @@
     <span id="step-indicator" class="sr-only" role="img">1 / 5</span>
 </header>
 
-<div class="ob-card" data-state="flow" data-step="1">
+<div class="ob-card" data-state="flow" data-step="1" data-way="google">
 <span id="step-segments" aria-hidden="true"><span class="hdr-seg done"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span></span>
 <!-- Steps -->
 <main>
@@ -1073,9 +1088,9 @@
     <div id="step-1" class="step-card active">
         <div class="ob-ttl"><h1 class="ob-display">A habit tracker for people who always start tomorrow.</h1></div>
         <div class="ob-rows">
-                <div class="ob-row"><span class="ob-tile rose"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#shield"/></svg></span><span>Say what gets in the way<small>Pick from five</small></span></div>
-                <div class="ob-row"><span class="ob-tile "><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#target"/></svg></span><span>Get one small habit<small>Chosen to fit your answer</small></span></div>
-                <div class="ob-row"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span>Check in once, today<small>That is all it takes</small></span></div>
+                <div class="ob-row"><span class="ob-tile rose"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-shield"/></svg></span><span>Say what gets in the way<small>Pick from five</small></span></div>
+                <div class="ob-row"><span class="ob-tile "><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-target"/></svg></span><span>Get one small habit<small>Chosen to fit your answer</small></span></div>
+                <div class="ob-row"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-bolt"/></svg></span><span>Check in once, today<small>That is all it takes</small></span></div>
         </div>
     </div>
 
@@ -1084,11 +1099,11 @@
         <div class="ob-ttl"><p class="ob-lab">Step 2 of 5</p><h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2><p class="ob-why">Pick all that fit.</p></div>
         <div class="ob-rows">
             <div id="challenge-options" role="group" aria-labelledby="challenge-title">
-                <button type="button" class="ob-row challenge-opt" data-val="consistency"><span class="ob-tile rose" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#shield"/></svg></span><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row challenge-opt" data-val="distracted"><span class="ob-tile mint" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#phone_disabled"/></svg></span><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="consistency"><span class="ob-tile rose" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-shield"/></svg></span><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="distracted"><span class="ob-tile mint" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-phone_disabled"/></svg></span><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
                 <button type="button" class="ob-row challenge-opt" data-val="time"><span class="ob-tile" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181322" d="M2 1h12v2h-1v3h-1v1h-1v2h1v1h1v3h1v2H2v-2h1v-3h1V9h1V7H4V6H3V3H2Z"/><path fill="#fff9ec" d="M5 3h6v3h-1v1H9v2h1v1h1v3H5v-3h1V9h1V7H6V6H5Z"/><path fill="#ffac25" d="M5 4h6v1h-1v1H9v1H7V6H6V5H5Zm2 6h2v1h1v1h1v1H5v-1h1v-1h1Z"/></svg></span><span class="opt-label">I run out of time</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row challenge-opt" data-val="motivation"><span class="ob-tile sun" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row challenge-opt" data-val="forget"><span class="ob-tile lilac" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#edit_note"/></svg></span><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="motivation"><span class="ob-tile sun" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-bolt"/></svg></span><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="forget"><span class="ob-tile lilac" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-edit_note"/></svg></span><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
             </div>
         </div>
     </div>
@@ -1124,23 +1139,21 @@
     <div id="step-5" class="step-card">
         <div class="ob-ttl"><p class="ob-lab" id="ob-check-lab">Step 5 of 5</p><h2 id="ob-check-title" class="ob-display">Try your first check-in</h2><p id="ob-check-lede" class="ob-why" aria-live="polite"></p></div>
         <div class="ob-rows">
-            <!-- the habit, the way it looks on Today: one box to tap, one square to fill -->
-            <div class="ob-today" id="ob-d1-row">
-                <p class="ob-today-head"><b>Today</b><span id="ob-today-count">0 of 1 done</span></p>
-                <span class="ob-bar" aria-hidden="true"><i></i></span>
-                <div class="ob-today-habit">
-                    <span class="ob-tile" id="ob-habit-tile" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#menu_book"/></svg></span>
-                    <span><span id="ob-d1-habit-name">Read 10 pages</span><small><time id="ob-d1-time">07:00</time><span id="ob-d1-habit-sub" class="sr-only" role="status"></span></small></span>
-                    <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Check in" aria-pressed="false"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg><i class="ob-burst" aria-hidden="true"></i></button>
+            <!-- the day is an arc: one tap and the sun crosses it -->
+            <div class="ob-day" id="ob-d1-row">
+                <div class="ob-arch">
+                    <svg class="ob-arc" viewBox="0 0 264 142" shape-rendering="crispEdges" aria-hidden="true"><g transform="translate(9 129)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.00s"/></g><g transform="translate(10 112)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.15s"/></g><g transform="translate(14 96)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.21s"/></g><g transform="translate(20 80)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.25s"/></g><g transform="translate(28 65)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.29s"/></g><g transform="translate(38 52)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.32s"/></g><g transform="translate(50 40)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.35s"/></g><g transform="translate(63 30)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.38s"/></g><g transform="translate(78 22)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.40s"/></g><g transform="translate(94 16)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.43s"/></g><g transform="translate(110 12)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.45s"/></g><g transform="translate(127 11)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.47s"/></g><g transform="translate(144 12)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.50s"/></g><g transform="translate(160 16)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.52s"/></g><g transform="translate(176 22)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.55s"/></g><g transform="translate(191 30)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.57s"/></g><g transform="translate(204 40)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.60s"/></g><g transform="translate(216 52)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.63s"/></g><g transform="translate(226 65)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.66s"/></g><g transform="translate(234 80)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.70s"/></g><g transform="translate(240 96)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.74s"/></g><g transform="translate(244 112)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.80s"/></g><g transform="translate(245 129)"><rect width="10" height="10"/><rect class="lit" width="10" height="10" style="--d:0.95s"/></g></svg>
+                    <span class="ob-sun" aria-hidden="true"><i><svg viewBox="0 0 14 14" width="34" height="34" shape-rendering="crispEdges"><path fill="#1c1533" d="M5 0h4v1h2v1h1v1h1v2h1v4h-1v2h-1v1h-1v1H9v1H5v-1H3v-1H2v-1H1V9H0V5h1V3h1V2h1V1h2z"/><path fill="#ffda4b" d="M5 1h4v1h2v1h1v2h1v4h-1v2h-1v1H9v1H5v-1H3v-1H2V9H1V5h1V3h1V2h2z"/><path fill="#fff3b8" d="M5 2h3v1H5v1H4v1H3v3H2V5h1V3h2z"/></svg></i></span>
+                    <button type="button" id="ob-d1-check-btn" aria-label="Check in" aria-pressed="false"><span class="ob-tile" id="ob-habit-tile" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-menu_book"/></svg></span><span class="ob-done" aria-hidden="true"><svg viewBox="0 0 11 11" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span><i class="ob-burst" aria-hidden="true"></i></button>
                 </div>
-                <ol class="ob-week" id="ob-week" aria-hidden="true"></ol>
+                <p id="ob-d1-habit-name">Read 10 pages</p>
+                <p class="ob-when">Every day at <time id="ob-d1-time">07:00</time><span id="ob-d1-habit-sub" class="sr-only" role="status"></span></p>
             </div>
-            <div id="ob-save" hidden>
-                <p class="ob-kept" id="ob-kept"><span class="ob-kept-tick"><svg viewBox="0 0 11 11" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span><span><b id="ob-kept-habit">Read 10 pages</b> is done</span><em>Day 1</em></p>
-                <p class="ob-arc-says" id="ob-arc-says"><img src="icons/arc-face.png" width="40" height="53" alt="ARC"/><span>Nice start. See you tomorrow at <b id="ob-arc-time">07:00</b>.</span></p>
-                <p class="ob-hello" id="ob-hello"><img src="icons/arc-face.png" width="44" height="58" alt=""/><span>Your habits, streaks and notes come back with you.</span></p>
-                <button id="email-toggle-btn" type="button" class="ob-choice"><span class="ob-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Continue with email</span></button>
-                <button id="guest-signin-btn" type="button" class="ob-choice"><span class="ob-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span>Continue as guest<small id="guest-note">Saved on this phone only</small></span></button>
+            <div id="ob-save" role="group" aria-labelledby="ob-check-title" hidden>
+                <p class="ob-hello" id="ob-hello"><img src="icons/arc-face.png" width="40" height="53" alt=""/><span>Your habits, streaks and notes come back with you.</span></p>
+                <button type="button" class="ob-row way-opt" data-way="google" aria-pressed="true"><span class="ob-tile white" aria-hidden="true"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg></span><span>Google<small>Opens on any phone</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row way-opt" data-way="email" aria-pressed="false"><span class="ob-tile rose" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M1 3h14v10H1z"/><path fill="#fff" d="M2 4h12v8H2z"/><path fill="#ff8fa3" d="M2 4h2v1h2v1h1v1h2V6h1V5h2V4h2v1h-2v1h-2v1H9v1H7V7H6V6H4V5H2z"/></svg></span><span>Email<small>With a password you choose</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row way-opt" data-way="guest" aria-pressed="false"><span class="ob-tile lilac" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M4 1h8v14H4z"/><path fill="#8f7cff" d="M5 3h6v8H5z"/><path fill="#cbbcff" d="M5 3h3v1H6v3H5z"/><path fill="#fff" d="M7 12h2v1H7z"/></svg></span><span>Just this phone<small id="guest-note">As a guest, with no account</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
                 <button id="auth-switch-btn" type="button">New here? <u>Create an account</u></button>
                 <div id="email-form" class="hidden">
                     <div id="name-input-group"><input id="acc-name-input" type="text" autocomplete="name" class="auth-input" placeholder="Your name" aria-label="Your name"/></div>
@@ -1158,13 +1171,16 @@
 <!-- One place for the main button: Continue, Check in, Google or the email form -->
 <div id="bottom-nav-wrap">
     <footer id="bottom-nav">
-        <button id="prev-step-btn" type="button" aria-label="Back" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+        <button id="prev-step-btn" type="button" aria-label="Back" disabled style="display:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
         <button id="next-step-btn" type="button" class="ob-btn"><span id="next-step-label">Get started</span></button>
         <button id="google-signin-btn" type="button" class="ob-btn"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg><span id="google-btn-text">Continue with Google</span></button>
+        <button id="email-toggle-btn" type="button" class="ob-btn">Continue with email</button>
+        <button id="guest-signin-btn" type="button" class="ob-btn">Continue as guest</button>
         <button id="email-submit-btn" type="button" class="ob-btn"><span id="email-submit-text">Create account</span></button>
     </footer>
 </div>
 </div>
+<span id="ob-ready" hidden></span>
 </div>
 <!-- Google Redirect Handoff — shown while Firebase verifies a returning Google sign-in. -->
 <section id="google-auth-handoff" aria-hidden="true" aria-label="Completing Google sign-in">
@@ -1375,13 +1391,20 @@
         let drawn = false;
         paintView = () => {
             const picking = currentStep === 4;
-            scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'), picking ? hourOf(selectedReminderTime) : undefined, !calm.matches);
+            const view = document.getElementById('ob-view');
+            scene.show(view, document.querySelector('.ob-card'), picking ? hourOf(selectedReminderTime) : undefined, !calm.matches);
+            if (!view.classList.contains('in')) { view.classList.add('in'); setTimeout(() => document.getElementById('ob-sky').classList.add('off'), 500); }
             if (picking && !drawn) {
                 drawn = true;
                 document.querySelectorAll('.time-opt').forEach((opt) => scene.thumb(opt.querySelector('canvas'), hourOf(opt.dataset.val)));
             }
         };
         paintView();
+        // The four reminder hours are painted ahead, one at a time while nothing else happens, so picking one is instant.
+        const idle = window.requestIdleCallback || ((run) => setTimeout(run, 200));
+        const ahead = [...document.querySelectorAll('.time-opt')];
+        const next = () => { const opt = ahead.shift(); if (!opt) { drawn = true; return; } scene.thumb(opt.querySelector('canvas'), hourOf(opt.dataset.val)); idle(next, { timeout: 1500 }); };
+        setTimeout(() => idle(next, { timeout: 1500 }), 700);
     }).catch(() => { /* The plain sky behind it stays. */ });
     window.addEventListener('resize', () => paintView());
     fitScreen.then = () => paintView();
@@ -1458,7 +1481,7 @@
             row.type = 'button';
             row.className = 'ob-row habit-opt';
             row.dataset.name = name;
-            row.innerHTML = `<span class="ob-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><use href="icons/plan-habits.svg#${art}"/></svg></span><span><span class="habit-name"></span><small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
+            row.innerHTML = `<span class="ob-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><use href="#pi-${art}"/></svg></span><span><span class="habit-name"></span><small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
             row.querySelector('.habit-name').textContent = name;
             row.setAttribute('aria-pressed', String(name === selectedSuggestion));
             row.addEventListener('click', () => { selectedSuggestion = name; markHabit(); });
@@ -1486,6 +1509,14 @@
         if (arrive && !calm.matches) replay(document.querySelector('.ob-note'), 'arrive');
     }
     let practicedHabit = '';
+    // Where to keep it: the rows choose, the main button does it.
+    let way = 'google';
+    function setWay(next) {
+        way = next;
+        document.querySelector('.ob-card').dataset.way = way;
+        document.querySelectorAll('.way-opt').forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.way === way)));
+    }
+    document.querySelectorAll('.way-opt').forEach((row) => row.addEventListener('click', () => { clearAuthError(); setWay(row.dataset.way); }));
     function syncCheckStep() {
         const login = authMode === 'login';
         const { name, icon } = firstHabit();
@@ -1493,28 +1524,22 @@
         if (day1RehearsalDone && practicedHabit && practicedHabit !== name + '|' + selectedReminderTime) {
             day1RehearsalDone = false;
             d1CheckBtn.setAttribute('aria-pressed', 'false');
-            d1CheckBtn.classList.remove('checked');
         }
         const row = document.getElementById('ob-d1-row');
         document.getElementById('ob-d1-habit-name').textContent = name;
         document.getElementById('ob-d1-time').textContent = readTime(selectedReminderTime);
-        document.querySelector('#ob-habit-tile use').setAttribute('href', 'icons/plan-habits.svg#' + icon);
-        document.getElementById('ob-kept-habit').textContent = name;
-        document.getElementById('ob-kept').hidden = login;
-        document.getElementById('ob-arc-says').hidden = login;
-        document.getElementById('ob-arc-time').textContent = readTime(selectedReminderTime);
+        document.querySelector('#ob-habit-tile use').setAttribute('href', '#pi-' + icon);
         document.getElementById('ob-hello').hidden = !login;
         row.hidden = login;
         row.classList.toggle('done', day1RehearsalDone);
-        document.getElementById('ob-today-count').textContent = day1RehearsalDone ? '1 of 1 done' : '0 of 1 done';
         document.getElementById('ob-d1-habit-sub').textContent = day1RehearsalDone ? 'Checked in. Practice only, no XP.' : '';
         const saving = login || (day1RehearsalDone && !cheering);
         document.getElementById('ob-check-lab').textContent = login ? 'Welcome back' : 'Step 5 of 5';
         document.getElementById('ob-check-title').textContent = login ? 'Log in to HabitArc'
-            : !day1RehearsalDone ? 'Try your first check-in' : cheering ? 'Day clear!' : 'Keep your progress';
+            : !day1RehearsalDone ? 'Try your first check-in' : cheering ? 'Day 1 is done' : 'Where should we save it?';
         document.getElementById('ob-check-lede').textContent = login ? 'Pick the way you signed up.'
-            : !day1RehearsalDone ? 'Tap the box, as if you just did it.'
-                : cheering ? 'One tap a day fills your week.' : 'Pick how to save it. It takes a few seconds.';
+            : !day1RehearsalDone ? 'Did it today? One tap, and the day is yours.'
+                : cheering ? 'That is all it takes, once a day.' : 'So day 1 is still here tomorrow.';
         document.getElementById('ob-save').hidden = !saving;
         document.querySelector('.ob-card').dataset.mode = authMode;
         if (saving && !document.getElementById('email-form').classList.contains('hidden')) {
@@ -1522,6 +1547,8 @@
             document.getElementById('ob-check-lede').textContent = login ? 'Use the email you signed up with.' : 'So your habits follow you to any phone.';
         }
         document.getElementById('auth-switch-btn').hidden = !login;
+        document.querySelector('.way-opt[data-way="guest"]').hidden = login;
+        if (login && way === 'guest') setWay('google');
         syncSheet();
     }
 
@@ -1566,6 +1593,7 @@
         if (lastStep && lastStep !== currentStep) moveIn(currentStep - lastStep);
         lastStep = currentStep;
         if (currentStep === totalSteps) syncCheckStep();
+        if (currentStep >= 4 && !document.getElementById('today-ahead')) document.head.append(Object.assign(document.createElement('link'), { id: 'today-ahead', rel: 'prefetch', href: 'Dashboard.html' }));
         syncSheet();
     }
 
@@ -1739,15 +1767,6 @@
     setReminderTime(selectedReminderTime);
 
     reminderPresets.forEach((btn) => { btn.querySelector('time').textContent = readTime(btn.dataset.val); });
-    {
-        const now = new Date();
-        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
-        document.getElementById('ob-week').innerHTML = Array.from({ length: 7 }, (_, i) => {
-            const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-            return `<li class="${day.getDate() === now.getDate() ? 'now' : ''}">${day.toLocaleDateString('en-US', { weekday: 'narrow' })}<i></i></li>`;
-        }).join('');
-    }
-
     // Step 3: typed words can be added as a habit of their own.
     const northStarInputEl = document.getElementById('north-star-input');
     northStarInputEl?.addEventListener('input', () => { document.getElementById('own-add-btn').disabled = !northStarInputEl.value.trim(); });
@@ -1759,11 +1778,10 @@
     function setPracticeDone(done) {
         clearTimeout(cheering);
         // Let the check-in land before the page asks for anything.
-        cheering = done && !calm.matches ? setTimeout(() => { cheering = 0; syncCheckStep(); moveIn(1); }, 1700) : 0;
+        cheering = done && !calm.matches ? setTimeout(() => { cheering = 0; syncCheckStep(); moveIn(1); }, 2300) : 0;
         day1RehearsalDone = done;
         practicedHabit = done ? firstHabit().name + '|' + selectedReminderTime : '';
         d1CheckBtn.setAttribute('aria-pressed', String(done));
-        d1CheckBtn.classList.toggle('checked', done);
         syncCheckStep();
     }
     d1CheckBtn.addEventListener('click', () => setPracticeDone(!day1RehearsalDone));
@@ -1948,13 +1966,13 @@
         const fillBar = document.getElementById('setup-progress-fill');
         const ticksEl = document.getElementById('setup-ticks');
         const doneCircleEl = document.getElementById('setup-done-circle');
-        if (fillBar) fillBar.style.width = '0%';
+        if (fillBar) fillBar.style.transform = 'scaleX(0)';
         if (ticksEl) ticksEl.style.opacity = '1';
         if (doneCircleEl) doneCircleEl.classList.remove('ready');
         for (let index = 0; index < 4; index += 1) {
             const seg = document.getElementById(`setup-seg-${index}`);
             if (seg) {
-                seg.style.width = '0%';
+                seg.style.transform = 'scaleX(0)';
                 seg.style.backgroundColor = '#5b34b8';
             }
         }
@@ -2209,8 +2227,8 @@
         document.body.classList.add('setup-transition-running');
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const totalDuration = 2300;
-        const completionPause = prefersReducedMotion ? 300 : 1050;
+        const totalDuration = 1100;
+        const completionPause = prefersReducedMotion ? 300 : 520;
         const fillBar = document.getElementById('setup-progress-fill');
         const ticksEl = document.getElementById('setup-ticks');
         const doneCircleEl = document.getElementById('setup-done-circle');
@@ -2236,12 +2254,12 @@
 
         function renderProgress(progress) {
             const clamped = Math.max(0, Math.min(1, progress));
-            if (fillBar) fillBar.style.width = `${(clamped * 100).toFixed(2)}%`;
+            if (fillBar) fillBar.style.transform = `scaleX(${clamped.toFixed(4)})`;
 
             segments.forEach((seg, index) => {
                 if (!seg) return;
                 const segProgress = Math.max(0, Math.min(1, (clamped * segments.length) - index));
-                seg.style.width = `${(segProgress * 100).toFixed(2)}%`;
+                seg.style.transform = `scaleX(${segProgress.toFixed(4)})`;
             });
 
             const stageIndex = Math.min(stageTasks.length - 1, Math.floor(clamped * stageTasks.length));
@@ -2255,7 +2273,7 @@
             setupScreen.classList.add('fade-out');
             setTimeout(() => {
                 window.location.href = 'Dashboard.html';
-            }, 400);
+            }, 200);
         }
 
         function completeTransition() {

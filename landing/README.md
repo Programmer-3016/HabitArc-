@@ -10,3 +10,5 @@ Build the town after changing `src/` (three 0.170 and esbuild must be installed 
     npx esbuild landing/src/world.js --bundle --format=esm --minify --target=es2022 --outfile=landing/world.js
 
 `src/px.js`, `src/kit.js` and `src/fx.js` come from Lemo-Opuscar (MIT, see `src/LICENSE-lemo-opuscar.txt`).
+
+The pauses while the town is built (`breathe()` in `src/town.js`, `compileAsync` in `src/world.js`) were put into `world.js` directly, because the build tools were not at hand. The sources have the same change, so the next build keeps it.

@@ -380,4 +380,7 @@ export function mountDashboardScenery() {
   window.addEventListener('online', refresh);
   setProgress(window.HabitArc.getTodayProgress());
   refresh();
+  // The sky and the train come in together, never one before the other.
+  const show = () => skyStage.classList.add('ready');
+  if (coast?.decode) coast.decode().then(show, show); else show();
 }

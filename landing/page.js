@@ -6,12 +6,9 @@ let world = null, last = -1, mine = ''; const done = [0, 0, 0, 0], on = [0, 0, 0
 setup($('#sound'), () => world?.night ?? 0);
 
 // ── 1. today at the station ──
-const TICK = '<i><svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0d2d24" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></i>';
-const boxes = [], onward = Object.assign(make('a', 'text', 'See the town'), { href: '#t1' }), today = () => { const d = sum(done); $('#count').textContent = d === 4 ? 'Day clear!' : d ? `${d} of 4` : 'Try it: tick all 4'; onward.textContent = d === 4 ? 'Follow the train' : 'See the town'; boxes.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); world?.ticks(d); world?.chest(0, d === 4 || chest === 0); building(); summary(); };
-[['7:00', 'Drink water'], ['7:45', 'Morning walk'], ['10:30', 'Deep work'], ['20:30', 'Read 20 pages']].forEach(([t, n], i) => {
-  const b = button('dep', `<time>${t}</time><span>${n}</span>${TICK}`, () => { done[i] ^= 1; play(done[i] ? 'tick' : 'untick'); today(); }); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', 'false'); boxes.push(b); $('#board').append(b);
-});
-{ const f = make('div', 'foot'); f.append(button('text', 'Reset demo', () => { done.fill(0); play('untick'); today(); }), onward); $('#board').append(f); }
+const boxes = [...document.querySelectorAll('.dep')], onward = $('#onward'), today = () => { const d = sum(done); $('#count').textContent = d === 4 ? 'Day clear!' : d ? `${d} of 4` : 'Try it: tick all 4'; onward.textContent = d === 4 ? 'Follow the train' : 'See the town'; boxes.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); world?.ticks(d); world?.chest(0, d === 4 || chest === 0); building(); summary(); };
+$('#board').onclick = null; boxes.forEach((b, i) => { done[i] = +(b.getAttribute('aria-checked') === 'true'); b.onclick = () => { done[i] ^= 1; play(done[i] ? 'tick' : 'untick'); today(); }; });
+$('#reset').onclick = () => { done.fill(0); play('untick'); today(); };
 
 // the day is done and the train is leaving: the page rides along to the street, unless the visitor takes over
 function ride() {
@@ -26,13 +23,14 @@ const TALK = [
   [4, 'The app hopper', 'I quit five habit apps. Yours is next.', 'Quit, then come back', 'Your clear days are still counted after a gap, and a 2-minute version gets you moving again.', 'miss'],
 ];
 const go = k => document.querySelector(`[data-shot=${k}]`).scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
+const swap = e => { if (still.matches) return; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); };
 let door = 0; const bubble = $('#bubble');
 TALK.forEach(([h]) => { const d = make('div'); d.dataset.shot = `h${h}`; $('#doors').append(d); });
 function talk() {
   const [h, who, excuse, title, text] = TALK[door]; $('#who').textContent = who; $('#excuse').textContent = `“${excuse}”`; $('#t1').textContent = title; $('#answer').textContent = text; $('#nth').textContent = `Door ${door + 1} of ${TALK.length}`;
   const me2 = button('', 'That’s me', () => { last = last === door ? -1 : door; play('pick'); talk(); if (!talked) hello(); }), on = last === door; me2.setAttribute('aria-pressed', String(on)); const next = door < TALK.length - 1 ? button('', 'Next door', () => go(`h${TALK[door + 1][0]}`)) : button('', 'Come to the cinema', () => go('gate')); $('#reply').replaceChildren(me2, next);
 }
-const knock = k => { const i = TALK.findIndex(t => `h${t[0]}` === k); if (i < 0) return; for (let j = 0; j <= i; j++) if (!on[TALK[j][0]]) { on[TALK[j][0]] = 1; world?.house(TALK[j][0], true); if (j === i) play('light'); } if (i !== door) { door = i; talk(); } };
+const knock = k => { const i = TALK.findIndex(t => `h${t[0]}` === k); if (i < 0) return; for (let j = 0; j <= i; j++) if (!on[TALK[j][0]]) { on[TALK[j][0]] = 1; world?.house(TALK[j][0], true); if (j === i) play('light'); } if (i !== door) { door = i; talk(); swap($('#t1').parentElement); } };
 function summary() { $('#sum').textContent = mine ? `And your light is on: ${mine}.` : 'Your house is the dark one. One habit turns its light on.'; world?.you(mine); }
 
 // ── 3. the town square: two buildings, two screens of the app ──
@@ -41,7 +39,7 @@ const CHESTS = [['Spark chest', 30, 'First Clear'], ['Pulse chest', 70, 'Week St
 function building() {
   const [tag, title, text, to, next] = PLACE[at]; $('#place').textContent = tag; $('#t2').textContent = title; $('#here').textContent = at === 'vault' && chest >= 0 ? `${CHESTS[chest][0]}: +${CHESTS[chest][1]} XP and the “${CHESTS[chest][2]}” power.` : text; $('#on').replaceChildren(button('', next, () => go(to)));
 }
-{ const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const k = e.target.dataset.shot; if (PLACE[k]) { at = k; building(); } else knock(k); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.stops [data-shot]').forEach(e => o.observe(e)); }
+{ const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const k = e.target.dataset.shot; if (PLACE[k]) { if (at !== k) { at = k; building(); swap($('#t2').parentElement); } } else knock(k); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.stops [data-shot]').forEach(e => o.observe(e)); }
 const peek = i => { if (chest >= 0) world?.chest(chest, chest === 0 && sum(done) === 4); chest = chest === i ? -1 : i; if (chest >= 0) { world?.chest(chest, true); play('chest'); } building(); };
 
 // ── 4. ARC: habit → what gets in the way → when → a plan that follows from the answers ──
@@ -81,7 +79,7 @@ $('#enter').onclick = () => go('cinema');
 new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v === inside()) return; film.dataset.in = v ? '1' : '0'; if (!v) film.pause(); else if (!still.matches) { film.muted = $('#sound').getAttribute('aria-pressed') !== 'true'; run(); } }, { threshold: .6 }).observe($('.cinema'));
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); for (let i = 0; i < 6; i++) if (!on[i]) { on[i] = 1; world?.house(i, true); } } }, { threshold: .3 }).observe($('.town'));
 
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); seen = true; hello(); } }, { threshold: .4 }).observe($('.talk')); hello(); talk(); building(); summary();
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); seen = true; hello(); } }, { threshold: .4 }).observe($('.talk')); hello(); talk(); building(); summary(); if (sum(done)) today();
 
 try {
   const { createWorld } = await import('./world.js'); world = await createWorld({ canvas: $('#world'), stops: [...document.querySelectorAll('[data-shot]')], still, film, onChest: peek, onEvent: e => { play(e); if (e === 'leave') ride(); }, onTalk: (i, x, y) => { const v = i >= 0 && i === TALK[door][0]; bubble.classList.toggle('up', v); if (v) { const w = bubble.offsetWidth, l = Math.max(12, Math.min(innerWidth - w - 12, x - w * (i % 2 ? .72 : .28))); bubble.style.transform = `translate(${l.toFixed(1)}px,${Math.max(10, y - bubble.offsetHeight - 14).toFixed(1)}px)`; bubble.style.setProperty('--tip', `${(x - l).toFixed(0)}px`); } } });

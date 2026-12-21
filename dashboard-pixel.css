@@ -72,8 +72,18 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
   height: 100%;
   image-rendering: pixelated;
   pointer-events: none;
-  transition: filter 480ms linear;
+  opacity: 0;
+  transition: filter 480ms linear, opacity 450ms ease-out;
 }
+/* Until every part of the picture is here: a sketch of it in big pixels, then all of it at once. */
+.ha-s1-sky-stage::before { content: ''; position: absolute; inset: 0; background: url(data:image/webp;base64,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) center / 100% 100%; image-rendering: pixelated; }
+[data-hour="night"] .ha-s1-sky-stage::before { filter: brightness(.5) hue-rotate(-20deg); }
+.ha-s1-sky-stage::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 60%; background: linear-gradient(100deg, transparent, rgb(255 244 216 / .24) 50%, transparent); transform: translateX(-110%); animation: ha-s1-pass 1.7s ease-in-out infinite; }
+.ha-s1-sky-stage.ready::after { display: none; }
+.ha-s1-sky-stage.ready :is(.ha-s1-sky-plate, .ha-s1-sky-canvas) { opacity: 1; }
+@keyframes ha-s1-pass { to { transform: translateX(290%); } }
+@media (max-width: 767px) { .ha-s1-sky-stage::before { background-image: url(data:image/webp;base64,UklGRqADAABXRUJQVlA4TJMDAAAvR8AFAL/hNgAAsoltjnbGPJVL8oeecdqO7sTJvMRpAABIgzb36CRPVDI/8AuRbBdwAtnqLnCX5O7FaQQASIS7O5HkDXYgsRFjMAizeNR3d/+7+Y+8l19UGdKPXFewYzrIksT7cvK+rHyBrfvppi4LXhRTcRXxH/0nMzeUwlKUoWuBuEzkSOLj5fS90gSbgEl0xfI4LylmgAJuIsOwv0JkUfDdm1JPcun/4SLksP9BeAhJvLHYk0a+nGrCew77b1++u48k/rElTtPvLBOEGuLux8F6fABOYGZgK4qUQYcEXpNQ1LYNpF6v8Ge8cYjofwp0ACRN6IGWbdtpY2ttWZGTXGbGP+p/Px4zM2NStixpf9hJQQsiYgJSfPPt81L44Oaztid4T59YrChCsYhQOOf1u2/32x8fh/ff3lRjbOsgj/RphjsKEKFwltZRrPfl+ofPN+8krgz0xoY+MXcoggiFCynCdg+XP6WNaQC4ApDpQxaRwkUVbE7gj+g+/xcE12kEvrx3k1R/uxxYdFeiiuRzWPS4R392yWIyyj0vSUZkhaUqYNU4t+nnTeibMZA9XB/pGVMGFMAMUQJWVJ2ZGbvS8X+llVhTXo0D/TCwFotCbrIFCHfygg41aQHkiNUoG6fc06891NhjQJ5RBQaQOzTzkukmwsIQwEw11JbgxAA9IwaMxNwguSEovbBZzdRaFQJBtM1cm5HGeqQffjaIqxuwEdgEgRvQ2Ja8AiNnjBGOlgk2iIAHGDX9uI41Af/chhXIWAQAN5AQJv0/2sJmuZoCNNNOakf9d6urYwI98qdEJuYpNCRolQAS7KbcSk6ltQM0QACm/XXJl4UpRH68fzVCnAVxpC1AJ3l3+f8xJ44VBBrqJl8KOVYglhIfmAYoUjoWjbCZn3TZ0e5kZIRhYLGGFibLE0AV9Qd2dxFEsAEz18K17+XJ3f2GHCCSCdPClICCEEZ/bQ0Dz1rCGBlzWFXshVu3oREAAtBYXIFRGaGPjczifQO4ATKg2WIj7bzugMrxJc4A7QAu4T9ulzr6jf9hLg52dWG+3xrQrB2KHFhWhkSrjAbb9y5nGoFT7rc0FgPHm5wOkOkzYgVkjUa2zat/Ce2IacWZunYcn2FF7nACWqVOCGzavcuZJLH+y0BIo48rOs08k5Rb58S81QqFecNvHMKOo+XZ9M+NaBCGGrFKNGQgaYLarQAKoaCKmFgxNb/B4wEA); } }
+@media (prefers-reduced-motion: reduce) { .ha-s1-sky-stage::after { animation: none; } .ha-s1-sky-canvas { transition: none !important; } }
 .ha-s1-sky-canvas {
   position: absolute;
   inset: 0;
@@ -81,6 +91,8 @@ body main .ha-progress-card.ha-dashboard-hero.ha-s1-card {
   height: 100%;
   pointer-events: none;
   image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 450ms ease-out;
 }
 .ha-s1-card .express-summary {
   --accent: var(--ha-s1-seg-on);

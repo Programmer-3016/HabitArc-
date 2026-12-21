@@ -11,6 +11,7 @@ if (!shell) throw new Error('Missing SHELL_ASSETS in sw.js');
 
 const paths = new Set([
     'landing/assets/jersey-10.woff2',
+    'landing/assets/hanken-grotesk.woff2',
     'icons/arc-face.png',
     'offline.html',
     'icons/pwa-screen-desktop.png', 'icons/pwa-screen-mobile.png',
@@ -22,7 +23,7 @@ for (const [, path] of shell.matchAll(/['"]\/([^'"]+)['"]/g)) {
     if (path === 'pwa-register.js') continue; // Native assets ship with the APK.
     const frontEnd = /^[a-zA-Z0-9_-]+(?:\.generated)?\.(?:html|js|css)$/.test(path);
     const icon = /^icons\/(?:[\w-]+\/)*[\w-]+\.(?:png|svg|webp)$/.test(path);
-    if (!frontEnd && !icon && path !== 'logo.png' && path !== 'manifest.webmanifest') {
+    if (!paths.has(path) && !frontEnd && !icon && path !== 'logo.png' && path !== 'manifest.webmanifest') {
         throw new Error('Unapproved Android asset: ' + path);
     }
     paths.add(path);

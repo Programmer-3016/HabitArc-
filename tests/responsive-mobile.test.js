@@ -71,6 +71,12 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.match(onboarding,/\.ob-card \{[^}]*height: min\(clamp\(/, 'the sheet has one size on every step');
   assert.match(onboarding,/visualViewport[\s\S]*?shell\.style\.height/, 'the page fits what is really on screen, not what the browser reports');
   assert.match(onboarding,/id="own-add-btn"/, 'a habit in your own words can be added');
+  assert.match(onboarding,/id="prev-step-btn"[^>]*display:none/, 'Back never flashes on the first step');
+  assert.doesNotMatch(onboarding,/plan-habits\.svg/, 'icons are in the page, so none pops in late');
+  const landing=read('landing/index.html');
+  assert.equal((landing.match(/class="dep"/g)||[]).length, 4, 'the landing habits are in the HTML, not added later');
+  assert.match(landing,/id="sketch"/, 'the town has a sketch to stand in for it');
+  assert.match(read('dashboard-scenery.js'),/classList\.add\('ready'\)/, 'the Today picture appears in one piece');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);
 });
