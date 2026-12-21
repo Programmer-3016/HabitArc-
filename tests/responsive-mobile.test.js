@@ -65,7 +65,8 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   // Onboarding uses 8 steps including custom AI naming without runner character picker and allows zoom
   assert.ok(onboarding.includes('const totalSteps = 5;'));
   assert.ok(onboarding.includes('id="reminder-time-options"'));
-  assert.match(onboarding,/#step-segments \{ grid-template-columns: repeat\(5/, 'five progress segments sit in one row');
+  assert.equal((onboarding.match(/class="hdr-seg/g)||[]).length, 5, 'five step dots');
+  assert.match(onboarding,/class="ob-stage"[\s\S]*id="step-segments"[\s\S]*class="ob-card"[\s\S]*id="next-step-btn"/, 'dots sit on the station and the button in the card');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);
 });
