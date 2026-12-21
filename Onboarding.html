@@ -862,7 +862,7 @@
        Every step uses the same three places: the question, the answers, the button. Nothing jumps. */
     html, body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
     body { --ink: #1c1533; --paper: #fffaf0; --secondary: #5d5280; --purple: #5b34b8; --line: #e4d9c2; min-height: 0; background: #e9e1f7; color: var(--ink); }
-    .ob-shell { position: relative; width: 100%; height: 100%; margin: 0 auto; overflow: hidden; container-type: size; background: linear-gradient(#5b52b4, #e6a5b4 30%, #ffdf9f 46%); }
+    .ob-shell { position: fixed; inset: 0 0 auto; width: 100%; height: 100%; height: 100dvh; margin: 0 auto; overflow: hidden; container-type: size; background: linear-gradient(#5b52b4, #e6a5b4 30%, #ffdf9f 46%); }
     #ob-view { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; }
     /* one quiet line on the sky: the name, and Log in on the first step only */
     .ob-shell::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 104px; background: linear-gradient(rgba(21, 13, 47, .58), rgba(21, 13, 47, 0)); pointer-events: none; }
@@ -884,7 +884,7 @@
     .ob-ttl { flex: none; height: 97px; }
     .ob-lab { margin: 0 0 7px; font: 700 13px/1 'Space Grotesk', sans-serif; color: var(--purple); }
     .ob-ttl .ob-display { margin: 0; font: 700 26px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
-    @media (min-width: 350px) { .ob-ttl h1.ob-display { font-size: 27.5px; line-height: 1.07; } }
+    @media (min-width: 350px) { .ob-ttl h1.ob-display { font-size: 27.5px; line-height: 1.07; max-width: 306px; } }
     .ob-why { margin-top: 5px; font-size: 14px; line-height: 1.3; color: var(--secondary); }
     .ob-rows { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(40px, 1fr); overflow: hidden auto; scrollbar-width: none; border-block: 1.5px dashed var(--line); }
     .ob-rows > div[role], #ob-save { display: contents; }
@@ -913,31 +913,120 @@
     .ob-card .d1-check-key svg { position: relative; z-index: 1; width: 20px; height: 20px; }
     .ob-card .d1-check-key.checked { color: var(--ink); }
 
-    /* step 4: each time is a small picture of that hour; the view above turns to the one that is picked */
-    .ob-card .ob-times { grid-template-rows: 1fr auto; grid-auto-rows: auto; gap: 11px; border: 0; overflow: visible; }
-    .ob-card .ob-times > #reminder-time-options { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 11px; min-height: 0; }
-    .ob-card .time-opt { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 13px; background: #fff; box-shadow: 2px 2px 0 var(--ink); color: var(--ink); text-align: left; }
-    .time-opt canvas { flex: 1; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 70%; image-rendering: pixelated; border-bottom: 2px solid var(--ink); background: #b7a6e0; }
-    .time-opt > span:not(.check-badge) { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 6px 10px 7px; font: 700 15px/1.15 'Space Grotesk', sans-serif; }
-    .time-opt time { font-size: 13.5px; color: var(--secondary); }
-    .ob-card .time-opt .check-badge { position: absolute; top: 7px; right: 7px; width: 25px; height: 25px; display: none; place-items: center; opacity: 1; transform: none; border: 2px solid var(--ink); border-radius: 50%; background: var(--mint); color: var(--ink); }
-    .ob-card .time-opt[aria-checked="true"] { background: #ffda4b; box-shadow: 0 0 0 2px var(--ink), 3px 4px 0 1px var(--ink); }
+    .ob-card .ob-rows { grid-template-columns: minmax(0, 1fr); }
+    .ob-card .ob-row > span:nth-child(2) { min-width: 0; }
+    /* step 3: add a habit of your own */
+    .ob-own { display: flex; align-items: center; gap: 9px; }
+    .ob-card .ob-own #north-star-input.ob-field { flex: 1; min-width: 0; width: auto; height: 44px; }
+    #own-add-btn { flex: none; height: 44px; padding: 0 17px; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff; font: 700 15px/1 'Space Grotesk', sans-serif; }
+    #own-add-btn:disabled { background: none; border-color: #cfc5b0; color: #8d849f; }
+    .ob-card #north-star-chips .ob-row.wrong .check-badge { border-color: #b3261e; }
+
+    /* step 4: small times, then the reminder itself, exactly as it will arrive */
+    .ob-card .ob-times { grid-auto-rows: auto; align-content: space-evenly; border: 0; overflow: visible; }
+    .ob-card .ob-times > #reminder-time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .ob-card .time-opt { position: relative; min-width: 0; min-height: 0; display: grid; justify-items: center; gap: 3px; padding: 0 0 7px; overflow: hidden; border: 2px solid var(--ink); border-radius: 11px; background: #fff; box-shadow: none; color: var(--ink); text-align: center; transition: background-color .15s; }
+    .time-opt canvas { display: block; width: 100%; height: 42px; margin-bottom: 4px; object-fit: cover; image-rendering: pixelated; border-bottom: 2px solid var(--ink); background: #b7a6e0; }
+    .time-opt b { font: 700 13.5px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+    .time-opt time { font: 600 12px/1 'Hanken Grotesk', sans-serif; color: var(--secondary); white-space: nowrap; }
+    .ob-card .time-opt[aria-checked="true"] { background: #ffda4b; box-shadow: 0 0 0 2px var(--ink); }
     .time-opt[aria-checked="true"] time { color: var(--ink); }
-    .ob-card .time-opt[aria-checked="true"] .check-badge { display: grid; }
-    .ob-other { display: flex; align-items: center; justify-content: space-between; min-height: 42px; font: 650 15.5px/1.2 'Hanken Grotesk', sans-serif; }
+    .ob-other { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 650 15.5px/1.2 'Hanken Grotesk', sans-serif; }
     .ob-card .ob-other.on .ob-field { background: #ffda4b !important; }
+    .ob-note { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 15px; background: #fff; box-shadow: 3px 3px 0 #cbbcff; }
+    .ob-bell { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: #ece6ff; }
+    .ob-note p { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 13.5px; line-height: 1.25; color: var(--secondary); }
+    .ob-note small { display: flex; justify-content: space-between; font-size: 12.5px; }
+    .ob-note strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 15.5px/1.2 'Space Grotesk', sans-serif; color: var(--ink); }
     /* one line at any width, so the sheet never has to make room */
     #reminder-title.ob-display { font-size: min(26px, 6.5vw) !important; white-space: nowrap; }
-    #step-4 .ob-why { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .ob-tile.lilac { background: #e2d8ff; }
     .ob-card .challenge-opt .ob-tile, .ob-card .habit-opt .ob-tile { width: 34px; height: 34px; border-radius: 9px; }
-    .ob-why b { color: var(--ink); overflow-wrap: anywhere; }
+
+    /* step 5: the habit as it looks on Today, then one tidy list of ways to keep it */
+    .ob-card #step-5 .ob-rows { display: flex; flex-direction: column; justify-content: center; border: 0; overflow: visible; }
+    .ob-card #ob-d1-row { display: block; min-height: 0; padding: 14px 15px 15px; border: 2px solid var(--ink) !important; border-radius: 16px; background: #fff !important; box-shadow: 3px 3px 0 var(--ink); }
+    .ob-today-head { display: flex; justify-content: space-between; align-items: baseline; font: 700 16px/1 'Space Grotesk', sans-serif; }
+    .ob-today-head span { font-size: 13.5px; color: var(--secondary); }
+    .ob-bar { display: block; height: 9px; margin: 10px 0 13px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 6px; background: #efe8dc; }
+    .ob-bar i { display: block; width: 0; height: 100%; background: var(--mint); transition: width .5s cubic-bezier(.3, .8, .3, 1); }
+    .ob-today-habit { display: grid; grid-template-columns: auto 1fr 54px; align-items: center; gap: 12px; }
+    #ob-habit-tile { width: 46px; height: 46px; border-radius: 12px; }
+    .ob-card #ob-d1-habit-name { display: block; font: 700 17px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .ob-today-habit small { font-size: 14px; color: var(--secondary); } .ob-today-habit small time { font: inherit; }
+    .ob-card #ob-d1-check-btn { width: 54px; height: 54px; }
+    .ob-card #ob-d1-check-btn::after { inset: 5px; border-radius: 11px; }
+    .ob-card #ob-d1-check-btn svg { width: 26px; height: 26px; }
+    .ob-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 15px; padding-top: 13px; border-top: 1.5px dashed var(--line); list-style: none; text-align: center; font: 700 11.5px/1 'Space Grotesk', sans-serif; color: var(--secondary); }
+    .ob-week i { display: block; height: 20px; margin: 5px auto 0; max-width: 34px; border: 1.5px solid #d3c9b6; border-radius: 6px; }
+    .ob-week .now { color: var(--ink); } .ob-week .now i { border-color: var(--ink); }
+    #ob-d1-row.done .ob-bar i { width: 100%; }
+    #ob-d1-row.done .ob-week .now i { background: var(--mint); }
+    .ob-card:is([data-state="save"], [data-state="email"]) #ob-d1-row { display: none; }
+    .ob-card:is([data-state="save"], [data-state="email"]) #step-5 .ob-rows { justify-content: flex-end; }
+    .ob-card #ob-save { flex: 1; display: flex; flex-direction: column; gap: 11px; min-height: 0; }
+    .ob-card #ob-save[hidden] { display: none; }
+    .ob-kept { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; background: #d6f7e5; font-size: 15px; line-height: 1.25; color: var(--ink); }
+    .ob-kept > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ob-kept em { font: 700 13.5px/1 'Space Grotesk', sans-serif; }
+    .ob-kept-tick { flex: none; width: 25px; height: 25px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 7px; background: var(--mint); }
+    .ob-hello { display: flex; align-items: center; gap: 14px; margin-bottom: auto; padding: 12px 14px; border-radius: 12px; background: #ece6ff; font-size: 15px; line-height: 1.35; color: #3d3164; } .ob-hello img { image-rendering: pixelated; }
+    .ob-arc-says { display: flex; align-items: center; gap: 14px; margin: auto 0; font-size: 15px; line-height: 1.35; color: var(--ink); } .ob-arc-says img { flex: none; image-rendering: pixelated; }
+    .ob-arc-says span { position: relative; padding: 10px 13px; border: 2px solid var(--ink); border-radius: 13px; background: #fff; } .ob-arc-says span::before { content: ''; position: absolute; left: -7px; top: calc(50% - 6px); width: 10px; height: 10px; background: #fff; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(45deg); }
+    .ob-card :is(.ob-kept, .ob-hello, .ob-arc-says)[hidden] { display: none; }
+    .ob-card #ob-save .ob-choice { flex: none; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 48px; border: 2px solid var(--ink) !important; border-radius: 11px; background: #fff !important; box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; font: 700 16px/1.15 'Space Grotesk', sans-serif; text-align: center; }
+    .ob-card #ob-save .ob-choice[hidden] { display: none; }
+    .ob-choice .ob-ico { position: absolute; left: 14px; display: grid; }
+    .ob-choice small { display: block; margin-top: 2px; font: 500 12.5px/1.1 'Hanken Grotesk', sans-serif; color: var(--secondary); }
+    .ob-card #ob-save .ob-choice:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    #auth-switch-btn { flex: none; align-self: center; min-height: 40px; font-size: 15px; color: var(--secondary); } #auth-switch-btn u { font-weight: 700; color: var(--purple); text-underline-offset: 3px; } #auth-switch-btn[hidden] { display: none; }
+    .ob-card[data-state="email"] #ob-save > :not(#email-form) { display: none !important; }
+    .ob-card[data-state="email"] #email-form { margin: auto 0; }
+
+    /* the short wait after signing in */
+    #setup-transition, #google-auth-handoff { background: #fffaf0 !important; color: var(--ink); }
+    :is(#setup-transition, #google-auth-handoff) .handoff-ticks { display: none; }
+    :is(#setup-transition, #google-auth-handoff) h2 { font: 700 24px/1.15 'Space Grotesk', sans-serif; letter-spacing: -.025em; color: var(--ink); }
+    :is(#setup-transition, #google-auth-handoff) p { font-size: 15px; color: var(--secondary); }
+    #google-auth-handoff > div::before, #setup-transition .relative.w-8 { content: ''; width: 72px; height: 95px; background: url(icons/arc-face.png) 50% / contain no-repeat; image-rendering: pixelated; }
+    #setup-done-circle { position: absolute; inset: auto -14px 2px auto; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: #47e393 !important; color: var(--ink) !important; }
+    #setup-progress-fill { background: var(--purple) !important; }
+    #setup-transition .grid-cols-4 { width: 200px; } #setup-transition .grid-cols-4 > div { height: 7px; border: 1.5px solid var(--ink); background: #efe8dc; } #setup-transition .grid-cols-4 > div > div { background-color: var(--purple); }
+    @media (max-width: 619px) { body { background: #fffaf0; } }
+
+    /* motion: each new step comes in from the way you are going; a check-in is the one thing that celebrates */
+    .ob-card[data-mode="login"][data-step="5"] #step-segments { display: none; }
+    .ob-why { text-wrap: balance; } #step-4 .ob-why, .ob-card .ob-ttl { overflow: visible; }
+    .ob-ttl { height: 101px; }
+
+    @keyframes ob-in { from { opacity: 0; transform: translateX(var(--from, 22px)); } }
+    .ob-card.moving .step-card.active .ob-ttl > *, .ob-card.moving .step-card.active .ob-rows > *, .ob-card.moving .step-card.active .ob-rows > div[role] > * { animation: ob-in .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .ob-card.moving .ob-rows > div[role] > :nth-child(2), .ob-card.moving .ob-rows > :nth-child(2) { animation-delay: .045s !important; }
+    .ob-card.moving .ob-rows > div[role] > :nth-child(3), .ob-card.moving .ob-rows > :nth-child(3) { animation-delay: .09s !important; }
+    .ob-card.moving .ob-rows > div[role] > :nth-child(4) { animation-delay: .135s !important; }
+    .ob-card.moving .ob-rows > div[role] > :nth-child(5) { animation-delay: .18s !important; }
+    .ob-card .hdr-seg { position: relative; overflow: hidden; }
+    .ob-card .hdr-seg.done { background: #ded5ec; }
+    .ob-card .hdr-seg::after { content: ''; position: absolute; inset: 0; background: var(--purple); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s ease-out; }
+    .ob-card .hdr-seg.done::after { transform: none; }
+    @keyframes ob-arrive { 0% { opacity: 0; transform: translateY(-16px) scale(.97); } 60% { opacity: 1; transform: translateY(2px); } }
+    @keyframes ob-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-15deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-7deg); } }
+    .ob-note.arrive { animation: ob-arrive .38s cubic-bezier(.2, .8, .2, 1); } .ob-note.arrive svg { animation: ob-ring .5s .2s ease-in-out; transform-origin: 50% 12%; }
+    @keyframes ob-pop { 40% { transform: scale(1.22); } 70% { transform: scale(.95); } }
+    @keyframes ob-ask { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(71, 227, 147, 0); } 35% { box-shadow: 0 0 0 9px rgba(71, 227, 147, .38); } }
+    .ob-card #ob-d1-check-btn { border-radius: 14px; animation: ob-ask 2.2s .7s ease-out infinite; }
+    #ob-d1-row.done #ob-d1-check-btn { animation: ob-pop .36s ease-out; }
+    #ob-d1-row.done .ob-week .now i { animation: ob-pop .4s .3s ease-out backwards; }
+    .ob-burst { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: url(icons/onboarding/burst.png) 0 0 / 1152px 96px no-repeat; image-rendering: pixelated; opacity: 0; pointer-events: none; z-index: 2; }
+    @keyframes ob-burst { 0% { opacity: 1; background-position: 0 0; } 99% { opacity: 1; } 100% { opacity: 0; background-position: -1152px 0; } }
+    #ob-d1-row.done .ob-burst { animation: ob-burst .6s steps(12); }
+    .ob-view-old { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; animation: ob-gone .45s ease-out forwards; } @keyframes ob-gone { to { opacity: 0; } }
 
     /* the email form takes the answers' place; the button below becomes its submit */
     #email-form { display: grid; align-content: center; gap: 9px; padding: 8px 0; }
-    #email-form.hidden, .ob-card[data-state="email"] #step-5 #ob-save > .ob-row, .ob-card[data-state="email"] #ob-d1-row { display: none; }
+    #email-form.hidden { display: none; }
     #other-signin { justify-self: center; min-height: 32px; font-size: 14px; font-weight: 700; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
-    .ob-card:is([data-state="save"], [data-state="email"]) .ob-info { display: none; }
+    
     .ob-card #auth-error { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 10px); box-shadow: 2px 2px 0 var(--ink); }
 
     .ob-card #bottom-nav-wrap { position: static; flex: none; display: block; width: 100%; max-width: none; margin: 0; padding: 14px 0 0; }
@@ -945,12 +1034,22 @@
     .ob-card .ob-btn { flex: 1; display: none; align-items: center; justify-content: center; gap: 9px; height: 50px; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink) !important; border-radius: 11px; background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; font: 700 16.5px/1 'Space Grotesk', sans-serif; white-space: nowrap; transition: none; }
     @media (max-width: 350px) { .ob-card .ob-btn { font-size: 15.5px; gap: 7px; } }
     .ob-card .ob-btn:active, .ob-card #prev-step-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2fbf75 !important; }
-    .ob-card:is([data-state="flow"], [data-state="check"]) #next-step-btn, .ob-card[data-state="save"] #google-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
+    .ob-card:is([data-state="flow"], [data-state="check"], [data-state="cheer"]) #next-step-btn, .ob-card[data-state="save"] #google-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
     .ob-card #prev-step-btn { flex: none; width: 50px; height: 50px; min-height: 50px; padding: 0; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 11px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; }
     .ob-shell button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
     .ob-rows button:focus-visible { outline-offset: -3px; }
 
     @media (max-height: 620px) { .ob-card { padding-top: 15px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); } .ob-card #step-segments { top: 15px; } .ob-ttl { height: 88px; } .ob-ttl :is(h1, h2).ob-display { font-size: 24px; } .ob-why { margin-top: 3px; font-size: 13.5px; } .ob-card #bottom-nav-wrap { padding-top: 11px; } }
+    @media (max-height: 620px) { .ob-ttl { height: 90px; } .ob-ttl h2.ob-display { font-size: 22px; } }
+    @container (max-height: 700px) { .ob-arc-says { display: none; } .ob-kept { margin-bottom: auto; } }
+    @container (max-height: 540px) {
+        .ob-card { height: calc(100cqh - 56px); padding-top: 14px; padding-bottom: 12px; border-radius: 18px 18px 0 0; }
+        .ob-card #step-segments { top: 14px; }
+        .ob-ttl { height: 58px; } .ob-ttl :is(h1, h2).ob-display { font-size: 21px !important; } .ob-ttl .ob-why { display: none; }
+        .ob-card #bottom-nav-wrap { padding-top: 9px; }
+        .ob-card #step-5 .ob-rows { overflow: hidden auto; }
+    }
+    @media (min-height: 780px) { .ob-row .ob-tile { width: 42px; height: 42px; } .ob-card .ob-row { font-size: 16px; } }
     @media (min-width: 620px) and (min-height: 600px) { .ob-shell { width: 400px; height: min(800px, 100dvh - 40px); margin-top: max(20px, (100dvh - 800px) / 2); border: 2px solid var(--ink); border-radius: 26px; box-shadow: 4px 4px 0 var(--ink); } }
     @media (prefers-reduced-motion: reduce) { .ob-shell * { transition: none !important; animation: none !important; } }
 </style>
@@ -982,7 +1081,7 @@
 
     <!-- STEP 2: What gets in the way -->
     <div id="step-2" class="step-card">
-        <div class="ob-ttl"><p class="ob-lab">Step 2 of 5</p><h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2></div>
+        <div class="ob-ttl"><p class="ob-lab">Step 2 of 5</p><h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2><p class="ob-why">Pick all that fit.</p></div>
         <div class="ob-rows">
             <div id="challenge-options" role="group" aria-labelledby="challenge-title">
                 <button type="button" class="ob-row challenge-opt" data-val="consistency"><span class="ob-tile rose" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#shield"/></svg></span><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
@@ -999,39 +1098,50 @@
         <div class="ob-ttl"><p class="ob-lab">Step 3 of 5</p><h2 class="ob-display">Your first habit</h2><p id="ob-habit-why" class="ob-why" aria-live="polite"></p></div>
         <div class="ob-rows">
             <div id="north-star-chips" role="group" aria-label="Suggested habits"></div>
-            <div class="ob-row two"><input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Or write your own habit" placeholder="Or write your own" class="ob-field"/></div>
+            <div class="ob-own"><input id="north-star-input" type="text" maxlength="60" autocomplete="off" aria-label="Or write your own habit" placeholder="Write your own" class="ob-field"/><button id="own-add-btn" type="button" disabled>Add</button></div>
         </div>
     </div>
 
     <!-- STEP 4: Reminder time -->
     <div id="step-4" class="step-card">
-        <div class="ob-ttl"><p class="ob-lab">Step 4 of 5</p><h2 id="reminder-title" class="ob-display">When should we remind you?</h2><p class="ob-why">One nudge a day for <b id="ob-time-habit"></b>.</p></div>
+        <div class="ob-ttl"><p class="ob-lab">Step 4 of 5</p><h2 id="reminder-title" class="ob-display">When should we remind you?</h2><p class="ob-why">This is what your reminder will look like.</p></div>
         <div class="ob-rows ob-times">
             <div id="reminder-time-options" role="radiogroup" aria-labelledby="reminder-title">
-                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="07:00"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Morning</b><time>07:00</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="12:30"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Lunch</b><time>12:30</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="18:00"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Evening</b><time>18:00</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="21:30"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Night</b><time>21:30</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="07:00"><canvas width="112" height="64" aria-hidden="true"></canvas><b>Morning</b><time>07:00</time></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="12:30"><canvas width="112" height="64" aria-hidden="true"></canvas><b>Lunch</b><time>12:30</time></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="18:00"><canvas width="112" height="64" aria-hidden="true"></canvas><b>Evening</b><time>18:00</time></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="21:30"><canvas width="112" height="64" aria-hidden="true"></canvas><b>Night</b><time>21:30</time></button>
             </div>
             <label class="ob-other"><span>Another time</span><input id="reminder-time-input" type="time" value="07:00" class="ob-field"/></label>
+            <div class="ob-note" aria-hidden="true">
+                <span class="ob-bell"><svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M7 1h2v1h2v1h1v2h1v5h1v2h-4v2H9v1H7v-1H6v-2H2v-2h1V5h1V3h1V2h2z"/><path fill="#ffda4b" d="M6 3h4v1h1v2h1v4h1v1H3v-1h1V6h1V4h1z"/><path fill="#fff3b8" d="M6 4h1v5H5V6h1z"/><path fill="#ffda4b" d="M7 12h2v1H7z"/></svg></span>
+                <p><small><b>HabitArc</b><span id="ob-note-time">07:00</span></small><strong id="ob-note-habit">Read 10 pages</strong><span>Tap when it is done.</span></p>
+            </div>
         </div>
     </div>
 
     <!-- STEP 5: First check-in, then save -->
     <div id="step-5" class="step-card">
-        <div class="ob-ttl"><p class="ob-lab" id="ob-check-lab">Step 5 of 5</p><h2 id="ob-check-title" class="ob-display">Try your first check-in</h2><p id="ob-check-lede" class="sr-only" aria-live="polite"></p></div>
+        <div class="ob-ttl"><p class="ob-lab" id="ob-check-lab">Step 5 of 5</p><h2 id="ob-check-title" class="ob-display">Try your first check-in</h2><p id="ob-check-lede" class="ob-why" aria-live="polite"></p></div>
         <div class="ob-rows">
-            <div class="ob-row" id="ob-d1-row">
-                <time id="ob-d1-time">07:00</time>
-                <span><span id="ob-d1-habit-name">Read 10 pages</span><small id="ob-d1-habit-sub" role="status">Your first check-in</small></span>
-                <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Practice habit check-in" aria-pressed="false"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></button>
+            <!-- the habit, the way it looks on Today: one box to tap, one square to fill -->
+            <div class="ob-today" id="ob-d1-row">
+                <p class="ob-today-head"><b>Today</b><span id="ob-today-count">0 of 1 done</span></p>
+                <span class="ob-bar" aria-hidden="true"><i></i></span>
+                <div class="ob-today-habit">
+                    <span class="ob-tile" id="ob-habit-tile" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#menu_book"/></svg></span>
+                    <span><span id="ob-d1-habit-name">Read 10 pages</span><small><time id="ob-d1-time">07:00</time><span id="ob-d1-habit-sub" class="sr-only" role="status"></span></small></span>
+                    <button type="button" class="d1-check-key" id="ob-d1-check-btn" aria-label="Check in" aria-pressed="false"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg><i class="ob-burst" aria-hidden="true"></i></button>
+                </div>
+                <ol class="ob-week" id="ob-week" aria-hidden="true"></ol>
             </div>
-                <div class="ob-row ob-info"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span>This is how every day works<small>One tap, a few seconds</small></span></div>
-                <div class="ob-row ob-info"><span class="ob-tile rose"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#favorite"/></svg></span><span>Miss a day?<small>The days you finished still count</small></span></div>
             <div id="ob-save" hidden>
-                <button id="email-toggle-btn" type="button" class="ob-row"><span class="ob-tile sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Continue with email</span></button>
-                <button id="guest-signin-btn" type="button" class="ob-row"><span class="ob-tile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span>Continue as guest<small id="guest-note">Stays on this phone. Needs internet to start.</small></span></button>
-                <button id="auth-switch-btn" type="button" class="ob-row"><span class="ob-tile mint"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#stars"/></svg></span><span>New here?<small>Create an account</small></span></button>
+                <p class="ob-kept" id="ob-kept"><span class="ob-kept-tick"><svg viewBox="0 0 11 11" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span><span><b id="ob-kept-habit">Read 10 pages</b> is done</span><em>Day 1</em></p>
+                <p class="ob-arc-says" id="ob-arc-says"><img src="icons/arc-face.png" width="40" height="53" alt="ARC"/><span>Nice start. See you tomorrow at <b id="ob-arc-time">07:00</b>.</span></p>
+                <p class="ob-hello" id="ob-hello"><img src="icons/arc-face.png" width="44" height="58" alt=""/><span>Your habits, streaks and notes come back with you.</span></p>
+                <button id="email-toggle-btn" type="button" class="ob-choice"><span class="ob-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Continue with email</span></button>
+                <button id="guest-signin-btn" type="button" class="ob-choice"><span class="ob-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span>Continue as guest<small id="guest-note">Saved on this phone only</small></span></button>
+                <button id="auth-switch-btn" type="button">New here? <u>Create an account</u></button>
                 <div id="email-form" class="hidden">
                     <div id="name-input-group"><input id="acc-name-input" type="text" autocomplete="name" class="auth-input" placeholder="Your name" aria-label="Your name"/></div>
                     <input id="acc-email-input" type="email" autocomplete="email" class="auth-input" placeholder="Email address" aria-label="Email address"/>
@@ -1065,13 +1175,13 @@
         </div>
         <div class="space-y-1">
             <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-primary">Completing sign-in</h2>
-            <p class="text-sm text-outline">Preparing your HabitArc workspace…</p>
+            <p class="text-sm text-outline">One moment, opening your habits…</p>
         </div>
     </div>
 </section>
 
 <!-- Minimal Setup Transition Screen (Radial Ticks + Smooth Fill Segments) -->
-<section id="setup-transition" aria-hidden="true" aria-label="Setting up your workspace">
+<section id="setup-transition" aria-hidden="true" aria-label="Getting Today ready">
     <!-- Ultra-Thin Top Progress Line -->
     <div class="absolute top-0 left-0 right-0 h-[2px] bg-[#eceeef] overflow-hidden">
         <div id="setup-progress-fill" class="h-full bg-[#012d1d] w-0"></div>
@@ -1091,8 +1201,8 @@
         </div>
 
         <div class="space-y-1 w-full">
-            <h2 id="setup-title" class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-primary">Setting up your workspace</h2>
-            <p id="setup-live-task" class="text-sm text-outline min-h-[20px] truncate px-2">Saving preferences…</p>
+            <h2 id="setup-title" class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-primary">Getting Today ready</h2>
+            <p id="setup-live-task" class="text-sm text-outline min-h-[20px] truncate px-2">Saving your answers…</p>
         </div>
 
         <div class="grid grid-cols-4 gap-1.5 w-44" aria-hidden="true">
@@ -1122,6 +1232,8 @@
     let selectedReminderTime = '07:00';
     let selectedSuggestion = '';
     let practiceFromDraft = false;
+    let ownHabit = '';
+    let cheering = 0;
     let selectedGridShape = 'square';
     let selectedDuration = '30';
     const googleRedirectDraftKey = 'habitarc.googleRedirectDraft.v1';
@@ -1170,7 +1282,7 @@
                 practiceDone: day1RehearsalDone,
                 selectedGridShape,
                 selectedDuration,
-                northStar: northStarInput?.value || '',
+                northStar: northStarInput?.value.trim() || (selectedSuggestion === ownHabit ? ownHabit : ''),
                 name: nameInput?.value || '',
                 authMode,
                 startedAt: Date.now(),
@@ -1230,6 +1342,31 @@
             selectedDuration = pendingGoogleRedirectDraft.selectedDuration;
         }
     }
+    // Fit what is really on screen. Coming from a scrolled page, Chrome on Android can hide its address bar and still
+    // report a taller page, which pushed the main button below the edge. The visual viewport is never wrong, and it
+    // also shrinks for the keyboard, so the button stays in reach while typing.
+    const shell = document.querySelector('.ob-shell');
+    const roomy = window.matchMedia('(min-width: 620px) and (min-height: 600px)');
+    function fitScreen() {
+        const seen = window.visualViewport;
+        if (roomy.matches || (seen && seen.scale > 1.01)) { shell.style.height = shell.style.top = ''; return; }
+        shell.style.height = Math.round(seen ? seen.height : window.innerHeight) + 'px';
+        shell.style.top = Math.round(seen ? seen.offsetTop : 0) + 'px';
+        fitScreen.then?.();
+    }
+    fitScreen();
+    window.visualViewport?.addEventListener('resize', fitScreen);
+    window.visualViewport?.addEventListener('scroll', fitScreen);
+    ['resize', 'orientationchange', 'pageshow', 'load'].forEach((name) => window.addEventListener(name, fitScreen));
+    [120, 400, 1000].forEach((ms) => setTimeout(fitScreen, ms));
+
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Times read the way this phone writes them, the same as in its own time picker.
+    const twelve = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;
+    const readTime = (time) => new Date(2000, 0, 1, Number(time.slice(0, 2)), Number(time.slice(3))).toLocaleTimeString([], { hour: twelve ? 'numeric' : '2-digit', minute: '2-digit' });
+    // Run a one-off animation again from its start.
+    const replay = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
+
     // A still picture of the valley at this person's own hour. The words and buttons never wait for it.
     let paintView = () => {};
     import('./onboarding-scene.js').then(async (scene) => {
@@ -1238,7 +1375,7 @@
         let drawn = false;
         paintView = () => {
             const picking = currentStep === 4;
-            scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'), picking ? hourOf(selectedReminderTime) : undefined);
+            scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'), picking ? hourOf(selectedReminderTime) : undefined, !calm.matches);
             if (picking && !drawn) {
                 drawn = true;
                 document.querySelectorAll('.time-opt').forEach((opt) => scene.thumb(opt.querySelector('canvas'), hourOf(opt.dataset.val)));
@@ -1247,6 +1384,7 @@
         paintView();
     }).catch(() => { /* The plain sky behind it stays. */ });
     window.addEventListener('resize', () => paintView());
+    fitScreen.then = () => paintView();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) paintView(); });
 
     function format12HourTime(hhmm) {
@@ -1260,9 +1398,21 @@
     }
 
     function getActiveNorthStarPreview() {
-        return document.getElementById('north-star-input').value.trim() || selectedSuggestion || 'Read 10 pages';
+        return document.getElementById('north-star-input').value.trim() || selectedSuggestion || ownHabit || 'Read 10 pages';
     }
 
+    // A habit in the person's own words gets a fitting icon and kind where the words make it plain.
+    const OWN_KINDS = [
+        [/read|book|stud|class|learn|lesson|course|exam|homework|revis|language|vocab/i, 'menu_book', 'Learning'],
+        [/run|walk|jog|step|cycl|bike|swim/i, 'directions_run', 'Fitness'],
+        [/gym|workout|push.?up|squat|exercis|train|lift|plank|sport/i, 'fitness_center', 'Fitness'],
+        [/yoga|stretch|meditat|breath|pray|calm|namaz/i, 'self_improvement', 'Mindfulness'],
+        [/water|drink|hydrat/i, 'water_drop', 'Health'],
+        [/sleep|bed|wake|nap/i, 'bedtime', 'Health'],
+        [/code|coding|program|work|focus|project|build/i, 'code', 'Focus'],
+        [/writ|journal|diary|note|plan/i, 'edit_note', 'Mindfulness'],
+        [/skin|teeth|floss|brush|vitamin|medic|fruit|eat|diet/i, 'favorite', 'Health']
+    ];
     function firstHabit() {
         const name = getActiveNorthStarPreview();
         switch (name.toLowerCase()) {
@@ -1274,7 +1424,10 @@
             case 'drink a glass of water': return { name, icon: 'water_drop', category: 'Health' };
             case 'workout': return { name, icon: 'fitness_center', category: 'Fitness' };
             case 'wake up at 6': return { name, icon: 'bedtime', category: 'Health' };
-            default: return { name, icon: 'stars', category: 'Mindfulness' };
+            default: {
+                const kind = OWN_KINDS.find(([words]) => words.test(name));
+                return { name, icon: kind?.[1] || 'stars', category: kind?.[2] || 'Mindfulness' };
+            }
         }
     }
 
@@ -1291,31 +1444,51 @@
         const picked = selectedChallenges.filter((key) => SUGGESTIONS[key]);
         // Always three to choose from: the answers first, then the easiest starts.
         const keys = [...new Set([...picked, 'consistency', 'motivation', 'forget'])].slice(0, 3);
-        const names = keys.map((key) => SUGGESTIONS[key][0]);
+        const options = keys.map((key) => { const [name, , short, art, tone] = SUGGESTIONS[key]; return { name, short, art, tone }; });
+        // An own habit takes the first line, so the list keeps its length.
+        if (ownHabit) options.splice(0, options.length, { name: ownHabit, short: 'Your own habit', art: OWN_KINDS.find(([words]) => words.test(ownHabit))?.[1] || 'stars', tone: 'mint' }, ...options.slice(0, 2));
+        const names = options.map((option) => option.name);
         document.getElementById('ob-habit-why').textContent = picked.length
             ? SUGGESTIONS[picked[0]][1] : 'Start small. You can add more habits later.';
         if (!names.includes(selectedSuggestion)) selectedSuggestion = names[0];
-        const typed = Boolean(input.value.trim());
-        document.getElementById('north-star-chips').replaceChildren(...keys.map((key) => {
-            const [name, , short, art, tone] = SUGGESTIONS[key];
+        input.placeholder = ownHabit ? 'Change it to something else' : 'Write your own';
+        document.getElementById('own-add-btn').disabled = !input.value.trim();
+        document.getElementById('north-star-chips').replaceChildren(...options.map(({ name, short, art, tone }) => {
             const row = document.createElement('button');
             row.type = 'button';
             row.className = 'ob-row habit-opt';
             row.dataset.name = name;
-            row.innerHTML = `<span class="ob-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><use href="icons/plan-habits.svg#${art}"/></svg></span><span>${name}<small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
-            row.setAttribute('aria-pressed', String(!typed && name === selectedSuggestion));
-            row.addEventListener('click', () => {
-                selectedSuggestion = name;
-                input.value = '';
-                renderHabitSuggestions();
-            });
+            row.innerHTML = `<span class="ob-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><use href="icons/plan-habits.svg#${art}"/></svg></span><span><span class="habit-name"></span><small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
+            row.querySelector('.habit-name').textContent = name;
+            row.setAttribute('aria-pressed', String(name === selectedSuggestion));
+            row.addEventListener('click', () => { selectedSuggestion = name; markHabit(); });
             return row;
         }));
+    }
+    function markHabit() {
+        document.querySelectorAll('#north-star-chips .habit-opt').forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.name === selectedSuggestion)));
+    }
+    // Typed words become a choice of their own, already picked. Continue does the same for words left in the field.
+    function addOwnHabit() {
+        const input = document.getElementById('north-star-input');
+        const words = input.value.replace(/\s+/g, ' ').trim();
+        if (!words) return false;
+        const known = Object.values(SUGGESTIONS).find(([name]) => name.toLowerCase() === words.toLowerCase());
+        ownHabit = known ? ownHabit : words[0].toUpperCase() + words.slice(1);
+        selectedSuggestion = known ? known[0] : ownHabit;
+        input.value = '';
+        renderHabitSuggestions();
+        return true;
+    }
+    function syncReminderNote(arrive = true) {
+        document.getElementById('ob-note-time').textContent = readTime(selectedReminderTime);
+        document.getElementById('ob-note-habit').textContent = getActiveNorthStarPreview();
+        if (arrive && !calm.matches) replay(document.querySelector('.ob-note'), 'arrive');
     }
     let practicedHabit = '';
     function syncCheckStep() {
         const login = authMode === 'login';
-        const { name } = firstHabit();
+        const { name, icon } = firstHabit();
         // A practice tick belongs to one habit at one time; changing either asks for a new tick.
         if (day1RehearsalDone && practicedHabit && practicedHabit !== name + '|' + selectedReminderTime) {
             day1RehearsalDone = false;
@@ -1324,24 +1497,42 @@
         }
         const row = document.getElementById('ob-d1-row');
         document.getElementById('ob-d1-habit-name').textContent = name;
-        document.getElementById('ob-d1-time').textContent = selectedReminderTime;
+        document.getElementById('ob-d1-time').textContent = readTime(selectedReminderTime);
+        document.querySelector('#ob-habit-tile use').setAttribute('href', 'icons/plan-habits.svg#' + icon);
+        document.getElementById('ob-kept-habit').textContent = name;
+        document.getElementById('ob-kept').hidden = login;
+        document.getElementById('ob-arc-says').hidden = login;
+        document.getElementById('ob-arc-time').textContent = readTime(selectedReminderTime);
+        document.getElementById('ob-hello').hidden = !login;
         row.hidden = login;
         row.classList.toggle('done', day1RehearsalDone);
-        document.getElementById('ob-d1-habit-sub').textContent = day1RehearsalDone
-            ? 'Done. Practice only, no XP' : 'Your first check-in';
+        document.getElementById('ob-today-count').textContent = day1RehearsalDone ? '1 of 1 done' : '0 of 1 done';
+        document.getElementById('ob-d1-habit-sub').textContent = day1RehearsalDone ? 'Checked in. Practice only, no XP.' : '';
+        const saving = login || (day1RehearsalDone && !cheering);
         document.getElementById('ob-check-lab').textContent = login ? 'Welcome back' : 'Step 5 of 5';
         document.getElementById('ob-check-title').textContent = login ? 'Log in to HabitArc'
-            : day1RehearsalDone ? 'Day clear! Now save it for tomorrow.' : 'Try your first check-in';
-        document.getElementById('ob-check-lede').innerHTML = login
-            ? 'Your habits and progress come back with you.'
-            : day1RehearsalDone
-                ? '<span class="ob-done-msg">You are on your way.</span> Save your progress, so tomorrow remembers today.'
-                : 'Check in once to see how every day works.';
-        document.getElementById('ob-save').hidden = !(login || day1RehearsalDone);
+            : !day1RehearsalDone ? 'Try your first check-in' : cheering ? 'Day clear!' : 'Keep your progress';
+        document.getElementById('ob-check-lede').textContent = login ? 'Pick the way you signed up.'
+            : !day1RehearsalDone ? 'Tap the box, as if you just did it.'
+                : cheering ? 'One tap a day fills your week.' : 'Pick how to save it. It takes a few seconds.';
+        document.getElementById('ob-save').hidden = !saving;
+        document.querySelector('.ob-card').dataset.mode = authMode;
+        if (saving && !document.getElementById('email-form').classList.contains('hidden')) {
+            document.getElementById('ob-check-title').textContent = login ? 'Log in with email' : 'Create your account';
+            document.getElementById('ob-check-lede').textContent = login ? 'Use the email you signed up with.' : 'So your habits follow you to any phone.';
+        }
         document.getElementById('auth-switch-btn').hidden = !login;
         syncSheet();
     }
 
+    let lastStep = 0;
+    function moveIn(way) {
+        const sheet = document.querySelector('.ob-card');
+        sheet.style.setProperty('--from', way > 0 ? '22px' : '-22px');
+        replay(sheet, 'moving');
+        clearTimeout(moveIn.timer);
+        moveIn.timer = setTimeout(() => sheet.classList.remove('moving'), 650);
+    }
     function updateStep() {
         if (currentStep !== totalSteps) closeEmailForm();
         document.querySelectorAll('.step-card').forEach((card, idx) => {
@@ -1370,8 +1561,10 @@
         }
 
         if (currentStep === 3) renderHabitSuggestions();
-        if (currentStep === 4) document.getElementById('ob-time-habit').textContent = getActiveNorthStarPreview();
+        if (currentStep === 4) syncReminderNote();
         paintView();
+        if (lastStep && lastStep !== currentStep) moveIn(currentStep - lastStep);
+        lastStep = currentStep;
         if (currentStep === totalSteps) syncCheckStep();
         syncSheet();
     }
@@ -1381,11 +1574,12 @@
         const last = currentStep === totalSteps;
         const state = !last ? 'flow'
             : authMode === 'register' && !day1RehearsalDone ? 'check'
+                : authMode === 'register' && cheering ? 'cheer'
                 : document.getElementById('email-form').classList.contains('hidden') ? 'save' : 'email';
         const sheet = document.querySelector('.ob-card');
         sheet.dataset.state = state;
         sheet.dataset.step = String(currentStep);
-        document.getElementById('next-step-label').textContent = currentStep === 1 ? 'Get started' : last ? 'Check in' : 'Continue';
+        document.getElementById('next-step-label').textContent = currentStep === 1 ? 'Get started' : state === 'cheer' ? 'Continue' : last ? 'Check in' : 'Continue';
     }
 
     // Shared helper for multi-select option toggles + custom option builders (Steps 2 & 3)
@@ -1527,7 +1721,7 @@
             btn.tabIndex = btn === (selected || reminderPresets[0]) ? 0 : -1;
         });
         document.querySelector('.ob-other').classList.toggle('on', !selected);
-        if (currentStep === 4) paintView();
+        if (currentStep === 4) { paintView(); syncReminderNote(); }
     }
     reminderPresets.forEach((opt, index) => {
         opt.addEventListener('click', () => setReminderTime(opt.dataset.val));
@@ -1544,18 +1738,28 @@
     reminderInput.addEventListener('blur', () => { if (!reminderInput.value) reminderInput.value = selectedReminderTime; });
     setReminderTime(selectedReminderTime);
 
-    // Step 3: a typed habit replaces the suggestion.
+    reminderPresets.forEach((btn) => { btn.querySelector('time').textContent = readTime(btn.dataset.val); });
+    {
+        const now = new Date();
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+        document.getElementById('ob-week').innerHTML = Array.from({ length: 7 }, (_, i) => {
+            const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+            return `<li class="${day.getDate() === now.getDate() ? 'now' : ''}">${day.toLocaleDateString('en-US', { weekday: 'narrow' })}<i></i></li>`;
+        }).join('');
+    }
+
+    // Step 3: typed words can be added as a habit of their own.
     const northStarInputEl = document.getElementById('north-star-input');
-    northStarInputEl?.addEventListener('input', () => {
-        document.querySelectorAll('#north-star-chips .habit-opt').forEach((chip) => {
-            chip.setAttribute('aria-pressed', String(!northStarInputEl.value.trim() && chip.dataset.name === selectedSuggestion));
-        });
-    });
+    northStarInputEl?.addEventListener('input', () => { document.getElementById('own-add-btn').disabled = !northStarInputEl.value.trim(); });
+    document.getElementById('own-add-btn').addEventListener('click', () => { if (addOwnHabit()) northStarInputEl.blur(); });
 
     // Step 5: rehearse a check-in without writing to the user's log.
     let day1RehearsalDone = practiceFromDraft;
     const d1CheckBtn = document.getElementById('ob-d1-check-btn');
     function setPracticeDone(done) {
+        clearTimeout(cheering);
+        // Let the check-in land before the page asks for anything.
+        cheering = done && !calm.matches ? setTimeout(() => { cheering = 0; syncCheckStep(); moveIn(1); }, 1700) : 0;
         day1RehearsalDone = done;
         practicedHabit = done ? firstHabit().name + '|' + selectedReminderTime : '';
         d1CheckBtn.setAttribute('aria-pressed', String(done));
@@ -1581,14 +1785,15 @@
         document.getElementById('email-toggle-btn').classList.remove('hidden');
         syncSheet();
     }
-    document.getElementById('other-signin').addEventListener('click', () => { clearAuthError(); closeEmailForm(); });
+    document.getElementById('other-signin').addEventListener('click', () => { clearAuthError(); closeEmailForm(); syncCheckStep(); });
     const emailToggleBtn = document.getElementById('email-toggle-btn');
     const emailForm = document.getElementById('email-form');
     if (emailToggleBtn && emailForm) {
         emailToggleBtn.addEventListener('click', () => {
             emailForm.classList.remove('hidden');
             emailToggleBtn.classList.add('hidden');
-            syncSheet();
+            syncCheckStep();
+            moveIn(1);
             const firstFieldId = authMode === 'register' ? 'acc-name-input' : 'acc-email-input';
             document.getElementById(firstFieldId)?.focus();
         });
@@ -1685,7 +1890,7 @@
         setReminderTime(selectedReminderTime);
         if (typeof draft.northStar === 'string') {
             const northStarInput = document.getElementById('north-star-input');
-            if (northStarInput) northStarInput.value = draft.northStar;
+            if (northStarInput && draft.northStar) { northStarInput.value = draft.northStar; addOwnHabit(); }
         }
         if (typeof draft.name === 'string' && nameInput) {
             nameInput.value = draft.name;
@@ -1750,7 +1955,7 @@
             const seg = document.getElementById(`setup-seg-${index}`);
             if (seg) {
                 seg.style.width = '0%';
-                seg.style.backgroundColor = '#012d1d';
+                seg.style.backgroundColor = '#5b34b8';
             }
         }
     }
@@ -1776,15 +1981,15 @@
         document.body.classList.add('setup-transition-running');
 
         if (titleEl) titleEl.textContent = 'Signing you in';
-        if (liveTaskEl) liveTaskEl.textContent = 'Securing your HabitArc account…';
+        if (liveTaskEl) liveTaskEl.textContent = 'One moment…';
 
         return () => {
             setupScreen.classList.remove('visible', 'fade-out');
             setupScreen.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('setup-transition-running');
             resetSetupProgressUI();
-            if (titleEl) titleEl.textContent = 'Setting up your workspace';
-            if (liveTaskEl) liveTaskEl.textContent = 'Saving preferences…';
+            if (titleEl) titleEl.textContent = 'Getting Today ready';
+            if (liveTaskEl) liveTaskEl.textContent = 'Saving your answers…';
             updateStep();
         };
     }
@@ -2017,13 +2222,13 @@
         const shortNorthStar = rawNorthStar.length > 26 ? `${rawNorthStar.slice(0, 25)}…` : rawNorthStar;
         const northStarLabel = shortNorthStar ? `Adding “${shortNorthStar}”…` : 'Loading your habits…';
         const stageTasks = [
-            'Saving preferences…',
-            'Calibrating AI coach…',
+            'Saving your answers…',
+            'Setting your reminder…',
             northStarLabel,
-            'Building contribution grid…'
+            'Opening Today…'
         ];
 
-        if (titleEl) titleEl.textContent = 'Setting up your workspace';
+        if (titleEl) titleEl.textContent = 'Getting Today ready';
         if (liveTaskEl) liveTaskEl.textContent = stageTasks[0];
 
         let lastStageIndex = 0;
@@ -2058,11 +2263,11 @@
             transitionCompleted = true;
             renderProgress(1);
             segments.forEach((seg) => {
-                if (seg) seg.style.backgroundColor = '#0e6c4a';
+                if (seg) seg.style.backgroundColor = '#47e393';
             });
             if (ticksEl) ticksEl.style.opacity = '0';
             if (doneCircleEl) doneCircleEl.classList.add('ready');
-            if (titleEl) titleEl.textContent = 'Workspace ready';
+            if (titleEl) titleEl.textContent = 'All set';
             if (liveTaskEl) liveTaskEl.textContent = 'Welcome to HabitArc';
             setTimeout(finishSetupTransition, completionPause);
         }
@@ -2114,7 +2319,8 @@
     }
     // Bottom navigation controls
     document.getElementById('prev-step-btn').addEventListener('click', function() {
-        if (document.querySelector('.ob-card').dataset.state === 'email') { clearAuthError(); closeEmailForm(); return; }
+        if (cheering) { clearTimeout(cheering); cheering = 0; }
+        if (document.querySelector('.ob-card').dataset.state === 'email') { clearAuthError(); closeEmailForm(); syncCheckStep(); return; }
         if (currentStep === totalSteps && jumpedToLoginFromStep1) {
             jumpedToLoginFromStep1 = false;
             currentStep = 1;
@@ -2126,16 +2332,22 @@
     });
 
     document.getElementById('next-step-btn').addEventListener('click', function() {
+        if (currentStep === 3) addOwnHabit();
         if (currentStep < totalSteps) {
             currentStep++;
             updateStep();
+        } else if (cheering) {
+            clearTimeout(cheering);
+            cheering = 0;
+            syncCheckStep();
+            moveIn(1);
         } else {
             setPracticeDone(true);
         }
     });
 
     document.getElementById('north-star-input')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('next-step-btn').click(); }
+        if (e.key === 'Enter') { e.preventDefault(); if (addOwnHabit()) e.target.blur(); else document.getElementById('next-step-btn').click(); }
     });
 
     window.addEventListener('pageshow', (event) => {

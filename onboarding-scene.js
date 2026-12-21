@@ -54,16 +54,23 @@ function paint(hour, H) {
 
 // Stand the shore just behind the sheet's top edge, whatever the phone's shape.
 const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-let shown = '';
-export function show(canvas, sheet, hour = clock()) {
+let shown = '', at = null, turning = 0, cost = 0;
+export function show(canvas, sheet, hour = clock(), live = false) {
   const wide = canvas.parentElement.clientWidth, top = sheet.offsetTop; if (!wide || !top) return;
   const k = wide / W, y = Math.min(0, top + 8 - SHORE * k), rows = Math.max(SHORE + 16, Math.ceil((top + 26 - y) / k)), key = [wide, top, hour.toFixed(1)].join();
-  if (key === shown) return; shown = key; const view = paint(hour, rows);
-  canvas.width = W; canvas.height = rows; canvas.getContext('2d').drawImage(view, 0, 0); canvas.style.height = `${rows * k}px`; canvas.style.transform = `translateY(${Math.round(y)}px)`;
+  if (key === shown) return; shown = key;
+  const lay = h => { const t = performance.now(), view = paint(h, rows); if (canvas.height !== rows) { canvas.width = W; canvas.height = rows; } canvas.getContext('2d').drawImage(view, 0, 0); canvas.style.height = `${rows * k}px`; canvas.style.transform = `translateY(${Math.round(y)}px)`; cost = performance.now() - t; };
+  const from = at; at = hour; cancelAnimationFrame(turning);
+  if (!live || from === null || Math.abs(from - hour) < .3) return lay(hour);
+  if (cost > 24) { // a slower phone: fade the old view out over the new one
+    const old = make(canvas.width, canvas.height); old.getContext('2d').drawImage(canvas, 0, 0); old.className = 'ob-view-old'; old.style.height = canvas.style.height; old.style.top = `${new DOMMatrix(getComputedStyle(canvas).transform).m42}px`; canvas.after(old); old.addEventListener('animationend', () => old.remove()); setTimeout(() => old.remove(), 700); return lay(hour);
+  }
+  const start = performance.now(); let last = 0;
+  turning = requestAnimationFrame(function turn(now) { const f = Math.min(1, (now - start) / 620), s = f * f * (3 - 2 * f); if (f === 1) return lay(hour); if (now - last > 34) { last = now; lay(from + (hour - from) * s); } turning = requestAnimationFrame(turn); });
 }
 
 // A small window on one hour, centred on its sun or moon.
 export function thumb(canvas, hour) {
   const view = paint(hour, SHORE + 16), g = canvas.getContext('2d'), { x, y } = view.sun; g.imageSmoothingEnabled = false;
-  g.drawImage(view, Math.min(W - canvas.width, Math.max(0, Math.round(x) - 96)), Math.min(SHORE - 14 - canvas.height, Math.round(y) - 26), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  g.drawImage(view, Math.min(W - canvas.width, Math.max(0, Math.round(x) - 60)), Math.min(SHORE - 14 - canvas.height, Math.round(y) - 27), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
 }

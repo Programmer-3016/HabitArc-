@@ -69,6 +69,8 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.match(onboarding,/class="ob-card"[\s\S]*id="prev-step-btn"[\s\S]*id="next-step-btn"/, 'Back and the main button share the foot of the sheet');
   assert.match(onboarding,/html, body \{[^}]*overflow: hidden/, 'the onboarding page itself never scrolls');
   assert.match(onboarding,/\.ob-card \{[^}]*height: min\(clamp\(/, 'the sheet has one size on every step');
+  assert.match(onboarding,/visualViewport[\s\S]*?shell\.style\.height/, 'the page fits what is really on screen, not what the browser reports');
+  assert.match(onboarding,/id="own-add-btn"/, 'a habit in your own words can be added');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);
 });
