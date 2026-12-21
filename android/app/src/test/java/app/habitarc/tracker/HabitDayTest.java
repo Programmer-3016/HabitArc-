@@ -45,6 +45,43 @@ public final class HabitDayTest {
         s.put("queue",new JSONArray());
     }
 
+    @org.junit.Test public void midnightRolloverReplacesYesterdayOnlyOnce() throws Exception {
+        ZonedDateTime midnight = ZonedDateTime.of(2026,12,22,0,0,0,0,ZoneId.of("Asia/Kolkata"));
+        JSONObject habit = new JSONObject().put("id","r").put("days",127).put("time","00:00");
+        JSONObject state = new JSONObject().put("enabled",true);
+        JSONObject yesterday = HabitDay.plan(state,habit,null,midnight.minusHours(25))
+                .put("shown",true).put("token","old");
+        JSONObject due = HabitDay.plan(state,habit,yesterday,midnight);
+        assertEquals("2026-12-22", due.getString("day"));
+        assertEquals(midnight.toInstant().toEpochMilli(), due.getLong("at"));
+        assertFalse(due.optBoolean("shown"));
+        assertFalse(due.has("token"));
+        due.put("shown",true).put("token","new");
+        assertSame("second wake retains the delivered alert", due,
+                HabitDay.plan(state,habit,due,midnight.plusSeconds(1)));
+    }
+
+    @org.junit.Test public void lateRolloverRespectsGraceScheduleAndOptIn() throws Exception {
+        ZonedDateTime due = ZonedDateTime.of(2026,12,22,0,5,0,0,ZoneId.of("Asia/Kolkata"));
+        JSONObject habit = new JSONObject().put("id","r").put("days",127).put("time","00:05");
+        JSONObject state = new JSONObject().put("enabled",true);
+        JSONObject prior = HabitDay.plan(state,habit,null,due.minusHours(25))
+                .put("snoozed",true).put("at",due.minusDays(1).plusMinutes(10).toInstant().toEpochMilli());
+        ZonedDateTime late = due.plusMinutes(2);
+        JSONObject alarm = HabitDay.plan(state,habit,prior,late);
+        assertEquals("2026-12-22", alarm.getString("day"));
+        assertEquals("do not carry yesterday's snooze", due.toInstant().toEpochMilli(), alarm.getLong("at"));
+        assertFalse(alarm.optBoolean("snoozed"));
+        assertEquals("2026-12-22", HabitDay.plan(state,habit,prior,due.plusHours(3)).getString("day"));
+        assertEquals("2026-12-23", HabitDay.plan(state,habit,prior,due.plusHours(3).plusSeconds(1)).getString("day"));
+        assertEquals("new opt-in", "2026-12-23", HabitDay.plan(state,habit,null,late).getString("day"));
+        habit.put("completed",new JSONObject().put("2026-12-22",true));
+        assertEquals("already done", "2026-12-23", HabitDay.plan(state,habit,prior,late).getString("day"));
+        habit.remove("completed");
+        habit.put("time","00:01");
+        assertEquals("changed time", "2026-12-23", HabitDay.plan(state,habit,prior,late).getString("day"));
+    }
+
     @org.junit.Test public void localTimeAcrossDst() throws Exception {
         JSONObject h = new JSONObject().put("days",2).put("time","08:00").put("from","2026-01-01");
         JSONObject s = new JSONObject().put("enabled",true);

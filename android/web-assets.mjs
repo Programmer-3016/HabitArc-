@@ -10,6 +10,7 @@ const shell = sw.match(/const SHELL_ASSETS\s*=\s*\[([\s\S]*?)\];/)?.[1];
 if (!shell) throw new Error('Missing SHELL_ASSETS in sw.js');
 
 const paths = new Set([
+    'landing/assets/jersey-10.woff2',
     'icons/arc-face.png',
     'offline.html',
     'icons/pwa-screen-desktop.png', 'icons/pwa-screen-mobile.png',

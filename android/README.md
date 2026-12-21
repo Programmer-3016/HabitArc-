@@ -30,4 +30,7 @@ Gradle runs the web asset check automatically. Output: `android/app/build/output
 - Add HabitArc Today from the launcher's Widgets menu. Mark a habit done and verify progress inside the widget and app. Undo from Today and check the widget.
 - Test Snooze and Done on the other reminder. Retest after a reboot, time-zone change, day boundary, account switch, offline and denied notification or exact alarm access. Android battery management may delay reminders.
 
-Bundled pages use `https://localhost`. No Vercel API proxy is configured. Before release, configure and verify native sign-in and the production API origin/CORS for server-backed features such as ARC, League and account deletion. Remote fonts and Firebase modules depend on connectivity. Test on real devices before making delivery or publication claims.
+- After editing or deleting a timed habit, check the widget immediately and confirm the old reminder no longer fires. Also test a midnight habit after leaving yesterday’s notification untouched.
+- Morning Plan, Task Digest and Weekly Summary use Android notifications while the app is open. Only timed habit alerts run in the background.
+
+Bundled pages use `https://localhost`. The APK uses CapacitorHttp for the three JSON POST endpoints (ARC, League and account deletion) on `https://habit-arc.vercel.app`. Browser builds keep same-origin fetch and streaming. Firebase modules and server features require connectivity. Native Google sign-in still needs configuration; verify sign-in, API access and alarm delivery on physical devices before release.

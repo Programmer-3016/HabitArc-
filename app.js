@@ -1035,7 +1035,8 @@ const HabitArc = (() => {
                 aiQuestStats: { ...normaliseAiStats(data.settings?.aiQuestStats), highestUnlockedLevel: nextProg.level }
             };
         }
-        _save(data);
+        // A native check-in has no in-page button handler to refresh the view.
+        _save(data, { source: deviceTime ? 'device' : 'local' });
         if (!deviceTime) playCompletionSound();
         if (!deviceTime && typeof window !== 'undefined' && nextProg.level > prevLevel) {
             window.dispatchEvent(new CustomEvent('habitarc:ai-level-up', {
@@ -1443,6 +1444,11 @@ const HabitArc = (() => {
         if (!_isCapacitorNative() && !(typeof window !== 'undefined' && window.HabitArcNativeReminders)) {
             return { synced: false, count: 0 };
         }
+        // An explicit save or background flush supersedes the queued snapshot.
+        if (nativeSyncDebounceTimer != null) {
+            window.clearTimeout(nativeSyncDebounceTimer);
+            nativeSyncDebounceTimer = null;
+        }
         const bridge = await _loadNativeReminderBridge();
         if (!bridge?.syncFromHabitArc) return { synced: false, count: 0 };
         const perm = await bridge.checkNativePermission?.();
@@ -1451,6 +1457,9 @@ const HabitArc = (() => {
         if (explicitSignOutInProgress) return { synced: false, count: 0 };
         const result = await bridge.syncFromHabitArc(HabitArc);
         window.dispatchEvent(new CustomEvent('habitarc:device-synced', { detail: result }));
+        // On cold launch the scheduler ran before the async Android permission
+        // check. Wait for imported widget actions before calculating summaries.
+        if (result.synced && result.mode === 'android' && !document.hidden) void checkReminderSchedule();
         return result;
     }
 
@@ -1521,6 +1530,7 @@ const HabitArc = (() => {
             if (bridge?.requestNativePermission) {
                 const res = await bridge.requestNativePermission();
                 nativePermissionCache = res.permission || 'default';
+                nativeExactAccess = Boolean(res.exact);
                 if (res.granted) {
                     _startReminderScheduler();
                     void syncNativeReminders();
@@ -1871,7 +1881,14 @@ const HabitArc = (() => {
         const receiptKey = _reminderReceiptKey(kind, identifier, date);
         const deliver = async () => {
             if (activeUserId !== scope || _readStorageValue(receiptKey) === '1') return;
-            if (await _showReminderNotification(title, options, scope)) {
+            const device = window.Capacitor?.Plugins?.HabitArcTicketNotifications;
+            if (_isCapacitorNative() && device?.showSummary && kind !== 'habit') {
+                if (!scope || explicitSignOutInProgress || scope !== getAuthUser()?.uid || document.hidden) return;
+                const response = await device.showSummary({
+                    owner: scope, kind, day: date, title, body: options.body
+                }).catch(() => null);
+                if (response?.sent) _writeStorageValue(receiptKey, '1');
+            } else if (await _showReminderNotification(title, options, scope)) {
                 _writeStorageValue(receiptKey, '1');
             }
         };
@@ -1976,7 +1993,7 @@ const HabitArc = (() => {
             // show a daily digest instead of falsely claiming timed deadline alerts.
             // Browser/PWA must be running; background pushes need a server.
             if (preferences.taskAlerts || preferences.morningPlan) {
-                let tasks = [];
+                let tasks = null;
                 try {
                     const module = await import('./task-store.js');
                     module.taskStore.start();
@@ -1986,12 +2003,14 @@ const HabitArc = (() => {
                 } catch (error) {
                     console.warn('HabitArc: task reminder unavailable', error);
                 }
-                const overdue = tasks.filter(task => task.dueDate && task.dueDate < today).length;
-                const dueToday = tasks.filter(task => task.dueDate === today).length;
+                // Don't announce zero tasks while a different user's task store
+                // is still mounted, or after the store failed to load.
+                const overdue = tasks?.filter(task => task.dueDate && task.dueDate < today).length;
+                const dueToday = tasks?.filter(task => task.dueDate === today).length;
                 const tomorrow = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
                 const tomorrowKey = [tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');
-                const dueTomorrow = tasks.filter(task => task.dueDate === tomorrowKey).length;
-                if (preferences.morningPlan && nowMinutes >= 8*60
+                const dueTomorrow = tasks?.filter(task => task.dueDate === tomorrowKey).length;
+                if (tasks && preferences.morningPlan && nowMinutes >= 8*60
                     && !_hasReminderReceipt('planner','morning',today)) {
                     const habitsToday = getTodayHabits();
                     await _deliverReminder('planner','morning',today,'Your HabitArc daily plan', {
@@ -2047,8 +2066,13 @@ const HabitArc = (() => {
             window.addEventListener('habitarc:sync-status-changed', _queueNativeReminderSync);
             window.addEventListener('pageshow', _queueNativeReminderSync);
             window.addEventListener('focus', _queueNativeReminderSync);
+            const flushPending = () => {
+                if (nativeSyncDebounceTimer != null) void syncNativeReminders();
+            };
+            window.addEventListener('pagehide', flushPending);
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) _queueNativeReminderSync();
+                if (document.hidden) flushPending();
+                else _queueNativeReminderSync();
             });
         }
         void checkReminderSchedule();
@@ -3322,8 +3346,34 @@ const HabitArc = (() => {
         return finalProg;
     }
 
+    // The installed WebView serves bundled files at https://localhost, not the
+    // Vercel routes. Only send the three authenticated app POSTs to our host.
+    // Android's HTTP bridge buffers responses, so use the coach's JSON mode.
+    async function requestApi(path, options) {
+        const cap = window.Capacitor;
+        if (!cap?.isNativePlatform?.() || cap.getPlatform?.() !== 'android') return fetch(path, options);
+        if (options?.method !== 'POST' || !['/api/coach', '/api/league', '/api/account-delete'].includes(path))
+            throw new Error('Unsupported Android API route.');
+        const http = cap.Plugins?.CapacitorHttp;
+        if (!http?.request) throw new Error('Android connection unavailable. Reopen HabitArc and retry.');
+        const { headers, signal, body } = options;
+        if (signal?.aborted) throw new DOMException('Request cancelled.', 'AbortError');
+        const result = await http.request({
+            url: 'https://habit-arc.vercel.app' + path, method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: headers.Authorization },
+            data: JSON.parse(body), connectTimeout: 10000, readTimeout: 60000, disableRedirects: true
+        });
+        if (signal?.aborted) throw new DOMException('Request cancelled.', 'AbortError');
+        if (result.status >= 300 && result.status < 400) throw new Error('Unexpected server redirect.');
+        const content = typeof result.data === 'string' ? result.data : JSON.stringify(result.data);
+        return new Response(result.status === 204 ? null : content, {
+            status: result.status, headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
     // ─── Public API ─────────────────────────────────
     return {
+        requestApi,
         // AI Buddy & Progression
         AI_TONES,
         AI_AVATARS,

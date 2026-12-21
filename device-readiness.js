@@ -19,20 +19,31 @@ async function checkSupport(){
      usage=v.usage?Math.round(v.usage/1024/1024)+' MB cached':'';
    }catch{}
  }
+ const native=Boolean(window.Capacitor?.isNativePlatform?.());
+ const sync=native ? await window.HabitArc?.syncNativeReminders?.() : null;
  const cloud=window.HabitArc?.getCloudSyncStatus?.();
  const reminderPrefs=window.HabitArc?.getReminderPreferences?.();
- const timedHabits=(window.HabitArc?.getHabits?.()||[]).filter(h=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(h?.reminder||''))).length;
+ const timedHabits=(window.HabitArc?.getHabits?.()||[]).filter(h=>
+   (!h.starterHabit||h.starterAdoptedOn)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(h?.reminder||''))).length;
+ const granted=reminderPrefs?.permission==='granted'||(!native&&notifications==='granted');
  const reminderMode=reminderPrefs?.nativeSupported
-   ? 'Native exact alarms ('+timedHabits+' timed)'
+   ? !reminderPrefs.dailyReminder ? 'Off' : !granted ? 'Permission required'
+     : !sync?.synced ? 'Not synced yet' : !sync.count ? 'No active reminders'
+     : (reminderPrefs.nativeExactAccess?'Exact':'Approximate')+' · '+sync.count+' scheduled'
    : (reminderPrefs?.dailyReminder && notifications==='granted'
      ? 'Active while open ('+timedHabits+' timed)'
      : (timedHabits+' timed · enable Daily Reminder'));
  return [
    {label:'Secure HTTPS context',ok:secure,value:secure?'Available':'Not secure'},
-   {label:'Offline service worker',ok:sw&&cached,value:sw?(cached?'Cached shell found':'Shell not cached yet'):'Unavailable'},
-   {label:'Installed PWA',ok:Boolean(standalone),value:standalone?'Running standalone':'Opened in browser'},
-   {label:'Notification permission',ok:notifications==='granted'||reminderPrefs?.permission==='granted',value:reminderPrefs?.permission||notifications},
-   {label:'Habit reminder engine',ok:Boolean(reminderPrefs?.dailyReminder&&(notifications==='granted'||reminderPrefs?.permission==='granted')),value:reminderMode},
+   ...(native ? [
+     {label:'Android app',ok:true,value:'Installed · Bundled screens'},
+     {label:'Today widget data',ok:Boolean(sync?.synced),value:sync?.synced?'Synced on device':'Not synced yet'}
+   ] : [
+     {label:'Offline service worker',ok:sw&&cached,value:sw?(cached?'Cached shell found':'Shell not cached yet'):'Unavailable'},
+     {label:'Installed PWA',ok:Boolean(standalone),value:standalone?'Running standalone':'Opened in browser'}
+   ]),
+   {label:'Notification permission',ok:granted,value:reminderPrefs?.permission||notifications},
+   {label:'Habit reminder engine',ok:Boolean(reminderPrefs?.dailyReminder&&granted&&(native?sync?.count:timedHabits)),value:reminderMode},
    {label:'Local storage protection',ok:storage==='persistent',value:storage+(usage?' · '+usage:'')},
    {label:'Habit cloud connection',ok:Boolean(cloud?.connected),value:cloud?.connected?'Connection reported':'Not verified / offline'}
  ];

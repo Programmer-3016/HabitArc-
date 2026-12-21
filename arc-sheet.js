@@ -1788,7 +1788,8 @@ async function submitPrompt(rawText) {
       try { workspaceContext = await sheetContextApi.collect(); } catch {}
     }
 
-    const response = await fetch('/api/coach', {
+    const request = app.requestApi || fetch;
+    const response = await request('/api/coach', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

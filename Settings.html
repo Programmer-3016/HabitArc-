@@ -710,6 +710,15 @@
     const morningPlanToggle=document.getElementById('toggle-morning-plan');
     const notificationStatus = document.getElementById('notification-status');
     const testNotificationBtn = document.getElementById('test-notification-btn');
+    const device = window.Capacitor?.Plugins?.HabitArcTicketNotifications;
+    const canOpenNotifications = prefs => prefs?.nativeSupported &&
+        prefs.permission === 'denied' && typeof device?.openNotificationSettings === 'function';
+    function updateTestButton(prefs) {
+        if (!testNotificationBtn || !prefs) return;
+        const openSettings = canOpenNotifications(prefs);
+        testNotificationBtn.disabled = !prefs.supported || (prefs.permission === 'denied' && !openSettings);
+        testNotificationBtn.textContent = openSettings ? 'Open Android Settings' : 'Send Test Notification';
+    }
 
     function setNotificationStatus(message, tone = 'muted') {
         if (!notificationStatus) return;
@@ -732,9 +741,7 @@
                 ? 'Check in or snooze for 10 minutes, even with HabitArc closed.'
                 : "Notify me at each habit's time while HabitArc is open (3h wake catch-up)";
         }
-        if (testNotificationBtn) {
-            testNotificationBtn.disabled = !preferences.supported || preferences.permission === 'denied';
-        }
+        updateTestButton(preferences);
 
         if (!preferences.supported) {
             setNotificationStatus('Notifications are not supported in this browser.', 'error');
@@ -748,16 +755,23 @@
         } else if (preferences.permission === 'granted') {
             setNotificationStatus('Permission is allowed. Turn on a reminder to receive notifications.');
         } else if (preferences.permission === 'denied') {
-            setNotificationStatus('Notifications are blocked in device/browser settings. Enable them there to use reminders.', 'error');
+            setNotificationStatus(canOpenNotifications(preferences)
+                ? 'Allow notifications for HabitArc and its Habit reminders channel.'
+                : 'Notifications are blocked in device/browser settings. Enable them there to use reminders.', 'error');
         } else {
             setNotificationStatus('Turn on a reminder or send a test notification to allow alerts.');
         }
     }
 
     testNotificationBtn?.addEventListener('click', async () => {
+        if (canOpenNotifications(HabitArc.getReminderPreferences?.())) {
+            await device.openNotificationSettings().catch(() => {
+                setNotificationStatus('Open Android Settings → Apps → HabitArc → Notifications.', 'error');
+            });
+            return;
+        }
         if (!HabitArc.sendTestReminder) return;
         testNotificationBtn.disabled = true;
-        const originalText = testNotificationBtn.textContent;
         testNotificationBtn.textContent = 'Sending…';
         try {
             const res = await HabitArc.sendTestReminder();
@@ -767,9 +781,7 @@
         } catch (error) {
             setNotificationStatus(error?.message || 'Could not send test notification.', 'error');
         } finally {
-            testNotificationBtn.textContent = originalText;
-            const prefs = HabitArc.getReminderPreferences?.();
-            testNotificationBtn.disabled = Boolean(prefs && (!prefs.supported || prefs.permission === 'denied'));
+            updateTestButton(HabitArc.getReminderPreferences?.());
         }
     });
 
@@ -830,7 +842,6 @@
 
     updateReminderUI();
     window.addEventListener('habitarc:data-changed', updateReminderUI);
-    const device = window.Capacitor?.Plugins?.HabitArcTicketNotifications;
     if (device?.pinWidget && window.Capacitor.isNativePlatform?.()) {
         document.getElementById('device-platform').textContent = 'Android';
         document.getElementById('pwa-install-btn').closest('.hs-ledger-item').style.display = 'none';
@@ -840,7 +851,7 @@
         const hint = document.getElementById('widget-hint');
         const setTiming = () => {
             const prefs = HabitArc.getReminderPreferences();
-            precision.style.display = prefs.nativeExactAccess || !prefs.dailyReminder ? 'none' : '';
+            precision.style.display = prefs.permission !== 'granted' || prefs.nativeExactAccess || !prefs.dailyReminder ? 'none' : '';
         };
         setTiming();
         window.addEventListener('habitarc:data-changed', setTiming);

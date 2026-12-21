@@ -583,7 +583,7 @@
 
     window.addEventListener('habitarc:data-changed', (event) => {
         const source = event.detail?.source;
-        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility') {
+        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility' || source === 'device') {
             refreshCompletionData(source);
         }
     });
@@ -595,9 +595,11 @@
     window.addEventListener('pageshow', syncDetailForeground);
 
     // ─── Delete ─────────────────────────────────
-    document.getElementById('delete-btn').addEventListener('click', function() {
+    document.getElementById('delete-btn').addEventListener('click', async function() {
         if (confirm('Delete "' + habit.name + '"? This action cannot be undone.')) {
+            this.disabled = true;
             HabitArc.deleteHabit(habitId);
+            if (HabitArc.getReminderPreferences?.().nativeSupported) await HabitArc.syncNativeReminders();
             window.location.href = 'Habits.html';
         }
     });

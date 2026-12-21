@@ -990,7 +990,8 @@ window.HabitArcAuthReady = (async () => {
                 if (!user.isAnonymous) {
                     try {
                         const idToken = await user.getIdToken(true);
-                        const response = await fetch('/api/account-delete', {
+                        const request = window.HabitArc?.requestApi || fetch;
+                        const response = await request('/api/account-delete', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',

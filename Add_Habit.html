@@ -806,7 +806,9 @@
     document.getElementById('add-habit-form').addEventListener('submit', async function(e) {
         e.preventDefault();
         const name = document.getElementById('habit-name-input').value.trim();
-        if (!name) return;
+        const submit = document.getElementById('habit-form-submit');
+        if (!name || submit.disabled) return;
+        submit.disabled = true;
 
         const reminder = reminderToggle.checked ? reminderInputEl.value.trim() : '';
         const why = document.getElementById('why-input').value.trim();
@@ -847,8 +849,10 @@
         if (editingHabit) {
             const updated = HabitArc.updateHabit(editingHabit.id, payload);
             if (updated) {
+                if (HabitArc.getReminderPreferences?.().nativeSupported) await HabitArc.syncNativeReminders();
                 window.location.href = `Habit_Detail.html?id=${encodeURIComponent(editingHabit.id)}`;
             } else {
+                submit.disabled = false;
                 alert('We could not update this habit. Please try again.');
             }
             return;
@@ -857,10 +861,17 @@
         const result = HabitArc.addHabit(payload);
 
         if (result.success) {
+            // Navigating immediately would drop the debounced snapshot update.
+            if (HabitArc.getReminderPreferences?.().nativeSupported) await HabitArc.syncNativeReminders();
             window.location.href = 'Habits.html';
         } else {
+            submit.disabled = false;
             alert(result.message);
         }
+    });
+    // Restore the control if the browser returns a cached form from history.
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) document.getElementById('habit-form-submit').disabled = false;
     });
 })();
 </script>
