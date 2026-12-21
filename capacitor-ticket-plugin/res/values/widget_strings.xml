@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Check off today’s habits and see your progress without opening HabitArc.</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_count">%1$d / %2$d</string>
+    <string name="widget_progress_text">Open HabitArc. %1$d of %2$d habits done today.</string>
+    <string name="widget_open">Open HabitArc</string>
+    <string name="widget_next">Next ›</string>
+    <string name="widget_next_page">Show next habits. On page %1$d of %2$d.</string>
+    <string name="widget_done">✓ Done</string>
+    <string name="widget_mark">Mark %1$s done</string>
+    <string name="widget_start">Open HabitArc to get started</string>
+    <string name="widget_rest">No habits scheduled today</string>
+    <string name="widget_clear">All done for today!</string>
+</resources>

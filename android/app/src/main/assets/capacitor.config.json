@@ -1,0 +1,6 @@
+{
+  "appId": "app.habitarc.tracker",
+  "appName": "HabitArc",
+  "server": { "hostname": "localhost", "androidScheme": "https" },
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}

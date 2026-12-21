@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'HabitArc'
+include ':app', ':capacitor-android'
+project(':capacitor-android').projectDir = file('../node_modules/@capacitor/android/capacitor')
+if (!project(':capacitor-android').buildFile.isFile()) {
+    throw new GradleException('Run npm ci in the HabitArc repository root before building Android.')
+}

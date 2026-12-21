@@ -701,7 +701,7 @@
 
         function maybeOpenPrompt() {
             const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
-            const supportsWebNotif = typeof window !== 'undefined' && 'Notification' in window;
+            const supportsWebNotif = !isNative && typeof window !== 'undefined' && 'Notification' in window;
             if (!isNative && !supportsWebNotif) return;
 
             let postObFlag = false;

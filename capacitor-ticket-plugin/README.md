@@ -1,9 +1,10 @@
-# Demo 3 Android Custom AI Buddy Notification Plugin
+# HabitArc Android plugin
 
-Renders **Demo 3 (Custom AI Name Lavender Pill `[🤖 KAI]` + Time + Clean `"Hey, time for ..."` Message)** directly on the Android Phone Lockscreen & Notification Drawer via `RemoteViews` — matching HabitArc's in-app `.ha-reminder-buddy-toast` 1:1 with zero extra buttons and ₹0 server cost.
+The [Android host](../android/README.md) links these Java sources and resources directly. Do not copy them to a second location or register a duplicate notification plugin.
 
-## Wiring When Creating Your Play Store Build (`npx cap add android`)
-1. Copy `res/drawable/*`, `res/drawable-night/*`, and `res/layout/notification_time_ticket.xml` into `android/app/src/main/res/`.
-2. Copy `java/app/habitarc/tracker/HabitArcTicketPlugin.java` into `android/app/src/main/java/app/habitarc/tracker/`.
-3. Register `registerPlugin(HabitArcTicketPlugin.class);` in `MainActivity.onCreate()` and add `<receiver android:name=".HabitArcTicketPlugin$TicketAlarmReceiver" android:exported="false" />` + `POST_NOTIFICATIONS` / `USE_EXACT_ALARM` permissions in `AndroidManifest.xml`.
-4. `native-reminders.js` automatically syncs the user's saved `Settings -> AI Assistant Name` (`ARC`, `KAI`, etc.) to Android exact alarms whenever habits or AI name change.
+- HabitArcTicketPlugin handles notification access, device snapshot sync and launcher pin requests.
+- HabitArcDevice persists the active user's snapshot, owns alarms and dispatches immutable Done/Snooze actions to a private receiver.
+- HabitDay calculates the local schedule, pending rows and snooze eligibility. Tests live in android/app/src/test.
+- HabitArcWidget renders Today from that snapshot. No cloud credentials, notes or WebView execution are required for taps.
+
+The web bridge in native-reminders.js reads queued actions before each snapshot update. It only acknowledges successfully persisted, superseded or definitively obsolete actions. Reboot and time changes rebuild alarms from local wall times.
