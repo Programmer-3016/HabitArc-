@@ -63,8 +63,9 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.match(lb,/\.lb-standings table\s*\{[\s\S]*?table-layout:\s*fixed/);
 
   // Onboarding uses 8 steps including custom AI naming without runner character picker and allows zoom
-  assert.ok(onboarding.includes('const totalSteps = 8;'));
-  assert.ok(onboarding.includes('id="ai-name-input"'));
+  assert.ok(onboarding.includes('const totalSteps = 5;'));
+  assert.ok(onboarding.includes('id="reminder-time-options"'));
+  assert.match(onboarding,/#step-segments \{ grid-template-columns: repeat\(5/, 'five progress segments sit in one row');
   assert.doesNotMatch(onboarding,/onboarding-companion-picker|companion-sprites\.js|streak-runner\.js/);
   assert.doesNotMatch(onboarding,/user-scalable=no|maximum-scale=1\.0/);
 });

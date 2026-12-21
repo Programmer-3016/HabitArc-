@@ -294,8 +294,10 @@ test('Onboarding Pack 2 pixel buddies, wakeUpTime derivation, and post-onboardin
     const onboardingHtml = read('Onboarding.html');
     assert.doesNotMatch(onboardingHtml, /Gentle reminders\?/);
     assert.doesNotMatch(onboardingHtml, /Starts at Level 1 building habits for you/);
-    assert.match(onboardingHtml, /id="ai-avatar-grid"/);
-    assert.match(onboardingHtml, /id="wake-time-options"/);
+    // Onboarding asks for the reminder time itself; the coach's face is chosen later in Settings.
+    assert.match(onboardingHtml, /id="reminder-time-options"/);
+    assert.match(onboardingHtml, /const morningReminderTime = selectedReminderTime;/);
+    assert.doesNotMatch(onboardingHtml, /id="ai-avatar-grid"|id="wake-time-options"|id="theme-grid"/);
 
     const dashboardHtml = read('Dashboard.html');
     assert.match(dashboardHtml, /id="ha-post-ob-notif-backdrop"/);
