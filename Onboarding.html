@@ -960,17 +960,21 @@
     .ob-tile.lilac { background: #e2d8ff; }
     .ob-card .challenge-opt .ob-tile, .ob-card :is(.habit-opt, .time-opt, .ob-other) .ob-tile { width: 34px; height: 34px; border-radius: 9px; }
 
-    /* step 5: the plan on top, then where to keep it, in the same rows as every step */
+    /* step 5: the plan, each part one tap from changing; under it two other ways in; Google is the main button */
     .ob-card[data-state="email"] #step-5 .ob-rows { display: flex; flex-direction: column; justify-content: center; border: 0; overflow: visible; }
-    .ob-tile.white { background: #fff; }
-    .ob-plan { align-self: center; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 13px; background: #ece6ff; color: var(--secondary); font-size: 14px; line-height: 1.3; }
-    .ob-plan[hidden] { display: none; } .ob-plan p { min-width: 0; } .ob-plan time { font-weight: 700; }
-    .ob-plan b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 17px/1.25 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.02em; color: var(--ink); }
-    .ob-card #step-5 .ob-rows { border-top-color: transparent; }
+    .ob-card[data-state="save"] #step-5 .ob-rows { display: flex; flex-direction: column; border-bottom-color: transparent; overflow: visible; }
+    .ob-card #ob-save .plan-row { flex: 1 1 0; max-height: 92px; } .ob-card #ob-save .plan-row[hidden] { display: none; }
+    .ob-card #ob-save .plan-row > span:nth-child(2) { min-width: 0; }
+    .plan-row b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 17.5px/1.25 'Space Grotesk', 'Space stand-in', sans-serif; letter-spacing: -.02em; } .plan-row b time { font: inherit; color: inherit; }
+    .plan-row u { font-size: 14px; font-weight: 700; color: var(--purple); text-underline-offset: 3px; }
+    .plan-row:active { opacity: .6; }
+    .ob-alts { flex: none; display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
+    .ob-card #ob-save .ob-alt { flex: 1; min-width: 0; min-height: 52px; display: grid; place-content: center; gap: 3px; margin: 0; padding: 0 6px; border: 2px solid var(--ink) !important; border-radius: 11px; background: #fff !important; box-shadow: 3px 3px 0 var(--ink) !important; color: var(--ink) !important; font: 700 15.5px/1.1 'Space Grotesk', 'Space stand-in', sans-serif; text-align: center; transition: transform .1s ease-out; }
+    .ob-card #ob-save .ob-alt[hidden] { display: none; }
+    .ob-card #ob-save .ob-alt:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink) !important; }
+    .ob-card #ob-save .ob-alt small { display: block; margin: 0; padding: 0; opacity: 1; font: 500 12.5px/1.1 'Hanken Grotesk', 'Hanken stand-in', sans-serif; color: var(--secondary); }
     .ob-card #bottom-nav .ob-btn { background: var(--ink) !important; color: #fff !important; }
-    .ob-card #ob-save .ob-row { font-weight: 650; }
-    .ob-card:not([data-mode="login"]) .way-opt[data-way="guest"], .ob-card[data-mode="login"] .way-opt[data-way="email"] + * { border-bottom: 0 !important; }
-    .ob-hello { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; color: var(--ink); border-bottom: 1.5px dashed var(--line); } .ob-hello img { image-rendering: pixelated; } .ob-hello[hidden] { display: none; }
+    .ob-hello { flex: none; padding: 16px 0; display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; color: var(--ink); border-bottom: 1.5px dashed var(--line); } .ob-hello img { image-rendering: pixelated; } .ob-hello[hidden] { display: none; }
     #auth-switch-btn { align-self: center; min-height: 40px; font-size: 15px; color: var(--secondary); } #auth-switch-btn u { font-weight: 700; color: var(--purple); text-underline-offset: 3px; } #auth-switch-btn[hidden] { display: none; }
     .ob-card[data-state="email"] #ob-save > :not(#email-form) { display: none !important; }
     .ob-card[data-state="email"] #email-form { margin: auto 0; }
@@ -1016,7 +1020,7 @@
     .ob-card .ob-btn { flex: 1; display: none; align-items: center; justify-content: center; gap: 9px; height: 50px; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink) !important; border-radius: 11px; background: var(--ink) !important; color: #fff !important; box-shadow: 3px 3px 0 #2fbf75 !important; font: 700 16.5px/1 'Space Grotesk', 'Space stand-in', sans-serif; white-space: nowrap; transition: none; }
     @media (max-width: 350px) { .ob-card .ob-btn { font-size: 15.5px; gap: 7px; } }
     .ob-card .ob-btn:active, .ob-card #prev-step-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2fbf75 !important; }
-    .ob-card[data-state="flow"] #next-step-btn, .ob-card[data-state="save"][data-way="google"] #google-signin-btn, .ob-card[data-state="save"][data-way="email"] #email-toggle-btn, .ob-card[data-state="save"][data-way="guest"] #guest-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
+    .ob-card[data-state="flow"] #next-step-btn, .ob-card[data-state="save"] #google-signin-btn, .ob-card[data-state="email"] #email-submit-btn { display: flex; }
     .ob-card #prev-step-btn { flex: none; width: 50px; height: 50px; min-height: 50px; padding: 0; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 11px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); color: var(--ink) !important; }
     .ob-shell button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
     .ob-rows button:focus-visible { outline-offset: -3px; }
@@ -1049,7 +1053,7 @@
     <span id="step-indicator" class="sr-only" role="img">1 / 5</span>
 </header>
 
-<div class="ob-card" data-state="flow" data-step="1" data-way="google">
+<div class="ob-card" data-state="flow" data-step="1">
 <span id="step-segments" aria-hidden="true"><span class="hdr-seg done"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span><span class="hdr-seg"></span></span>
 <!-- Steps -->
 <main>
@@ -1106,11 +1110,13 @@
         <div class="ob-ttl"><p class="ob-lab" id="ob-check-lab">Step 5 of 5</p><h2 id="ob-check-title" class="ob-display">Save your plan</h2><p id="ob-check-lede" class="ob-why" aria-live="polite"></p></div>
         <div class="ob-rows">
             <div id="ob-save" role="group" aria-labelledby="ob-check-title">
-                <div class="ob-plan" id="ob-plan"><span class="ob-tile" id="ob-habit-tile" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-menu_book"/></svg></span><p><b id="ob-d1-habit-name">Read 10 pages</b>Every day at <time id="ob-d1-time">07:00</time></p></div>
+                <button type="button" class="ob-row plan-row" data-to="3"><span class="ob-tile" id="ob-habit-tile" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-menu_book"/></svg></span><span><b id="ob-d1-habit-name">Read 10 pages</b><small>Your habit</small></span><u>Change</u></button>
+                <button type="button" class="ob-row plan-row" data-to="4"><span class="ob-tile mint" aria-hidden="true"><svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/><path fill="#fff" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z"/><path fill="#1c1533" d="M7 4h2v4h3v2H7z"/></svg></span><span><b>Every day at <time id="ob-d1-time">07:00</time></b><small>Your reminder</small></span><u>Change</u></button>
                 <p class="ob-hello" id="ob-hello"><img src="icons/arc-face.png" width="40" height="53" alt=""/><span>Your habits, streaks and notes come back with you.</span></p>
-                <button type="button" class="ob-row pick way-opt" data-way="google" aria-pressed="true"><span class="ob-tile white" aria-hidden="true"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg></span><span>Google<small>Opens on any phone</small></span></button>
-                <button type="button" class="ob-row pick way-opt" data-way="email" aria-pressed="false"><span class="ob-tile rose" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M1 3h14v10H1z"/><path fill="#fff" d="M2 4h12v8H2z"/><path fill="#ff8fa3" d="M2 4h2v1h2v1h1v1h2V6h1V5h2V4h2v1h-2v1h-2v1H9v1H7V7H6V6H4V5H2z"/></svg></span><span>Email<small>With a password you choose</small></span></button>
-                <button type="button" class="ob-row pick way-opt" data-way="guest" aria-pressed="false"><span class="ob-tile lilac" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1533" d="M4 1h8v14H4z"/><path fill="#8f7cff" d="M5 3h6v8H5z"/><path fill="#cbbcff" d="M5 3h3v1H6v3H5z"/><path fill="#fff" d="M7 12h2v1H7z"/></svg></span><span>Just this phone<small id="guest-note">As a guest, with no account</small></span></button>
+                <div class="ob-alts">
+                    <button id="email-toggle-btn" type="button" class="ob-alt">Use email<small>With a password</small></button>
+                    <button id="guest-signin-btn" type="button" class="ob-alt">Use as guest<small id="guest-note">Only on this phone</small></button>
+                </div>
                 <button id="auth-switch-btn" type="button">New here? <u>Create an account</u></button>
                 <div id="email-form" class="hidden">
                     <div id="name-input-group"><input id="acc-name-input" type="text" autocomplete="name" class="auth-input" placeholder="Your name" aria-label="Your name"/></div>
@@ -1131,8 +1137,6 @@
         <button id="prev-step-btn" type="button" aria-label="Back" disabled style="display:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
         <button id="next-step-btn" type="button" class="ob-btn"><span id="next-step-label">Get started</span></button>
         <button id="google-signin-btn" type="button" class="ob-btn"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg><span id="google-btn-text">Continue with Google</span></button>
-        <button id="email-toggle-btn" type="button" class="ob-btn">Continue with email</button>
-        <button id="guest-signin-btn" type="button" class="ob-btn">Continue as guest</button>
         <button id="email-submit-btn" type="button" class="ob-btn"><span id="email-submit-text">Create account</span></button>
     </footer>
 </div>
@@ -1453,14 +1457,8 @@
     function syncReminderNote() {
         document.getElementById('ob-note-habit').textContent = getActiveNorthStarPreview();
     }
-    // Where to keep it: the rows choose, the main button does it.
-    let way = 'google';
-    function setWay(next) {
-        way = next;
-        document.querySelector('.ob-card').dataset.way = way;
-        document.querySelectorAll('.way-opt').forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.way === way)));
-    }
-    document.querySelectorAll('.way-opt').forEach((row) => row.addEventListener('click', () => { clearAuthError(); setWay(row.dataset.way); }));
+    // Each part of the plan goes back to its own step.
+    document.querySelectorAll('.plan-row').forEach((row) => row.addEventListener('click', () => { clearAuthError(); currentStep = Number(row.dataset.to); updateStep(); }));
     function syncCheckStep() {
         const login = authMode === 'login';
         const { name, icon } = firstHabit();
@@ -1468,18 +1466,16 @@
         document.getElementById('ob-d1-time').textContent = readTime(selectedReminderTime);
         document.querySelector('#ob-habit-tile use').setAttribute('href', '#pi-' + icon);
         document.getElementById('ob-hello').hidden = !login;
-        document.getElementById('ob-plan').hidden = login;
+        document.querySelectorAll('.plan-row').forEach((row) => { row.hidden = login; });
         document.getElementById('ob-check-lab').textContent = login ? 'Welcome back' : 'Step 5 of 5';
         document.getElementById('ob-check-title').textContent = login ? 'Log in to HabitArc' : 'Save your plan';
-        document.getElementById('ob-check-lede').textContent = login ? 'Pick the way you signed up.' : 'Choose where to keep it, and you are in.';
+        document.getElementById('ob-check-lede').textContent = login ? 'Pick the way you signed up.' : 'Sign in, and it is there on any phone.';
         document.querySelector('.ob-card').dataset.mode = authMode;
         if (!document.getElementById('email-form').classList.contains('hidden')) {
             document.getElementById('ob-check-title').textContent = login ? 'Log in with email' : 'Create your account';
             document.getElementById('ob-check-lede').textContent = login ? 'Use the email you signed up with.' : 'So your habits follow you to any phone.';
         }
         document.getElementById('auth-switch-btn').hidden = !login;
-        document.querySelector('.way-opt[data-way="guest"]').hidden = login;
-        if (login && way === 'guest') setWay('google');
         syncSheet();
     }
 
