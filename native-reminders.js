@@ -251,6 +251,7 @@ async function syncDevice(app, device, generation) {
     const { actions = [] } = await device.readActions({ owner });
     if (generation !== deviceGeneration) return { synced: false, reason: 'account-changed' };
     const ack = [];
+    let applied = 0;
     for (const { key, id, day, at } of actions) {
         if (deviceOwner(app) !== owner) return { synced: false, reason: 'account-changed' };
         const habit = app.getHabitById(id);
@@ -267,7 +268,10 @@ async function syncDevice(app, device, generation) {
         }
         // Preserve the local action date across midnight, not the date the app opened.
         app.completeHabit(id, day, { deviceTime: at });
-        if (app.isCompletedOn(id, day)) ack.push(key);
+        if (app.isCompletedOn(id, day)) {
+            ack.push(key);
+            applied++;
+        }
     }
     if (deviceOwner(app) !== owner) return { synced: false, reason: 'account-changed' };
     const result = await device.syncTickets({
@@ -275,7 +279,9 @@ async function syncDevice(app, device, generation) {
         enabled: !!app.getReminderPreferences().dailyReminder,
         aiName: (app.normaliseAiName(app.getSettings().aiName) || 'ARC').toUpperCase()
     });
-    return { synced: true, mode: 'android', count: result.count, applied: ack.length };
+    if (generation !== deviceGeneration || deviceOwner(app) !== owner)
+        return { synced: false, reason: 'account-changed' };
+    return { synced: true, mode: 'android', count: result.count, applied };
 }
 
 export function syncFromHabitArc(app, win = typeof window !== 'undefined' ? window : null) {

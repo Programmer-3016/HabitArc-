@@ -730,13 +730,15 @@
             const aiName = HabitArc.normaliseAiName?.(settings.aiName) || settings.aiName || 'ARC';
             const avatarId = HabitArc.normaliseAiAvatar?.(settings.aiAvatar) || 'beam';
             const avatarSrc = HabitArc.getAiAvatarSrc?.(avatarId) || 'icons/ai-buddies/beam.png';
-            const wakeLabel = fmt12(settings.wakeUpTime || '07:00');
-            const firstHabit = (HabitArc.getTodayHabits?.() || HabitArc.getHabits?.() || [])[0];
+            const timed = habit => habit.reminder && (!habit.starterHabit || habit.starterAdoptedOn);
+            const firstHabit = HabitArc.getTodayHabits?.().find(timed) || HabitArc.getHabits?.().find(timed);
             const previewTime = fmt12(firstHabit?.reminder || settings.defaultReminderTime || '07:30');
             const habitTitle = firstHabit?.name || 'your daily habit';
 
             if (titleEl) titleEl.textContent = `Allow ${aiName} to send reminders?`;
-            if (descEl) descEl.textContent = `Get timely habit nudges on your phone aligned with your ${wakeLabel} wake-up time.`;
+            if (descEl) descEl.textContent = firstHabit
+                ? `Get a reminder for ${habitTitle} at ${previewTime} on scheduled days.`
+                : 'Get a reminder at the time you choose for each habit.';
             if (imgEl) imgEl.src = avatarSrc;
             if (miniImgEl) miniImgEl.src = avatarSrc;
             const avatarWrap = backdrop.querySelector?.('.ha-notif-perm-avatar');
@@ -818,7 +820,7 @@
             queueMicrotask(syncForeground);
             return;
         }
-        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility') {
+        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility' || source === 'device') {
             syncStateSig();
             render();
             refreshPostObNotifPrompt();

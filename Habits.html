@@ -401,7 +401,7 @@
     window.addEventListener('habitarc:data-changed', (event) => {
         lastSig = stateSig();
         const source = event.detail?.source;
-        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility') {
+        if (source === 'cloud' || source === 'user-cache' || source === 'storage' || source === 'visibility' || source === 'device') {
             render();
             if (typeof syncStateSig === 'function') syncStateSig();
         }

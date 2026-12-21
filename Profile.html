@@ -485,7 +485,14 @@
 
     const profileInstallBtn = document.getElementById('profile-pwa-install-btn');
     const profileInstallStatus = document.getElementById('profile-pwa-status');
+    const androidDevice = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.HabitArcTicketNotifications;
     function updateProfilePwaUI() {
+        if (profileInstallBtn && androidDevice?.pinWidget) {
+            profileInstallBtn.querySelector('.ha-profile-row-title').textContent = 'Add Today widget';
+            profileInstallBtn.querySelector('.ha-profile-val-chip').textContent = 'Android';
+            profileInstallStatus.textContent = 'Check in from your home screen';
+            return;
+        }
         if (!profileInstallBtn || !window.HabitArcUI?.getPWAInstallState) return;
         const state = window.HabitArcUI.getPWAInstallState();
         profileInstallBtn.disabled = state.installed || (!state.available && !state.isIOS);
@@ -497,6 +504,13 @@
         }
     }
     profileInstallBtn?.addEventListener('click', async () => {
+        if (androidDevice?.pinWidget) {
+            const result = await androidDevice.pinWidget().catch(() => null);
+            profileInstallStatus.textContent = result?.requested
+                ? 'Confirm placement on your home screen.'
+                : 'Long-press Home → Widgets → HabitArc Today';
+            return;
+        }
         const state = window.HabitArcUI?.getPWAInstallState?.();
         if (state?.isIOS && !state.available) {
             window.HabitArcUI?.announce?.(state.instructions);

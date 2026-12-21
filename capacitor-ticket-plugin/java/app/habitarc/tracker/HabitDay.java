@@ -70,8 +70,13 @@ final class HabitDay {
                 if (ms - at > CATCH_UP_MS) continue;
                 return previous.put("at", at);
             }
-            // Do not fire a newly enabled alarm retroactively.
-            if (at > ms) return new JSONObject().put("day", day).put("time", time).put("at", at);
+            // Yesterday's notification occupies this habit's only alarm slot until
+            // midnight. The rollover wake can arrive at or just after today's time.
+            // Never reuse yesterday's token or apply catch-up to a new/edited alarm.
+            boolean rollover = offset == 0 && previous != null && time.equals(previous.optString("time"))
+                && today.minusDays(1).toString().equals(previous.optString("day"));
+            if (at > ms || (rollover && ms - at <= CATCH_UP_MS))
+                return new JSONObject().put("day", day).put("time", time).put("at", at);
         }
         return null;
     }

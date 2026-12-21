@@ -1978,7 +1978,8 @@ import {
             showArcThinking();
             scrollChatToLatest();
             setStatus('');
-            const response = await cancellable(fetch('/api/coach', {
+            const request = HabitArc.requestApi || fetch;
+            const response = await cancellable(request('/api/coach', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

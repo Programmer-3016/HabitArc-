@@ -16,7 +16,9 @@ function fixture() {
     const win = { navigator: { onLine: false }, addEventListener(){}, dispatchEvent(){},
         location: {pathname:'/Dashboard.html'}, setTimeout(){}, setInterval(){} };
     const context = vm.createContext({ window: win, console: { error(){}, warn(){} }, navigator:{ onLine: false },
-        document: { addEventListener(){} }, CustomEvent: class {}, setTimeout(){}, clearTimeout(){},
+        document: { addEventListener(){} }, CustomEvent: class {
+            constructor(type, {detail} = {}) { this.type = type; this.detail = detail; }
+        }, setTimeout(){}, clearTimeout(){},
         localStorage: { getItem:k=>store.get(k)??null, setItem:(k,v)=>store.set(k,v), removeItem:k=>store.delete(k) }
     });
     new vm.Script(readFileSync(new URL('../app.js', import.meta.url),'utf8'), {
@@ -36,11 +38,16 @@ function fixture() {
 }
 
 test('Android widget: anonymous user, notifications denied, replay on the tap date, exactly once', async () => {
-    const {app, snapshots, sync, event} = fixture();
-    assert.equal((await sync()).synced, true);
+    const {app, snapshots, sync, event, context} = fixture();
+    const sources = [];
+    context.window.dispatchEvent = e => {
+        if (e.type === 'habitarc:data-changed') sources.push(e.detail.source);
+    };
+    assert.equal((await sync()).applied, 1);
     assert.equal(app.isCompletedOn(event.id, event.day), true);
     assert.equal(app.getCompletionHistory('read')[0].completedAt, new Date(event.at).toISOString());
-    await sync();
+    assert.equal((await sync()).applied, 0);
+    assert.deepEqual(sources, ['device']);
     assert.equal(app.getCompletionHistory('read').length,1);
     assert.deepEqual(snapshots[0].ack,['e1']);
     assert.equal(snapshots[0].enabled,false);
@@ -104,4 +111,92 @@ test('Android: notification consent and exact-alarm access are independent', asy
     assert.equal(result.granted, true);
     assert.equal(result.exact, false);
     assert.equal((await checkNativePermission({})).supported,false);
+});
+
+test('Android POSTs use only the authenticated app routes; browser streams remain untouched', async () => {
+    const { app, context, shell } = fixture();
+    const options = { method:'POST', headers:{ Authorization:'Bearer test', Accept:'text/event-stream' },
+        body: JSON.stringify({question: 'test'}) };
+    context.fetch = (path, init) => ({path, init});
+    assert.deepEqual(await app.requestApi('/api/coach', options), {path:'/api/coach', init: options});
+    Object.assign(context, { Response, DOMException });
+    context.window.Capacitor = shell.Capacitor;
+    shell.Capacitor.getPlatform = () => 'android';
+    const calls = [];
+    shell.Capacitor.Plugins.CapacitorHttp = { request: async spec => {
+        calls.push(spec);
+        return {status: 401, data:{error:'test'}};
+    }};
+    for (const path of ['/api/coach', '/api/league', '/api/account-delete']) {
+        const res = await app.requestApi(path, options);
+        assert.equal(res.status, 401);
+        assert.deepEqual(await res.json(), {error:'test'});
+        const call = calls.at(-1);
+        assert.equal(call.url, 'https://habit-arc.vercel.app'+path);
+        assert.equal(call.headers.Accept, 'application/json');
+        assert.equal(call.headers.Authorization, options.headers.Authorization);
+        assert.equal(call.disableRedirects, true);
+        assert.equal(call.data.question,'test');
+    }
+    await assert.rejects(app.requestApi('/api/other', options), /Unsupported/);
+    await assert.rejects(app.requestApi('/api/coach', {...options, signal:AbortSignal.abort()}), {name:'AbortError'});
+    assert.equal(calls.length, 3);
+});
+
+test('Android backgrounding flushes the latest edit once even when timers are frozen', async () => {
+    const {app, context, shell} = fixture();
+    const lifecycle = {}, timers = new Map(), snapshots = [];
+    let id = 0;
+    context.window.Capacitor = shell.Capacitor;
+    context.window.addEventListener = (type, fn) => { lifecycle[type] = fn; };
+    context.window.setTimeout = (fn, ms) => { timers.set(++id, ms); return id; };
+    context.window.clearTimeout = key => timers.delete(key);
+    context.window.HabitArcNativeReminders = {
+        checkNativePermission: async () => ({permission:'denied', exact:false}),
+        syncFromHabitArc: async current => {
+            snapshots.push(current.getHabitById('read')?.reminder);
+            return {synced:true,mode:'android'};
+        }
+    };
+    app.startReminderScheduler();
+    await new Promise(resolve => setImmediate(resolve));
+    snapshots.length = 0;
+    app.updateHabit('read', {reminder:'22:15'});
+    app.updateHabit('read', {reminder:'22:45'});
+    assert.ok([...timers.values()].includes(60));
+    context.document.hidden = true;
+    lifecycle.pagehide();
+    lifecycle.pagehide();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(snapshots, ['22:45']);
+    assert.ok(![...timers.values()].includes(60));
+});
+
+test('Android while-open weekly summary waits for permission, retries failure, records delivery once', async () => {
+    const {app, device, context, shell} = fixture();
+    const instant = new Date(2026,11,20,18,1).getTime();
+    context.Date = class extends Date {
+        constructor(...args) { super(...(args.length ? args : [instant])); }
+        static now() { return instant; }
+    };
+    context.window.Capacitor = shell.Capacitor;
+    context.window.HabitArcNativeReminders = {
+        checkNativePermission: async () => ({permission:'granted', exact:false}),
+        syncFromHabitArc: async () => ({synced:true,mode:'android'})
+    };
+    const sent = [];
+    device.showSummary = async msg => { sent.push(msg); return {sent:sent.length>1}; };
+    context.document.hidden = true;
+    app.updateSettings({weeklySummary:true, taskAlerts:false, morningPlan:false});
+    await app.syncNativeReminders();
+    await app.checkReminderSchedule();
+    assert.equal(sent.length,0);
+    context.document.hidden = false;
+    await app.checkReminderSchedule();
+    await app.checkReminderSchedule();
+    await app.checkReminderSchedule();
+    assert.equal(sent.length,2);
+    assert.equal(sent[0].owner, 'guest-123');
+    assert.equal(sent[0].day,'2026-12-20');
+    assert.equal(sent[0].kind,'weekly');
 });

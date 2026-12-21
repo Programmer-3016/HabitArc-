@@ -54,6 +54,16 @@ public class HabitArcTicketPlugin extends Plugin {
         devicePermission(call);
     }
 
+    @PluginMethod public void openNotificationSettings(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName()));
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("Open HabitArc notifications in Android settings.", e);
+        }
+    }
+
     @PluginMethod public void openAlarmSettings(PluginCall call) {
         try {
             if (Build.VERSION.SDK_INT >= 31 && !HabitArcDevice.exact(getContext())) {
@@ -103,12 +113,28 @@ public class HabitArcTicketPlugin extends Plugin {
         }
     }
 
+    @PluginMethod public void showSummary(PluginCall call) {
+        try {
+            JSObject response = new JSObject();
+            response.put("sent", HabitArcDevice.summary(getContext(), call.getString("owner", ""),
+                call.getString("day", ""), call.getString("kind", ""),
+                call.getString("title", ""), call.getString("body", "")));
+            call.resolve(response);
+        } catch (RuntimeException e) {
+            call.reject("Could not show reminder.", e);
+        }
+    }
+
     @PluginMethod public void sendTestTicket(PluginCall call) {
         if (!HabitArcDevice.allowed(getContext())) {
             call.reject("Allow notifications in Android settings.");
             return;
         }
-        HabitArcDevice.test(getContext(), call.getString("aiName", "ARC"));
-        call.resolve();
+        try {
+            HabitArcDevice.test(getContext(), call.getString("aiName", "ARC"));
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("Could not send the test reminder.", e);
+        }
     }
 }

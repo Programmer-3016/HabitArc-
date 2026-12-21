@@ -89,23 +89,39 @@ public final class HabitArcDevice {
             .setContentIntent(openIntent(c)).setAutoCancel(true);
     }
 
+    private static Notification.Builder ticket(Context c, String name, String time, String message) {
+        RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.notification_time_ticket);
+        view.setTextViewText(R.id.buddy_ai_name, name);
+        view.setTextViewText(R.id.buddy_time, time);
+        view.setTextViewText(R.id.buddy_message, message);
+        return builder(c, name + " · " + time, message)
+            .setStyle(new Notification.DecoratedCustomViewStyle()).setCustomBigContentView(view);
+    }
+
     static void test(Context c, String name) {
+        String time = LocalTime.now().withSecond(0).withNano(0).toString();
         c.getSystemService(NotificationManager.class).notify("test", 0,
-            builder(c, name, "Your HabitArc reminders are ready.").build());
+            ticket(c, name, time, "Your HabitArc reminders are ready.").build());
+    }
+
+    // The WebView has no browser notification service for while-open summaries.
+    static synchronized boolean summary(Context c, String owner, String day, String kind,
+                                        String title, String body) {
+        if (owner.isEmpty() || !owner.equals(load(c).optString("owner")) ||
+            !LocalDate.now().toString().equals(day) || !allowed(c) ||
+            !("planner".equals(kind) || "tasks".equals(kind) || "weekly".equals(kind))) return false;
+        Notification n = builder(c, title, body).setOnlyAlertOnce(true)
+            .setStyle(new Notification.BigTextStyle().bigText(body)).build();
+        c.getSystemService(NotificationManager.class).notify(kind, 2, n);
+        return true;
     }
 
     private static void show(Context c, JSONObject state, JSONObject h,
                              JSONObject alert, ZonedDateTime now) throws JSONException {
         String id = h.getString("id"), day = alert.getString("day");
         String token = UUID.randomUUID().toString();
-        String title = state.optString("aiName", "ARC") + " · " + alert.getString("time");
-        String message = "Time for " + h.getString("name");
-        Notification.Builder b = builder(c, title, message);
-        RemoteViews ticket = new RemoteViews(c.getPackageName(), R.layout.notification_time_ticket);
-        ticket.setTextViewText(R.id.buddy_ai_name, state.optString("aiName", "ARC"));
-        ticket.setTextViewText(R.id.buddy_time, alert.getString("time"));
-        ticket.setTextViewText(R.id.buddy_message, message);
-        b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomBigContentView(ticket);
+        Notification.Builder b = ticket(c, state.optString("aiName", "ARC"),
+            alert.getString("time"), "Time for " + h.getString("name"));
         b.addAction(new Notification.Action.Builder(null, "Done", action(c, state, DONE, id, day, token)).build());
         if (now.plusMinutes(10).toLocalDate().equals(now.toLocalDate())) {
             b.addAction(new Notification.Action.Builder(null, "Snooze 10 min",
@@ -115,6 +131,10 @@ public final class HabitArcDevice {
             - now.toInstant().toEpochMilli());
         c.getSystemService(NotificationManager.class).notify(id, 1, b.build());
         alert.put("shown", true).put("token", token);
+    }
+
+    static void requestRefresh(Context c) {
+        c.sendBroadcast(new Intent(c, Receiver.class).setAction(WAKE));
     }
 
     private static PendingIntent wake(Context c, int request) {
@@ -189,7 +209,7 @@ public final class HabitArcDevice {
     }
 
     static synchronized void clear(Context c) {
-        prefs(c).edit().clear().commit();
+        prefs(c).edit().clear().apply();
         schedule(c, 0, false);
         c.getSystemService(NotificationManager.class).cancelAll();
         HabitArcWidget.refresh(c);
@@ -238,6 +258,12 @@ public final class HabitArcDevice {
 
     public static final class Receiver extends BroadcastReceiver {
         @Override public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (!WAKE.equals(action) && !DONE.equals(action) && !LATER.equals(action)
+                    && !Intent.ACTION_BOOT_COMPLETED.equals(action)
+                    && !Intent.ACTION_TIME_CHANGED.equals(action) && !Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                    && !Intent.ACTION_DATE_CHANGED.equals(action) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                    && !AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(action)) return;
             PendingResult result = goAsync();
             Context app = context.getApplicationContext();
             WORK.execute(() -> {

@@ -220,7 +220,8 @@ async function callLeagueApi(action, body = {}, authClient = globalThis.window?.
     throw Object.assign(new Error('Sign in with your HabitArc account to sync live standings across devices.'), { code: 'auth/no-current-user' });
   }
   const token = await authClient.getIdToken();
-  const res = await fetch('/api/league', {
+  const request = globalThis.window?.HabitArc?.requestApi || fetch;
+  const res = await request('/api/league', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

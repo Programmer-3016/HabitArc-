@@ -2,5 +2,5 @@
   "appId": "app.habitarc.tracker",
   "appName": "HabitArc",
   "server": { "hostname": "localhost", "androidScheme": "https" },
-  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+  "android": { "adjustMarginsForEdgeToEdge": "auto", "loggingBehavior": "none" }
 }

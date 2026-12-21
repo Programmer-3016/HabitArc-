@@ -35,6 +35,15 @@ public final class HabitArcWidget extends AppWidgetProvider {
         update(context, manager, ids);
     }
 
+    // Even without alarms, the first widget needs a midnight wake.
+    @Override public void onEnabled(Context context) {
+        HabitArcDevice.requestRefresh(context);
+    }
+
+    @Override public void onDisabled(Context context) {
+        HabitArcDevice.requestRefresh(context);
+    }
+
     @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
                                                    int id, Bundle options) {
         render(context, manager, id, HabitArcDevice.widgetState(context), false);
