@@ -69,8 +69,5 @@ export function show(canvas, sheet, hour = clock(), live = false) {
   canvas.getContext('2d').drawImage(next, 0, 0); canvas.style.height = `${rows * k}px`; canvas.style.transform = `translateY(${Math.round(y)}px)`;
 }
 
-// A small window on one hour, centred on its sun or moon.
-export function thumb(canvas, hour) {
-  const full = view(hour, SHORE + 16), g = canvas.getContext('2d'), { x, y } = full.sun; g.imageSmoothingEnabled = false;
-  g.drawImage(full, Math.min(W - canvas.width, Math.max(0, Math.round(x) - 60)), Math.min(SHORE - 14 - canvas.height, Math.round(y) - 27), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-}
+// Paint an hour before it is asked for.
+export const warm = hour => { view(hour, SHORE + 16); };

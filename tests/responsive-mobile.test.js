@@ -72,6 +72,9 @@ test('Desktop, tablet, and narrow phone UI responsiveness guards stay intact acr
   assert.match(onboarding,/visualViewport[\s\S]*?shell\.style\.height/, 'the page fits what is really on screen, not what the browser reports');
   assert.match(onboarding,/id="own-add-btn"/, 'a habit in your own words can be added');
   assert.match(onboarding,/id="prev-step-btn"[^>]*display:none/, 'Back never flashes on the first step');
+  assert.equal((onboarding.match(/class="ob-row pick time-opt"/g)||[]).length, 4, 'reminder times are rows like every other step');
+  assert.equal((onboarding.match(/class="ob-row pick way-opt"/g)||[]).length, 3, 'three ways to keep the plan');
+  assert.doesNotMatch(onboarding,/ob-d1-check-btn|Try your first check-in/, 'the last step saves the plan, with no practice check-in');
   assert.doesNotMatch(onboarding,/plan-habits\.svg/, 'icons are in the page, so none pops in late');
   const landing=read('landing/index.html');
   assert.equal((landing.match(/class="dep"/g)||[]).length, 4, 'the landing habits are in the HTML, not added later');
