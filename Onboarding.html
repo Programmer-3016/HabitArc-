@@ -899,7 +899,7 @@
     .ob-tile { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; background: #cfe4ff; }
     .ob-tile.rose { background: #ffd3da; } .ob-tile.mint { background: #c9f5dd; } .ob-tile.sun { background: #fff0b8; }
     .ob-card .ob-row .check-badge, .ob-card #challenge-options .ob-row .check-badge { position: static; flex: none; width: 25px; height: 25px; display: grid; place-items: center; opacity: 1; transform: none; border: 2px solid var(--ink); border-radius: 7px; background: #fff; box-shadow: none; color: transparent; }
-    .ob-card :is(#north-star-chips, #reminder-time-options) .check-badge { border-radius: 50%; }
+    .ob-card #north-star-chips .check-badge { border-radius: 50%; }
     .ob-card .ob-row:is(.selected, [aria-pressed="true"], [aria-checked="true"]) .check-badge, .ob-card #challenge-options .ob-row.selected .check-badge { background: var(--mint); color: var(--ink); }
     .ob-card .ob-row .check-badge svg { width: 17px; height: 17px; animation: none; }
     .ob-card .ob-field, .ob-card #north-star-input.ob-field, .ob-card #step-5 .auth-input { height: 42px; min-height: 0; padding: 0 12px !important; border: 2px solid var(--ink) !important; border-radius: 10px !important; background: #fff !important; color: var(--ink); font: 600 16px 'Hanken Grotesk', sans-serif !important; }
@@ -912,6 +912,26 @@
     .ob-card .d1-check-key.checked::after { background: var(--mint); }
     .ob-card .d1-check-key svg { position: relative; z-index: 1; width: 20px; height: 20px; }
     .ob-card .d1-check-key.checked { color: var(--ink); }
+
+    /* step 4: each time is a small picture of that hour; the view above turns to the one that is picked */
+    .ob-card .ob-times { grid-template-rows: 1fr auto; grid-auto-rows: auto; gap: 11px; border: 0; overflow: visible; }
+    .ob-card .ob-times > #reminder-time-options { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 11px; min-height: 0; }
+    .ob-card .time-opt { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 13px; background: #fff; box-shadow: 2px 2px 0 var(--ink); color: var(--ink); text-align: left; }
+    .time-opt canvas { flex: 1; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 70%; image-rendering: pixelated; border-bottom: 2px solid var(--ink); background: #b7a6e0; }
+    .time-opt > span:not(.check-badge) { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 6px 10px 7px; font: 700 15px/1.15 'Space Grotesk', sans-serif; }
+    .time-opt time { font-size: 13.5px; color: var(--secondary); }
+    .ob-card .time-opt .check-badge { position: absolute; top: 7px; right: 7px; width: 25px; height: 25px; display: none; place-items: center; opacity: 1; transform: none; border: 2px solid var(--ink); border-radius: 50%; background: var(--mint); color: var(--ink); }
+    .ob-card .time-opt[aria-checked="true"] { background: #ffda4b; box-shadow: 0 0 0 2px var(--ink), 3px 4px 0 1px var(--ink); }
+    .time-opt[aria-checked="true"] time { color: var(--ink); }
+    .ob-card .time-opt[aria-checked="true"] .check-badge { display: grid; }
+    .ob-other { display: flex; align-items: center; justify-content: space-between; min-height: 42px; font: 650 15.5px/1.2 'Hanken Grotesk', sans-serif; }
+    .ob-card .ob-other.on .ob-field { background: #ffda4b !important; }
+    /* one line at any width, so the sheet never has to make room */
+    #reminder-title.ob-display { font-size: min(26px, 6.5vw) !important; white-space: nowrap; }
+    #step-4 .ob-why { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ob-tile.lilac { background: #e2d8ff; }
+    .ob-card .challenge-opt .ob-tile, .ob-card .habit-opt .ob-tile { width: 34px; height: 34px; border-radius: 9px; }
+    .ob-why b { color: var(--ink); overflow-wrap: anywhere; }
 
     /* the email form takes the answers' place; the button below becomes its submit */
     #email-form { display: grid; align-content: center; gap: 9px; padding: 8px 0; }
@@ -965,11 +985,11 @@
         <div class="ob-ttl"><p class="ob-lab">Step 2 of 5</p><h2 id="challenge-title" class="ob-display">What usually gets in the way?</h2></div>
         <div class="ob-rows">
             <div id="challenge-options" role="group" aria-labelledby="challenge-title">
-                <button type="button" class="ob-row two challenge-opt" data-val="consistency"><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row two challenge-opt" data-val="distracted"><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row two challenge-opt" data-val="time"><span class="opt-label">I run out of time</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row two challenge-opt" data-val="motivation"><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row two challenge-opt" data-val="forget"><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="consistency"><span class="ob-tile rose" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#shield"/></svg></span><span class="opt-label">I fall out of routine</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="distracted"><span class="ob-tile mint" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#phone_disabled"/></svg></span><span class="opt-label">I get distracted</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="time"><span class="ob-tile" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181322" d="M2 1h12v2h-1v3h-1v1h-1v2h1v1h1v3h1v2H2v-2h1v-3h1V9h1V7H4V6H3V3H2Z"/><path fill="#fff9ec" d="M5 3h6v3h-1v1H9v2h1v1h1v3H5v-3h1V9h1V7H6V6H5Z"/><path fill="#ffac25" d="M5 4h6v1h-1v1H9v1H7V6H6V5H5Zm2 6h2v1h1v1h1v1H5v-1h1v-1h1Z"/></svg></span><span class="opt-label">I run out of time</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="motivation"><span class="ob-tile sun" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#bolt"/></svg></span><span class="opt-label">I lose motivation</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="ob-row challenge-opt" data-val="forget"><span class="ob-tile lilac" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/plan-habits.svg#edit_note"/></svg></span><span class="opt-label">I forget to check in</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
             </div>
         </div>
     </div>
@@ -985,15 +1005,15 @@
 
     <!-- STEP 4: Reminder time -->
     <div id="step-4" class="step-card">
-        <div class="ob-ttl"><p class="ob-lab">Step 4 of 5</p><h2 id="reminder-title" class="ob-display">When should we remind you?</h2></div>
-        <div class="ob-rows">
+        <div class="ob-ttl"><p class="ob-lab">Step 4 of 5</p><h2 id="reminder-title" class="ob-display">When should we remind you?</h2><p class="ob-why">One nudge a day for <b id="ob-time-habit"></b>.</p></div>
+        <div class="ob-rows ob-times">
             <div id="reminder-time-options" role="radiogroup" aria-labelledby="reminder-title">
-                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="07:00"><time>07:00</time><span>Morning</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="12:30"><time>12:30</time><span>Lunch</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="18:00"><time>18:00</time><span>Evening</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
-                <button type="button" class="ob-row time-opt" role="radio" aria-checked="false" data-val="21:30"><time>21:30</time><span>Night</span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="07:00"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Morning</b><time>07:00</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="12:30"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Lunch</b><time>12:30</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="18:00"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Evening</b><time>18:00</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
+                <button type="button" class="time-opt" role="radio" aria-checked="false" data-val="21:30"><canvas width="184" height="78" aria-hidden="true"></canvas><span><b>Night</b><time>21:30</time></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span></button>
             </div>
-            <label class="ob-row two"><span>Another time</span><input id="reminder-time-input" type="time" value="07:00" class="ob-field"/></label>
+            <label class="ob-other"><span>Another time</span><input id="reminder-time-input" type="time" value="07:00" class="ob-field"/></label>
         </div>
     </div>
 
@@ -1214,7 +1234,16 @@
     let paintView = () => {};
     import('./onboarding-scene.js').then(async (scene) => {
         await scene.load();
-        paintView = () => scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'));
+        const hourOf = (time) => Number(time.slice(0, 2)) + Number(time.slice(3)) / 60;
+        let drawn = false;
+        paintView = () => {
+            const picking = currentStep === 4;
+            scene.show(document.getElementById('ob-view'), document.querySelector('.ob-card'), picking ? hourOf(selectedReminderTime) : undefined);
+            if (picking && !drawn) {
+                drawn = true;
+                document.querySelectorAll('.time-opt').forEach((opt) => scene.thumb(opt.querySelector('canvas'), hourOf(opt.dataset.val)));
+            }
+        };
         paintView();
     }).catch(() => { /* The plain sky behind it stays. */ });
     window.addEventListener('resize', () => paintView());
@@ -1251,11 +1280,11 @@
 
     // What gets in the way decides which small first habit is offered, and why.
     const SUGGESTIONS = {
-        consistency: ['Read 10 pages', 'You fall out of routine, so start with something that fits any evening.', 'Fits any evening'],
-        distracted: ['25 minutes of deep work', 'You get distracted, so start with one 25-minute focus block.', 'One block, then you are done'],
-        time: ['2-minute stretch', 'You run out of time, so start with something that takes two minutes.', 'Takes two minutes'],
-        motivation: ['10-minute walk', 'You lose motivation, so start with something easy to want again tomorrow.', 'Easy to want again tomorrow'],
-        forget: ['Drink a glass of water', 'You forget to check in, so the reminder does the remembering.', 'The reminder does the remembering']
+        consistency: ['Read 10 pages', 'You fall out of routine, so start with something that fits any evening.', 'Fits any evening', 'menu_book', ''],
+        distracted: ['25 minutes of deep work', 'You get distracted, so start with one 25-minute focus block.', 'One block, then you are done', 'code', 'lilac'],
+        time: ['2-minute stretch', 'You run out of time, so start with something that takes two minutes.', 'Takes two minutes', 'self_improvement', 'rose'],
+        motivation: ['10-minute walk', 'You lose motivation, so start with something easy to want again tomorrow.', 'Easy to want again tomorrow', 'directions_run', 'sun'],
+        forget: ['Drink a glass of water', 'You forget to check in, so the reminder does the remembering.', 'The reminder does the remembering', 'water_drop', 'mint']
     };
     function renderHabitSuggestions() {
         const input = document.getElementById('north-star-input');
@@ -1268,12 +1297,12 @@
         if (!names.includes(selectedSuggestion)) selectedSuggestion = names[0];
         const typed = Boolean(input.value.trim());
         document.getElementById('north-star-chips').replaceChildren(...keys.map((key) => {
-            const [name, , short] = SUGGESTIONS[key];
+            const [name, , short, art, tone] = SUGGESTIONS[key];
             const row = document.createElement('button');
             row.type = 'button';
-            row.className = 'ob-row two habit-opt';
+            row.className = 'ob-row habit-opt';
             row.dataset.name = name;
-            row.innerHTML = `<span>${name}<small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
+            row.innerHTML = `<span class="ob-tile ${tone}" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24"><use href="icons/plan-habits.svg#${art}"/></svg></span><span>${name}<small>${short}</small></span><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 11 11" width="17" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 5h2v2H1zM3 7h2v2H3zM5 5h2v2H5zM7 3h2v2H7zM9 1h2v2H9z"/></svg></span>`;
             row.setAttribute('aria-pressed', String(!typed && name === selectedSuggestion));
             row.addEventListener('click', () => {
                 selectedSuggestion = name;
@@ -1341,6 +1370,8 @@
         }
 
         if (currentStep === 3) renderHabitSuggestions();
+        if (currentStep === 4) document.getElementById('ob-time-habit').textContent = getActiveNorthStarPreview();
+        paintView();
         if (currentStep === totalSteps) syncCheckStep();
         syncSheet();
     }
@@ -1495,6 +1526,8 @@
             btn.setAttribute('aria-checked', String(btn === selected));
             btn.tabIndex = btn === (selected || reminderPresets[0]) ? 0 : -1;
         });
+        document.querySelector('.ob-other').classList.toggle('on', !selected);
+        if (currentStep === 4) paintView();
     }
     reminderPresets.forEach((opt, index) => {
         opt.addEventListener('click', () => setReminderTime(opt.dataset.val));

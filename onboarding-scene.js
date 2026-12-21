@@ -48,12 +48,22 @@ function paint(hour, H) {
   for (let y = SHORE + 4, n = 0; y < H; y += 3 + Math.floor((y - SHORE) / 34)) { const z = (y - SHORE) / (H - SHORE); for (let q = 0; q < 7 - z * 3; q += 1) { n += 1; const w = 4 + Math.round(hash(n) * (8 + z * 26)); g.fillStyle = css(q % 3 ? lerp(sky[4], sky[5], .5) : deep, q % 3 ? .2 - z * .08 : .22); g.fillRect(Math.round(hash(n + 40) * (W + 20) - 10), y, w, 1); } }
   // the sun's own path of light
   for (let y = SHORE + 2, n = 0; y < Math.min(H, SHORE + 170); y += 2, n += 1) { const z = (y - SHORE) / 170, half = 5 + z * 22; for (let q = 0; q < 3; q += 1) { const u = hash(n * 3 + q); g.fillStyle = css(lerp(sun[1], sun[0], u), (up ? .85 : .5) * (1 - z) * (.35 + .65 * u)); const w = 2 + Math.round(u * (4 + z * 12)); g.fillRect(Math.round(sx + (hash(n + q * 9) - .5) * 2 * half - w / 2), y, w, 1); } }
+  canvas.sun = { x: sx, y: sy };
   return canvas;
 }
 
 // Stand the shore just behind the sheet's top edge, whatever the phone's shape.
-export function show(canvas, sheet, now = new Date()) {
+const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+let shown = '';
+export function show(canvas, sheet, hour = clock()) {
   const wide = canvas.parentElement.clientWidth, top = sheet.offsetTop; if (!wide || !top) return;
-  const k = wide / W, y = Math.min(0, top + 8 - SHORE * k), rows = Math.max(SHORE + 16, Math.ceil((top + 26 - y) / k)), view = paint(now.getHours() + now.getMinutes() / 60, rows);
+  const k = wide / W, y = Math.min(0, top + 8 - SHORE * k), rows = Math.max(SHORE + 16, Math.ceil((top + 26 - y) / k)), key = [wide, top, hour.toFixed(1)].join();
+  if (key === shown) return; shown = key; const view = paint(hour, rows);
   canvas.width = W; canvas.height = rows; canvas.getContext('2d').drawImage(view, 0, 0); canvas.style.height = `${rows * k}px`; canvas.style.transform = `translateY(${Math.round(y)}px)`;
+}
+
+// A small window on one hour, centred on its sun or moon.
+export function thumb(canvas, hour) {
+  const view = paint(hour, SHORE + 16), g = canvas.getContext('2d'), { x, y } = view.sun; g.imageSmoothingEnabled = false;
+  g.drawImage(view, Math.min(W - canvas.width, Math.max(0, Math.round(x) - 96)), Math.min(SHORE - 14 - canvas.height, Math.round(y) - 26), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
 }
