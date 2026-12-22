@@ -1,6 +1,6 @@
 // The landing page: scrolling walks one night's road. Harbour, the old keeper, town, forest, the long steps, the castle.
 import { setup, play, voice, film as score } from './sound.js';
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)'), go = sel => $(sel).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: sel === '#keeper' ? 'end' : 'center' });
+const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)'), go = sel => $(sel).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: sel === '#keeper' || innerWidth <= 820 ? 'end' : 'center' });   // on a phone a card always comes to rest at the bottom
 const make = (t, c, f) => { const e = document.createElement(t); if (c) e.className = c; if (t === 'button') { e.type = 'button'; e.onclick = f; } return e; }, chip = (label, f) => { const b = make('button', 'chip', f); b.textContent = label; return b; };
 let W = null, who = 0; setup($('#sound'), () => 1);
 
@@ -46,7 +46,7 @@ const TALK = {
   again: () => { step = 'who'; say(true, 'Take your time. A long road deserves the right company.', () => { $('#crew').hidden = false; pickOne(who); frame(); }); },
   what: () => say(true, 'One more thing. What do you keep leaving for tomorrow?', () => opts(Object.keys(HABIT).map(k => [k, () => { habit = k; firstTick(HABIT[k][0]); arc(); TALK.carry(); }]))),
   carry: () => say(false, `${habit}. Then that is what we carry up.`, () => nextB(TALK.lamp)),
-  lamp: () => { play('chest'); give(); say(true, 'The lamp is yours. Keep it close. The road starts in town.', () => opts([['Walk to town', () => go('section[data-at=town] .card'), true]])); W?.old('wave'); step = 'done'; }
+  lamp: () => { play('chest'); give(); say(true, 'The lamp is yours. Keep it close. The road starts in town.', () => opts([['Walk to town', () => go('section[data-at=town]'), true]])); W?.old('wave'); step = 'done'; }
 };
 const frame = () => { if (cur?.id === 'keeper') { const e = cur; cur = null; arrive(e); } };
 let show = 0; const pickOne = (i, jump) => { who = i; const [, n, role, story] = CREW[i]; document.querySelectorAll('#faces button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('#name').innerHTML = `${n}<small>${role}</small>`; $('#story').textContent = story; document.querySelectorAll('[data-name]').forEach(e => { e.textContent = n; }); document.querySelectorAll('[data-face]').forEach(e => { e.src = `art/crew/${CREW[i][0]}.png`; }); if (step === 'who') { keepFocus = false; opts([[`Go with ${n}`, TALK.chosen, true]]); } W?.follow(i); if (jump) { play('pick'); clearTimeout(show); show = setTimeout(() => W?.power(i), 180); } arc(); };
@@ -54,14 +54,14 @@ CREW.forEach(([id, n], i) => { const b = make('button', '', () => pickOne(i, tru
 $('#walk').onclick = () => go('#keeper');
 
 // ── the forest: three reasons, three answers ──
-{ const S = [['One video became ten', 'Then we shut the gate.', 'A Focus block: 25 minutes, one task. Everything else waits outside until the timer ends.'], ['I forgot again', 'Then I will knock.', 'Each habit gets a reminder at the hour you would really do it.'], ['I missed a day, so I quit', 'Then we start small.', 'Your clear days still count, and a 2-minute version gets you moving again.']];
+{ const S = [['One video became ten', 'Then we shut the gate.', 'A 25-minute Focus block, one task. The rest waits outside.'], ['I forgot again', 'Then I will knock.', 'A reminder at the hour you would really do it.'], ['I missed a day, so I quit', 'Then we start small.', 'Clear days still count. A 2-minute version gets you moving.']];
   const show = (i, go) => { [...$('#stops').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('#answer').innerHTML = '<b></b><p></p>'; $('#answer b').textContent = S[i][1]; $('#answer p').textContent = S[i][2]; if (go) { play('light'); W?.hunt(); } };
   S.forEach(([t], i) => $('#stops').append(chip(t, () => show(i, true)))); show(0); }
 
 // ── the steps: clear days only go up ──
-{ const CH = { 1: ['Spark', 30], 7: ['Pulse', 70], 14: ['Nova', 140], 30: ['Apex', 260] }, log = ['c', 'c', 'm', 'c', 'c', 'c', 'c']; let n = 6;
+{ const CH = { 1: ['Spark', 30], 7: ['Pulse', 70], 14: ['Nova', 140], 30: ['Apex', 260] }, log = ['c', 'c', 'm', 'c', 'c', 'c', 'c']; const SHOWN = innerWidth > 820 ? 20 : 10; let n = 6;
   const next = () => { const k = Object.keys(CH).map(Number).find(k => k > n); return k ? `The ${CH[k][0]} chest opens on clear day ${k}.` : 'Every chest is open. Keep walking.'; };
-  const draw = () => { $('#n').textContent = n; $('#days').replaceChildren(...Array.from({ length: 20 }, (_, i) => make('i', log.slice(-20)[i] || ''))); };
+  const draw = () => { $('#n').textContent = n; $('#days').replaceChildren(...Array.from({ length: SHOWN }, (_, i) => make('i', log.slice(-SHOWN)[i] || ''))); };
   $('#clear').onclick = () => { n++; log.push('c'); draw(); const c = CH[n]; play(c ? 'chest' : 'tick'); $('#news').textContent = c ? `${c[0]} chest open: +${c[1]} XP.` : next(); W?.hunt(); };
   $('#miss').onclick = () => { log.push('m'); draw(); play('untick'); $('#news').textContent = `Still ${n} clear days. Nothing was taken away.`; }; draw(); }
 
@@ -99,7 +99,7 @@ const heroLift = e => { const h = innerHeight, y = scrollY, p = e.querySelector(
 function arrive(e, now) {
   cur = e; if (filming) return; if (high && e.id !== 'end') { high = false; document.body.classList.remove('high'); here = 'top'; } const { at, x, port, scrim } = e.dataset, wide = innerWidth > 820; document.documentElement.style.setProperty('--scrim', scrim ? 1 : 0); if (scrim) { $('#world').classList.toggle('dim', e.classList.contains('hero')); $('#world').classList.toggle('last', e.id === 'end'); }
   const card = e.querySelector('.card'), plain = e.classList.contains('hero') || e.classList.contains('end');
-  W?.frame(wide ? +x : e.classList.contains('hero') && innerWidth >= 560 ? .15 : 0, wide ? (e.id === 'keeper' ? Math.min(.31, .13 + Math.max(0, card.offsetHeight - 200) / innerHeight * .75) : 0) : plain ? (e.id === 'end' ? -.1 : innerWidth < 560 ? heroLift(e) : -.04) : Math.min(.46, Math.max(.1, (card.offsetHeight + 16) / innerHeight - .262)), now);
+  W?.frame(wide ? +x : e.classList.contains('hero') && innerWidth >= 560 ? .15 : 0, wide ? (e.id === 'keeper' ? Math.min(.31, .13 + Math.max(0, card.offsetHeight - 200) / innerHeight * .75) : 0) : plain ? (e.id === 'end' ? -.1 : innerWidth < 560 ? heroLift(e) : -.04) : Math.min(.46, Math.max(.1, (card.offsetHeight + 16) / innerHeight - (at === 'castle' ? .13 : .262))), now);
   if (!W) return; if (e.id === 'keeper') { W.light(false); if (!met) { met = true; setTimeout(TALK.hello, still.matches ? 0 : 1500); } } else if (at !== 'harbour') give(); if (e.id === 'end' && !lit && !now) { setTimeout(() => { if (cur === e && !lit) film(); }, 500); }
   if (high) return; if (at === here) { if (port) W.port(port, now); return; } here = at; const mine = ++turn, move = () => { if (mine !== turn) return; W.go(at); if (port) W.port(port, true); W.rain(false); if (at === 'castle') W.fire(lit, true); setTimeout(() => document.body.classList.remove('cut'), 120); };
   if (now || still.matches) return move(); document.body.classList.add('cut'); setTimeout(move, 250);
@@ -108,6 +108,6 @@ const look = () => { const mid = innerHeight * (innerWidth > 820 ? .5 : .62); le
 addEventListener('scroll', look, { passive: true }); addEventListener('resize', () => { const e = cur; cur = null; look(); if (!cur && e) arrive(e); });
 
 try {
-  const { createNight } = await import('./world.js'); W = await createNight({ canvas: $('#world canvas'), still, moves: 'art/', scenes: 'art/scenes/', onCatch: () => play('light'), onPower: (c, hit) => play(hit ? c.id : 'gather'), onFilm: on => { if (!on) filmEnd(); } });
+  const { createNight } = await import('./world.js'); W = await createNight({ canvas: $('#world canvas'), still, moves: 'art/', scenes: 'art/scenes/', onCatch: () => play('light'), onSwing: () => play('cut'), onPower: (c, hit) => play(hit ? c.id : 'gather'), onFilm: on => { if (!on) filmEnd(); } });
   W.alone(true); W.follow(who); cur = null; look(); const e = cur || spots[0]; here = ''; arrive(e, true); setTimeout(() => W.light(false), 6500); window.W = W;
 } catch (e) { console.warn('The 3D town could not start, so the page shows a picture of it.', e); document.documentElement.classList.add('flat'); if (!met) { met = true; TALK.hello(); } }

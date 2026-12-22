@@ -31,6 +31,7 @@ export async function film(go) {
 // every power gathers the same way and lands in its own voice
 const boom = (f, v) => { note(f * 2.6, 0, .9, v, 'sine', f); air(0, .5, v * .5, 900, 120); };
 Object.assign(FX, {
+  cut: () => { air(0, .2, .075, 4200, 620); note(1760, .02, .22, .03, 'triangle', 700); note(196, .05, .16, .06, 'sine', 90); },
   gather: () => { air(0, .85, .06, 220, 2600); note(110, 0, .85, .05, 'triangle', 440); },
   beam: () => { boom(52, .16); air(0, 1.1, .08, 700, 3800); [587, 880, 1175].forEach((f, i) => note(f, .03 + i * .06, .9, .045)); }, winky: () => { boom(42, .2); air(.02, .5, .10, 3800, 500); note(196, .02, .8, .05, 'sawtooth', 98); },
   nova: () => { note(2400, 0, .5, .05, 'sine', 1900); air(.12, 1.2, .11, 380, 1500); boom(48, .10); }, shades: () => { for (let i = 0; i < 6; i++) air(i * .075, .12, .07, 5200 - i * 300, 1600); note(740, .4, .3, .04, 'square', 370); },

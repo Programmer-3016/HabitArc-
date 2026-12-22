@@ -55,7 +55,11 @@ export const mason = () => new Mason();
 // paper windows: a lattice, or the round moon window
 const lit = (P, E, w, h) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: texOf(P.done()), emissiveMap: texOf(E.done()), emissive: new THREE.Color('#ffffff'), emissiveIntensity: .5, alphaTest: .5 }));
 const PAP = ramp(['#a8502a', '#e2903e', '#ffc56e', '#ffe4a6', '#fff4d2'], .5), FR = ramp(['#160c18', '#321c2c', '#583446'], .4);
-export function paper(w, h, seed, round = false) {
+const PAPERS = {};
+export function paper(w, h, seed, round = false) {   // three of each size are enough, so that a whole street of them is drawn at once
+  seed = Math.abs(Math.round(seed)) % 3; const id = [w, h, seed, round].join(), o = PAPERS[id] ??= sheet(w, h, seed, round); return new THREE.Mesh(o.geometry, o.material);
+}
+function sheet(w, h, seed, round) {
   const W = Math.round(w * U), H = Math.round(h * U), P = new PX(W, H), E = new PX(W, H), cx = (W - 1) / 2, cy = (H - 1) / 2, R = Math.min(W, H) / 2, br = [[.2, 1, .9, .25], [.45, .6, .7, .1], [.55, .42, .3, .2]];
   P.fill((x, y) => { const d = Math.hypot(x - cx, y - cy); if (round) { if (d > R) return null; if (d > R - 2.4) return d > R - 1 ? [226, 172, 84] : FR(.5, x, y); } else if (x < 2 || y < 2 || x > W - 3 || y > H - 3) return FR(.75, x, y);
     // on the moon window the shadow of a blossom branch, on the others the lattice
@@ -63,7 +67,9 @@ export function paper(w, h, seed, round = false) {
     const c = PAP(.62 + (1 - y / H) * .22 - Math.abs(x / W - .5) * .34 + (h2(x >> 2, y >> 2, seed) - .5) * .1, x, y); E.set(x, y, c); return c; });
   return lit(P, E, w, h);
 }
-export function cloth(c) {   // the split curtain over the door, with the arc from the app's own mark
+const CLOTHS = {};
+export const cloth = c => CLOTHS[c] ??= weave(c);
+function weave(c) {   // the split curtain over the door, with the arc from the app's own mark
   const P = new PX(44, 17), C = hex(c); P.fill((x, y) => { if (y < 2) return [38, 22, 36]; if (x % 15 === 14 && y > 3) return null; if (y > 15 && (x + y) % 3) return null; const d = Math.hypot(x % 15 - 7, y - 10); if (d < 5.2 && d > 3.4 && y < 11 || d < 1.4) return [246, 232, 226]; const n = .84 + .28 * h2(x >> 1, y >> 2, 4) - y * .012 + (x % 15 < 3 ? -.12 : 0); return C.map(v => Math.min(255, v * n)); }); return texOf(P.done());
 }
 // a tall banner on a pole
