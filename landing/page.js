@@ -1,8 +1,8 @@
-// The landing page: scrolling walks one night's road. Harbour, the old keeper, town, forest, the long steps, the castle.
+// The landing page: every choice walks one night's road, and scrolling still works both ways. Harbour, the old keeper, town, forest, the long steps, the castle.
 import { setup, play, voice, film as score } from './sound.js';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)'), go = sel => $(sel).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: sel === '#keeper' || innerWidth <= 820 ? 'end' : 'center' });   // on a phone a card always comes to rest at the bottom
 const make = (t, c, f) => { const e = document.createElement(t); if (c) e.className = c; if (t === 'button') { e.type = 'button'; e.onclick = f; } return e; }, chip = (label, f) => { const b = make('button', 'chip', f); b.textContent = label; return b; };
-let W = null, who = 0; setup($('#sound'), () => 1);
+let W = null, who = 0, habit = '', stop = ''; setup($('#sound'), () => 1);
 
 const CREW = [
   ['beam', 'Kai', 'Swordsman', 'Quit sword school twice. The third time, he promised one swing a day.', 'Steady. One day at a time.', 'Small and steady. Here is tomorrow.', 'I quit sword school twice. The third time I promised one swing a day.', 'One swing. That is how every master starts.'],
@@ -12,12 +12,21 @@ const CREW = [
   ['locked', 'Yuki', 'Ice mage', 'Froze a waterfall one drop a night. It took eleven years.', 'Slow is still forward.', 'No hurry. This is enough.', 'I froze a waterfall, one drop a night. It took eleven years.', 'And nobody remembers the slow nights. Only the waterfall.'],
   ['zen', 'Goro', 'Oni', 'Used to be the monster under the bed. Now he chases people out of it.', 'I do not take excuses.', 'No excuses left. Look.', 'I was the monster under the bed. Now I chase people out of it.', 'Ha! Then mornings are safe with you.']];
 
+// ── every choice walks on by itself: a bar fills, then the next place comes. Tap it to go now, scroll to stay. ──
+function onward(slot, label, to, ms) {
+  const b = make('button', 'onward', () => leave()), i = make('i'), s = make('span'), from = slot.closest('section');
+  const leave = () => { hold(); play('next'); const key = from.contains(document.activeElement) && document.activeElement.matches(':focus-visible'); go(to); if (key) $(to).querySelector('.card button')?.focus({ preventScroll: true }); };
+  s.textContent = label; i.style.animationDuration = ms + 'ms'; i.addEventListener('animationend', () => { if (cur === from && !document.hidden && !i.classList.contains('held')) leave(); }); b.append(i, s); slot.replaceChildren(b);
+}
+const hold = () => document.querySelectorAll('.onward i').forEach(i => i.classList.add('held')), hint = (slot, t) => { const p = make('p'); p.textContent = t; slot.replaceChildren(p); };
+{ let y = 0; addEventListener('touchstart', e => { y = e.touches[0].clientY; }, { passive: true }); addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientY - y) > 12) hold(); }, { passive: true }); addEventListener('wheel', hold, { passive: true }); addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) hold(); }); }
+
 let firstTick = () => { };
 // ── tonight: a tick sends the companion out ──
 { const done = [0, 0, 0], names = ['Read 10 pages', 'Drink water', 'Walk for 10 minutes'], box = $('#ticks'), all = [];
-  const draw = () => { const n = done.filter(Boolean).length; $('#count').textContent = n === 3 ? 'The street is clear' : n ? `${n} caught, ${3 - n} left` : 'Try it: tick one'; all.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); again.hidden = n < 3; };
+  const draw = () => { const n = done.filter(Boolean).length; all.forEach((b, i) => b.setAttribute('aria-checked', String(!!done[i]))); if (n) onward($('#on-town'), `${n === 3 ? 'Street clear' : n + ' caught'}. Into the forest`, 'section[data-at=forest]', 4200); else hint($('#on-town'), 'Tick one, and we walk on.'); };
   names.forEach((n, i) => { const b = make('button', 'tick', () => { done[i] ^= 1; play(done[i] ? 'tick' : 'untick'); if (done[i]) W?.hunt(); draw(); }); b.setAttribute('role', 'checkbox'); b.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="#121215" stroke-width="4" stroke-linecap="square" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></i><span></span>'; b.lastChild.textContent = n; all.push(b); box.append(b); });
-  const again = make('button', 'text', () => { done.fill(0); draw(); }); again.textContent = 'Do it again'; box.append(again); draw(); firstTick = n => { all[0].lastChild.textContent = n; if (/^Walk/.test(n)) all[2].lastChild.textContent = 'Stretch for 5 minutes'; else all[2].lastChild.textContent = names[2]; }; }
+  draw(); firstTick = n => { all[0].lastChild.textContent = n; if (/^Walk/.test(n)) all[2].lastChild.textContent = 'Stretch for 5 minutes'; else all[2].lastChild.textContent = names[2]; }; }
 
 // ── the old keeper: a lamp, and one question ──
 let given = false, typing = 0, met = false, step = '', skip = null;
@@ -54,27 +63,29 @@ CREW.forEach(([id, n], i) => { const b = make('button', '', () => pickOne(i, tru
 $('#walk').onclick = () => go('#keeper');
 
 // ── the forest: three reasons, three answers ──
-{ const S = [['One video became ten', 'Then we shut the gate.', 'A 25-minute Focus block, one task. The rest waits outside.'], ['I forgot again', 'Then I will knock.', 'A reminder at the hour you would really do it.'], ['I missed a day, so I quit', 'Then we start small.', 'Clear days still count. A 2-minute version gets you moving.']];
-  const show = (i, go) => { [...$('#stops').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $('#answer').innerHTML = '<b></b><p></p>'; $('#answer b').textContent = S[i][1]; $('#answer p').textContent = S[i][2]; if (go) { play('light'); W?.hunt(); } };
-  S.forEach(([t], i) => $('#stops').append(chip(t, () => show(i, true)))); show(0); }
+{ const S = [['One video became ten', 'Then we shut the gate.', 'A 25-minute Focus block, one task. The rest waits outside.', 'I get distracted'], ['I forgot again', 'Then I will knock.', 'A reminder at the hour you would really do it.', 'I forget'], ['I missed a day, so I quit', 'Then we start small.', 'Clear days still count. A 2-minute version gets you moving.', 'I lose interest']];
+  let at = -1; const show = i => { at = at === i ? -1 : i; [...$('#stops').children].forEach((b, j) => { b.setAttribute('aria-pressed', String(at === j)); b.hidden = at >= 0 && at !== j; }); $('#answer').replaceChildren(); $('#on-forest').replaceChildren(); stop = at < 0 ? '' : S[at][3]; arc(); if (at < 0) return play('untick'); $('#answer').innerHTML = '<b></b><p></p>'; $('#answer b').textContent = S[i][1]; $('#answer p').textContent = S[i][2]; play('light'); W?.hunt(); onward($('#on-forest'), 'On to the long steps', 'section[data-at=stairs]', 5200); };   // tap the chosen one again to choose another
+  S.forEach(([t], i) => $('#stops').append(chip(t, () => show(i)))); }
 
 // ── the steps: clear days only go up ──
 { const CH = { 1: ['Spark', 30], 7: ['Pulse', 70], 14: ['Nova', 140], 30: ['Apex', 260] }, log = ['c', 'c', 'm', 'c', 'c', 'c', 'c']; const SHOWN = innerWidth > 820 ? 20 : 10; let n = 6;
   const next = () => { const k = Object.keys(CH).map(Number).find(k => k > n); return k ? `The ${CH[k][0]} chest opens on clear day ${k}.` : 'Every chest is open. Keep walking.'; };
   const draw = () => { $('#n').textContent = n; $('#days').replaceChildren(...Array.from({ length: SHOWN }, (_, i) => make('i', log.slice(-SHOWN)[i] || ''))); };
-  $('#clear').onclick = () => { n++; log.push('c'); draw(); const c = CH[n]; play(c ? 'chest' : 'tick'); $('#news').textContent = c ? `${c[0]} chest open: +${c[1]} XP.` : next(); W?.hunt(); };
-  $('#miss').onclick = () => { log.push('m'); draw(); play('untick'); $('#news').textContent = `Still ${n} clear days. Nothing was taken away.`; }; draw(); }
+  const up = () => onward($('#on-stairs'), 'Up to the castle', '#lightit', 5000);
+  $('#clear').onclick = () => { n++; log.push('c'); draw(); const c = CH[n]; play(c ? 'chest' : 'tick'); $('#news').textContent = c ? `${c[0]} chest open: +${c[1]} XP.` : next(); W?.hunt(); up(); };
+  $('#miss').onclick = () => { log.push('m'); draw(); play('untick'); $('#news').textContent = `Still ${n} clear days. Nothing was taken away.`; up(); }; draw(); hint($('#on-stairs'), 'Pick one. We walk on either way.'); }
 
 // ── a plan in two taps, in the voice of the one you picked ──
 const HABIT = { Reading: ['Read 10 pages', 'Read one page'], 'A walk': ['Walk for 15 minutes', 'Walk to the corner and back'], Workouts: ['Work out for 20 minutes', 'Ten squats'], Studying: ['Study for 25 minutes', 'Open the book and read one page'] };
 const BLOCK = { 'I forget': ['After dinner, 8:30 PM', 'A reminder at 8:30 PM'], 'I get distracted': ['After breakfast, 8:00 AM', 'A 25-minute Focus block'], 'No time': ['Right after lunch, 1:30 PM', 'The small version still counts'], 'I lose interest': ['After dinner, 8:30 PM', 'A chest after 1, 7, 14 and 30 clear days'] };
-let habit = '', lit = false, plan = [0];
-function arc(step = habit ? 1 : 0, block) {
+// what stopped you in the forest is already known at the gate, so the plan is ready when you get there
+let lit = false, plan = [0];
+function arc(step = habit ? stop ? 2 : 1 : 0, block = stop) {
   plan = [step, block];
   const [, n, , , , open] = CREW[who], dl = $('#plan'), pick = $('#pick'); dl.hidden = step < 2;
-  if (step === 0) { $('#line').textContent = 'We made it. One plan lights this place up. Which habit keeps slipping?'; pick.replaceChildren(...Object.keys(HABIT).map(k => chip(k, () => { habit = k; play('pick'); arc(1); focusFirst(); }))); }
+  if (step === 0) { $('#line').textContent = 'We made it. One plan lights this place up. Which habit keeps slipping?'; pick.replaceChildren(...Object.keys(HABIT).map(k => chip(k, () => { habit = k; play('pick'); arc(); focusFirst(); }))); }
   else if (step === 1) { $('#line').textContent = `You told the old keeper: ${habit.toLowerCase()}. What gets in the way?`; pick.replaceChildren(...Object.keys(BLOCK).map(k => chip(k, () => { play('chest'); arc(2, k); focusFirst(); if (innerWidth <= 820) $('#lightit').scrollIntoView({ block: 'end' }); })), Object.assign(make('button', 'text', () => { arc(0); focusFirst(); }), { textContent: 'Something else' })); }
-  else { const [full, small] = HABIT[habit], [when, app] = BLOCK[block], rows = [['Do', full], ['When', when], ['Bad day', small], ['In the app', app]]; $('#line').textContent = open; dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = make('dt'), d = make('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); const light = Object.assign(make('button', 'btn', () => lit ? go('#end') : film()), { textContent: lit ? 'Step back and look' : 'Light the castle' }); light.style.marginTop = 0; pick.replaceChildren(light, Object.assign(make('button', 'text', () => { arc(0); focusFirst(); }), { textContent: 'Another habit' })); }
+  else { const [full, small] = HABIT[habit], [when, app] = BLOCK[block], rows = [['Do', full], ['When', when], ['Bad day', small], ['In the app', app]]; $('#line').textContent = open; dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = make('dt'), d = make('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); const light = Object.assign(make('button', 'btn', () => lit ? go('#end') : film()), { textContent: lit ? 'Step back and look' : 'Light the castle' }); light.style.marginTop = 0; pick.replaceChildren(light, Object.assign(make('button', 'text', () => { stop = ''; arc(0); focusFirst(); }), { textContent: 'Another habit' })); }
 }
 const focusFirst = () => $('#pick').firstChild?.focus({ preventScroll: true });
 pickOne(0); portrait(true); $('#speech').textContent = '';
@@ -97,7 +108,7 @@ const spots = [...document.querySelectorAll('[data-at]')]; let here = '', cur = 
 // on a phone the castle stands under the words and the two on the jetty above the buttons
 const heroLift = e => { const h = innerHeight, y = scrollY, p = e.querySelector('p').getBoundingClientRect().bottom + y, b = e.querySelector('.btn').getBoundingClientRect().top + y; return -(Math.max(p + 10 + .206 * h, b - 6 - .228 * h) - h / 2) / h; };
 function arrive(e, now) {
-  cur = e; if (filming) return; if (high && e.id !== 'end') { high = false; document.body.classList.remove('high'); here = 'top'; } const { at, x, port, scrim } = e.dataset, wide = innerWidth > 820; document.documentElement.style.setProperty('--scrim', scrim ? 1 : 0); if (scrim) { $('#world').classList.toggle('dim', e.classList.contains('hero')); $('#world').classList.toggle('last', e.id === 'end'); }
+  if (cur !== e) hold(); cur = e; if (filming) return; if (high && e.id !== 'end') { high = false; document.body.classList.remove('high'); here = 'top'; } const { at, x, port, scrim } = e.dataset, wide = innerWidth > 820; document.documentElement.style.setProperty('--scrim', scrim ? 1 : 0); if (scrim) { $('#world').classList.toggle('dim', e.classList.contains('hero')); $('#world').classList.toggle('last', e.id === 'end'); }
   const card = e.querySelector('.card'), plain = e.classList.contains('hero') || e.classList.contains('end');
   W?.frame(wide ? +x : e.classList.contains('hero') && innerWidth >= 560 ? .15 : 0, wide ? (e.id === 'keeper' ? Math.min(.31, .13 + Math.max(0, card.offsetHeight - 200) / innerHeight * .75) : 0) : plain ? (e.id === 'end' ? -.1 : innerWidth < 560 ? heroLift(e) : -.04) : Math.min(.46, Math.max(.1, (card.offsetHeight + 16) / innerHeight - (at === 'castle' ? .13 : .262))), now);
   if (!W) return; if (e.id === 'keeper') { W.light(false); if (!met) { met = true; setTimeout(TALK.hello, still.matches ? 0 : 1500); } } else if (at !== 'harbour') give(); if (e.id === 'end' && !lit && !now) { setTimeout(() => { if (cur === e && !lit) film(); }, 500); }
